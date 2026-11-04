@@ -28,6 +28,8 @@ import DenseWave, { type DenseWaveHandle } from '@/components/common/GLShader/De
 import { WallpaperView } from '@/components/wallpaper/WallpaperView'
 import { SlideshowBg } from '@/components/slideshow/SlideshowBg'
 import { PlayDetailBackground } from '@/components/common/PlayDetailBackground'
+import settingState from '@/store/setting/state'
+import { updateSetting } from '@/core/common'
 // import { useTheme } from '@/store/theme/hook'
 
 const LyricPage = ({ activeIndex }: { activeIndex: number }) => {
@@ -47,9 +49,11 @@ const LyricPage = ({ activeIndex }: { activeIndex: number }) => {
 // global.iskeep = false
 export default memo(({ componentId }: { componentId: string }) => {
   // const theme = useTheme()
-  const [pageIndex, setPageIndex] = useState(0)
+  // 所有歌曲共用上次停留的页面，启动时也从持久化设置恢复。
+  const initialPage = useRef(settingState.setting['playDetail.lastPage'] === 1 ? 1 : 0)
+  const [pageIndex, setPageIndex] = useState(initialPage.current)
   const pagerViewRef = useRef<PagerView>(null);
-  const showLyricRef = useRef(false)
+  const showLyricRef = useRef(initialPage.current === 1)
 
   // 特效设置读取(Hook 区)
   const theme = useTheme()
@@ -111,6 +115,9 @@ export default memo(({ componentId }: { componentId: string }) => {
 
   const onPageSelected = ({ nativeEvent }: PagerViewOnPageSelectedEvent) => {
     setPageIndex(nativeEvent.position)
+    if (nativeEvent.position === 0 || nativeEvent.position === 1) {
+      updateSetting({ 'playDetail.lastPage': nativeEvent.position })
+    }
     showLyricRef.current = nativeEvent.position == 1
     if (showLyricRef.current) {
       screenkeepAwake()
@@ -124,6 +131,7 @@ export default memo(({ componentId }: { componentId: string }) => {
   }, []);
 
   useEffect(() => {
+    if (showLyricRef.current) screenkeepAwake()
     let appstateListener = AppState.addEventListener('change', (state) => {
       switch (state) {
         case 'active':
@@ -137,7 +145,7 @@ export default memo(({ componentId }: { componentId: string }) => {
 
     const handleComponentIdsChange = (ids: CommonState['componentIds']) => {
       if (ids.comment) screenUnkeepAwake()
-      else if (AppState.currentState == 'active') screenkeepAwake()
+      else if (showLyricRef.current && AppState.currentState == 'active') screenkeepAwake()
     }
 
     global.state_event.on('componentIdsUpdated', handleComponentIdsChange)
@@ -200,6 +208,7 @@ export default memo(({ componentId }: { componentId: string }) => {
         {wallpaperEnabled && <WallpaperView />}
         {slideshowEnabled && <SlideshowBg />}
         <PagerView
+          initialPage={initialPage.current}
           onPageSelected={onPageSelected}
           // onPageScrollStateChanged={onPageScrollStateChanged}
           style={styles.pagerView}

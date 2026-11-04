@@ -22,6 +22,8 @@ import { startListening, stopListening } from '@/utils/asr/manager'
 import { ensureRecordAudioPermission } from '@/utils/asr/permission'
 import useVoiceCommands from '@/utils/asr/useVoiceCommands'
 import { getData, saveData } from '@/plugins/storage'
+import { setSearchText as setSearchState } from '@/core/search/search'
+import GlobalSearchSuggestions from '@/components/GlobalSearchSuggestions'
 
 const opLog = (event: string) => {
   const time = new Date().toLocaleTimeString()
@@ -47,9 +49,18 @@ export default ({ componentId }: Props) => {
 
   useEffect(() => {
     setComponentId(COMPONENT_IDS.home, componentId)
-    if (settingState.setting['player.startupPushPlayDetailScreen']) {
-      const timer = setTimeout(() => { navigations.pushPlayDetailScreen(componentId, true) }, 1200)
-      return () => clearTimeout(timer)
+    const timer = settingState.setting['player.startupPushPlayDetailScreen']
+      ? setTimeout(() => { navigations.pushPlayDetailScreen(componentId, true) }, 1200)
+      : undefined
+    const handleGlobalSearch = (text: string) => {
+      if (!text.trim()) return
+      setSearchState(text.trim())
+      setNavActiveId('nav_search')
+    }
+    global.app_event.on('triggerSearch', handleGlobalSearch)
+    return () => {
+      clearTimeout(timer)
+      global.app_event.off('triggerSearch', handleGlobalSearch)
     }
   }, [componentId])
 
@@ -117,7 +128,7 @@ export default ({ componentId }: Props) => {
   }, [parseCommand])
 
   return (
-    <>
+    <GlobalSearchSuggestions>
       <PageContent>{isHorizontalMode ? <Horizontal componentId={componentId} /> : <Vertical componentId={componentId} />}</PageContent>
       <ArtistSelectorManager />
       <WebLoginManager />
@@ -125,6 +136,6 @@ export default ({ componentId }: Props) => {
       <DownloadBall />
       <FloatingMicButton onPress={handleVoicePress} active={voiceActive} />
       <VoicePanel visible={voiceActive} onText={handleVoiceText} />
-    </>
+    </GlobalSearchSuggestions>
   )
 }

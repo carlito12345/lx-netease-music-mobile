@@ -14,6 +14,8 @@ import { getOneDriveConfig, getOneDriveDownloadFolder, uploadOneDriveFile } from
 import { getValidOneDriveAuth } from '@/core/oneDrive/auth'
 import DownloadTask = LX.Download.DownloadTask
 import wySdk from '@/utils/musicSdk/wy'
+import { createWebDAVUploader, getWebDAVDownloadDestination } from './webdavDownload'
+import { saveDownloadTasks } from '@/utils/data/download'
 
 const taskQueue: DownloadTask[] = [];
 let isProcessing = false;
@@ -23,17 +25,108 @@ const DOWNLOAD_HEADERS = {
 const WY_MEDIA_HEADERS = {
   'User-Agent': '',
 }
+const DOWNLOAD_OPTION_MAX_ATTEMPTS = 3;
+const DOWNLOAD_OPTION_RETRY_DELAY = 800;
+
+type MetadataStatusKey = keyof DownloadTask['metadataStatus'];
+
+const getErrorMessage = (error: unknown) => {
+  return error instanceof Error ? error.message : String(error);
+};
+
+const retryDownloadOption = async (label: string, handler: () => Promise<void>) => {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= DOWNLOAD_OPTION_MAX_ATTEMPTS; attempt++) {
+    try {
+      await handler();
+      return;
+    } catch (error) {
+      lastError = error;
+      console.warn(
+        `[Download Manager] ${label} failed (${attempt}/${DOWNLOAD_OPTION_MAX_ATTEMPTS}):`,
+        getErrorMessage(error)
+      );
+      if (attempt < DOWNLOAD_OPTION_MAX_ATTEMPTS) {
+        await new Promise(resolve => setTimeout(resolve, DOWNLOAD_OPTION_RETRY_DELAY * attempt));
+      }
+    }
+  }
+  throw new Error(
+    `${label}失败（已尝试 ${DOWNLOAD_OPTION_MAX_ATTEMPTS} 次）：${getErrorMessage(lastError)}`
+  );
+};
+
+const updateMetadataStatus = (
+  task: DownloadTask,
+  key: MetadataStatusKey,
+  status: DownloadTask['metadataStatus'][MetadataStatusKey]
+) => {
+  downloadActions.updateTask(task.id, {
+    metadataStatus: { ...task.metadataStatus, [key]: status },
+  });
+};
+
 const getDownloadHeaders = (task: DownloadTask) => {
   return task.musicInfo.source === 'wy' ? WY_MEDIA_HEADERS : DOWNLOAD_HEADERS
 }
 let currentDownloadTask: any | null = null;
-type DownloadTarget = 'local' | 'onedrive';
+// 记录真正占用队列的任务，移除其他项时不能释放下载锁。
+let activeTask: DownloadTask | null = null;
+// 重试准备过程与元信息修复共用去重锁，防止重复点击并发清理文件。
+const retryingTasks = new Set<string>();
+type DownloadTarget = NonNullable<DownloadTask['target']>;
 
 const getTaskTarget = (task: DownloadTask): DownloadTarget => task.target ?? 'local'
 
 const getTaskAudioFileName = (task: DownloadTask) => {
   return `${task.fileName}.${getFileExtension(task.quality)}`
 }
+
+// 清理当前任务的音频及歌词缓存。
+const cleanupWebDAVCache = async (task: DownloadTask) => {
+  await unlink(task.filePath).catch(() => {});
+  await unlink(task.filePath.substring(0, task.filePath.lastIndexOf('.')) + '.lrc').catch(() => {});
+};
+
+// 分别保存音频和歌词的上传进度，供重启后继续。
+const uploadWebDAVTask = async (task: DownloadTask) => {
+  if (!task.webdavDestination) throw new Error('任务缺少 WebDAV 目标，请重新创建下载任务');
+  const upload = createWebDAVUploader(task.webdavDestination);
+  const isCancelled = () => !downloadState.tasks.includes(task);
+  const uploadFile = (localPath: string, fileName: string) => upload({
+    localPath, fileName, isCancelled,
+    onRequest: request => { currentDownloadTask = request; },
+    onProgress: (downloaded, total) => {
+      if (isCancelled()) return;
+      downloadActions.updateTask(task.id, { progress: {
+        percent: total > 0 ? downloaded / total : 0, downloaded, total, speed: 'WebDAV 上传',
+      } });
+    },
+  });
+  downloadActions.updateTask(task.id, { progress: { percent: 0, downloaded: 0, total: 0, speed: 'WebDAV 上传' } });
+  try {
+    if (!task.webdavAudioUploaded) {
+      const result = await uploadFile(task.filePath, getTaskAudioFileName(task));
+      if (isCancelled()) return;
+      downloadActions.updateTask(task.id, { webdavAudioUploaded: true, remotePath: result.remotePath });
+      await saveDownloadTasks(downloadState.tasks);
+    }
+    if (isCancelled()) return;
+    if (task.webdavLyricPath && !task.webdavLyricUploaded) {
+      await uploadFile(task.webdavLyricPath, `${task.fileName}.lrc`);
+      if (isCancelled()) return;
+      downloadActions.updateTask(task.id, { webdavLyricUploaded: true });
+      await saveDownloadTasks(downloadState.tasks);
+    }
+    if (isCancelled()) return;
+    downloadActions.updateTask(task.id, { status: 'completed', errorMsg: '', progress: { ...task.progress, percent: 1, speed: '' } });
+    await saveDownloadTasks(downloadState.tasks);
+    await cleanupWebDAVCache(task);
+    toast(`${task.fileName} 已上传到 WebDAV`, 'short');
+  } finally {
+    currentDownloadTask = null;
+  }
+};
 
 const processQueue = async () => {
   if (isProcessing || taskQueue.length === 0) return;
@@ -44,15 +137,22 @@ const processQueue = async () => {
     isProcessing = false;
     return;
   }
+  activeTask = task;
 
   try {
     await startDownload(task);
   } catch (error: any) {
-    downloadActions.updateTask(task.id, { status: 'error', errorMsg: error.message });
+    if (downloadState.tasks.includes(task)) downloadActions.updateTask(task.id, { status: 'error', errorMsg: error.message });
     if (getTaskTarget(task) === 'onedrive') {
       toast(`OneDrive 下载失败：${error.message}`, 'long');
     }
   } finally {
+    // 已移除项在旧请求完全结束后清理，避免误删下一次下载的文件。
+    if (!downloadState.tasks.includes(task) && !task.isRemoteSynced && task.status !== 'completed') {
+      if (task.target === 'webdav') await cleanupWebDAVCache(task);
+      else await unlink(task.filePath).catch(() => {});
+    }
+    activeTask = null;
     isProcessing = false;
     processQueue();
   }
@@ -63,6 +163,13 @@ const startDownload = async (task: DownloadTask) => {
   const target = getTaskTarget(task);
   if (target === 'onedrive') {
     await getValidOneDriveAuth();
+  }
+  if (target === 'webdav' && task.webdavReady) {
+    if (task.webdavAudioUploaded || await RNFetchBlob.fs.exists(task.filePath)) {
+      await uploadWebDAVTask(task);
+      return;
+    }
+    downloadActions.updateTask(task.id, { webdavReady: false });
   }
 
   let url: string;
@@ -77,15 +184,15 @@ const startDownload = async (task: DownloadTask) => {
       }
       url = result.url;
     } catch (error: any) {
-      toast(`${task.musicInfo.name} 下载失败: ${error.message}`, 'short');
-      removeTask(task.id);
-      return;
+      throw new Error(`获取下载地址失败：${error.message}`);
     }
   } else {
     url = await getMusicUrl({ musicInfo: task.musicInfo, quality: task.quality, isRefresh: true });
   }
 
   if (target === 'local') await requestStoragePermission()
+  // 获取地址和权限期间可能已经移除任务，此时不再创建网络请求。
+  if (!downloadState.tasks.includes(task)) return;
 
   if (!task.isForceCookie) {
     toast(`${task.fileName} 正在下载...`, 'short');
@@ -121,9 +228,23 @@ const startDownload = async (task: DownloadTask) => {
       });
     });
 
-    await downloadTask;
+    const response = await downloadTask;
+    // 文件写入成功不代表 HTTP 请求成功，错误页不能标记为音乐下载完成。
+    const status = response.info().status;
+    if (status < 200 || status >= 300) throw new Error(`下载失败：HTTP ${status}`);
+    // 请求结束后再次检查，避免已移除任务继续写入标签或上传。
+    if (!downloadState.tasks.includes(task)) return;
     console.log('下载完成:', task.fileName);
     await handleMetadata(task, task.filePath);
+    if (!downloadState.tasks.includes(task)) return;
+    if (target === 'webdav') {
+      const lyricPath = task.filePath.substring(0, task.filePath.lastIndexOf('.')) + '.lrc';
+      const hasLyric = settingState.setting['download.writeLyric'] && await RNFetchBlob.fs.exists(lyricPath);
+      downloadActions.updateTask(task.id, { webdavReady: true, webdavLyricPath: hasLyric ? lyricPath : undefined });
+      await saveDownloadTasks(downloadState.tasks);
+      if (downloadState.tasks.includes(task)) await uploadWebDAVTask(task);
+      return;
+    }
     if (target === 'onedrive') {
       const config = await getOneDriveConfig();
       const downloadFolder = getOneDriveDownloadFolder(config);
@@ -195,61 +316,70 @@ const handleMetadata = async (task: DownloadTask, filePath: string) => {
   // 写入标签
   if (settingState.setting['download.writeMetadata']) {
     try {
-      const title = settingState.setting['download.writeAlias'] && task.musicInfo.alias
-        ? `${task.musicInfo.name} (${task.musicInfo.alias})`
-        : task.musicInfo.name;
+      await retryDownloadOption('标签写入', async () => {
+        const title = settingState.setting['download.writeAlias'] && task.musicInfo.alias
+          ? `${task.musicInfo.name} (${task.musicInfo.alias})`
+          : task.musicInfo.name;
 
-      await writeMetadata(filePath, {
-        name: title,
-        singer: task.musicInfo.singer,
-        albumName: task.musicInfo.meta.albumName,
-      }, true);
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, tags: 'success' } });
-    } catch (e) {
-      toast('标签信息写入失败', 'short');
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, tags: 'fail' } });
+        await writeMetadata(filePath, {
+          name: title,
+          singer: task.musicInfo.singer,
+          albumName: task.musicInfo.meta.albumName,
+        }, true);
+      });
+      updateMetadataStatus(task, 'tags', 'success');
+    } catch (error) {
+      updateMetadataStatus(task, 'tags', 'fail');
+      throw error;
     }
   }
 
-  const downloadDir = getTaskTarget(task) === 'onedrive'
-    ? RNFetchBlob.fs.dirs.CacheDir
-    : settingState.setting['download.path'] || (RNFetchBlob.fs.dirs.MusicDir + '/LX-N Music')
   // 写入封面
   if (settingState.setting['download.writePicture']) {
     try {
-      const picUrl = await getPicUrl({ musicInfo: task.musicInfo });
-      const extension = getFileExtensionFromUrl(picUrl)
-      const picPath = `${downloadDir}/temp.${extension}`
-      await RNFetchBlob.config({ path: picPath }).fetch('GET', picUrl);
-      await writePic(filePath, picPath);
-      await unlink(picPath)
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, cover: 'success' } });
-    } catch (e) {
-      console.log(e)
-      toast('封面写入失败', 'short');
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, cover: 'fail' } });
+      await retryDownloadOption('封面写入', async () => {
+        let picPath = '';
+        try {
+          const picUrl = await getPicUrl({ musicInfo: task.musicInfo });
+          if (!picUrl) throw new Error('未获取到封面地址');
+          const extension = getFileExtensionFromUrl(picUrl);
+          picPath = `${RNFetchBlob.fs.dirs.CacheDir}/lx_download_cover_${task.id}.${extension}`;
+          await RNFetchBlob.config({ path: picPath }).fetch('GET', picUrl);
+          await writePic(filePath, picPath);
+        } finally {
+          if (picPath) await unlink(picPath).catch(() => {});
+        }
+      });
+      updateMetadataStatus(task, 'cover', 'success');
+    } catch (error) {
+      updateMetadataStatus(task, 'cover', 'fail');
+      throw error;
     }
   }
 
   // 写入歌词
   if (settingState.setting['download.writeLyric'] || settingState.setting['download.writeEmbedLyric']) {
     try {
-      const lyrics = await getLyricInfo({ musicInfo: task.musicInfo as LX.Music.MusicInfoOnline });
-      const baseFilePath = filePath.substring(0, filePath.lastIndexOf('.'));
-      const romaLyric = settingState.setting['download.writeRomaLyric'] ? lyrics.rlyric : null;
+      await retryDownloadOption('歌词写入', async () => {
+        const lyrics = await getLyricInfo({
+          musicInfo: task.musicInfo as LX.Music.MusicInfoOnline,
+        });
+        const baseFilePath = filePath.substring(0, filePath.lastIndexOf('.'));
+        const romaLyric = settingState.setting['download.writeRomaLyric'] ? lyrics.rlyric : null;
+        const lyricContent = mergeLyrics(lyrics.lyric, lyrics.tlyric, romaLyric);
+        if (!lyricContent) throw new Error('未获取到可写入的歌词');
 
-      if (settingState.setting['download.writeEmbedLyric']) {
-        const embedLyricContent = mergeLyrics(lyrics.lyric, lyrics.tlyric, romaLyric);
-        if (embedLyricContent) await writeLyric(filePath, embedLyricContent);
-      }
-      if (settingState.setting['download.writeLyric']) {
-        const finalLyricContent = mergeLyrics(lyrics.lyric, lyrics.tlyric, romaLyric);
-        if (finalLyricContent) await writeFile(`${baseFilePath}.lrc`, finalLyricContent);
-      }
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, lyric: 'success' } });
-    } catch (e) {
-      toast('歌词写入失败', 'short');
-      downloadActions.updateTask(task.id, { metadataStatus: { ...task.metadataStatus, lyric: 'fail' } });
+        if (settingState.setting['download.writeEmbedLyric']) {
+          await writeLyric(filePath, lyricContent);
+        }
+        if (settingState.setting['download.writeLyric']) {
+          await writeFile(`${baseFilePath}.lrc`, lyricContent);
+        }
+      });
+      updateMetadataStatus(task, 'lyric', 'success');
+    } catch (error) {
+      updateMetadataStatus(task, 'lyric', 'fail');
+      throw error;
     }
   }
 };
@@ -332,46 +462,87 @@ export const retryMetadata = async (taskId: string) => {
   }
 };
 
-export const retryTask = (taskId: string) => {
+export const retryTask = async (taskId: string) => {
   const task = downloadState.tasks.find(t => t.id === taskId);
-  if (!task) return;
+  if (!task || task.isRemoteSynced || retryingTasks.has(taskId) || activeTask === task) return;
 
-  // 如果歌曲文件下载失败，或者文件路径不存在，则重新下载整个文件
-  if (task.status === 'error' || !task.filePath) {
-    toast('正在重新下载...');
-    // 通过先移除再添加的方式实现重新下载
-    removeTask(task.id);
-    // 延迟一下，确保状态更新
-    setTimeout(() => {
-      addTask(task.musicInfo, task.quality, task.isForceCookie, getTaskTarget(task));
-    }, 200);
+  // 失败任务由用户手动触发后原地重新排队，避免删除任务造成状态和清理竞态。
+  if (task.status === 'error') {
+    retryingTasks.add(taskId);
+    // 立即切换到排队状态，让连续点击和筛选数量都反映最新状态。
+    downloadActions.updateTask(task.id, { status: 'waiting', errorMsg: '' });
+    const cleanup = task.target === 'webdav' && task.webdavReady ? Promise.resolve() : unlink(task.filePath).catch(() => {});
+    await cleanup.finally(() => {
+      retryingTasks.delete(taskId);
+      if (!downloadState.tasks.includes(task)) return;
+      downloadActions.updateTask(task.id, {
+        status: 'waiting',
+        errorMsg: '',
+        progress: { percent: 0, speed: '', downloaded: 0, total: 0 },
+        metadataStatus: task.webdavReady ? task.metadataStatus : { cover: 'pending', lyric: 'pending', tags: 'pending' },
+        remotePath: task.webdavReady ? task.remotePath : undefined,
+        remoteUrl: undefined,
+      });
+      if (!taskQueue.some(item => item.id === task.id)) taskQueue.push(task);
+      processQueue();
+    });
   }
   // 如果文件已存在，但元信息失败，则只重试元信息
-  else if (Object.values(task.metadataStatus).includes('fail')) {
-    void retryMetadata(task.id);
+  else if (task.status === 'completed' && (task.target ?? 'local') === 'local' && Object.values(task.metadataStatus).includes('fail')) {
+    retryingTasks.add(taskId);
+    await retryMetadata(task.id).finally(() => { retryingTasks.delete(taskId); });
+  }
+};
+
+// 同一时间只接受一轮批量重试，并逐项等待准备工作，限制原生文件操作并发。
+let bulkRetryRunning = false;
+export const retryTasks = async (taskIds: string[]) => {
+  if (bulkRetryRunning) return 0;
+  bulkRetryRunning = true;
+  let count = 0;
+  try {
+    for (const id of new Set(taskIds)) {
+      const task = downloadState.tasks.find(item => item.id === id);
+      if (!task || task.isRemoteSynced) continue;
+      const metadataFailed = task.status === 'completed' && (task.target ?? 'local') === 'local' && Object.values(task.metadataStatus).includes('fail');
+      if (!['error', 'paused'].includes(task.status) && !metadataFailed) continue;
+      if (task.status === 'paused') await resumeTask(id);
+      else await retryTask(id);
+      count++;
+      // 让出 JS 线程处理点击和返回事件，不能只等待微任务队列。
+      if (count % 10 === 0) await new Promise(resolve => setTimeout(resolve, 16));
+    }
+    return count;
+  } finally {
+    bulkRetryRunning = false;
   }
 };
 
 export const resumeTask = async (taskId: string) => {
   const task = downloadState.tasks.find(t => t.id === taskId);
-  if (!task) return;
+  if (!task || task.isRemoteSynced || retryingTasks.has(taskId) || activeTask === task) return;
   if (task.status !== 'paused') return;
 
   if (taskQueue.some(t => t.id === task.id)) {
     return;
   }
+  // 恢复也先锁定状态，避免批量继续与单项继续同时执行。
+  retryingTasks.add(taskId);
+  downloadActions.updateTask(task.id, { status: 'waiting' });
 
   try {
-    await unlink(task.filePath);
+    if (!(task.target === 'webdav' && task.webdavReady)) await unlink(task.filePath);
   } catch (error) {
     // Ignore cleanup failures so we can still restart the download.
   }
+  retryingTasks.delete(taskId);
+  if (!downloadState.tasks.includes(task)) return;
 
   downloadActions.updateTask(task.id, {
     status: 'waiting',
     errorMsg: '',
     progress: { percent: 0, speed: '', downloaded: 0, total: 0 },
-    metadataStatus: { cover: 'pending', lyric: 'pending', tags: 'pending' },
+    metadataStatus: task.webdavReady ? task.metadataStatus : { cover: 'pending', lyric: 'pending', tags: 'pending' },
   });
   taskQueue.push(task);
   processQueue();
@@ -383,6 +554,13 @@ export const addTask = (
   isForceCookie: boolean = false,
   target: DownloadTarget = 'local'
 ) => {
+  let webdavDestination: DownloadTask['webdavDestination'];
+  if (target === 'webdav') {
+    try { webdavDestination = getWebDAVDownloadDestination(); } catch (error) {
+      toast(getErrorMessage(error), 'long');
+      return;
+    }
+  }
   const extension = getFileExtension(quality);
 
   let finalSingerString = musicInfo.singer;
@@ -395,11 +573,11 @@ export const addTask = (
     .replace('歌手', finalSingerString);
   fileName = filterFileName(fileName);
   const id = toMD5(`${musicInfo.id}-${quality}-${target}`);
-  const downloadDir = target === 'onedrive'
+  const downloadDir = target !== 'local'
     ? RNFetchBlob.fs.dirs.CacheDir
     : settingState.setting['download.path'] || (RNFetchBlob.fs.dirs.MusicDir + '/LX-N Music');
-  const filePath = target === 'onedrive'
-    ? `${downloadDir}/lx_onedrive_${id}.${extension}`
+  const filePath = target !== 'local'
+    ? `${downloadDir}/lx_${target}_${id}.${extension}`
     : `${downloadDir}/${fileName}.${extension}`;
 
   const task: DownloadTask = {
@@ -410,13 +588,14 @@ export const addTask = (
     filePath,
     fileName,
     target,
+    webdavDestination,
     progress: { percent: 0, speed: '', downloaded: 0, total: 0 },
     metadataStatus: { cover: 'pending', lyric: 'pending', tags: 'pending' },
     createdAt: Date.now(),
     isForceCookie,
   };
 
-  if (downloadState.tasks.some(t => t.id === task.id)) {
+  if (downloadState.tasks.some(t => t.id === task.id) || activeTask?.id === id || retryingTasks.has(id)) {
     toast('任务已存在');
     return;
   }
@@ -428,29 +607,20 @@ export const addTask = (
 
 export const removeTask = (id: string) => {
   const taskToRemove = downloadState.tasks.find(t => t.id === id);
-  if (currentDownloadTask && taskToRemove && taskToRemove.status === 'downloading') {
-    currentDownloadTask.cancel(async () => {
-      try {
-        console.log(taskToRemove)
-        if (taskToRemove.filePath) {
-          await unlink(taskToRemove.filePath);
-          console.log(`[Download Manager] Canceled and deleted partial file: ${taskToRemove.filePath}`);
-        }
-      } catch (error) {
-        console.error(`[Download Manager] Failed to delete partial file on remove:`, error);
-      }
-      currentDownloadTask = null;
-    })
-  } else if (taskToRemove && taskToRemove.status !== 'completed' && taskToRemove.filePath) {
-    void unlink(taskToRemove.filePath).catch(() => {});
-  }
   // 从队列中移除
   const taskIndex = taskQueue.findIndex(t => t.id === id);
   if (taskIndex > -1) taskQueue.splice(taskIndex, 1);
   // 从store中移除
   downloadActions.removeTask(id);
-  isProcessing = false;
-  processQueue();
+  // 取消当前请求后由 processQueue 的 finally 统一清理并继续队列。
+  if (taskToRemove && activeTask === taskToRemove) {
+    currentDownloadTask?.cancel(() => {});
+  } else if (taskToRemove && !retryingTasks.has(id) && !taskToRemove.isRemoteSynced && taskToRemove.status !== 'completed' && taskToRemove.filePath) {
+    // 非活动项清理期间保留锁，防止同编号的新任务覆盖文件。
+    retryingTasks.add(id);
+    const cleanup = taskToRemove.target === 'webdav' ? cleanupWebDAVCache(taskToRemove) : unlink(taskToRemove.filePath).catch(() => {});
+    void cleanup.finally(() => { retryingTasks.delete(id); });
+  }
 };
 
 
@@ -463,6 +633,12 @@ export const batchDownload = async (
   quality: LX.Quality,
   target: DownloadTarget = 'local'
 ) => {
+  if (target === 'webdav') {
+    try { getWebDAVDownloadDestination(); } catch (error) {
+      toast(getErrorMessage(error), 'long');
+      return;
+    }
+  }
   const cookie = settingState.setting['common.wy_cookie'];
 
   if (!musicInfos.length) {
