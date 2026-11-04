@@ -1,29 +1,52 @@
-import { memo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import BubbleSearch, { type BubbleSearchType } from '@/components/BubbleSearch'
 import { createStyle } from '@/utils/tools'
+import { useNavActiveId } from '@/store/common/hook'
+import { useGlobalSearchSuggestions } from './GlobalSearchSuggestions'
 
 const GlobalSearch = () => {
   const [text, setText] = useState('')
+  const [focused, setFocused] = useState(false)
   const inputRef = useRef<BubbleSearchType>(null)
+  const anchorRef = useRef<View>(null)
+  const navId = useNavActiveId()
+  const { show, hide } = useGlobalSearchSuggestions()
 
-  const handleSearch = () => {
-    const searchText = text.trim()
+  const dismiss = useCallback(() => {
+    setFocused(false)
+    inputRef.current?.blur()
+    hide()
+  }, [hide])
+
+  const handleSearch = useCallback((value: string) => {
+    const searchText = value.trim()
     if (!searchText) return
 
-    // 触发全局搜索事件
-    global.app_event.triggerSearch(searchText)
+    dismiss()
     setText('')
-    inputRef.current?.blur()
-  }
+    global.app_event.triggerSearch(searchText)
+  }, [dismiss])
+
+  useEffect(() => {
+    if (focused && anchorRef.current) show({ text, anchor: anchorRef.current, onSelect: handleSearch, onDismiss: dismiss })
+    else hide()
+    return hide
+  }, [text, focused, show, hide, handleSearch, dismiss])
+
+  useEffect(() => { dismiss() }, [navId, dismiss])
 
   return (
-    <View style={styles.container}>
+    <View ref={anchorRef} collapsable={false} style={styles.container} onLayout={() => {
+      if (focused && anchorRef.current) show({ text, anchor: anchorRef.current, onSelect: handleSearch, onDismiss: dismiss })
+    }}>
       <BubbleSearch
         ref={inputRef}
         placeholder="搜索..."
         value={text}
         onChangeText={setText}
+        onFocus={() => setFocused(true)}
+        onBlur={dismiss}
         onSubmit={handleSearch}
         height={32}
       />

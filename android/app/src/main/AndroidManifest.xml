@@ -12,6 +12,7 @@
 
     <!-- 获取读写外置存储权限 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <!-- 所有文件访问权限 (Android 11+,设置>权限管理 中申请) -->
     <uses-permission
@@ -79,6 +80,10 @@
         <intent-filter>
           <action android:name="com.cyanogenmod.eleven.AUDIO_PLAYER"/>
           <category android:name="android.intent.category.DEFAULT"/>
+        </intent-filter>
+        <intent-filter>
+          <action android:name="com.lxnetease.music.mobile.action.PLAYER_CONTROL" />
+          <category android:name="android.intent.category.DEFAULT" />
         </intent-filter>
 
         <intent-filter android:priority="80">
