@@ -87,7 +87,7 @@ export default async (appSetting: LX.AppSetting) => {
   const prevId = (await getViewPrevState()).id
   if (prevId === 'nav_search' || prevId === 'nav_my_playlist') {
     // 旧版本遗留的默认搜索页/歌单页状态, 强制改为歌曲页
-    setNavActiveId('nav_songlist')
+    setNavActiveId('nav_discover')
   } else {
     setNavActiveId(prevId)
   }

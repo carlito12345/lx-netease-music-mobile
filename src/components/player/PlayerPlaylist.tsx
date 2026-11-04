@@ -1,14 +1,13 @@
 import {forwardRef, useImperativeHandle, useRef, useState, useEffect, useCallback, memo, useMemo} from 'react';
 import AnimatedSlideUpPanel, { type AnimatedSlideUpPanelType } from '@/components/common/AnimatedSlideUpPanel';
-import LiquidGlass from '@/components/common/LiquidGlass';
-import { useI18n } from '@/lang';
+import { useAuralis } from '@/theme/auralis';
 import { FlatList, View, TouchableOpacity } from 'react-native';
 import Text from '@/components/common/Text';
 import { useTheme } from '@/store/theme/hook';
 import playerState from '@/store/player/state';
 import { getListMusicSync } from '@/utils/listManage';
 import { usePlayInfo, usePlayerMusicInfo } from '@/store/player/hook';
-import { playList } from '@/core/player/player';
+import { playList, playNext } from '@/core/player/player';
 import { createStyle, toast, type RowInfo } from '@/utils/tools';
 import { scaleSizeH } from '@/utils/pixelRatio';
 import { LIST_ITEM_HEIGHT, LIST_IDS } from '@/config/constant';
@@ -16,10 +15,12 @@ import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModa
 import MusicDownloadModal, { type MusicDownloadModalType } from '@/screens/Home/Views/Mylist/MusicList/MusicDownloadModal';
 import { useSettingValue } from '@/store/setting/hook';
 import listState from '@/store/list/state';
-import { addTempPlayList } from '@/core/player/tempPlayList';
+import { addTempPlayList, removeTempPlayList } from '@/core/player/tempPlayList';
+import { Action, Choice } from '@/screens/Home/Auralis/Primitives';
 import { Icon } from "@/components/common/Icon.tsx";
 
-import OnlineListItem from '@/components/OnlineList/ListItem';
+import OnlineListItem, { ITEM_HEIGHT } from '@/components/OnlineList/ListItem';
+import SongRow from '@/screens/Home/Auralis/SongRow';
 import ListMenu, { type ListMenuType, type Position, type SelectInfo } from '@/components/OnlineList/ListMenu';
 import {
   handleDislikeMusic,
@@ -42,13 +43,13 @@ export interface PlayerPlaylistType {
 export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
   const panelRef = useRef<AnimatedSlideUpPanelType>(null);
   const flatListRef = useRef<FlatList>(null);
-  const t = useI18n();
+  const colors = useAuralis();
+  const auralis = useSettingValue('ui.playerLayout') === 'auralis';
   const theme = useTheme();
   const playerInfo = usePlayInfo();
   const playerMusicInfo = usePlayerMusicInfo();
-  // 当前歌曲封面(做磨砂玻璃背景, 取值与 Pic 组件一致)
-  const glassPic = playerState.musicInfo.pic || (playerMusicInfo as any)?.musicInfo?.meta?.picUrl || (playerMusicInfo as any)?.meta?.picUrl || null
   const [playlist, setPlaylist] = useState<LX.Player.PlayMusic[]>([]);
+  const [upcoming, setUpcoming] = useState([...playerState.tempPlayList]);
   const [isVisible, setIsVisible] = useState(false);
   const musicDownloadModalRef = useRef<MusicDownloadModalType>(null);
   const listMenuRef = useRef<ListMenuType>(null);
@@ -79,6 +80,19 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
         setPlaylist(currentList);
       }
     }
+  }, [isVisible, playerInfo.playerListId]);
+
+  useEffect(() => {
+    const update = () => { setUpcoming([...playerState.tempPlayList]); };
+    const refreshList = () => {
+      if (isVisible && playerInfo.playerListId) setPlaylist([...getListMusicSync(playerInfo.playerListId)]);
+    };
+    global.state_event.on('playTempPlayListChanged', update);
+    global.app_event.on('myListMusicUpdate', refreshList);
+    return () => {
+      global.state_event.off('playTempPlayListChanged', update);
+      global.app_event.off('myListMusicUpdate', refreshList);
+    };
   }, [isVisible, playerInfo.playerListId]);
 
   useEffect(() => {
@@ -152,6 +166,7 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
 
     const listIdForIcon = playerInfo.playerListId === LIST_IDS.TEMP ? listState.tempListMeta.id : playerInfo.playerListId;
 
+    if (auralis) return <SongRow item={renderableMusicInfo} index={index} selectedList={[]} playingId={playerMusicInfo.id} onPress={() => { handlePlay(index) }} onShowMenu={(_, rowIndex, position) => { handleShowMenu(originalMusicInfo, rowIndex, position) }} />;
     return (
       <OnlineListItem
         item={renderableMusicInfo}
@@ -174,10 +189,10 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
   };
 
   const getItemLayout = useCallback((data: any, index: number) => ({
-    length: scaleSizeH(LIST_ITEM_HEIGHT),
-    offset: scaleSizeH(LIST_ITEM_HEIGHT) * index,
+    length: auralis ? ITEM_HEIGHT : scaleSizeH(LIST_ITEM_HEIGHT),
+    offset: (auralis ? ITEM_HEIGHT : scaleSizeH(LIST_ITEM_HEIGHT)) * index,
     index,
-  }), []);
+  }), [auralis]);
 
   const onAdd = (info: SelectInfo) => {
     musicAddModalRef.current?.show({
@@ -250,19 +265,19 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
 
   return (
     <>
-      <AnimatedSlideUpPanel ref={panelRef} onHide={handlePanelHide} bgOpacity={0}>
+      <AnimatedSlideUpPanel ref={panelRef} onHide={handlePanelHide} bgOpacity={0.5}>
         <View style={styles.panelContent}>
-          <LiquidGlass tone="light" opacity={0.22} radius={16} glowIntensity={0.8} blurRadius={20} source={glassPic ? { uri: glassPic } : null} style={{ flex: 1 }}>
+          <View style={{ flex: 1, backgroundColor: colors.surface }}>
           <View style={{ ...styles.header, borderBottomColor: theme['c-border-background'] }}>
             <View style={styles.headerTitleContainer}>
-              <Text style={styles.panelTitle}>{t('list_name_temp')}</Text>
+              <Text style={styles.panelTitle}>播放队列</Text>
               {activeIndex > -1 && (
                 <Text style={styles.countText} size={12} color={theme['c-font-label']}>
                   {activeIndex + 1} / {totalCount}
                 </Text>
               )}
             </View>
-            <TouchableOpacity onPress={() => panelRef.current?.setVisible(false)} style={styles.closeButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放队列" onPress={() => panelRef.current?.setVisible(false)} style={styles.closeButton}>
               <Icon name="close" size={14} color={theme['c-font-label']} />
             </TouchableOpacity>
           </View>
@@ -273,9 +288,26 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
             renderItem={renderItem}
             keyExtractor={(item, index) => 'progress' in item ? item.id : item.id + index}
             initialNumToRender={10}
-            getItemLayout={getItemLayout}
+            getItemLayout={upcoming.length ? undefined : getItemLayout}
+            ListHeaderComponent={upcoming.length ? <View style={{ paddingHorizontal: 22, paddingBottom: 16 }}>
+              <Text style={{ color: colors.gold, paddingVertical: 12 }}>接下来播放 · {upcoming.length}</Text>
+              {upcoming.map((entry, index) => {
+                const song = 'progress' in entry.musicInfo ? entry.musicInfo.metadata.musicInfo : entry.musicInfo;
+                return <View key={`${song.id}-${index}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <View style={{ flex: 1 }}><Choice label={song.name} detail={song.singer || '未知歌手'} onPress={() => {
+                    removeTempPlayList(index);
+                    addTempPlayList([{ ...entry, isTop: true }]);
+                    void playNext();
+                  }} /></View>
+                  <Action label={`移除接下来播放的 ${song.name}`} icon="close" onPress={() => { removeTempPlayList(index); }} />
+                </View>;
+              })}
+              <Text style={{ color: colors.muted, paddingTop: 16 }}>当前歌单</Text>
+            </View> : null}
+            onScrollToIndexFailed={({ index, averageItemLength }) => { flatListRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }); }}
+            ListEmptyComponent={<Text style={{ padding: 24 }}>播放一首歌曲后，这里会显示当前歌单</Text>}
           />
-          </LiquidGlass>
+          </View>
         </View>
       </AnimatedSlideUpPanel>
 
@@ -285,9 +317,9 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
         onPlayLater={onPlayLater}
         onAdd={onAdd}
         onDownload={onDownload}
-        onCopyName={handleShare}
+        onCopyName={info => { handleShare(info.musicInfo); }}
         onMusicSourceDetail={onMusicSourceDetail}
-        onDislikeMusic={handleDislikeMusic}
+        onDislikeMusic={info => { void handleDislikeMusic(info.musicInfo); }}
         onArtistDetail={onArtistDetail}
         onAlbumDetail={onAlbumDetail}
         onSimilarSongs={onSimilarSongs}

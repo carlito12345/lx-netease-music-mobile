@@ -13,7 +13,7 @@ import PlayingIcon from '@/components/common/PlayingIcon'
 import { useIsWyLiked } from '@/store/user/hook'
 import { handleLikeMusic } from './listAction'
 
-export const ITEM_HEIGHT = scaleSizeH(LIST_ITEM_HEIGHT)
+export const ITEM_HEIGHT = Math.max(72, scaleSizeH(LIST_ITEM_HEIGHT))
 
 const useQualityTag = (musicInfo: LX.Music.MusicInfoOnline) => {
   const t = useI18n()

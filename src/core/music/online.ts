@@ -42,7 +42,7 @@ export const getMusicUrl = async ({
   musicInfo,
   quality,
   isRefresh,
-  allowToggleSource = true,
+  allowToggleSource = settingState.setting['player.autoSource'],
   onToggleSource = () => {},
 }: {
   musicInfo: LX.Music.MusicInfoOnline

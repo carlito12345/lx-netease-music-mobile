@@ -8,6 +8,12 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config')
  */
 const config = {
   resolver: {
+    // Native intermediates grow into thousands of directories after the first
+    // Gradle build. They contain no JS sources and must not consume file watches.
+    blockList: [
+      /[/\\]android[/\\](?:.*[/\\])?(?:build|\.cxx|\.gradle)[/\\].*/,
+      new RegExp(`${__dirname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[/\\\\]build[/\\\\].*`),
+    ],
     extraNodeModules: {
       // crypto: require.resolve('react-native-quick-crypto'),
       // stream: require.resolve('stream-browserify'),

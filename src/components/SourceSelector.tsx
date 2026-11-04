@@ -9,6 +9,7 @@ import { useI18n } from '@/lang'
 
 import { useSettingValue } from '@/store/setting/hook'
 import { createStyle } from '@/utils/tools'
+import { SOURCE_NAMES } from '@/screens/Home/Auralis/sources'
 
 type Sources = Readonly<Array<LX.OnlineSource | 'all'>>
 
@@ -26,7 +27,7 @@ export const useSourceListI18n = (list: Sources) => {
   const sourceNameType = useSettingValue('common.sourceNameType')
   const t = useI18n()
   return useMemo(() => {
-    return list.map((s) => ({ label: t(`source_${sourceNameType}_${s}`), action: s }))
+    return list.map((s) => ({ label: s === 'all' ? '全平台' : SOURCE_NAMES[s] ?? t(`source_${sourceNameType}_${s}`), action: s }))
   }, [list, sourceNameType, t])
 }
 
@@ -69,7 +70,7 @@ const Component = <S extends Sources>(
     >
       <View style={styles.sourceMenu}>
         <Text style={{ textAlign: center ? 'center' : 'left' }} numberOfLines={1} size={fontSize}>
-          {t(`source_${sourceNameType}_${source}`)}
+          {source === 'all' ? '全平台' : SOURCE_NAMES[source] ?? t(`source_${sourceNameType}_${source}`)}
         </Text>
       </View>
     </DorpDownMenu>

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useHorizontalMode } from '@/utils/hooks'
 import PageContent from '@/components/PageContent'
 import { setComponentId, setNavActiveId } from '@/core/common'
 import { COMPONENT_IDS } from '@/config/constant'
-import Vertical from './Vertical'
-import Horizontal from './Horizontal'
+import AuralisHome from './Auralis'
 import { navigations } from '@/navigation'
 import ArtistSelectorManager from '@/components/ArtistSelectorManager'
 import settingState from '@/store/setting/state'
@@ -24,6 +22,7 @@ import useVoiceCommands from '@/utils/asr/useVoiceCommands'
 import { getData, saveData } from '@/plugins/storage'
 import { setSearchText as setSearchState } from '@/core/search/search'
 import GlobalSearchSuggestions from '@/components/GlobalSearchSuggestions'
+import { useNavActiveId } from '@/store/common/hook'
 
 const opLog = (event: string) => {
   const time = new Date().toLocaleTimeString()
@@ -37,10 +36,10 @@ const opLog = (event: string) => {
 
 interface Props { componentId: string }
 export default ({ componentId }: Props) => {
-  const isHorizontalMode = useHorizontalMode()
   const t = useI18n()
   const lastBackPressed = useRef(0)
   const [voiceActive, setVoiceActive] = useState(false)
+  const nav = useNavActiveId()
   const { parseCommand } = useVoiceCommands()
 
   useEffect(() => {
@@ -66,8 +65,8 @@ export default ({ componentId }: Props) => {
 
   useBackHandler(useCallback(() => {
     if (commonState.componentIds.length > 1) return false
-    if (commonState.navActiveId === 'nav_setting') return false
-    if (commonState.navActiveId === 'nav_play_history') { setNavActiveId(commonState.lastNavActiveId); return true }
+    // Secondary pages own their back action; only root tabs offer app exit.
+    if (!['nav_discover', 'nav_songlist', 'nav_top', 'nav_mine'].includes(commonState.navActiveId)) return false
     const now = Date.now()
     if (lastBackPressed.current && now - lastBackPressed.current < 2000) { BackHandler.exitApp(); return true }
     lastBackPressed.current = now
@@ -92,7 +91,7 @@ export default ({ componentId }: Props) => {
           if (cmd.type === 'navigate' && cmd.navId) setNavActiveId(cmd.navId as any)
           else if (cmd.type === 'search' && cmd.text) {
             setNavActiveId('nav_search')
-            setTimeout(() => global.app_event.emit('triggerSearch', cmd.text), 200)
+            setTimeout(() => global.app_event.triggerSearch(cmd.text!), 200)
           }
         }
       } catch (e: any) { opLog('stop err: ' + (e.message || '')) }
@@ -123,18 +122,18 @@ export default ({ componentId }: Props) => {
     if (cmd.type === 'navigate' && cmd.navId) setNavActiveId(cmd.navId as any)
     else if (cmd.type === 'search' && cmd.text) {
       setNavActiveId('nav_search')
-      setTimeout(() => global.app_event.emit('triggerSearch', cmd.text), 200)
+      setTimeout(() => global.app_event.triggerSearch(cmd.text!), 200)
     }
   }, [parseCommand])
 
   return (
     <GlobalSearchSuggestions>
-      <PageContent>{isHorizontalMode ? <Horizontal componentId={componentId} /> : <Vertical componentId={componentId} />}</PageContent>
+      <PageContent><AuralisHome componentId={componentId} /></PageContent>
       <ArtistSelectorManager />
       <WebLoginManager />
       <VideoPlayerManager />
       <DownloadBall />
-      <FloatingMicButton onPress={handleVoicePress} active={voiceActive} />
+      {(nav === 'nav_search' || voiceActive) && <FloatingMicButton onPress={handleVoicePress} active={voiceActive} />}
       <VoicePanel visible={voiceActive} onText={handleVoiceText} />
     </GlobalSearchSuggestions>
   )

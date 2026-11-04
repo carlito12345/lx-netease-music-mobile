@@ -168,6 +168,7 @@ export default forwardRef<MusicListType, {}>((props, ref) => {
     <OnlineList
       ref={listRef}
       listId="search"
+      rowType="single"
       onRefresh={handleRefresh}
       onLoadMore={handleLoadMore}
       checkHomePagerIdle

@@ -62,7 +62,7 @@ export const buildActiveThemeColors = (theme: LX.Theme): LX.ActiveTheme => {
   for (const [k, v] of Object.entries(theme.config.extInfo) as Array<
     [ExtInfoKey, LX.Theme['config']['extInfo'][ExtInfoKey]]
   >) {
-    if (!v.startsWith('var(')) continue
+    if (!v?.startsWith('var(')) continue
     theme.config.extInfo[k] = theme.config.themeColors[v.replace(varColorRxp, '$1') as ColorsKey]
   }
 
@@ -120,7 +120,7 @@ export const buildActiveThemeColors = (theme: LX.Theme): LX.ActiveTheme => {
     }
   }
 
-  return activeTheme as const;
+  return activeTheme;
 }
 
 // const copyTheme = (theme: LX.Theme): LX.Theme => {

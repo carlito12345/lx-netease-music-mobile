@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-04T11:23:32.293Z",
+  "title": "Design System: LX-N Music — Auralis Android",
+  "extensions": {
+    "colorMeta": {
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Blue-Black Background",
+        "tonalRamp": [
+          "oklch(15% 0.01531 252.69)",
+          "oklch(26.43% 0.01531 252.69)",
+          "oklch(37.86% 0.01531 252.69)",
+          "oklch(49.29% 0.01531 252.69)",
+          "oklch(60.71% 0.01531 252.69)",
+          "oklch(72.14% 0.01531 252.69)",
+          "oklch(83.57% 0.01531 252.69)",
+          "oklch(95% 0.01531 252.69)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Slate Surface",
+        "tonalRamp": [
+          "oklch(15% 0.02741 255.83)",
+          "oklch(26.43% 0.02741 255.83)",
+          "oklch(37.86% 0.02741 255.83)",
+          "oklch(49.29% 0.02741 255.83)",
+          "oklch(60.71% 0.02741 255.83)",
+          "oklch(72.14% 0.02741 255.83)",
+          "oklch(83.57% 0.02741 255.83)",
+          "oklch(95% 0.02741 255.83)"
+        ]
+      },
+      "dark-raised": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "tonalRamp": [
+          "oklch(15% 0.03283 256.32)",
+          "oklch(26.43% 0.03283 256.32)",
+          "oklch(37.86% 0.03283 256.32)",
+          "oklch(49.29% 0.03283 256.32)",
+          "oklch(60.71% 0.03283 256.32)",
+          "oklch(72.14% 0.03283 256.32)",
+          "oklch(83.57% 0.03283 256.32)",
+          "oklch(95% 0.03283 256.32)"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Slate Outline",
+        "tonalRamp": [
+          "oklch(15% 0.03255 257.68)",
+          "oklch(26.43% 0.03255 257.68)",
+          "oklch(37.86% 0.03255 257.68)",
+          "oklch(49.29% 0.03255 257.68)",
+          "oklch(60.71% 0.03255 257.68)",
+          "oklch(72.14% 0.03255 257.68)",
+          "oklch(83.57% 0.03255 257.68)",
+          "oklch(95% 0.03255 257.68)"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Pale Main Text",
+        "tonalRamp": [
+          "oklch(15% 0.00454 258.32)",
+          "oklch(26.43% 0.00454 258.32)",
+          "oklch(37.86% 0.00454 258.32)",
+          "oklch(49.29% 0.00454 258.32)",
+          "oklch(60.71% 0.00454 258.32)",
+          "oklch(72.14% 0.00454 258.32)",
+          "oklch(83.57% 0.00454 258.32)",
+          "oklch(95% 0.00454 258.32)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Muted Blue-Gray Text",
+        "tonalRamp": [
+          "oklch(15% 0.02982 256.51)",
+          "oklch(26.43% 0.02982 256.51)",
+          "oklch(37.86% 0.02982 256.51)",
+          "oklch(49.29% 0.02982 256.51)",
+          "oklch(60.71% 0.02982 256.51)",
+          "oklch(72.14% 0.02982 256.51)",
+          "oklch(83.57% 0.02982 256.51)",
+          "oklch(95% 0.02982 256.51)"
+        ]
+      },
+      "dark-gold": {
+        "role": "primary",
+        "displayName": "Warm Gold",
+        "tonalRamp": [
+          "oklch(15% 0.13334 84.80)",
+          "oklch(26.43% 0.13334 84.80)",
+          "oklch(37.86% 0.13334 84.80)",
+          "oklch(49.29% 0.13334 84.80)",
+          "oklch(60.71% 0.13334 84.80)",
+          "oklch(72.14% 0.13334 84.80)",
+          "oklch(83.57% 0.13334 84.80)",
+          "oklch(95% 0.13334 84.80)"
+        ]
+      },
+      "dark-on-gold": {
+        "role": "neutral",
+        "displayName": "Ink on Gold",
+        "tonalRamp": [
+          "oklch(15% 0.01813 86.66)",
+          "oklch(26.43% 0.01813 86.66)",
+          "oklch(37.86% 0.01813 86.66)",
+          "oklch(49.29% 0.01813 86.66)",
+          "oklch(60.71% 0.01813 86.66)",
+          "oklch(72.14% 0.01813 86.66)",
+          "oklch(83.57% 0.01813 86.66)",
+          "oklch(95% 0.01813 86.66)"
+        ]
+      },
+      "light-background": {
+        "role": "neutral",
+        "displayName": "Cool Pale Background",
+        "tonalRamp": [
+          "oklch(15% 0.00287 264.54)",
+          "oklch(26.43% 0.00287 264.54)",
+          "oklch(37.86% 0.00287 264.54)",
+          "oklch(49.29% 0.00287 264.54)",
+          "oklch(60.71% 0.00287 264.54)",
+          "oklch(72.14% 0.00287 264.54)",
+          "oklch(83.57% 0.00287 264.54)",
+          "oklch(95% 0.00287 264.54)"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "light-raised": {
+        "role": "neutral",
+        "displayName": "Pale Raised Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00915 258.34)",
+          "oklch(26.43% 0.00915 258.34)",
+          "oklch(37.86% 0.00915 258.34)",
+          "oklch(49.29% 0.00915 258.34)",
+          "oklch(60.71% 0.00915 258.34)",
+          "oklch(72.14% 0.00915 258.34)",
+          "oklch(83.57% 0.00915 258.34)",
+          "oklch(95% 0.00915 258.34)"
+        ]
+      },
+      "light-border": {
+        "role": "neutral",
+        "displayName": "Cool Gray Outline",
+        "tonalRamp": [
+          "oklch(15% 0.01751 256.29)",
+          "oklch(26.43% 0.01751 256.29)",
+          "oklch(37.86% 0.01751 256.29)",
+          "oklch(49.29% 0.01751 256.29)",
+          "oklch(60.71% 0.01751 256.29)",
+          "oklch(72.14% 0.01751 256.29)",
+          "oklch(83.57% 0.01751 256.29)",
+          "oklch(95% 0.01751 256.29)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Deep Slate Text",
+        "tonalRamp": [
+          "oklch(15% 0.02354 259.32)",
+          "oklch(26.43% 0.02354 259.32)",
+          "oklch(37.86% 0.02354 259.32)",
+          "oklch(49.29% 0.02354 259.32)",
+          "oklch(60.71% 0.02354 259.32)",
+          "oklch(72.14% 0.02354 259.32)",
+          "oklch(83.57% 0.02354 259.32)",
+          "oklch(95% 0.02354 259.32)"
+        ]
+      },
+      "light-muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate Text",
+        "tonalRamp": [
+          "oklch(15% 0.03782 258.36)",
+          "oklch(26.43% 0.03782 258.36)",
+          "oklch(37.86% 0.03782 258.36)",
+          "oklch(49.29% 0.03782 258.36)",
+          "oklch(60.71% 0.03782 258.36)",
+          "oklch(72.14% 0.03782 258.36)",
+          "oklch(83.57% 0.03782 258.36)",
+          "oklch(95% 0.03782 258.36)"
+        ]
+      },
+      "light-gold": {
+        "role": "primary",
+        "displayName": "Light-Scheme Ochre",
+        "tonalRamp": [
+          "oklch(15% 0.10342 75.27)",
+          "oklch(26.43% 0.10342 75.27)",
+          "oklch(37.86% 0.10342 75.27)",
+          "oklch(49.29% 0.10342 75.27)",
+          "oklch(60.71% 0.10342 75.27)",
+          "oklch(72.14% 0.10342 75.27)",
+          "oklch(83.57% 0.10342 75.27)",
+          "oklch(95% 0.10342 75.27)"
+        ]
+      },
+      "light-on-gold": {
+        "role": "neutral",
+        "displayName": "White on Ochre",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "modal-scrim": {
+        "role": "neutral",
+        "displayName": "Dark Modal Scrim",
+        "tonalRamp": [
+          "oklch(15% 0.00000 0.00 / 0.722)",
+          "oklch(26.43% 0.00000 0.00 / 0.722)",
+          "oklch(37.86% 0.00000 0.00 / 0.722)",
+          "oklch(49.29% 0.00000 0.00 / 0.722)",
+          "oklch(60.71% 0.00000 0.00 / 0.722)",
+          "oklch(72.14% 0.00000 0.00 / 0.722)",
+          "oklch(83.57% 0.00000 0.00 / 0.722)",
+          "oklch(95% 0.00000 0.00 / 0.722)"
+        ]
+      },
+      "player-dark-material": {
+        "role": "neutral",
+        "displayName": "Translucent Slate Material",
+        "tonalRamp": [
+          "oklch(15% 0.01343 226.28 / 0.490)",
+          "oklch(26.43% 0.01343 226.28 / 0.490)",
+          "oklch(37.86% 0.01343 226.28 / 0.490)",
+          "oklch(49.29% 0.01343 226.28 / 0.490)",
+          "oklch(60.71% 0.01343 226.28 / 0.490)",
+          "oklch(72.14% 0.01343 226.28 / 0.490)",
+          "oklch(83.57% 0.01343 226.28 / 0.490)",
+          "oklch(95% 0.01343 226.28 / 0.490)"
+        ]
+      },
+      "player-dark-outline": {
+        "role": "neutral",
+        "displayName": "Translucent Gray Outline",
+        "tonalRamp": [
+          "oklch(15% 0.01539 241.15 / 0.533)",
+          "oklch(26.43% 0.01539 241.15 / 0.533)",
+          "oklch(37.86% 0.01539 241.15 / 0.533)",
+          "oklch(49.29% 0.01539 241.15 / 0.533)",
+          "oklch(60.71% 0.01539 241.15 / 0.533)",
+          "oklch(72.14% 0.01539 241.15 / 0.533)",
+          "oklch(83.57% 0.01539 241.15 / 0.533)",
+          "oklch(95% 0.01539 241.15 / 0.533)"
+        ]
+      },
+      "player-light-material": {
+        "role": "neutral",
+        "displayName": "Translucent White Material",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88 / 0.722)",
+          "oklch(26.43% 0.00000 89.88 / 0.722)",
+          "oklch(37.86% 0.00000 89.88 / 0.722)",
+          "oklch(49.29% 0.00000 89.88 / 0.722)",
+          "oklch(60.71% 0.00000 89.88 / 0.722)",
+          "oklch(72.14% 0.00000 89.88 / 0.722)",
+          "oklch(83.57% 0.00000 89.88 / 0.722)",
+          "oklch(95% 0.00000 89.88 / 0.722)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline-player": {
+        "displayName": "Player Headline",
+        "purpose": "Track title in the full player, up to two lines."
+      },
+      "headline-player-compact": {
+        "displayName": "Compact Player Headline",
+        "purpose": "Player title below 500 dp."
+      },
+      "headline-section": {
+        "displayName": "Section Headline",
+        "purpose": "Shared browsing and library section titles."
+      },
+      "title-card": {
+        "displayName": "Card Title",
+        "purpose": "Single-line playlist names."
+      },
+      "title-mini": {
+        "displayName": "Mini Player Title",
+        "purpose": "Single-line current track in the floating capsule."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Choice and setting labels."
+      },
+      "body-detail": {
+        "displayName": "Detail",
+        "purpose": "Secondary explanations; settings supply a 21 sp line height."
+      },
+      "label-tab": {
+        "displayName": "Navigation Label",
+        "purpose": "Four top navigation destinations."
+      },
+      "label-chip": {
+        "displayName": "Category Label",
+        "purpose": "Category chips and import text."
+      },
+      "label-time": {
+        "displayName": "Elapsed Time",
+        "purpose": "Player time labels with tabular numbers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-player-native",
+        "value": "elevation: 8; shadowColor: #000; shadowOffset: {width: 0, height: 5}; shadowOpacity: 0.3; shadowRadius: 16",
+        "purpose": "Native persistent-player separation. CSS in the panel sample is a preview translation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "vinyl-rotation",
+        "value": "24000ms linear, 0deg → 360deg, native driver, loop",
+        "purpose": "Only while playing, active, vinyl-styled, cover-visible, and system Reduce Motion is off."
+      },
+      {
+        "name": "lyric-autoscroll",
+        "value": "animated: true; viewPosition: 0.5; manual-drag resume: 3500ms",
+        "purpose": "Centers the active lyric while respecting manual dragging. No explicit reduced-motion branch in this component."
+      },
+      {
+        "name": "sheet-entry",
+        "value": "React Native Modal animationType: fade",
+        "purpose": "Current sheet transition. Duration/easing are platform-managed; no explicit reduced-motion branch."
+      },
+      {
+        "name": "pressed-feedback",
+        "value": "Action opacity: 0.7; disabled: 0.4; mini-play pressed: 0.6",
+        "purpose": "Immediate native press feedback, with no timed transition defined."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "player-compact-below",
+        "value": "500px"
+      },
+      {
+        "name": "browsing-compact-below",
+        "value": "560px"
+      },
+      {
+        "name": "song-row-wide-min-measured-width",
+        "value": "640px"
+      },
+      {
+        "name": "toolbar-single-row-min-available-width",
+        "value": "700px"
+      },
+      {
+        "name": "browsing-four-column-min",
+        "value": "1080px"
+      },
+      {
+        "name": "player-landscape",
+        "value": "width > height"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Surface Action",
+      "kind": "button",
+      "refersTo": "button-surface",
+      "description": "Shared 54 dp icon action, translated from native Pressable. Browser focus outline is a preview affordance.",
+      "html": "<button class=\"ds-action\" aria-label=\"搜索音乐\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M9.5 3a6.5 6.5 0 1 0 4.06 11.58L19 20l1-1-5.42-5.44A6.5 6.5 0 0 0 9.5 3Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z\"/></svg></button>",
+      "css": ".ds-action{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:16px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-action:disabled{opacity:.4;cursor:default}.ds-action:hover{opacity:.85}.ds-action:active{opacity:.7}.ds-action:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Accent Action",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "The shared Action accent variant pairs gold with its on-gold foreground.",
+      "html": "<button class=\"ds-action-accent\" aria-label=\"播放\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button>",
+      "css": ".ds-action-accent{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:16px;background:#e8b94f;color:#17130a;cursor:pointer}.ds-action-accent:disabled{opacity:.4;cursor:default}.ds-action-accent:hover{opacity:.85}.ds-action-accent:active{opacity:.7}.ds-action-accent:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Assigned reference's four top tabs. The application wraps tools below at compact widths; this isolated sample shows only the tabs.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"音乐导航\"><button class=\"ds-nav-tab\" aria-current=\"page\">发现</button><button class=\"ds-nav-tab\">歌单</button><button class=\"ds-nav-tab\">排行榜</button><button class=\"ds-nav-tab\">我的</button></nav>",
+      "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:17px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:12px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:nowrap;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Unselected category action with raised tone and thin outline.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">华语</button>",
+      "css": ".ds-chip{min-height:48px;padding:0 18px;border:1px solid #273242;border-radius:24px;background:#162130;color:#f3f5f8;font:400 16px sans-serif;cursor:pointer}.ds-chip:hover{opacity:.85}.ds-chip:active{opacity:.7}.ds-chip:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Selected Category Chip",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Gold selected category with on-gold text and explicit selected state.",
+      "html": "<button class=\"ds-chip-selected\" aria-pressed=\"true\">全部分类</button>",
+      "css": ".ds-chip-selected{min-height:48px;padding:0 18px;border:1px solid #273242;border-radius:24px;background:#e8b94f;color:#17130a;font:400 16px sans-serif;cursor:pointer}.ds-chip-selected:hover{opacity:.85}.ds-chip-selected:active{opacity:.7}.ds-chip-selected:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Playlist Import Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Multiline playlist URL or ID field; native app uses TextInput and the platform keyboard. Focus outline is for this browser preview only.",
+      "html": "<textarea class=\"ds-input\" aria-label=\"歌单链接或 ID\" placeholder=\"粘贴歌单链接或 ID\"></textarea>",
+      "css": ".ds-input{display:block;width:min(360px,85%);min-height:100px;padding:16px;border:0;border-radius:12px;background:#162130;color:#f3f5f8;font:400 16px sans-serif;resize:vertical}.ds-input::placeholder{color:#a0adbf}.ds-input:hover{background:#162130}.ds-input:active{background:#162130}.ds-input:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Library Card",
+      "kind": "card",
+      "refersTo": "library-card",
+      "description": "Mine's unillustrated library/source tile. Photographic variants use documented APK assets and a protective gradient in the native application.",
+      "html": "<button class=\"ds-library-card\"><span class=\"ds-library-icon\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M10 4H2v16h20V6H12l-2-2zm10 14H4V8h16v10z\"/></svg></span><span class=\"ds-library-title\">本地音乐</span><span class=\"ds-library-detail\">设备与 USB</span></button>",
+      "css": ".ds-library-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;width:220px;min-height:126px;padding:18px;border:1px solid #273242;border-radius:17px;background:#101925;color:#f3f5f8;text-align:left;overflow:hidden;cursor:pointer}.ds-library-icon{display:flex;color:#e8b94f}.ds-library-title{font:700 21px/28px sans-serif}.ds-library-detail{font:400 14px/20px sans-serif;color:#a0adbf}.ds-library-card:hover{opacity:.85}.ds-library-card:active{opacity:.7}.ds-library-card:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Choice Row",
+      "kind": "custom",
+      "description": "Settings and modal choice row, including muted detail and a trailing action indicator.",
+      "html": "<button class=\"ds-choice\"><span class=\"ds-choice-copy\"><span class=\"ds-choice-label\">外观模式</span><span class=\"ds-choice-detail\">跟随系统</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M9.29 6.71 10.71 5.29 17.41 12l-6.7 6.71-1.42-1.42L14.59 12z\"/></svg></button>",
+      "css": ".ds-choice{display:flex;align-items:center;gap:18px;width:100%;min-height:64px;padding:16px 4px;border:0;border-bottom:1px solid #273242;background:#101925;color:#a0adbf;text-align:left;cursor:pointer}.ds-choice-copy{display:flex;flex-direction:column;flex:1}.ds-choice-label{font:400 18px sans-serif;color:#f3f5f8}.ds-choice-detail{margin-top:6px;font:400 14px sans-serif;color:#a0adbf}.ds-choice:hover,.ds-choice:active{background:#162130}.ds-choice:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+    },
+    {
+      "name": "Floating Record Player",
+      "kind": "custom",
+      "refersTo": "mini-player",
+      "description": "Persistent playback capsule in the native app. This preview uses the existing vector record fallback and disabled no-track state.",
+      "html": "<div class=\"ds-mini\"><button class=\"ds-mini-body\" aria-label=\"未播放，选择歌曲开始播放\"><span class=\"ds-disc\"><svg width=\"70\" height=\"70\" viewBox=\"0 0 400 400\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-vinyl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#10171b\"/><stop offset=\".45\" stop-color=\"#20272b\"/><stop offset=\".58\" stop-color=\"#141a1d\"/><stop offset=\"1\" stop-color=\"#30383c\"/></linearGradient></defs><circle cx=\"200\" cy=\"207\" r=\"163\" fill=\"#0c1012\"/><circle cx=\"200\" cy=\"200\" r=\"162\" fill=\"url(#ds-vinyl)\" stroke=\"#30383d\" stroke-width=\"1.4\"/><circle cx=\"200\" cy=\"200\" r=\"45\" fill=\"#605b6d\"/><circle cx=\"200\" cy=\"200\" r=\"35\" fill=\"none\" stroke=\"#9e97aa\" stroke-opacity=\".15\"/><circle cx=\"200\" cy=\"200\" r=\"5.6\" fill=\"#101719\"/></svg></span><span class=\"ds-mini-info\"><span class=\"ds-mini-title\">未播放</span><span class=\"ds-mini-detail\">选择歌曲开始播放</span><span class=\"ds-mini-track\"></span></span></button><button class=\"ds-mini-play\" aria-label=\"播放\" disabled><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button></div>",
+      "css": ".ds-mini{display:flex;align-items:center;gap:0;width:min(382px,100%);min-height:94px;padding:3px 9px 3px 3px;border:1px solid #273242;border-radius:50px;background:#101925;box-shadow:0 5px 16px rgba(0,0,0,.3)}.ds-mini-body{display:flex;flex:1;min-width:0;align-items:center;gap:11px;padding:0;border:0;background:transparent;color:#f3f5f8;text-align:left;cursor:pointer}.ds-disc{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:84px;height:84px;border:2px solid #e8b94f;border-radius:44px;background:#080d13}.ds-disc svg{border:1px solid #273242;border-radius:38px;padding:2px}.ds-mini-info{display:flex;flex:1;min-width:0;flex-direction:column;padding:10px 11px 10px 0}.ds-mini-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px sans-serif}.ds-mini-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font:400 14px sans-serif;color:#a0adbf}.ds-mini-track{display:block;height:3px;margin-top:7px;border-radius:2px;background:#273242}.ds-mini-play{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:60px;height:60px;border:1.5px solid #e8b94f;border-radius:30px;background:transparent;color:#a0adbf}.ds-mini-body:hover{opacity:.85}.ds-mini-body:active{opacity:.7}.ds-mini-body:focus-visible,.ds-mini-play:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-mini-play:not(:disabled):hover{opacity:.85}.ds-mini-play:not(:disabled):active{opacity:.6}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Auralis PRO 2.7.0 reference",
+    "overview": "The user assigned the supplied Android application as the visual and interaction authority. This system reproduces its near-black blue canvas, slate surfaces, gold selection, photographic shortcuts and floating record player while retaining the LX-N Music identity. It is a code-led reproduction with native screenshots as evidence; there is no generated concept image or newly invented aesthetic direction.\n\nThe interface is artwork-led, with compact metadata beneath large covers and rounded controls around generous touch areas. Dark and light schemes use the same hierarchy. Gold identifies selected navigation, active playback information and progress; music artwork provides most of the color variation.\n\nThis record was extracted from `src/theme/auralis.ts`, the Auralis Home components and `src/screens/PlayDetail/Auralis.tsx`. The direction contract is in `.impeccable/surfaces/src-screens-home-auralis-index-tsx.md`. Visual evidence inspected: `final-tablet.png`, `final-tablet-light.png`, `final-mine.png`, `final-phone-home.png`, `final-player.png`, `final-landscape-player.png`, `final-lyrics.png`, `lyric-add-lower-hit.png` and `lyric-queue-lower-hit.png` under `.impeccable/review/`. These are native Android emulator captures, not browser renderings. The final lyrics capture and UI bounds confirm the bottom controls clear the system area; taps near their lower edges opened the actual collection dialog and playback queue. The second finish verdict resolved all five listed fixes (search-row metadata, native light/dark navigation contrast, Mine photos, compact labels and lyrics bottom clearance), with a ship disposition limited to that fix list. It does not establish complete reference-function parity.",
+    "keyCharacteristics": [
+      "Native Android system typography with Chinese labels and Material icons.",
+      "Slate tonal layers, restrained borders and gold state cues.",
+      "Square playlist covers, photographic shortcuts and a floating record capsule.",
+      "Responsive native layouts for compact portrait, tablet portrait and landscape.",
+      "Real provider, library and playback state, including visible empty and failure states."
+    ],
+    "rules": [
+      {
+        "name": "The State Accent Rule",
+        "body": "Use gold for selection and playback state; keep ordinary metadata muted and ordinary titles in the scheme's text color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Floating Player Rule",
+        "body": "Preserve the record capsule's elevation and list clearance so it reads as persistent playback above scrolling content.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** retain LX-N Music identity while following the assigned Auralis reference.",
+      "**Do** resolve paired light/dark roles through the theme and keep native system-bar icons legible.",
+      "**Do** preserve artwork provenance and distinguish provider artwork from bundled reference assets.",
+      "**Do** preserve scalable native text, labeled controls and actual measured-width adaptations.",
+      "**Do** keep real loading, empty, disabled and failed-provider states visible.",
+      "**Do** retain the record capsule's scrolling clearance and verify native system insets on changed player layouts."
+    ],
+    "donts": [
+      "**Don't** replace the assigned reference with a new decorative theme or generated concept.",
+      "**Don't** substitute placeholder song metadata for real title, artist and source fields.",
+      "**Don't** treat physical screenshot pixels as React Native layout units.",
+      "**Don't** add ornamental shadows to every card or spread the player's ambient background across ordinary lists.",
+      "**Don't** label WebDAV/LX sync as Quark account sync or claim unverified service parity.",
+      "**Don't** infer a full native accessibility or safe-area pass from a static design-panel preview."
+    ]
+  }
+}

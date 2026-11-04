@@ -55,7 +55,7 @@ export default forwardRef<SearchInputType, SearchInputProps>(
     return (
       <BubbleSearch
         ref={inputRef}
-        placeholder="Search for something..."
+        placeholder="搜索歌曲、歌手、专辑、歌单"
         value={text}
         onChangeText={handleChangeText}
         onBlur={onBlur}

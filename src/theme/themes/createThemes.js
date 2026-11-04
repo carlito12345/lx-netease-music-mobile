@@ -5,6 +5,24 @@ const path = require('path')
 const { createThemeColors } = require('./utils')
 
 const defaultThemes = [
+  ...[true, false].map((isDark) => ({
+    id: isDark ? 'auralis_dark' : 'auralis_light',
+    name: isDark ? '曜金 · 深色' : '曜金 · 浅色',
+    isDark,
+    config: {
+      primary: isDark ? 'rgb(232, 185, 79)' : 'rgb(139, 95, 17)',
+      font: isDark ? 'rgb(243, 245, 248)' : 'rgb(25, 32, 43)',
+      'c-app-background': isDark ? '#080d13' : '#f5f6f8',
+      'c-main-background': isDark ? '#101925' : '#ffffff',
+      'c-content-background': isDark ? '#080d13' : '#f5f6f8',
+      'c-border-background': isDark ? '#273242' : '#d4dae3',
+      'c-primary-light-1000': isDark ? '#101925' : '#ffffff',
+      'c-primary-light-600-alpha-600': isDark ? '#101925' : '#ffffff',
+      'bg-image': '', 'bg-image-position': 'center', 'bg-image-size': 'cover',
+      'c-badge-primary': 'var(c-primary)', 'c-badge-secondary': '#8b9cb1',
+      'c-badge-tertiary': '#b5a38a', 'c-liked': '#ef7187',
+    },
+  })),
   {
     // Material Design 3 风格默认主题: 紫罗兰主色 + 暖白 Surface + 浅紫背景混搭
     id: 'aurora',

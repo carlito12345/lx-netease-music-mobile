@@ -1,5 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, PermissionsAndroid, Platform, ScrollView, View } from 'react-native'
+import { FlatList, PermissionsAndroid, Platform, ScrollView, View, Pressable, Text as NativeText, TextInput } from 'react-native'
+import { AURALIS, useAuralis } from '@/theme/auralis'
+import { Action, Choice, Sheet } from '../../Auralis/Primitives'
+import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModal'
+import MetadataEditModal, { type MetadataEditType } from '@/components/MetadataEditModal'
+import { addTempPlayList } from '@/core/player/tempPlayList'
+import settingState from '@/store/setting/state'
+import Image from '@/components/common/Image'
 import RNFetchBlob from 'rn-fetch-blob'
 import Text from '@/components/common/Text'
 import FileSelect, { type FileSelectType } from '@/components/common/FileSelect'
@@ -10,13 +17,12 @@ import commonState from '@/store/common/state'
 import downloadState from '@/store/download/state'
 import { updateSetting } from '@/core/common'
 import { getLocalMusicScanKey, localMusicCache, normalizeLocalPath, parseLocalPaths, scanLocalMusic, type LocalMusicEntry } from '@/core/localMusic'
-import { overwriteListMusics, setActiveList } from '@/core/list'
+import { addListMusics, getListMusics, removeListMusics, overwriteListMusics, setActiveList } from '@/core/list'
 import listAction from '@/store/list/action'
 import { playList } from '@/core/player/player'
 import { clearPlayedList } from '@/core/player/playedList'
 import { LIST_IDS } from '@/config/constant'
-import { createStyle, getRowInfo, toast } from '@/utils/tools'
-import MusicListItem from '../Mylist/MusicList/ListItem'
+import { createStyle, toast } from '@/utils/tools'
 import { usePlayMusicInfo } from '@/store/player/hook'
 import { type BadgeType } from '@/components/common/Badge'
 import { useI18n } from '@/lang'
@@ -31,6 +37,7 @@ const getQualityTag = (entry: LocalMusicEntry, t: ReturnType<typeof useI18n>): {
 
 export default memo(() => {
   const theme = useTheme()
+  const c = useAuralis()
   const t = useI18n()
   // 跟随播放歌曲与歌单显示设置，切歌时更新当前行高亮。
   const playMusicInfo = usePlayMusicInfo()
@@ -40,7 +47,10 @@ export default memo(() => {
   const savedPaths = useSettingValue('localMusic.paths')
   const extraPaths = useMemo(() => parseLocalPaths(savedPaths), [savedPaths])
   const defaultPath = normalizeLocalPath(downloadPath || `${RNFetchBlob.fs.dirs.MusicDir}/LX-N Music`)
-  const paths = useMemo(() => [...new Set([defaultPath, ...extraPaths])], [defaultPath, extraPaths])
+  const paths = useMemo(() => {
+    const musicDir = normalizeLocalPath(RNFetchBlob.fs.dirs.MusicDir)
+    return [...new Set([musicDir, ...(!defaultPath.startsWith(`${musicDir}/`) ? [defaultPath] : []), ...extraPaths])]
+  }, [defaultPath, extraPaths])
   const fileSelect = useRef<FileSelectType>(null)
   const generation = useRef(0)
   const [active, setActive] = useState(commonState.navActiveId === 'nav_local')
@@ -49,6 +59,46 @@ export default memo(() => {
   const [errors, setErrors] = useState<string[]>([])
   const [managePaths, setManagePaths] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [query, setQuery] = useState('')
+  const [groupBy, setGroupBy] = useState<'songs' | 'folders' | 'albums' | 'artists'>('songs')
+  const [group, setGroup] = useState<string | null>(null)
+  const [sort, setSort] = useState<'name' | 'artist' | 'recent'>('name')
+  const [descending, setDescending] = useState(false)
+  const [selected, setSelected] = useState<LocalMusicEntry | null>(null)
+  const [liked, setLiked] = useState(false)
+  const addMusic = useRef<MusicAddModalType>(null)
+  const metadata = useRef<MetadataEditType>(null)
+  useEffect(() => {
+    let active = true
+    setLiked(false)
+    if (selected) void getListMusics(LIST_IDS.LOVE).then(list => { if (active) setLiked(list.some(song => song.id === selected.musicInfo.id)) })
+    return () => { active = false }
+  }, [selected])
+  const favorite = async () => {
+    if (!selected) return
+    const info = selected.musicInfo
+    setSelected(null)
+    try {
+      if (liked) await removeListMusics(LIST_IDS.LOVE, [info.id])
+      else await addListMusics(LIST_IDS.LOVE, [info], settingState.setting['list.addMusicLocationType'])
+      toast(liked ? '已从我喜欢移除' : '已加入我喜欢')
+    } catch { toast('收藏失败，请重试') }
+  }
+  const groupKey = useCallback((entry: LocalMusicEntry) => groupBy === 'folders'
+    ? entry.musicInfo.meta.filePath.replace(/[/\\][^/\\]+$/, '')
+    : groupBy === 'albums' ? entry.musicInfo.meta.albumName || '未知专辑' : entry.musicInfo.singer || '未知歌手', [groupBy])
+  const filtered = useMemo(() => {
+    const word = query.trim().toLocaleLowerCase()
+    return entries.filter(({ musicInfo: info }) => !word || `${info.name} ${info.singer} ${info.meta.albumName}`.toLocaleLowerCase().includes(word))
+      .sort((a, b) => (descending ? -1 : 1) * (sort === 'recent' ? b.modifiedAt - a.modifiedAt
+        : (sort === 'artist' ? a.musicInfo.singer : a.musicInfo.name).localeCompare(sort === 'artist' ? b.musicInfo.singer : b.musicInfo.name, 'zh')))
+  }, [entries, query, sort, descending])
+  const groups = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const entry of filtered) { const key = groupKey(entry); counts.set(key, (counts.get(key) ?? 0) + 1) }
+    return [...counts].map(([name, count]) => ({ name, count }))
+  }, [filtered, groupKey])
+  const visibleEntries = useMemo(() => groupBy === 'songs' || !group ? filtered : filtered.filter(entry => groupKey(entry) === group), [filtered, groupBy, group, groupKey])
 
   const scan = useCallback(async () => {
     const current = ++generation.current
@@ -122,10 +172,10 @@ export default memo(() => {
 
   // 使用临时播放列表保留本地音源类型，支持按扫描顺序连续播放。
   const play = async (index: number) => {
-    if (playing || !entries.length) return
+    if (playing || !visibleEntries.length) return
     setPlaying(true)
     try {
-      await overwriteListMusics(LIST_IDS.TEMP, entries.map(entry => entry.musicInfo))
+      await overwriteListMusics(LIST_IDS.TEMP, visibleEntries.map(entry => entry.musicInfo))
       listAction.setTempListMeta({ id: 'local_music' })
       clearPlayedList()
       setActiveList(LIST_IDS.TEMP)
@@ -139,14 +189,15 @@ export default memo(() => {
 
   return <View style={styles.container}>
     <View style={styles.toolbar}>
-      <Text>本地音乐 · {entries.length} 首</Text>
+      <NativeText style={{ color: c.muted, fontSize: 15, flex: 1 }}>本地 · {entries.length} 首</NativeText>
+      <Action label="播放全部本地音乐" icon="play-arrow" disabled={!visibleEntries.length || playing} onPress={() => { void play(0) }} />
       <Button disabled={loading} onPress={() => { void scan() }}>{loading ? '扫描中…' : '重新扫描'}</Button>
       <Button onPress={() => setManagePaths(!managePaths)}>{managePaths ? '收起目录' : `管理目录 (${paths.length})`}</Button>
     </View>
     {managePaths && <ScrollView style={styles.paths}>
       {paths.map(path => <View key={path} style={styles.pathRow}>
         <Text selectable size={12} style={styles.pathText}>{path === defaultPath ? '下载目录：' : ''}{path}</Text>
-        {path !== defaultPath && <Button onPress={() => updateSetting({ 'localMusic.paths': JSON.stringify(extraPaths.filter(item => item !== path)) })}>移出扫描</Button>}
+        {extraPaths.includes(path) && <Button onPress={() => updateSetting({ 'localMusic.paths': JSON.stringify(extraPaths.filter(item => item !== path)) })}>移出扫描</Button>}
       </View>)}
       <Button onPress={addPath}>添加目录</Button>
       <Text size={12} style={styles.hint}>包含子目录；移出扫描仅修改列表，不会删除文件。</Text>
@@ -154,17 +205,30 @@ export default memo(() => {
     {!!errors.length && <Text size={12} style={styles.hint} color={theme['c-600']} numberOfLines={3}>
       {errors.length} 个目录无法读取，请检查路径或存储权限：{errors.join('；')}
     </Text>}
-    <FlatList data={entries} keyExtractor={entry => entry.musicInfo.id}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: AURALIS.gutter, paddingBottom: 12 }}>
+      {(['songs', 'folders', 'albums', 'artists'] as const).map((id, index) => <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: groupBy === id }} onPress={() => { setGroupBy(id); setGroup(null) }} style={{ minHeight: 48, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 24, backgroundColor: groupBy === id ? c.gold : c.surface }}><NativeText style={{ fontSize: 16, color: groupBy === id ? c.onGold : c.text }}>{['歌曲', '文件夹', '专辑', '歌手'][index]}</NativeText></Pressable>)}
+    </View>
+    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: AURALIS.gutter, paddingBottom: 14 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="切换排序字段" onPress={() => { setSort(sort === 'name' ? 'artist' : sort === 'artist' ? 'recent' : 'name') }} style={{ minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 14, backgroundColor: c.surface }}><NativeText style={{ color: c.text, fontSize: 15 }}>{sort === 'name' ? '名称' : sort === 'artist' ? '歌手' : '最近添加'}</NativeText></Pressable>
+      <Action label={descending ? '改为升序' : '改为降序'} icon={descending ? 'south' : 'north'} onPress={() => { setDescending(!descending) }} style={{ width: 48, minHeight: 48 }} />
+      <TextInput accessibilityLabel="搜索本地歌曲" value={query} onChangeText={setQuery} placeholder="搜索歌曲、专辑、歌手" placeholderTextColor={c.muted} style={{ flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 14, color: c.text, backgroundColor: c.surface, fontSize: 16, borderRadius: 14 }} />
+    </View>
+    {group && <View style={{ paddingHorizontal: AURALIS.gutter }}><Choice label={group.split('/').pop() || group} detail="返回全部分组" onPress={() => { setGroup(null) }} /></View>}
+    {groupBy !== 'songs' && !group ? <FlatList data={groups} keyExtractor={item => item.name} contentContainerStyle={{ paddingHorizontal: AURALIS.gutter }} ListEmptyComponent={<Text style={styles.empty}>{loading ? '正在扫描…' : '没有找到音乐，试试其他关键词或添加文件夹。'}</Text>} renderItem={({ item }) => <Choice label={groupBy === 'folders' ? item.name.split('/').pop() || item.name : item.name} detail={`${item.count} 首${groupBy === 'folders' ? ` · ${item.name}` : ''}`} onPress={() => { setGroup(item.name) }} />} /> : <FlatList data={visibleEntries} keyExtractor={entry => entry.musicInfo.id}
       refreshing={loading} onRefresh={() => { void scan() }}
       ListEmptyComponent={<Text style={styles.empty}>{loading ? '正在扫描本地音乐…' : '暂无本地音乐，可在管理目录中添加音乐文件夹'}</Text>}
-      renderItem={({ item, index }) => <MusicListItem
-        item={item.musicInfo} index={index}
-        activeIndex={playMusicInfo.musicInfo?.id === item.musicInfo.id ? index : -1}
-        onPress={(_musicInfo, itemIndex) => { void play(itemIndex) }}
-        selectedList={[]} rowInfo={getRowInfo('single')}
-        isShowAlbumName={isShowAlbumName} isShowInterval={isShowInterval}
-        showCover hideMenu showSource={false} qualityTag={getQualityTag(item, t)}
-      />} />
+      renderItem={({ item, index }) => <Pressable accessibilityRole="button" accessibilityLabel={`播放 ${item.musicInfo.name}`} accessibilityHint="长按打开歌曲操作" onPress={() => { void play(index) }} onLongPress={() => { setSelected(item) }} style={{ minHeight: 81, paddingHorizontal: AURALIS.gutter, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Image url={item.musicInfo.meta.picUrl} style={{ width: 54, height: 54, borderRadius: 10 }} />
+        <View style={{ flex: 1 }}><NativeText numberOfLines={1} style={{ color: playMusicInfo.musicInfo?.id === item.musicInfo.id ? c.gold : c.text, fontSize: 19, fontWeight: '600' }}>{item.musicInfo.name}</NativeText><NativeText numberOfLines={1} style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>{item.musicInfo.singer || '未知歌手'}{isShowAlbumName ? ` · ${item.musicInfo.meta.albumName || '未知专辑'}` : ''}</NativeText></View>
+        <NativeText style={{ color: c.muted, fontSize: 13 }}>{getQualityTag(item, t)?.text ?? ''}{isShowInterval ? `  ${item.musicInfo.interval ?? ''}` : ''}</NativeText><Action label={`${item.musicInfo.name}的更多操作`} icon="more-vert" onPress={() => { setSelected(item) }} />
+      </Pressable>} />}
+    <Sheet visible={selected != null} title={selected?.musicInfo.name ?? '歌曲'} onClose={() => { setSelected(null) }}>
+      <Choice label={liked ? '从我喜欢移除' : '加入我喜欢'} onPress={() => { void favorite() }} />
+      <Choice label="收藏到歌单" onPress={() => { if (selected) addMusic.current?.show({ musicInfo: selected.musicInfo, listId: '', isMove: false }); setSelected(null) }} />
+      <Choice label="下一首播放" onPress={() => { if (selected) addTempPlayList([{ musicInfo: selected.musicInfo, listId: null }]); setSelected(null); toast('已加入下一首播放') }} />
+      <Choice label="编辑歌曲资料" detail="修改标签、封面和歌词，写入本地文件" onPress={() => { if (selected) metadata.current?.show(selected.musicInfo.meta.filePath); setSelected(null) }} />
+    </Sheet>
+    <MusicAddModal ref={addMusic} /><MetadataEditModal ref={metadata} onUpdate={() => { void scan() }} />
     <FileSelect ref={fileSelect} />
   </View>
 })

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
-import { View, BackHandler, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, BackHandler, TouchableOpacity, StyleSheet, Text as NativeText } from 'react-native'
 import MusicList, { type MusicListType } from './MusicList'
 import { type ListInfoItem } from '@/store/songlist/state'
 import { ListInfoContext } from './state'
@@ -8,6 +8,14 @@ import Image from '@/components/common/Image'
 import Text from '@/components/common/Text'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 import { confirmDialog, createStyle, toast } from '@/utils/tools'
+import { setComponentId } from '@/core/common'
+import PageContent from '@/components/PageContent'
+import StatusBar from '@/components/common/StatusBar'
+import MiniPlayer from '@/screens/Home/Auralis/MiniPlayer'
+import { Action } from '@/screens/Home/Auralis/Primitives'
+import { AURALIS, useAuralis } from '@/theme/auralis'
+import { SOURCE_NAMES } from '@/screens/Home/Auralis/sources'
+import { useSettingValue } from '@/store/setting/hook'
 import { scaleSizeW } from '@/utils/pixelRatio'
 import { useTheme } from '@/store/theme/hook'
 import { BorderWidths } from '@/theme'
@@ -31,6 +39,7 @@ const IMAGE_WIDTH = scaleSizeW(70)
 
 const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: DetailInfo, info: ListInfoItem, onBack: () => void, onMultiSelect?: () => void }) => {
   const theme = useTheme()
+  const c = useAuralis()
   const loggedInUserId = useWyUid()
   const isSubscribed = useIsWyPlaylistSubscribed(info.id)
   const moreBtnRef = useRef<TouchableOpacity>(null)
@@ -54,16 +63,16 @@ const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: D
       toast(newSubState ? '收藏成功' : '取消收藏成功')
       if (newSubState) {
         addWySubscribedPlaylist({
-          id: info.id,
+          id: Number(info.id),
           userId: detailInfo.userId as number,
           name: detailInfo.name,
           coverImgUrl: detailInfo.imgUrl || '',
-          trackCount: info.total || 0,
+          trackCount: Number(info.total) || 0,
         })
       } else {
         removeWySubscribedPlaylist(info.id)
       }
-    }).catch(err => {
+    }).catch((err: Error) => {
       toast(`操作失败: ${err.message}`)
     })
   }, [isSubscribed, info, detailInfo])
@@ -78,7 +87,7 @@ const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: D
     })
   }
 
-  const handleMenuPress = ({ action }: { action: 'edit' | 'delete' }) => {
+  const handleMenuPress = ({ action }: { action: string }) => {
     setMenuVisible(false)
     switch (action) {
       case 'edit':
@@ -98,7 +107,7 @@ const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: D
             toast('删除成功')
             removeWySubscribedPlaylist(info.id)
             onBack()
-          }).catch(err => {
+          }).catch((err: Error) => {
             toast(`删除失败: ${err.message}`)
           })
         })
@@ -108,27 +117,30 @@ const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: D
 
   return (
     <>
-      <View style={{ ...styles.listHeaderContainer, borderBottomColor: theme['c-border-background'] }}>
-        <View style={{ flexDirection: 'row', flexGrow: 0, flexShrink: 0, padding: 10 }}>
-          <View style={{ ...styles.listItemImg, width: IMAGE_WIDTH, height: IMAGE_WIDTH }}>
+      <View style={{ paddingHorizontal: AURALIS.gutter, paddingBottom: 20 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 14 }}>
+          <Action label="返回" icon="arrow-back" onPress={onBack} />
+          <Action label="多选歌曲" icon="checklist" onPress={() => { onMultiSelect?.() }} />
+        </View>
+        <View style={{ flexDirection: 'row', paddingTop: 12, paddingBottom: 22, gap: 24 }}>
+          <View style={{ ...styles.listItemImg, width: 108, height: 108 }}>
             <Image
               nativeID={`${NAV_SHEAR_NATIVE_IDS.songlistDetail_pic}_to_${info.id}`}
               url={detailInfo.imgUrl}
-              style={{ flex: 1, borderRadius: 4 }}
+              style={{ flex: 1, borderRadius: 12 }}
             />
           </View>
           <View
             style={{ flexDirection: 'column', flexGrow: 1, flexShrink: 1, paddingLeft: 5 }}
             nativeID={NAV_SHEAR_NATIVE_IDS.songlistDetail_title}
           >
-            <Text size={14} numberOfLines={1}>
+            <NativeText style={{ color: c.text, fontSize: 28, fontWeight: '700' }} numberOfLines={2}>
               {detailInfo.name}
-            </Text>
+            </NativeText>
             <View style={styles.descContainer}>
               <View style={{ flexGrow: 1, flexShrink: 1 }}>
-                <Text size={13} color={theme['c-font-label']} numberOfLines={4}>
-                  {detailInfo.desc}
-                </Text>
+                <NativeText style={{ color: c.muted, fontSize: 14, marginTop: 10 }} numberOfLines={1}>来源：{SOURCE_NAMES[info.source] ?? info.source} · {detailInfo.total || 0} 首</NativeText>
+                {!!detailInfo.desc && <NativeText style={{ color: c.muted, fontSize: 14, marginTop: 6 }} numberOfLines={2}>{detailInfo.desc}</NativeText>}
               </View>
               {showSubscribeButton && (
                 <TouchableOpacity style={styles.subscribeButton} onPress={toggleSubscribe}>
@@ -158,7 +170,7 @@ const ListHeader = ({ detailInfo, info, onBack, onMultiSelect }: { detailInfo: D
   )
 }
 
-export default ({ info, onBack, initialScrollToInfo }: { info: ListInfoItem, onBack?: () => void, initialScrollToInfo: MusicInfoOnline | null }) => {
+export default ({ info, onBack, initialScrollToInfo, componentId }: { info: ListInfoItem, onBack?: () => void, initialScrollToInfo?: MusicInfoOnline | null, componentId?: string }) => {
   const musicListRef = useRef<MusicListType>(null)
   const [detailInfo, setDetailInfo] = useState<DetailInfo>({
     name: info.name,
@@ -174,14 +186,20 @@ export default ({ info, onBack, initialScrollToInfo }: { info: ListInfoItem, onB
   const playerMusicInfo = usePlayerMusicInfo()
   const initialScrollDoneRef = useRef(false)
 
-  const handleBack = onBack
+  const c = useAuralis()
+  const immersive = useSettingValue('ui.immersive')
+  const handleBack = useCallback(() => {
+    if (onBack) onBack()
+    else if (componentId) void pop(componentId)
+  }, [onBack, componentId])
+  useEffect(() => { if (componentId) setComponentId(COMPONENT_IDS.songlistDetail, componentId) }, [componentId])
 
   const refreshList = useCallback((isRefresh = false) => {
-    musicListRef.current?.loadList(info.source, info.id, isRefresh).then(setDetailInfo)
+    musicListRef.current?.loadList(info.source, info.id, isRefresh).then(setDetailInfo).catch(() => { toast('歌单加载失败，请下拉重试') })
   }, [info.source, info.id])
 
   useEffect(() => {
-    const handleJumpPosition = () => {
+    const handleJumpPosition = async () => {
       let listId = playerState.playMusicInfo.listId
       if (listId === LIST_IDS.TEMP) listId = listState.tempListMeta.id
       if (listId !== `${info.source}__${info.id}`) return
@@ -252,7 +270,7 @@ export default ({ info, onBack, initialScrollToInfo }: { info: ListInfoItem, onB
   }, [playlists, handleBack, info.id, detailInfo.name, detailInfo.desc])
 
   useEffect(() => {
-    if (initialScrollToInfo && detailInfo.total > 0 && !initialScrollDoneRef.current) {
+    if (initialScrollToInfo && (detailInfo.total ?? 0) > 0 && !initialScrollDoneRef.current) {
       initialScrollDoneRef.current = true
       setTimeout(() => {
         musicListRef.current?.scrollToInfo(initialScrollToInfo)
@@ -279,14 +297,16 @@ export default ({ info, onBack, initialScrollToInfo }: { info: ListInfoItem, onB
     }))
   }, [])
 
-  return (
-    <View style={{ flex: 1 }}>
+  const content = (
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: componentId && !immersive ? StatusBar.currentHeight : 0 }}>
       <ListInfoContext.Provider value={info}>
         {ListHeaderComponent}
-        <MusicList ref={musicListRef} playingId={playerMusicInfo.id} componentId={commonState.componentIds[commonState.componentIds.length - 1]?.id} isCreator={isCreator} onListUpdate={handleListUpdate} />
+        <View style={{ flex: 1, paddingBottom: componentId ? AURALIS.miniClearance : 0 }}><MusicList ref={musicListRef} playingId={playerMusicInfo.id} componentId={componentId ?? commonState.componentIds[commonState.componentIds.length - 1]?.id} isCreator={!!isCreator} onListUpdate={handleListUpdate} /></View>
       </ListInfoContext.Provider>
+      {componentId && <MiniPlayer componentId={componentId} />}
     </View>
   )
+  return componentId ? <PageContent><StatusBar />{content}</PageContent> : content
 }
 
 const styles = createStyle({

@@ -1,5 +1,5 @@
 import { useRef, forwardRef, useImperativeHandle } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 // import music from '@/utils/musicSdk'
 import { BorderWidths } from '@/theme'
@@ -9,7 +9,6 @@ import SourceSelector, {
   type SourceSelectorProps as _SourceSelectorProps,
 } from '@/components/SourceSelector'
 import SearchInput, { type SearchInputType, type SearchInputProps } from './SearchInput'
-import { createStyle } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import { type Source as MusicSource } from '@/store/search/music/state'
 import { type Source as SonglistSource } from '@/store/search/songlist/state'
@@ -75,17 +74,20 @@ export default forwardRef<HeaderBarType, HeaderBarProps>(
   }
 )
 
-const styles = createStyle({
+const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
-    height: 50,
+    height: 74,
+    flexShrink: 0,
     zIndex: 2,
     paddingRight: 10,
+    paddingVertical: 10,
     borderBottomWidth: BorderWidths.normal,
     alignItems: 'center',
   },
   selector: {
-    width: 88,
+    width: 112,
+    height: 54,
     flexShrink: 0,
     flexGrow: 0,
     justifyContent: 'center',

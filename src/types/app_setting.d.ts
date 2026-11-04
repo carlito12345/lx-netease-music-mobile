@@ -7,6 +7,14 @@ declare global {
     type DownloadFileNameFormat = '歌名 - 歌手' | '歌手 - 歌名' | '歌名'
 
     interface AppSetting {
+      'player.preloadNext': boolean
+      'player.autoSource': boolean
+      'player.normalizeLoudness': boolean
+      'ui.keepAwake': boolean
+      'ui.immersive': boolean
+      'ui.playerFullscreen': boolean
+      'ui.fullscreenMargin': number
+      'ui.playerLayout': 'auralis' | 'classic'
       version: string
       'version.autoCheckUpdate': boolean;
       /**

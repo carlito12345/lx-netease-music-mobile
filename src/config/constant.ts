@@ -126,7 +126,7 @@ export const NAV_MENUS = [
   { id: 'nav_setting', icon: 'setting' },
 ] as const
 
-export type NAV_ID_Type = (typeof NAV_MENUS)[number]['id']
+export type NAV_ID_Type = (typeof NAV_MENUS)[number]['id'] | 'nav_discover' | 'nav_mine' | 'nav_auralis_settings' | 'nav_all_music'
 
 export const LXM_FILE_EXT_RXP = ['json', 'lxmc', 'bin']
 export const USER_API_SOURCE_FILE_EXT_RXP = ['js']
@@ -168,7 +168,7 @@ export const DEFAULT_SETTING = {
   },
 
   viewPrevState: {
-    id: 'nav_songlist' as NAV_ID_Type,
+    id: 'nav_discover' as NAV_ID_Type,
     // query: {},
   },
 }

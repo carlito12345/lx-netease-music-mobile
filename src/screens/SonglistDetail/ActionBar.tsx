@@ -1,72 +1,29 @@
-import { memo } from 'react'
-import { View } from 'react-native'
-import Button from '@/components/common/Button'
-
-import { createStyle } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
-import Text from '@/components/common/Text'
+import { memo, useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
 import { handleCollect, handlePlay } from './listAction'
 import songlistState from '@/store/songlist/state'
-import { useI18n } from '@/lang'
 import { useListInfo } from './state'
+import { useAuralis } from '@/theme/auralis'
+import { Glyph } from '@/screens/Home/Auralis/Primitives'
+import { toast } from '@/utils/tools'
 
-export default memo(({ onBack, onMultiSelect }: { onBack: () => void, onMultiSelect?: () => void }) => { // 确保接收 onBack prop
-  const theme = useTheme()
-  const t = useI18n()
+export default memo((_props: { onBack?: () => void, onMultiSelect?: () => void }) => {
+  const c = useAuralis()
   const info = useListInfo()
-
-  const handlePlayAll = () => {
-    if (!songlistState.listDetailInfo.info.name) return
-    void handlePlay(info.id, info.source, songlistState.listDetailInfo.list)
+  const [busy, setBusy] = useState(false)
+  const run = async (collect: boolean) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      if (collect) await handleCollect(info.id, info.source, songlistState.listDetailInfo.info.name || info.name)
+      else await handlePlay(info.id, info.source, songlistState.listDetailInfo.list)
+    } catch { toast(collect ? '收藏失败，请重试' : '播放失败，请检查音源设置') }
+    finally { setBusy(false) }
   }
-
-  const handleCollection = () => {
-    if (!songlistState.listDetailInfo.info.name) return
-    void handleCollect(info.id, info.source, songlistState.listDetailInfo.info.name || info.name)
-  }
-
-  return (
-    <View style={styles.container}>
-      <Button onPress={handleCollection} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>
-          {t('collect_songlist')}
-        </Text>
-      </Button>
-      <Button onPress={handlePlayAll} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>
-          {t('play_all')}
-        </Text>
-      </Button>
-      <Button onPress={onBack} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('back')}</Text>
-      </Button>
-      {onMultiSelect ? (
-        <Button onPress={onMultiSelect} style={styles.controlBtn}>
-          <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('multi_select')}</Text>
-        </Button>
-      ) : null}
-    </View>
-  )
-})
-
-const styles = createStyle({
-  container: {
-    flexDirection: 'row',
-    width: '100%',
-    flexGrow: 0,
-    flexShrink: 0,
-  },
-  controlBtn: {
-    flexGrow: 1,
-    flexShrink: 1,
-    width: '25%',
-    paddingTop: 12,
-    paddingBottom: 12,
-    paddingLeft: 10,
-    paddingRight: 10,
-  },
-  controlBtnText: {
-    fontSize: 13,
-    textAlign: 'center',
-  },
+  return <View style={{ flexDirection: 'row', gap: 18, flexWrap: 'wrap' }}>
+    {[false, true].map(collect => <Pressable key={String(collect)} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={() => { void run(collect) }} style={{ minHeight: 54, paddingHorizontal: 24, borderRadius: 14, flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: collect ? c.surface : c.gold, opacity: busy ? 0.6 : 1 }}>
+      <Glyph name={collect ? 'favorite-border' : 'play-arrow'} color={collect ? c.text : c.onGold} />
+      <Text style={{ color: collect ? c.text : c.onGold, fontSize: 18, fontWeight: '600' }}>{collect ? '收藏歌单' : '播放全部'}</Text>
+    </Pressable>)}
+  </View>
 })

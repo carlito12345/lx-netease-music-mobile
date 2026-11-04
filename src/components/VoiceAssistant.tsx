@@ -5,6 +5,7 @@ import { SvgIcon } from '@/components/common/SvgIcon'
 import { getPartialResult } from '@/utils/asr/manager'
 import Text from '@/components/common/Text'
 import { toast } from '@/utils/tools'
+import { useAuralis } from '@/theme/auralis'
 
 type VoiceState = 'idle' | 'listening' | 'recognizing' | 'speaking' | 'done' | 'error'
 
@@ -20,6 +21,7 @@ const isLargeScreen = (() => {
 })()
 
 export function FloatingMicButton({ onPress, active }: { onPress: () => void; active: boolean }) {
+  const colors = useAuralis()
   const pulse = useRef(new Animated.Value(1)).current
   useEffect(() => {
     if (active) {
@@ -42,6 +44,8 @@ export function FloatingMicButton({ onPress, active }: { onPress: () => void; ac
   const RIGHT = isLargeScreen ? 21 : 16
   return (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={active ? '停止语音搜索' : '语音搜索'}
       style={{
         position: 'absolute',
         bottom: BOTTOM,
@@ -57,19 +61,19 @@ export function FloatingMicButton({ onPress, active }: { onPress: () => void; ac
             width: SIZE,
             height: SIZE,
             borderRadius: R,
-            backgroundColor: active ? '#DC2626' : '#2563EB',
+            backgroundColor: active ? '#DC2626' : colors.gold,
             justifyContent: 'center',
             alignItems: 'center',
             elevation: 8,
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.35,
             shadowRadius: 8,
-            shadowColor: active ? '#DC2626' : '#2563EB',
+            shadowColor: '#000',
             transform: [{ scale: pulse }],
           },
         ]}
       >
-        <SvgIcon name="mic" rawSize={ICON} color="#FFFFFF" />
+        <SvgIcon name="mic" rawSize={ICON} color={active ? '#FFFFFF' : colors.onGold} />
       </Animated.View>
       {active && (
         <View

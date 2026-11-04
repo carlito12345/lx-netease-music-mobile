@@ -108,3 +108,26 @@ try {
 
 if (changed) console.log('[patchTrackPlayerFfmpeg] 补丁完成')
 else console.log('[patchTrackPlayerFfmpeg] 无变更')
+
+// Optional Auralis-style loudness estimate. Keep the original sink when disabled.
+{
+  const processor = path.join(path.dirname(musicManager), 'LxLoudnessAudioProcessor.java')
+  fs.copyFileSync(path.join(__dirname, 'scripts/android/LxLoudnessAudioProcessor.java'), processor)
+  let source = fs.readFileSync(musicManager, 'utf8')
+  if (!source.includes('new LxLoudnessAudioProcessor()')) {
+    const anchor = 'new DefaultRenderersFactory(service);'
+    if (!source.includes(anchor)) throw new Error('Loudness patch: DefaultRenderersFactory anchor changed')
+    source = source.replace(anchor, `new DefaultRenderersFactory(service) {
+            @Override protected androidx.media3.exoplayer.audio.AudioSink buildAudioSink(
+                    android.content.Context context, boolean floatOutput, boolean playbackParams) {
+                if (!LxLoudnessAudioProcessor.isEnabled()) return super.buildAudioSink(context, floatOutput, playbackParams);
+                return new androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(false)
+                    .setEnableAudioTrackPlaybackParams(playbackParams)
+                    .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] { new LxLoudnessAudioProcessor() })
+                    .build();
+            }
+        };`)
+    fs.writeFileSync(musicManager, source)
+  }
+}

@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from 'react'
+import { AccessibilityInfo, Animated, AppState, Easing, FlatList, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import Slider from '@react-native-community/slider'
+import { useWindowSize } from '@/utils/hooks'
+import { useIsPlay, usePlayerMusicInfo, usePlayMusicInfo, useProgress, useStatusText } from '@/store/player/hook'
+import { useSettingValue } from '@/store/setting/hook'
+import { useLrcPlay, useLrcSet, type Line } from '@/plugins/lyric'
+import { playNext, playPrev, togglePlay } from '@/core/player/player'
+import { addListMusics, getListMusics, removeListMusics } from '@/core/list'
+import { updateSetting } from '@/core/common'
+import { pop } from '@/navigation'
+import { LIST_IDS } from '@/config/constant'
+import settingState from '@/store/setting/state'
+import { toast } from '@/utils/tools'
+import { getNavigationBottomInset } from '@/utils/nativeModules/utils'
+import Image from '@/components/common/Image'
+import { useAuralis } from '@/theme/auralis'
+import { Action, Choice, Glyph, Sheet } from '../Home/Auralis/Primitives'
+import { SOURCE_NAMES } from '../Home/Auralis/sources'
+import PlayerPlaylist, { type PlayerPlaylistType } from '@/components/player/PlayerPlaylist'
+import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModal'
+import TimeoutExitEditModal, { type TimeoutExitEditModalType, useTimeInfo } from '@/components/TimeoutExitEditModal'
+import MoreActions from './Vertical/Player/components/MoreBtn'
+import { PlayDetailBackground } from '@/components/common/PlayDetailBackground'
+import StatusBar from '@/components/common/StatusBar'
+import RecordArtwork from '../Home/Auralis/RecordArtwork'
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
+
+const modes: Array<{ id: LX.AppSetting['player.togglePlayMethod'], name: string, icon: string }> = [
+  { id: 'listLoop', name: '列表循环', icon: 'repeat' }, { id: 'random', name: '随机播放', icon: 'shuffle' },
+  { id: 'singleLoop', name: '单曲循环', icon: 'repeat-one' }, { id: 'list', name: '顺序播放', icon: 'queue-music' },
+]
+
+function Lyrics() {
+  const c = useAuralis()
+  const lines = useLrcSet()
+  const active = useLrcPlay()
+  const size = useSettingValue('playDetail.vertical.style.lrcFontSize') / 10
+  const list = useRef<FlatList<Line>>(null)
+  const dragging = useRef(false)
+  const resume = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => {
+    if (active.line >= 0 && active.line < lines.length && !dragging.current) list.current?.scrollToIndex({ index: active.line, animated: true, viewPosition: 0.5 })
+  }, [active.line, lines.length])
+  useEffect(() => () => { clearTimeout(resume.current) }, [])
+  return <FlatList ref={list} data={lines} keyExtractor={(_, index) => String(index)} contentContainerStyle={{ paddingVertical: 60 }}
+    onScrollToIndexFailed={({ index, averageItemLength }) => { list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }) }}
+    onScrollBeginDrag={() => { dragging.current = true; clearTimeout(resume.current) }}
+    onScrollEndDrag={() => { resume.current = setTimeout(() => { dragging.current = false }, 3500) }}
+    ListEmptyComponent={<View style={{ minHeight: 240, justifyContent: 'center', alignItems: 'center' }}><Glyph name="lyrics" size={42} color={c.muted} /><Text style={{ color: c.muted, fontSize: 18, marginTop: 18 }}>暂无歌词</Text></View>}
+    renderItem={({ item, index }) => <Pressable accessibilityRole="button" accessibilityLabel={`跳转到歌词：${item.text}`} onPress={() => { global.app_event.setProgress(item.time / 1000) }} style={{ minHeight: 60, paddingVertical: 14, paddingHorizontal: 12 }}>
+      <Text style={{ textAlign: 'center', fontSize: Math.max(18, size), lineHeight: Math.max(30, size * 1.5), color: active.line === index ? c.gold : c.muted, fontWeight: active.line === index ? '700' : '400' }}>{item.text}</Text>
+    </Pressable>} />
+}
+
+export default function AuralisPlayer({ componentId }: { componentId: string }) {
+  const c = useAuralis()
+  const { width, height } = useWindowSize()
+  const [layoutHeight, setLayoutHeight] = useState(height)
+  const [headerHeight, setHeaderHeight] = useState(92)
+  const [navigationInset, setNavigationInset] = useState(0)
+  const music = usePlayerMusicInfo()
+  const playInfo = usePlayMusicInfo()
+  const track = playInfo.musicInfo ? 'progress' in playInfo.musicInfo ? playInfo.musicInfo.metadata.musicInfo : playInfo.musicInfo : null
+  const playing = useIsPlay()
+  const progress = useProgress()
+  const status = useStatusText()
+  const mode = useSettingValue('player.togglePlayMethod')
+  const page = useSettingValue('playDetail.lastPage')
+  const globalImmersive = useSettingValue('ui.immersive')
+  const playerFullscreen = useSettingValue('ui.playerFullscreen')
+  const fullscreenMargin = useSettingValue('ui.fullscreenMargin')
+  const immersive = globalImmersive || playerFullscreen
+  const spin = useSettingValue('playDetail.isCoverSpin')
+  const coverStyle = useSettingValue('playDetail.cover.style')
+  const quality = useSettingValue('player.playQuality')
+  const lyricFontSize = useSettingValue('playDetail.vertical.style.lrcFontSize')
+  const [sheet, setSheet] = useState(false)
+  const [liked, setLiked] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [seek, setSeek] = useState<number | null>(null)
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const [active, setActive] = useState(AppState.currentState === 'active')
+  const queue = useRef<PlayerPlaylistType>(null)
+  const add = useRef<MusicAddModalType>(null)
+  const timer = useRef<TimeoutExitEditModalType>(null)
+  const timeInfo = useTimeInfo()
+  const angle = useRef(new Animated.Value(0)).current
+  const landscape = width > height
+  const compact = width < 500
+  const inset = immersive ? fullscreenMargin : 0
+  const coverSize = Math.max(144, Math.min(landscape ? width * 0.36 : width * 0.565, landscape ? height - 132 - inset * 2 : compact ? height * 0.27 : height * 0.43, 480))
+  const bodyWidth = landscape ? Math.min(width * 0.48 - inset * 2, 580) : Math.min(width - 44 - inset * 2, 496)
+  const dark = c.background === '#080d13'
+  const material = { backgroundColor: dark ? '#434c507d' : '#ffffffb8', borderColor: dark ? '#6b747b88' : c.border }
+  const circle = [s.circle, material, compact && { width: 48, minHeight: 48 }]
+  const currentMode = modes.find(item => item.id === mode) ?? modes[0]
+  const setPage = (value: 0 | 1) => { updateSetting({ 'playDetail.lastPage': value }) }
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 28 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
+    onPanResponderRelease: (_, gesture) => { if (gesture.dx < -45) void playNext(); else if (gesture.dx > 45) void playPrev() },
+  })).current
+
+  useEffect(() => {
+    let mounted = true
+    void getNavigationBottomInset().then(value => { if (mounted) setNavigationInset(value) })
+    return () => { mounted = false }
+  }, [immersive, width, height])
+
+  useEffect(() => {
+    let mounted = true
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value) })
+    const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
+    const app = AppState.addEventListener('change', state => { setActive(state === 'active') })
+    return () => { mounted = false; motion.remove(); app.remove() }
+  }, [])
+  useEffect(() => {
+    if (!spin || !playing || !active || reduceMotion || coverStyle !== 'vinyl' || page === 1) return
+    const animation = Animated.loop(Animated.timing(angle, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: true }))
+    animation.start()
+    return () => { animation.stop() }
+  }, [spin, playing, active, reduceMotion, coverStyle, page, angle])
+  useEffect(() => {
+    let mounted = true
+    const update = () => { void getListMusics(LIST_IDS.LOVE).then(list => { if (mounted) setLiked(list.some(item => item.id === track?.id)) }) }
+    update(); global.app_event.on('myListMusicUpdate', update)
+    return () => { mounted = false; global.app_event.off('myListMusicUpdate', update) }
+  }, [track?.id])
+  const toggleLike = async () => {
+    if (!track || saving) return
+    setSaving(true)
+    try {
+      if (liked) await removeListMusics(LIST_IDS.LOVE, [track.id])
+      else await addListMusics(LIST_IDS.LOVE, [track], settingState.setting['list.addMusicLocationType'])
+    } catch { toast('收藏失败，请重试') }
+    finally { setSaving(false) }
+  }
+  const cycle = () => {
+    const next = modes[(modes.findIndex(item => item.id === mode) + 1) % modes.length]
+    updateSetting({ 'player.togglePlayMethod': next.id }); toast(next.name)
+  }
+
+  const cover = <View style={{ width: coverSize, height: coverSize }} {...swipe.panHandlers}>
+    <Pressable accessibilityRole="button" accessibilityLabel="切换到歌词" accessibilityHint="左右滑动切歌，长按打开播放设置" onPress={() => { setPage(1) }} onLongPress={() => { setSheet(true) }}>
+      <Animated.View style={coverStyle === 'vinyl' ? { transform: [{ rotate: angle.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] } : undefined}>
+        {music.pic ? <Image url={music.pic} style={{ width: coverSize, height: coverSize, borderRadius: coverStyle === 'vinyl' ? coverSize / 2 : 18, backgroundColor: c.surface }} /> : <RecordArtwork size={coverSize} square={coverStyle !== 'vinyl'} />}
+        {coverStyle === 'vinyl' && <View pointerEvents="none" style={{ position: 'absolute', width: 18, height: 18, borderRadius: 9, top: coverSize / 2 - 9, left: coverSize / 2 - 9, backgroundColor: c.background, borderWidth: 3, borderColor: c.border }} />}
+      </Animated.View>
+    </Pressable>
+  </View>
+  const controls = <View style={{ width: bodyWidth, flexShrink: 0, paddingTop: landscape || page === 1 ? 0 : compact ? 16 : 26 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="播放设置" onLongPress={() => { setSheet(true) }} onPress={() => { setSheet(true) }} style={{ minHeight: compact ? 52 : 70, justifyContent: 'center' }}>
+      <Text numberOfLines={2} style={{ fontSize: compact ? 23 : 29, fontWeight: '700', color: c.text }}>{music.name || '选择歌曲开始播放'}</Text>
+      <Text numberOfLines={1} style={{ fontSize: compact ? 16 : 18, color: c.muted, marginTop: compact ? 4 : 8 }}>{music.singer || '未知歌手'}</Text>
+    </Pressable>
+    <Text numberOfLines={1} style={{ color: c.muted, textAlign: 'center', fontSize: 13, minHeight: compact ? 26 : 35, paddingTop: compact ? 6 : 12 }}>{status || (track?.source === 'local' ? '本地音乐' : `默认音质 · ${quality.toUpperCase()}`)}</Text>
+    <View style={s.progress}>
+      <Text style={[s.time, { color: c.muted }]}>{seek == null ? progress.nowPlayTimeStr : `${Math.floor(seek / 60).toString().padStart(2, '0')}:${Math.floor(seek % 60).toString().padStart(2, '0')}`}</Text>
+      <Slider accessibilityLabel="播放进度" style={{ flex: 1, height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold} disabled={!progress.maxPlayTime} onSlidingStart={setSeek} onValueChange={setSeek} onSlidingComplete={value => { global.app_event.setProgress(value); setSeek(null) }} />
+      <Text style={[s.time, { color: c.muted }]}>{progress.maxPlayTimeStr}</Text>
+    </View>
+    <View style={[s.transport, { gap: compact ? Math.max(3, Math.min(8, (bodyWidth - 256) / 4)) : 22, marginVertical: compact ? 10 : 18 }]}>
+      <Action label={liked ? '从我喜欢移除' : '加入我喜欢'} icon={liked ? 'favorite' : 'favorite-border'} iconSize={28} disabled={!track || saving} onPress={() => { void toggleLike() }} style={circle} />
+      <Action label="上一首" icon="skip-previous" iconSize={32} onPress={() => { void playPrev() }} style={circle} />
+      <Action label={playing ? '暂停' : '播放'} icon={playing ? 'pause' : 'play-arrow'} iconSize={40} disabled={!music.id} onPress={() => { void togglePlay() }} style={[material, { width: compact ? 64 : 80, minHeight: compact ? 64 : 80, borderRadius: compact ? 22 : 26 }]} />
+      <Action label="下一首" icon="skip-next" iconSize={32} onPress={() => { void playNext() }} style={circle} />
+      <Action label={currentMode.name} icon={currentMode.icon} iconSize={28} onPress={cycle} style={circle} />
+    </View>
+    <View style={s.bottom}>
+      {track?.source === 'local' ? <View style={{ flex: 1 }} /> : <Pressable accessibilityRole="button" accessibilityLabel="歌曲来源和更多操作" onPress={() => { setSheet(true) }} style={[s.source, material]}><Text numberOfLines={1} style={{ color: c.text, fontSize: 17 }}>{track ? SOURCE_NAMES[track.source] ?? track.source : '未播放'}</Text></Pressable>}
+      <Action label="收藏到歌单" icon="playlist-add" iconSize={28} disabled={!track} onPress={() => { if (track) add.current?.show({ musicInfo: track, listId: playInfo.listId ?? '', isMove: false }) }} style={circle} />
+      <Action label="播放队列" icon="queue-music" iconSize={28} onPress={() => { queue.current?.show() }} style={circle} />
+    </View>
+  </View>
+
+  return <View onLayout={({ nativeEvent }) => { setLayoutHeight(nativeEvent.layout.height) }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
+    <PlayDetailBackground />
+    {!music.pic && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><RadialGradient id="ambient" cx="0" cy="0.8" rx="1" ry="0.8"><Stop offset="0" stopColor="#245759" stopOpacity="0.42" /><Stop offset="1" stopColor="#080d13" stopOpacity="0" /></RadialGradient></Defs><Rect width="100%" height="100%" fill="url(#ambient)" /></Svg></View>}
+    <View onLayout={({ nativeEvent }) => { setHeaderHeight(nativeEvent.layout.height) }} style={[s.header, { paddingTop: (immersive ? 0 : StatusBar.currentHeight) + 22 }]}>
+      <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} style={circle} />
+      <Action label={immersive ? '退出全屏' : '全屏播放'} icon={immersive ? 'fullscreen-exit' : 'fullscreen'} onPress={() => { updateSetting({ 'ui.playerFullscreen': !immersive, ...(globalImmersive ? { 'ui.immersive': false } : {}) }) }} style={circle} />
+      <View style={{ flex: 1 }} />
+      {page === 1 && <Action label="显示封面" icon="album" onPress={() => { setPage(0) }} style={circle} />}
+    </View>
+    {page === 1 ? <View style={{ height: Math.max(0, Math.min(layoutHeight, height) - headerHeight - inset * 2), paddingBottom: 22 + (immersive ? navigationInset : 0), alignItems: 'center' }}><View style={{ flex: 1, minHeight: 0, width: '92%', overflow: 'hidden' }}><Lyrics /></View>{controls}</View>
+      : <ScrollView contentContainerStyle={[s.content, landscape && s.landscape, { minHeight: Math.max(0, height - 105 - inset * 2 - (immersive ? 0 : StatusBar.currentHeight)), paddingTop: landscape ? 0 : compact ? 12 : 36, paddingBottom: compact ? 16 : 42 }]}>
+        {cover}{controls}
+      </ScrollView>}
+    <Sheet visible={sheet} title="播放设置" onClose={() => { setSheet(false) }}>
+      <Choice label="封面 / 歌词" detail={page === 1 ? '正在显示歌词' : '正在显示封面'} onPress={() => { setPage(page === 1 ? 0 : 1); setSheet(false) }} />
+      <Choice label="封面样式" detail={coverStyle === 'vinyl' ? '黑胶唱片' : '方形圆角'} onPress={() => { updateSetting({ 'playDetail.cover.style': coverStyle === 'vinyl' ? 'rounded' : 'vinyl' }) }} />
+      <Choice label="定时停止" detail={timeInfo.active ? '定时停止已开启' : '播放一段时间后自动停止'} onPress={() => { setSheet(false); timer.current?.show() }} />
+      <Choice label="歌词字号" detail={`${lyricFontSize / 10}`} onPress={() => { updateSetting({ 'playDetail.vertical.style.lrcFontSize': lyricFontSize >= 320 ? 180 : lyricFontSize + 20 }) }} />
+      <Choice label="经典特效播放器" detail="星云、频谱、自定义布局与高级播放设置" onPress={() => { updateSetting({ 'ui.playerLayout': 'classic' }); setSheet(false) }} />
+      <MoreActions componentId={componentId} />
+    </Sheet>
+    <PlayerPlaylist ref={queue} /><MusicAddModal ref={add} /><TimeoutExitEditModal ref={timer} timeInfo={timeInfo} />
+  </View>
+}
+const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 22, paddingBottom: 16 }, circle: { borderRadius: 28 },
+  content: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, paddingBottom: 42 }, landscape: { flexDirection: 'row', gap: 40, paddingBottom: 22 },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 8 }, time: { fontSize: 14, fontVariant: ['tabular-nums'], minWidth: 44, textAlign: 'center' },
+  transport: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 18, marginBottom: 18 },
+  bottom: { flexDirection: 'row', gap: 14, alignItems: 'center' }, source: { flex: 1, minHeight: 54, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+})

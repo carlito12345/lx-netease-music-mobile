@@ -1,8 +1,11 @@
 import { AppState, NativeEventEmitter, NativeModules } from 'react-native'
+import settingState from '@/store/setting/state'
 
 const { UtilsModule } = NativeModules
 
 export const exitApp = UtilsModule.exitApp
+export const setNavigationBarLight = (light: boolean) => { UtilsModule.setNavigationBarLight(light) }
+export const getNavigationBottomInset = (): Promise<number> => UtilsModule.getNavigationBottomInset()
 
 export const getSupportedAbis = UtilsModule.getSupportedAbis
 
@@ -15,6 +18,7 @@ export const screenkeepAwake = () => {
   UtilsModule.screenkeepAwake()
 }
 export const screenUnkeepAwake = () => {
+  if (settingState.setting['ui.keepAwake']) return
   // console.log('screenUnkeepAwake')
   if (!global.lx.isScreenKeepAwake) return
   global.lx.isScreenKeepAwake = false

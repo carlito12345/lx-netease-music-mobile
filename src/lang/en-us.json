@@ -513,6 +513,8 @@
   "sync__mode_overwrite_tip": "Overwrite: ",
   "sync_status_disabled": "not connected",
   "theme_black": "Black",
+  "theme_auralis_dark": "Auralis Dark",
+  "theme_auralis_light": "Auralis Light",
   "theme_blue": "Blue",
   "theme_blue2": "Purple Blue",
   "theme_blue_plus": "Blue Plus",

@@ -25,6 +25,9 @@ import androidx.core.app.LocaleManagerCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.os.LocaleListCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.Promise;
@@ -65,6 +68,37 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   @Override
   public String getName() {
     return "UtilsModule";
+  }
+
+  @ReactMethod
+  public void getNavigationBottomInset(Promise promise) {
+    UiThreadUtil.runOnUiThread(() -> {
+      Activity activity = getCurrentActivity();
+      if (activity == null) { promise.resolve(0); return; }
+      WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(activity.getWindow().getDecorView());
+      int bottom = insets == null ? 0 : insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars()).bottom;
+      promise.resolve(bottom / (double) reactContext.getResources().getDisplayMetrics().density);
+    });
+  }
+
+  @ReactMethod
+  public void setNavigationBarLight(boolean light) {
+    Activity activity = getCurrentActivity();
+    if (activity == null) return;
+    UiThreadUtil.runOnUiThread(() -> {
+      Window window = activity.getWindow();
+      WindowCompat.getInsetsController(window, window.getDecorView())
+          .setAppearanceLightNavigationBars(light);
+    });
+  }
+
+  @ReactMethod
+  public void setLoudnessNormalization(boolean enabled, Promise promise) {
+    try {
+      Class.forName("com.guichaguri.trackplayer.service.LxLoudnessAudioProcessor")
+          .getMethod("setEnabled", boolean.class).invoke(null, enabled);
+      promise.resolve(null);
+    } catch (Exception error) { promise.reject("LOUDNESS_INIT", error); }
   }
 
   @ReactMethod

@@ -169,6 +169,14 @@ android {
 
             signingConfig signingConfigs.release
         }
+        // Standalone, locally signed build for device review. Installs alongside production.
+        preview {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-auralis-preview"
+        }
     }
 
     // applicationVariants are e.g. debug, release
