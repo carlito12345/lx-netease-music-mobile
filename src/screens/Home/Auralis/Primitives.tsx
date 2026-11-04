@@ -13,7 +13,7 @@ export const Action = ({ label, icon, onPress, disabled, style, accent = false, 
 }) => {
   const c = useAuralis()
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [s.action, { backgroundColor: accent ? c.gold : c.surface, borderColor: c.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }, style]}>
+    style={({ pressed }) => [s.action, { borderRadius: Math.min(22, c.radius), backgroundColor: accent ? c.gold : c.surface, borderColor: c.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }, style]}>
     <Glyph name={icon} size={iconSize} color={accent ? c.onGold : c.text} />
   </Pressable>
 }
@@ -33,7 +33,7 @@ export const Sheet = ({ visible, title, onClose, children }: { visible: boolean,
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
     <View style={s.scrim}>
       <Pressable accessibilityLabel="关闭弹窗" accessibilityRole="button" onPress={onClose} style={StyleSheet.absoluteFill} />
-      <View accessibilityViewIsModal style={[s.sheet, { backgroundColor: c.surface, borderColor: c.border }]}>
+      <View accessibilityViewIsModal style={[s.sheet, { backgroundColor: c.surface, borderColor: c.border, borderRadius: c.radius }]}>
         <View style={s.sheetHeader}><Text accessibilityRole="header" style={[s.heading, { color: c.text, flex: 1 }]}>{title}</Text><Action label="关闭" icon="close" onPress={onClose} /></View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>{children}</ScrollView>
       </View>

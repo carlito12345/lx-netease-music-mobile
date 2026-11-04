@@ -2,6 +2,7 @@ package com.lxnetease.music.mobile.utils;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
@@ -9,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Rect;
+import android.graphics.Color;
 import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
@@ -38,6 +40,8 @@ import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
+import com.facebook.react.uimanager.UIManagerModule;
+import com.facebook.react.views.modal.ReactModalHostView;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -89,6 +93,26 @@ public class UtilsModule extends ReactContextBaseJavaModule {
       Window window = activity.getWindow();
       WindowCompat.getInsetsController(window, window.getDecorView())
           .setAppearanceLightNavigationBars(light);
+    });
+  }
+
+  @ReactMethod
+  public void setModalNavigationBarStyle(int viewTag, String background, boolean light) {
+    UIManagerModule manager = reactContext.getNativeModule(UIManagerModule.class);
+    if (manager == null) return;
+    manager.addUIBlock(hierarchy -> {
+      // A React Native Modal owns a Dialog window. Styling the Activity window
+      // alone leaves that dialog's navigation bar black and can hide its icons.
+      View view;
+      try { view = hierarchy.resolveView(viewTag); }
+      catch (RuntimeException ignored) { return; } // Modal closed before this block.
+      if (!(view instanceof ReactModalHostView)) return;
+      Dialog dialog = ((ReactModalHostView) view).getDialog();
+      if (dialog == null || dialog.getWindow() == null) return;
+      Window window = dialog.getWindow();
+      window.setNavigationBarColor(Color.parseColor(background));
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(false);
+      WindowCompat.getInsetsController(window, window.getDecorView()).setAppearanceLightNavigationBars(light);
     });
   }
 

@@ -23,6 +23,7 @@ import TimeoutExitEditModal, { type TimeoutExitEditModalType, useTimeInfo } from
 import MoreActions from './Vertical/Player/components/MoreBtn'
 import { PlayDetailBackground } from '@/components/common/PlayDetailBackground'
 import StatusBar from '@/components/common/StatusBar'
+import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import RecordArtwork from '../Home/Auralis/RecordArtwork'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 
@@ -74,6 +75,8 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
   const spin = useSettingValue('playDetail.isCoverSpin')
   const coverStyle = useSettingValue('playDetail.cover.style')
   const quality = useSettingValue('player.playQuality')
+  const autoImmersive = useSettingValue('ui.immersiveAutoEnter')
+  const [interaction, setInteraction] = useState(0)
   const lyricFontSize = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const [sheet, setSheet] = useState(false)
   const [liked, setLiked] = useState(false)
@@ -91,8 +94,8 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
   const inset = immersive ? fullscreenMargin : 0
   const coverSize = Math.max(144, Math.min(landscape ? width * 0.36 : width * 0.565, landscape ? height - 132 - inset * 2 : compact ? height * 0.27 : height * 0.43, 480))
   const bodyWidth = landscape ? Math.min(width * 0.48 - inset * 2, 580) : Math.min(width - 44 - inset * 2, 496)
-  const dark = c.background === '#080d13'
-  const material = { backgroundColor: dark ? '#434c507d' : '#ffffffb8', borderColor: dark ? '#6b747b88' : c.border }
+  const dark = c.isDark
+  const material = { backgroundColor: c.raised, borderColor: c.border }
   const circle = [s.circle, material, compact && { width: 48, minHeight: 48 }]
   const currentMode = modes.find(item => item.id === mode) ?? modes[0]
   const setPage = (value: 0 | 1) => { updateSetting({ 'playDetail.lastPage': value }) }
@@ -120,6 +123,11 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
     animation.start()
     return () => { animation.stop() }
   }, [spin, playing, active, reduceMotion, coverStyle, page, angle])
+  useEffect(() => {
+    if (!autoImmersive || !playing || !active || sheet) return
+    const timeout = setTimeout(() => { updateSetting({ 'ui.immersivePlayer': true }) }, 15000)
+    return () => { clearTimeout(timeout) }
+  }, [autoImmersive, playing, active, sheet, interaction])
   useEffect(() => {
     let mounted = true
     const update = () => { void getListMusics(LIST_IDS.LOVE).then(list => { if (mounted) setLiked(list.some(item => item.id === track?.id)) }) }
@@ -173,13 +181,15 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
     </View>
   </View>
 
-  return <View onLayout={({ nativeEvent }) => { setLayoutHeight(nativeEvent.layout.height) }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
+  return <View onTouchStart={() => { if (autoImmersive) setInteraction(value => value + 1) }} onLayout={({ nativeEvent }) => { setLayoutHeight(nativeEvent.layout.height) }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
     <PlayDetailBackground />
-    {!music.pic && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><RadialGradient id="ambient" cx="0" cy="0.8" rx="1" ry="0.8"><Stop offset="0" stopColor="#245759" stopOpacity="0.42" /><Stop offset="1" stopColor="#080d13" stopOpacity="0" /></RadialGradient></Defs><Rect width="100%" height="100%" fill="url(#ambient)" /></Svg></View>}
+    {c.collection && <ThemeBackdrop />}
+    {!music.pic && c.collection?.id === 'auralis' && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><RadialGradient id="ambient" cx="0" cy="0.8" rx="1" ry="0.8"><Stop offset="0" stopColor="#245759" stopOpacity="0.42" /><Stop offset="1" stopColor="#080d13" stopOpacity="0" /></RadialGradient></Defs><Rect width="100%" height="100%" fill="url(#ambient)" /></Svg></View>}
     <View onLayout={({ nativeEvent }) => { setHeaderHeight(nativeEvent.layout.height) }} style={[s.header, { paddingTop: (immersive ? 0 : StatusBar.currentHeight) + 22 }]}>
       <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} style={circle} />
       <Action label={immersive ? '退出全屏' : '全屏播放'} icon={immersive ? 'fullscreen-exit' : 'fullscreen'} onPress={() => { updateSetting({ 'ui.playerFullscreen': !immersive, ...(globalImmersive ? { 'ui.immersive': false } : {}) }) }} style={circle} />
       <View style={{ flex: 1 }} />
+      <Action label="进入沉浸播放" icon="auto-awesome" onPress={() => { updateSetting({ 'ui.immersivePlayer': true }) }} style={circle} />
       {page === 1 && <Action label="显示封面" icon="album" onPress={() => { setPage(0) }} style={circle} />}
     </View>
     {page === 1 ? <View style={{ height: Math.max(0, Math.min(layoutHeight, height) - headerHeight - inset * 2), paddingBottom: 22 + (immersive ? navigationInset : 0), alignItems: 'center' }}><View style={{ flex: 1, minHeight: 0, width: '92%', overflow: 'hidden' }}><Lyrics /></View>{controls}</View>
@@ -187,6 +197,8 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
         {cover}{controls}
       </ScrollView>}
     <Sheet visible={sheet} title="播放设置" onClose={() => { setSheet(false) }}>
+      <Choice label="进入沉浸播放" detail="封面与歌词同屏，布局独立于全局主题" onPress={() => { updateSetting({ 'ui.immersivePlayer': true }); setSheet(false) }} />
+      <Choice label="15 秒后自动沉浸" detail={autoImmersive ? '已开启' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
       <Choice label="封面 / 歌词" detail={page === 1 ? '正在显示歌词' : '正在显示封面'} onPress={() => { setPage(page === 1 ? 0 : 1); setSheet(false) }} />
       <Choice label="封面样式" detail={coverStyle === 'vinyl' ? '黑胶唱片' : '方形圆角'} onPress={() => { updateSetting({ 'playDetail.cover.style': coverStyle === 'vinyl' ? 'rounded' : 'vinyl' }) }} />
       <Choice label="定时停止" detail={timeInfo.active ? '定时停止已开启' : '播放一段时间后自动停止'} onPress={() => { setSheet(false); timer.current?.show() }} />

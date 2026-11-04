@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T11:23:32.293Z",
-  "title": "Design System: LX-N Music — Auralis Android",
+  "generatedAt": "2026-11-04T19:53:46.957Z",
+  "title": "Design System: LX-N Music — Global Themes and Immersive Player",
   "extensions": {
     "colorMeta": {
-      "dark-background": {
+      "auralis-dark-background": {
         "role": "neutral",
-        "displayName": "Blue-Black Background",
+        "displayName": "曜金 · Dark Background",
         "tonalRamp": [
           "oklch(15% 0.01531 252.69)",
           "oklch(26.43% 0.01531 252.69)",
@@ -18,9 +18,9 @@
           "oklch(95% 0.01531 252.69)"
         ]
       },
-      "dark-surface": {
+      "auralis-dark-surface": {
         "role": "neutral",
-        "displayName": "Dark Slate Surface",
+        "displayName": "曜金 · Dark Surface",
         "tonalRamp": [
           "oklch(15% 0.02741 255.83)",
           "oklch(26.43% 0.02741 255.83)",
@@ -32,9 +32,9 @@
           "oklch(95% 0.02741 255.83)"
         ]
       },
-      "dark-raised": {
+      "auralis-dark-raised": {
         "role": "neutral",
-        "displayName": "Raised Slate",
+        "displayName": "曜金 · Dark Raised",
         "tonalRamp": [
           "oklch(15% 0.03283 256.32)",
           "oklch(26.43% 0.03283 256.32)",
@@ -46,9 +46,9 @@
           "oklch(95% 0.03283 256.32)"
         ]
       },
-      "dark-border": {
+      "auralis-dark-border": {
         "role": "neutral",
-        "displayName": "Slate Outline",
+        "displayName": "曜金 · Dark Outline",
         "tonalRamp": [
           "oklch(15% 0.03255 257.68)",
           "oklch(26.43% 0.03255 257.68)",
@@ -60,9 +60,9 @@
           "oklch(95% 0.03255 257.68)"
         ]
       },
-      "dark-text": {
+      "auralis-dark-text": {
         "role": "neutral",
-        "displayName": "Pale Main Text",
+        "displayName": "曜金 · Dark Text",
         "tonalRamp": [
           "oklch(15% 0.00454 258.32)",
           "oklch(26.43% 0.00454 258.32)",
@@ -74,9 +74,9 @@
           "oklch(95% 0.00454 258.32)"
         ]
       },
-      "dark-muted": {
+      "auralis-dark-muted": {
         "role": "neutral",
-        "displayName": "Muted Blue-Gray Text",
+        "displayName": "曜金 · Dark Muted Text",
         "tonalRamp": [
           "oklch(15% 0.02982 256.51)",
           "oklch(26.43% 0.02982 256.51)",
@@ -88,9 +88,9 @@
           "oklch(95% 0.02982 256.51)"
         ]
       },
-      "dark-gold": {
+      "auralis-dark-gold": {
         "role": "primary",
-        "displayName": "Warm Gold",
+        "displayName": "曜金 · Dark Accent",
         "tonalRamp": [
           "oklch(15% 0.13334 84.80)",
           "oklch(26.43% 0.13334 84.80)",
@@ -102,9 +102,9 @@
           "oklch(95% 0.13334 84.80)"
         ]
       },
-      "dark-on-gold": {
+      "auralis-dark-on-gold": {
         "role": "neutral",
-        "displayName": "Ink on Gold",
+        "displayName": "曜金 · Dark On Accent",
         "tonalRamp": [
           "oklch(15% 0.01813 86.66)",
           "oklch(26.43% 0.01813 86.66)",
@@ -116,9 +116,9 @@
           "oklch(95% 0.01813 86.66)"
         ]
       },
-      "light-background": {
+      "auralis-light-background": {
         "role": "neutral",
-        "displayName": "Cool Pale Background",
+        "displayName": "曜金 · Light Background",
         "tonalRamp": [
           "oklch(15% 0.00287 264.54)",
           "oklch(26.43% 0.00287 264.54)",
@@ -130,9 +130,9 @@
           "oklch(95% 0.00287 264.54)"
         ]
       },
-      "light-surface": {
+      "auralis-light-surface": {
         "role": "neutral",
-        "displayName": "White Surface",
+        "displayName": "曜金 · Light Surface",
         "tonalRamp": [
           "oklch(15% 0.00000 89.88)",
           "oklch(26.43% 0.00000 89.88)",
@@ -144,9 +144,9 @@
           "oklch(95% 0.00000 89.88)"
         ]
       },
-      "light-raised": {
+      "auralis-light-raised": {
         "role": "neutral",
-        "displayName": "Pale Raised Surface",
+        "displayName": "曜金 · Light Raised",
         "tonalRamp": [
           "oklch(15% 0.00915 258.34)",
           "oklch(26.43% 0.00915 258.34)",
@@ -158,9 +158,9 @@
           "oklch(95% 0.00915 258.34)"
         ]
       },
-      "light-border": {
+      "auralis-light-border": {
         "role": "neutral",
-        "displayName": "Cool Gray Outline",
+        "displayName": "曜金 · Light Outline",
         "tonalRamp": [
           "oklch(15% 0.01751 256.29)",
           "oklch(26.43% 0.01751 256.29)",
@@ -172,9 +172,9 @@
           "oklch(95% 0.01751 256.29)"
         ]
       },
-      "light-text": {
+      "auralis-light-text": {
         "role": "neutral",
-        "displayName": "Deep Slate Text",
+        "displayName": "曜金 · Light Text",
         "tonalRamp": [
           "oklch(15% 0.02354 259.32)",
           "oklch(26.43% 0.02354 259.32)",
@@ -186,9 +186,9 @@
           "oklch(95% 0.02354 259.32)"
         ]
       },
-      "light-muted": {
+      "auralis-light-muted": {
         "role": "neutral",
-        "displayName": "Muted Slate Text",
+        "displayName": "曜金 · Light Muted Text",
         "tonalRamp": [
           "oklch(15% 0.03782 258.36)",
           "oklch(26.43% 0.03782 258.36)",
@@ -200,9 +200,9 @@
           "oklch(95% 0.03782 258.36)"
         ]
       },
-      "light-gold": {
+      "auralis-light-gold": {
         "role": "primary",
-        "displayName": "Light-Scheme Ochre",
+        "displayName": "曜金 · Light Accent",
         "tonalRamp": [
           "oklch(15% 0.10342 75.27)",
           "oklch(26.43% 0.10342 75.27)",
@@ -214,9 +214,905 @@
           "oklch(95% 0.10342 75.27)"
         ]
       },
-      "light-on-gold": {
+      "auralis-light-on-gold": {
         "role": "neutral",
-        "displayName": "White on Ochre",
+        "displayName": "曜金 · Light On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "metal-dark-background": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Background",
+        "tonalRamp": [
+          "oklch(15% 0.01017 145.15)",
+          "oklch(26.43% 0.01017 145.15)",
+          "oklch(37.86% 0.01017 145.15)",
+          "oklch(49.29% 0.01017 145.15)",
+          "oklch(60.71% 0.01017 145.15)",
+          "oklch(72.14% 0.01017 145.15)",
+          "oklch(83.57% 0.01017 145.15)",
+          "oklch(95% 0.01017 145.15)"
+        ]
+      },
+      "metal-dark-surface": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.01853 145.03)",
+          "oklch(26.43% 0.01853 145.03)",
+          "oklch(37.86% 0.01853 145.03)",
+          "oklch(49.29% 0.01853 145.03)",
+          "oklch(60.71% 0.01853 145.03)",
+          "oklch(72.14% 0.01853 145.03)",
+          "oklch(83.57% 0.01853 145.03)",
+          "oklch(95% 0.01853 145.03)"
+        ]
+      },
+      "metal-dark-raised": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Raised",
+        "tonalRamp": [
+          "oklch(15% 0.02398 145.02)",
+          "oklch(26.43% 0.02398 145.02)",
+          "oklch(37.86% 0.02398 145.02)",
+          "oklch(49.29% 0.02398 145.02)",
+          "oklch(60.71% 0.02398 145.02)",
+          "oklch(72.14% 0.02398 145.02)",
+          "oklch(83.57% 0.02398 145.02)",
+          "oklch(95% 0.02398 145.02)"
+        ]
+      },
+      "metal-dark-border": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Outline",
+        "tonalRamp": [
+          "oklch(15% 0.02391 145.20)",
+          "oklch(26.43% 0.02391 145.20)",
+          "oklch(37.86% 0.02391 145.20)",
+          "oklch(49.29% 0.02391 145.20)",
+          "oklch(60.71% 0.02391 145.20)",
+          "oklch(72.14% 0.02391 145.20)",
+          "oklch(83.57% 0.02391 145.20)",
+          "oklch(95% 0.02391 145.20)"
+        ]
+      },
+      "metal-dark-text": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Text",
+        "tonalRamp": [
+          "oklch(15% 0.01138 128.59)",
+          "oklch(26.43% 0.01138 128.59)",
+          "oklch(37.86% 0.01138 128.59)",
+          "oklch(49.29% 0.01138 128.59)",
+          "oklch(60.71% 0.01138 128.59)",
+          "oklch(72.14% 0.01138 128.59)",
+          "oklch(83.57% 0.01138 128.59)",
+          "oklch(95% 0.01138 128.59)"
+        ]
+      },
+      "metal-dark-muted": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.02754 138.30)",
+          "oklch(26.43% 0.02754 138.30)",
+          "oklch(37.86% 0.02754 138.30)",
+          "oklch(49.29% 0.02754 138.30)",
+          "oklch(60.71% 0.02754 138.30)",
+          "oklch(72.14% 0.02754 138.30)",
+          "oklch(83.57% 0.02754 138.30)",
+          "oklch(95% 0.02754 138.30)"
+        ]
+      },
+      "metal-dark-gold": {
+        "role": "primary",
+        "displayName": "硬核金属 · Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.19902 130.77)",
+          "oklch(26.43% 0.19902 130.77)",
+          "oklch(37.86% 0.19902 130.77)",
+          "oklch(49.29% 0.19902 130.77)",
+          "oklch(60.71% 0.19902 130.77)",
+          "oklch(72.14% 0.19902 130.77)",
+          "oklch(83.57% 0.19902 130.77)",
+          "oklch(95% 0.19902 130.77)"
+        ]
+      },
+      "metal-dark-on-gold": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Dark On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.04818 130.08)",
+          "oklch(26.43% 0.04818 130.08)",
+          "oklch(37.86% 0.04818 130.08)",
+          "oklch(49.29% 0.04818 130.08)",
+          "oklch(60.71% 0.04818 130.08)",
+          "oklch(72.14% 0.04818 130.08)",
+          "oklch(83.57% 0.04818 130.08)",
+          "oklch(95% 0.04818 130.08)"
+        ]
+      },
+      "metal-light-background": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Background",
+        "tonalRamp": [
+          "oklch(15% 0.00923 161.33)",
+          "oklch(26.43% 0.00923 161.33)",
+          "oklch(37.86% 0.00923 161.33)",
+          "oklch(49.29% 0.00923 161.33)",
+          "oklch(60.71% 0.00923 161.33)",
+          "oklch(72.14% 0.00923 161.33)",
+          "oklch(83.57% 0.00923 161.33)",
+          "oklch(95% 0.00923 161.33)"
+        ]
+      },
+      "metal-light-surface": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00580 153.78)",
+          "oklch(26.43% 0.00580 153.78)",
+          "oklch(37.86% 0.00580 153.78)",
+          "oklch(49.29% 0.00580 153.78)",
+          "oklch(60.71% 0.00580 153.78)",
+          "oklch(72.14% 0.00580 153.78)",
+          "oklch(83.57% 0.00580 153.78)",
+          "oklch(95% 0.00580 153.78)"
+        ]
+      },
+      "metal-light-raised": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Raised",
+        "tonalRamp": [
+          "oklch(15% 0.01359 159.87)",
+          "oklch(26.43% 0.01359 159.87)",
+          "oklch(37.86% 0.01359 159.87)",
+          "oklch(49.29% 0.01359 159.87)",
+          "oklch(60.71% 0.01359 159.87)",
+          "oklch(72.14% 0.01359 159.87)",
+          "oklch(83.57% 0.01359 159.87)",
+          "oklch(95% 0.01359 159.87)"
+        ]
+      },
+      "metal-light-border": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Outline",
+        "tonalRamp": [
+          "oklch(15% 0.02320 153.93)",
+          "oklch(26.43% 0.02320 153.93)",
+          "oklch(37.86% 0.02320 153.93)",
+          "oklch(49.29% 0.02320 153.93)",
+          "oklch(60.71% 0.02320 153.93)",
+          "oklch(72.14% 0.02320 153.93)",
+          "oklch(83.57% 0.02320 153.93)",
+          "oklch(95% 0.02320 153.93)"
+        ]
+      },
+      "metal-light-text": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Text",
+        "tonalRamp": [
+          "oklch(15% 0.01728 155.68)",
+          "oklch(26.43% 0.01728 155.68)",
+          "oklch(37.86% 0.01728 155.68)",
+          "oklch(49.29% 0.01728 155.68)",
+          "oklch(60.71% 0.01728 155.68)",
+          "oklch(72.14% 0.01728 155.68)",
+          "oklch(83.57% 0.01728 155.68)",
+          "oklch(95% 0.01728 155.68)"
+        ]
+      },
+      "metal-light-muted": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.03379 151.15)",
+          "oklch(26.43% 0.03379 151.15)",
+          "oklch(37.86% 0.03379 151.15)",
+          "oklch(49.29% 0.03379 151.15)",
+          "oklch(60.71% 0.03379 151.15)",
+          "oklch(72.14% 0.03379 151.15)",
+          "oklch(83.57% 0.03379 151.15)",
+          "oklch(95% 0.03379 151.15)"
+        ]
+      },
+      "metal-light-gold": {
+        "role": "primary",
+        "displayName": "硬核金属 · Light Accent",
+        "tonalRamp": [
+          "oklch(15% 0.12049 135.97)",
+          "oklch(26.43% 0.12049 135.97)",
+          "oklch(37.86% 0.12049 135.97)",
+          "oklch(49.29% 0.12049 135.97)",
+          "oklch(60.71% 0.12049 135.97)",
+          "oklch(72.14% 0.12049 135.97)",
+          "oklch(83.57% 0.12049 135.97)",
+          "oklch(95% 0.12049 135.97)"
+        ]
+      },
+      "metal-light-on-gold": {
+        "role": "neutral",
+        "displayName": "硬核金属 · Light On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "porcelain-dark-background": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Background",
+        "tonalRamp": [
+          "oklch(15% 0.02889 210.68)",
+          "oklch(26.43% 0.02889 210.68)",
+          "oklch(37.86% 0.02889 210.68)",
+          "oklch(49.29% 0.02889 210.68)",
+          "oklch(60.71% 0.02889 210.68)",
+          "oklch(72.14% 0.02889 210.68)",
+          "oklch(83.57% 0.02889 210.68)",
+          "oklch(95% 0.02889 210.68)"
+        ]
+      },
+      "porcelain-dark-surface": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.03593 209.88)",
+          "oklch(26.43% 0.03593 209.88)",
+          "oklch(37.86% 0.03593 209.88)",
+          "oklch(49.29% 0.03593 209.88)",
+          "oklch(60.71% 0.03593 209.88)",
+          "oklch(72.14% 0.03593 209.88)",
+          "oklch(83.57% 0.03593 209.88)",
+          "oklch(95% 0.03593 209.88)"
+        ]
+      },
+      "porcelain-dark-raised": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Raised",
+        "tonalRamp": [
+          "oklch(15% 0.04047 207.71)",
+          "oklch(26.43% 0.04047 207.71)",
+          "oklch(37.86% 0.04047 207.71)",
+          "oklch(49.29% 0.04047 207.71)",
+          "oklch(60.71% 0.04047 207.71)",
+          "oklch(72.14% 0.04047 207.71)",
+          "oklch(83.57% 0.04047 207.71)",
+          "oklch(95% 0.04047 207.71)"
+        ]
+      },
+      "porcelain-dark-border": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Outline",
+        "tonalRamp": [
+          "oklch(15% 0.04129 202.53)",
+          "oklch(26.43% 0.04129 202.53)",
+          "oklch(37.86% 0.04129 202.53)",
+          "oklch(49.29% 0.04129 202.53)",
+          "oklch(60.71% 0.04129 202.53)",
+          "oklch(72.14% 0.04129 202.53)",
+          "oklch(83.57% 0.04129 202.53)",
+          "oklch(95% 0.04129 202.53)"
+        ]
+      },
+      "porcelain-dark-text": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Text",
+        "tonalRamp": [
+          "oklch(15% 0.01272 172.37)",
+          "oklch(26.43% 0.01272 172.37)",
+          "oklch(37.86% 0.01272 172.37)",
+          "oklch(49.29% 0.01272 172.37)",
+          "oklch(60.71% 0.01272 172.37)",
+          "oklch(72.14% 0.01272 172.37)",
+          "oklch(83.57% 0.01272 172.37)",
+          "oklch(95% 0.01272 172.37)"
+        ]
+      },
+      "porcelain-dark-muted": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.03847 190.21)",
+          "oklch(26.43% 0.03847 190.21)",
+          "oklch(37.86% 0.03847 190.21)",
+          "oklch(49.29% 0.03847 190.21)",
+          "oklch(60.71% 0.03847 190.21)",
+          "oklch(72.14% 0.03847 190.21)",
+          "oklch(83.57% 0.03847 190.21)",
+          "oklch(95% 0.03847 190.21)"
+        ]
+      },
+      "porcelain-dark-gold": {
+        "role": "primary",
+        "displayName": "青瓷 · Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.11263 176.58)",
+          "oklch(26.43% 0.11263 176.58)",
+          "oklch(37.86% 0.11263 176.58)",
+          "oklch(49.29% 0.11263 176.58)",
+          "oklch(60.71% 0.11263 176.58)",
+          "oklch(72.14% 0.11263 176.58)",
+          "oklch(83.57% 0.11263 176.58)",
+          "oklch(95% 0.11263 176.58)"
+        ]
+      },
+      "porcelain-dark-on-gold": {
+        "role": "neutral",
+        "displayName": "青瓷 · Dark On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.04921 177.87)",
+          "oklch(26.43% 0.04921 177.87)",
+          "oklch(37.86% 0.04921 177.87)",
+          "oklch(49.29% 0.04921 177.87)",
+          "oklch(60.71% 0.04921 177.87)",
+          "oklch(72.14% 0.04921 177.87)",
+          "oklch(83.57% 0.04921 177.87)",
+          "oklch(95% 0.04921 177.87)"
+        ]
+      },
+      "porcelain-light-background": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Background",
+        "tonalRamp": [
+          "oklch(15% 0.01477 175.71)",
+          "oklch(26.43% 0.01477 175.71)",
+          "oklch(37.86% 0.01477 175.71)",
+          "oklch(49.29% 0.01477 175.71)",
+          "oklch(60.71% 0.01477 175.71)",
+          "oklch(72.14% 0.01477 175.71)",
+          "oklch(83.57% 0.01477 175.71)",
+          "oklch(95% 0.01477 175.71)"
+        ]
+      },
+      "porcelain-light-surface": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00745 164.94)",
+          "oklch(26.43% 0.00745 164.94)",
+          "oklch(37.86% 0.00745 164.94)",
+          "oklch(49.29% 0.00745 164.94)",
+          "oklch(60.71% 0.00745 164.94)",
+          "oklch(72.14% 0.00745 164.94)",
+          "oklch(83.57% 0.00745 164.94)",
+          "oklch(95% 0.00745 164.94)"
+        ]
+      },
+      "porcelain-light-raised": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Raised",
+        "tonalRamp": [
+          "oklch(15% 0.02770 173.65)",
+          "oklch(26.43% 0.02770 173.65)",
+          "oklch(37.86% 0.02770 173.65)",
+          "oklch(49.29% 0.02770 173.65)",
+          "oklch(60.71% 0.02770 173.65)",
+          "oklch(72.14% 0.02770 173.65)",
+          "oklch(83.57% 0.02770 173.65)",
+          "oklch(95% 0.02770 173.65)"
+        ]
+      },
+      "porcelain-light-border": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Outline",
+        "tonalRamp": [
+          "oklch(15% 0.04616 174.76)",
+          "oklch(26.43% 0.04616 174.76)",
+          "oklch(37.86% 0.04616 174.76)",
+          "oklch(49.29% 0.04616 174.76)",
+          "oklch(60.71% 0.04616 174.76)",
+          "oklch(72.14% 0.04616 174.76)",
+          "oklch(83.57% 0.04616 174.76)",
+          "oklch(95% 0.04616 174.76)"
+        ]
+      },
+      "porcelain-light-text": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Text",
+        "tonalRamp": [
+          "oklch(15% 0.03914 174.15)",
+          "oklch(26.43% 0.03914 174.15)",
+          "oklch(37.86% 0.03914 174.15)",
+          "oklch(49.29% 0.03914 174.15)",
+          "oklch(60.71% 0.03914 174.15)",
+          "oklch(72.14% 0.03914 174.15)",
+          "oklch(83.57% 0.03914 174.15)",
+          "oklch(95% 0.03914 174.15)"
+        ]
+      },
+      "porcelain-light-muted": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.03797 171.26)",
+          "oklch(26.43% 0.03797 171.26)",
+          "oklch(37.86% 0.03797 171.26)",
+          "oklch(49.29% 0.03797 171.26)",
+          "oklch(60.71% 0.03797 171.26)",
+          "oklch(72.14% 0.03797 171.26)",
+          "oklch(83.57% 0.03797 171.26)",
+          "oklch(95% 0.03797 171.26)"
+        ]
+      },
+      "porcelain-light-gold": {
+        "role": "primary",
+        "displayName": "青瓷 · Light Accent",
+        "tonalRamp": [
+          "oklch(15% 0.08370 172.55)",
+          "oklch(26.43% 0.08370 172.55)",
+          "oklch(37.86% 0.08370 172.55)",
+          "oklch(49.29% 0.08370 172.55)",
+          "oklch(60.71% 0.08370 172.55)",
+          "oklch(72.14% 0.08370 172.55)",
+          "oklch(83.57% 0.08370 172.55)",
+          "oklch(95% 0.08370 172.55)"
+        ]
+      },
+      "porcelain-light-on-gold": {
+        "role": "neutral",
+        "displayName": "青瓷 · Light On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "glacier-dark-background": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Background",
+        "tonalRamp": [
+          "oklch(15% 0.04208 257.81)",
+          "oklch(26.43% 0.04208 257.81)",
+          "oklch(37.86% 0.04208 257.81)",
+          "oklch(49.29% 0.04208 257.81)",
+          "oklch(60.71% 0.04208 257.81)",
+          "oklch(72.14% 0.04208 257.81)",
+          "oklch(83.57% 0.04208 257.81)",
+          "oklch(95% 0.04208 257.81)"
+        ]
+      },
+      "glacier-dark-surface": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.05096 254.93)",
+          "oklch(26.43% 0.05096 254.93)",
+          "oklch(37.86% 0.05096 254.93)",
+          "oklch(49.29% 0.05096 254.93)",
+          "oklch(60.71% 0.05096 254.93)",
+          "oklch(72.14% 0.05096 254.93)",
+          "oklch(83.57% 0.05096 254.93)",
+          "oklch(95% 0.05096 254.93)"
+        ]
+      },
+      "glacier-dark-raised": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Raised",
+        "tonalRamp": [
+          "oklch(15% 0.05949 253.05)",
+          "oklch(26.43% 0.05949 253.05)",
+          "oklch(37.86% 0.05949 253.05)",
+          "oklch(49.29% 0.05949 253.05)",
+          "oklch(60.71% 0.05949 253.05)",
+          "oklch(72.14% 0.05949 253.05)",
+          "oklch(83.57% 0.05949 253.05)",
+          "oklch(95% 0.05949 253.05)"
+        ]
+      },
+      "glacier-dark-border": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Outline",
+        "tonalRamp": [
+          "oklch(15% 0.06341 252.28)",
+          "oklch(26.43% 0.06341 252.28)",
+          "oklch(37.86% 0.06341 252.28)",
+          "oklch(49.29% 0.06341 252.28)",
+          "oklch(60.71% 0.06341 252.28)",
+          "oklch(72.14% 0.06341 252.28)",
+          "oklch(83.57% 0.06341 252.28)",
+          "oklch(95% 0.06341 252.28)"
+        ]
+      },
+      "glacier-dark-text": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Text",
+        "tonalRamp": [
+          "oklch(15% 0.01305 251.56)",
+          "oklch(26.43% 0.01305 251.56)",
+          "oklch(37.86% 0.01305 251.56)",
+          "oklch(49.29% 0.01305 251.56)",
+          "oklch(60.71% 0.01305 251.56)",
+          "oklch(72.14% 0.01305 251.56)",
+          "oklch(83.57% 0.01305 251.56)",
+          "oklch(95% 0.01305 251.56)"
+        ]
+      },
+      "glacier-dark-muted": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.04577 249.42)",
+          "oklch(26.43% 0.04577 249.42)",
+          "oklch(37.86% 0.04577 249.42)",
+          "oklch(49.29% 0.04577 249.42)",
+          "oklch(60.71% 0.04577 249.42)",
+          "oklch(72.14% 0.04577 249.42)",
+          "oklch(83.57% 0.04577 249.42)",
+          "oklch(95% 0.04577 249.42)"
+        ]
+      },
+      "glacier-dark-gold": {
+        "role": "primary",
+        "displayName": "冰川 · Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.10326 236.58)",
+          "oklch(26.43% 0.10326 236.58)",
+          "oklch(37.86% 0.10326 236.58)",
+          "oklch(49.29% 0.10326 236.58)",
+          "oklch(60.71% 0.10326 236.58)",
+          "oklch(72.14% 0.10326 236.58)",
+          "oklch(83.57% 0.10326 236.58)",
+          "oklch(95% 0.10326 236.58)"
+        ]
+      },
+      "glacier-dark-on-gold": {
+        "role": "neutral",
+        "displayName": "冰川 · Dark On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.06494 246.56)",
+          "oklch(26.43% 0.06494 246.56)",
+          "oklch(37.86% 0.06494 246.56)",
+          "oklch(49.29% 0.06494 246.56)",
+          "oklch(60.71% 0.06494 246.56)",
+          "oklch(72.14% 0.06494 246.56)",
+          "oklch(83.57% 0.06494 246.56)",
+          "oklch(95% 0.06494 246.56)"
+        ]
+      },
+      "glacier-light-background": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Background",
+        "tonalRamp": [
+          "oklch(15% 0.01138 252.09)",
+          "oklch(26.43% 0.01138 252.09)",
+          "oklch(37.86% 0.01138 252.09)",
+          "oklch(49.29% 0.01138 252.09)",
+          "oklch(60.71% 0.01138 252.09)",
+          "oklch(72.14% 0.01138 252.09)",
+          "oklch(83.57% 0.01138 252.09)",
+          "oklch(95% 0.01138 252.09)"
+        ]
+      },
+      "glacier-light-surface": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "glacier-light-raised": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Raised",
+        "tonalRamp": [
+          "oklch(15% 0.02493 246.21)",
+          "oklch(26.43% 0.02493 246.21)",
+          "oklch(37.86% 0.02493 246.21)",
+          "oklch(49.29% 0.02493 246.21)",
+          "oklch(60.71% 0.02493 246.21)",
+          "oklch(72.14% 0.02493 246.21)",
+          "oklch(83.57% 0.02493 246.21)",
+          "oklch(95% 0.02493 246.21)"
+        ]
+      },
+      "glacier-light-border": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Outline",
+        "tonalRamp": [
+          "oklch(15% 0.04170 247.20)",
+          "oklch(26.43% 0.04170 247.20)",
+          "oklch(37.86% 0.04170 247.20)",
+          "oklch(49.29% 0.04170 247.20)",
+          "oklch(60.71% 0.04170 247.20)",
+          "oklch(72.14% 0.04170 247.20)",
+          "oklch(83.57% 0.04170 247.20)",
+          "oklch(95% 0.04170 247.20)"
+        ]
+      },
+      "glacier-light-text": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Text",
+        "tonalRamp": [
+          "oklch(15% 0.05391 252.83)",
+          "oklch(26.43% 0.05391 252.83)",
+          "oklch(37.86% 0.05391 252.83)",
+          "oklch(49.29% 0.05391 252.83)",
+          "oklch(60.71% 0.05391 252.83)",
+          "oklch(72.14% 0.05391 252.83)",
+          "oklch(83.57% 0.05391 252.83)",
+          "oklch(95% 0.05391 252.83)"
+        ]
+      },
+      "glacier-light-muted": {
+        "role": "neutral",
+        "displayName": "冰川 · Light Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.05127 246.93)",
+          "oklch(26.43% 0.05127 246.93)",
+          "oklch(37.86% 0.05127 246.93)",
+          "oklch(49.29% 0.05127 246.93)",
+          "oklch(60.71% 0.05127 246.93)",
+          "oklch(72.14% 0.05127 246.93)",
+          "oklch(83.57% 0.05127 246.93)",
+          "oklch(95% 0.05127 246.93)"
+        ]
+      },
+      "glacier-light-gold": {
+        "role": "primary",
+        "displayName": "冰川 · Light Accent",
+        "tonalRamp": [
+          "oklch(15% 0.11271 245.20)",
+          "oklch(26.43% 0.11271 245.20)",
+          "oklch(37.86% 0.11271 245.20)",
+          "oklch(49.29% 0.11271 245.20)",
+          "oklch(60.71% 0.11271 245.20)",
+          "oklch(72.14% 0.11271 245.20)",
+          "oklch(83.57% 0.11271 245.20)",
+          "oklch(95% 0.11271 245.20)"
+        ]
+      },
+      "glacier-light-on-gold": {
+        "role": "neutral",
+        "displayName": "冰川 · Light On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "violet-dark-background": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Background",
+        "tonalRamp": [
+          "oklch(15% 0.04086 300.83)",
+          "oklch(26.43% 0.04086 300.83)",
+          "oklch(37.86% 0.04086 300.83)",
+          "oklch(49.29% 0.04086 300.83)",
+          "oklch(60.71% 0.04086 300.83)",
+          "oklch(72.14% 0.04086 300.83)",
+          "oklch(83.57% 0.04086 300.83)",
+          "oklch(95% 0.04086 300.83)"
+        ]
+      },
+      "violet-dark-surface": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.04477 304.86)",
+          "oklch(26.43% 0.04477 304.86)",
+          "oklch(37.86% 0.04477 304.86)",
+          "oklch(49.29% 0.04477 304.86)",
+          "oklch(60.71% 0.04477 304.86)",
+          "oklch(72.14% 0.04477 304.86)",
+          "oklch(83.57% 0.04477 304.86)",
+          "oklch(95% 0.04477 304.86)"
+        ]
+      },
+      "violet-dark-raised": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Raised",
+        "tonalRamp": [
+          "oklch(15% 0.05496 306.08)",
+          "oklch(26.43% 0.05496 306.08)",
+          "oklch(37.86% 0.05496 306.08)",
+          "oklch(49.29% 0.05496 306.08)",
+          "oklch(60.71% 0.05496 306.08)",
+          "oklch(72.14% 0.05496 306.08)",
+          "oklch(83.57% 0.05496 306.08)",
+          "oklch(95% 0.05496 306.08)"
+        ]
+      },
+      "violet-dark-border": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Outline",
+        "tonalRamp": [
+          "oklch(15% 0.06384 308.18)",
+          "oklch(26.43% 0.06384 308.18)",
+          "oklch(37.86% 0.06384 308.18)",
+          "oklch(49.29% 0.06384 308.18)",
+          "oklch(60.71% 0.06384 308.18)",
+          "oklch(72.14% 0.06384 308.18)",
+          "oklch(83.57% 0.06384 308.18)",
+          "oklch(95% 0.06384 308.18)"
+        ]
+      },
+      "violet-dark-text": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Text",
+        "tonalRamp": [
+          "oklch(15% 0.02078 313.83)",
+          "oklch(26.43% 0.02078 313.83)",
+          "oklch(37.86% 0.02078 313.83)",
+          "oklch(49.29% 0.02078 313.83)",
+          "oklch(60.71% 0.02078 313.83)",
+          "oklch(72.14% 0.02078 313.83)",
+          "oklch(83.57% 0.02078 313.83)",
+          "oklch(95% 0.02078 313.83)"
+        ]
+      },
+      "violet-dark-muted": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.05274 309.53)",
+          "oklch(26.43% 0.05274 309.53)",
+          "oklch(37.86% 0.05274 309.53)",
+          "oklch(49.29% 0.05274 309.53)",
+          "oklch(60.71% 0.05274 309.53)",
+          "oklch(72.14% 0.05274 309.53)",
+          "oklch(83.57% 0.05274 309.53)",
+          "oklch(95% 0.05274 309.53)"
+        ]
+      },
+      "violet-dark-gold": {
+        "role": "primary",
+        "displayName": "暮紫 · Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.11285 309.27)",
+          "oklch(26.43% 0.11285 309.27)",
+          "oklch(37.86% 0.11285 309.27)",
+          "oklch(49.29% 0.11285 309.27)",
+          "oklch(60.71% 0.11285 309.27)",
+          "oklch(72.14% 0.11285 309.27)",
+          "oklch(83.57% 0.11285 309.27)",
+          "oklch(95% 0.11285 309.27)"
+        ]
+      },
+      "violet-dark-on-gold": {
+        "role": "neutral",
+        "displayName": "暮紫 · Dark On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.10619 307.51)",
+          "oklch(26.43% 0.10619 307.51)",
+          "oklch(37.86% 0.10619 307.51)",
+          "oklch(49.29% 0.10619 307.51)",
+          "oklch(60.71% 0.10619 307.51)",
+          "oklch(72.14% 0.10619 307.51)",
+          "oklch(83.57% 0.10619 307.51)",
+          "oklch(95% 0.10619 307.51)"
+        ]
+      },
+      "violet-light-background": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Background",
+        "tonalRamp": [
+          "oklch(15% 0.01471 312.24)",
+          "oklch(26.43% 0.01471 312.24)",
+          "oklch(37.86% 0.01471 312.24)",
+          "oklch(49.29% 0.01471 312.24)",
+          "oklch(60.71% 0.01471 312.24)",
+          "oklch(72.14% 0.01471 312.24)",
+          "oklch(83.57% 0.01471 312.24)",
+          "oklch(95% 0.01471 312.24)"
+        ]
+      },
+      "violet-light-surface": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00673 325.63)",
+          "oklch(26.43% 0.00673 325.63)",
+          "oklch(37.86% 0.00673 325.63)",
+          "oklch(49.29% 0.00673 325.63)",
+          "oklch(60.71% 0.00673 325.63)",
+          "oklch(72.14% 0.00673 325.63)",
+          "oklch(83.57% 0.00673 325.63)",
+          "oklch(95% 0.00673 325.63)"
+        ]
+      },
+      "violet-light-raised": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Raised",
+        "tonalRamp": [
+          "oklch(15% 0.02568 313.95)",
+          "oklch(26.43% 0.02568 313.95)",
+          "oklch(37.86% 0.02568 313.95)",
+          "oklch(49.29% 0.02568 313.95)",
+          "oklch(60.71% 0.02568 313.95)",
+          "oklch(72.14% 0.02568 313.95)",
+          "oklch(83.57% 0.02568 313.95)",
+          "oklch(95% 0.02568 313.95)"
+        ]
+      },
+      "violet-light-border": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Outline",
+        "tonalRamp": [
+          "oklch(15% 0.06404 313.13)",
+          "oklch(26.43% 0.06404 313.13)",
+          "oklch(37.86% 0.06404 313.13)",
+          "oklch(49.29% 0.06404 313.13)",
+          "oklch(60.71% 0.06404 313.13)",
+          "oklch(72.14% 0.06404 313.13)",
+          "oklch(83.57% 0.06404 313.13)",
+          "oklch(95% 0.06404 313.13)"
+        ]
+      },
+      "violet-light-text": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Text",
+        "tonalRamp": [
+          "oklch(15% 0.05479 312.81)",
+          "oklch(26.43% 0.05479 312.81)",
+          "oklch(37.86% 0.05479 312.81)",
+          "oklch(49.29% 0.05479 312.81)",
+          "oklch(60.71% 0.05479 312.81)",
+          "oklch(72.14% 0.05479 312.81)",
+          "oklch(83.57% 0.05479 312.81)",
+          "oklch(95% 0.05479 312.81)"
+        ]
+      },
+      "violet-light-muted": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.07408 312.43)",
+          "oklch(26.43% 0.07408 312.43)",
+          "oklch(37.86% 0.07408 312.43)",
+          "oklch(49.29% 0.07408 312.43)",
+          "oklch(60.71% 0.07408 312.43)",
+          "oklch(72.14% 0.07408 312.43)",
+          "oklch(83.57% 0.07408 312.43)",
+          "oklch(95% 0.07408 312.43)"
+        ]
+      },
+      "violet-light-gold": {
+        "role": "primary",
+        "displayName": "暮紫 · Light Accent",
+        "tonalRamp": [
+          "oklch(15% 0.12750 310.73)",
+          "oklch(26.43% 0.12750 310.73)",
+          "oklch(37.86% 0.12750 310.73)",
+          "oklch(49.29% 0.12750 310.73)",
+          "oklch(60.71% 0.12750 310.73)",
+          "oklch(72.14% 0.12750 310.73)",
+          "oklch(83.57% 0.12750 310.73)",
+          "oklch(95% 0.12750 310.73)"
+        ]
+      },
+      "violet-light-on-gold": {
+        "role": "neutral",
+        "displayName": "暮紫 · Light On Accent",
         "tonalRamp": [
           "oklch(15% 0.00000 89.88)",
           "oklch(26.43% 0.00000 89.88)",
@@ -230,7 +1126,7 @@
       },
       "modal-scrim": {
         "role": "neutral",
-        "displayName": "Dark Modal Scrim",
+        "displayName": "Shared Modal Scrim",
         "tonalRamp": [
           "oklch(15% 0.00000 0.00 / 0.722)",
           "oklch(26.43% 0.00000 0.00 / 0.722)",
@@ -240,48 +1136,6 @@
           "oklch(72.14% 0.00000 0.00 / 0.722)",
           "oklch(83.57% 0.00000 0.00 / 0.722)",
           "oklch(95% 0.00000 0.00 / 0.722)"
-        ]
-      },
-      "player-dark-material": {
-        "role": "neutral",
-        "displayName": "Translucent Slate Material",
-        "tonalRamp": [
-          "oklch(15% 0.01343 226.28 / 0.490)",
-          "oklch(26.43% 0.01343 226.28 / 0.490)",
-          "oklch(37.86% 0.01343 226.28 / 0.490)",
-          "oklch(49.29% 0.01343 226.28 / 0.490)",
-          "oklch(60.71% 0.01343 226.28 / 0.490)",
-          "oklch(72.14% 0.01343 226.28 / 0.490)",
-          "oklch(83.57% 0.01343 226.28 / 0.490)",
-          "oklch(95% 0.01343 226.28 / 0.490)"
-        ]
-      },
-      "player-dark-outline": {
-        "role": "neutral",
-        "displayName": "Translucent Gray Outline",
-        "tonalRamp": [
-          "oklch(15% 0.01539 241.15 / 0.533)",
-          "oklch(26.43% 0.01539 241.15 / 0.533)",
-          "oklch(37.86% 0.01539 241.15 / 0.533)",
-          "oklch(49.29% 0.01539 241.15 / 0.533)",
-          "oklch(60.71% 0.01539 241.15 / 0.533)",
-          "oklch(72.14% 0.01539 241.15 / 0.533)",
-          "oklch(83.57% 0.01539 241.15 / 0.533)",
-          "oklch(95% 0.01539 241.15 / 0.533)"
-        ]
-      },
-      "player-light-material": {
-        "role": "neutral",
-        "displayName": "Translucent White Material",
-        "tonalRamp": [
-          "oklch(15% 0.00000 89.88 / 0.722)",
-          "oklch(26.43% 0.00000 89.88 / 0.722)",
-          "oklch(37.86% 0.00000 89.88 / 0.722)",
-          "oklch(49.29% 0.00000 89.88 / 0.722)",
-          "oklch(60.71% 0.00000 89.88 / 0.722)",
-          "oklch(72.14% 0.00000 89.88 / 0.722)",
-          "oklch(83.57% 0.00000 89.88 / 0.722)",
-          "oklch(95% 0.00000 89.88 / 0.722)"
         ]
       }
     },
@@ -325,6 +1179,26 @@
       "label-time": {
         "displayName": "Elapsed Time",
         "purpose": "Player time labels with tabular numbers."
+      },
+      "headline-immersive": {
+        "displayName": "Immersive Headline",
+        "purpose": "Centered track title at regular size; the theme-center title shares 26 sp bold."
+      },
+      "headline-immersive-compact": {
+        "displayName": "Compact Immersive Headline",
+        "purpose": "20 sp title when measured width <500 dp or height <550 dp."
+      },
+      "title-theme": {
+        "displayName": "Theme Name",
+        "purpose": "Accessible theme names outside non-scaling miniature scenes."
+      },
+      "lyric-immersive": {
+        "displayName": "Immersive Lyric Minimum",
+        "purpose": "19 sp baseline, increased by user lyric setting; line height is max(29 sp, user size ×1.5)."
+      },
+      "lyric-prominent": {
+        "displayName": "Lyric-priority Minimum",
+        "purpose": "26 sp baseline with 39 sp minimum line height; larger user setting is preserved."
       }
     },
     "shadows": [
@@ -336,33 +1210,65 @@
     ],
     "motion": [
       {
-        "name": "vinyl-rotation",
-        "value": "24000ms linear, 0deg → 360deg, native driver, loop",
-        "purpose": "Only while playing, active, vinyl-styled, cover-visible, and system Reduce Motion is off."
+        "name": "record-rotation",
+        "value": "24000ms linear, native driver",
+        "purpose": "Immersive record layout resumes its stored angle; only while active, playing, spin-enabled and Reduce Motion off. The ceramic plinth and physical tonearm remain stationary over the separately rotating disc and album center. Standard player retains its existing guarded loop."
       },
       {
-        "name": "lyric-autoscroll",
-        "value": "animated: true; viewPosition: 0.5; manual-drag resume: 3500ms",
-        "purpose": "Centers the active lyric while respecting manual dragging. No explicit reduced-motion branch in this component."
+        "name": "immersive-lyric-centering",
+        "value": "scrollToIndex viewPosition: 0.5; animated: !reduced; drag resume: 3500ms",
+        "purpose": "Live lyric state while playing, progress-derived line while paused; manual return action resumes centering."
       },
       {
-        "name": "sheet-entry",
-        "value": "React Native Modal animationType: fade",
-        "purpose": "Current sheet transition. Duration/easing are platform-managed; no explicit reduced-motion branch."
+        "name": "gallery-drag",
+        "value": "translation clamp: -60dp…60dp from dx × 0.3; release: native Animated.spring, overshootClamping: true",
+        "purpose": "Horizontal swipe changes track at ±45 dp. Reduced mode omits visible translation and perspective transforms."
+      },
+      {
+        "name": "gallery-perspective",
+        "value": "perspective: 850; rotateY: offset × -23deg; neighbor scale: 0.82; neighbor opacity: 0.72",
+        "purpose": "Current playback-list cover and up to two real neighbors per side; no perspective or scale under Reduce Motion."
+      },
+      {
+        "name": "standard-lyric-centering",
+        "value": "animated: true; viewPosition: 0.5; drag resume: 3500ms",
+        "purpose": "Retained standard-player behavior; no explicit reduced-motion branch."
+      },
+      {
+        "name": "native-modals",
+        "value": "shared sheet: fade; theme center: slide",
+        "purpose": "Native Modal transitions; no explicit reduced-motion branch or project-set duration."
       },
       {
         "name": "pressed-feedback",
         "value": "Action opacity: 0.7; disabled: 0.4; mini-play pressed: 0.6",
-        "purpose": "Immediate native press feedback, with no timed transition defined."
+        "purpose": "Immediate state feedback without a timed opacity transition."
+      },
+      {
+        "name": "auto-immersion",
+        "value": "15000ms inactivity delay",
+        "purpose": "Optional independent setting in the active, playing standard composition while its settings sheet is closed; interactions reset the timer."
       }
     ],
     "breakpoints": [
       {
-        "name": "player-compact-below",
+        "name": "standard-player-compact-below-width",
         "value": "500px"
       },
       {
-        "name": "browsing-compact-below",
+        "name": "immersive-compact-below-width",
+        "value": "500px"
+      },
+      {
+        "name": "immersive-compact-below-height",
+        "value": "550px"
+      },
+      {
+        "name": "theme-center-two-columns-min-width",
+        "value": "550px"
+      },
+      {
+        "name": "browsing-compact-below-width",
         "value": "560px"
       },
       {
@@ -374,7 +1280,11 @@
         "value": "700px"
       },
       {
-        "name": "browsing-four-column-min",
+        "name": "theme-center-three-columns-min-width",
+        "value": "900px"
+      },
+      {
+        "name": "browsing-four-columns-min-width",
         "value": "1080px"
       },
       {
@@ -385,114 +1295,130 @@
   },
   "components": [
     {
-      "name": "Surface Action",
+      "name": "Surface Action — Metal",
       "kind": "button",
-      "refersTo": "button-surface",
-      "description": "Shared 54 dp icon action, translated from native Pressable. Browser focus outline is a preview affordance.",
+      "refersTo": "button-surface-metal",
+      "description": "Shared native action using the metal dark palette and its 10 dp radius; browser focus is a panel affordance.",
       "html": "<button class=\"ds-action\" aria-label=\"搜索音乐\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M9.5 3a6.5 6.5 0 1 0 4.06 11.58L19 20l1-1-5.42-5.44A6.5 6.5 0 0 0 9.5 3Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z\"/></svg></button>",
-      "css": ".ds-action{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:16px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-action:disabled{opacity:.4;cursor:default}.ds-action:hover{opacity:.85}.ds-action:active{opacity:.7}.ds-action:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-action{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #596559;border-radius:10px;background:#202820;color:#f1f5ed;cursor:pointer}.ds-action:disabled{opacity:.4;cursor:default}.ds-action:hover{opacity:.85}.ds-action:active{opacity:.7}.ds-action:focus-visible{outline:2px solid #a5ed50;outline-offset:3px}"
     },
     {
-      "name": "Accent Action",
+      "name": "Accent Action — 曜金",
       "kind": "button",
       "refersTo": "button-accent",
-      "description": "The shared Action accent variant pairs gold with its on-gold foreground.",
+      "description": "Shared accent action shown in the retained 曜金 dark collection with its current 22 dp radius.",
       "html": "<button class=\"ds-action-accent\" aria-label=\"播放\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button>",
-      "css": ".ds-action-accent{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:16px;background:#e8b94f;color:#17130a;cursor:pointer}.ds-action-accent:disabled{opacity:.4;cursor:default}.ds-action-accent:hover{opacity:.85}.ds-action-accent:active{opacity:.7}.ds-action-accent:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-action-accent{display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:22px;background:#e8b94f;color:#17130a;cursor:pointer}.ds-action-accent:disabled{opacity:.4;cursor:default}.ds-action-accent:hover{opacity:.85}.ds-action-accent:active{opacity:.7}.ds-action-accent:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     },
     {
       "name": "Top Navigation",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Assigned reference's four top tabs. The application wraps tools below at compact widths; this isolated sample shows only the tabs.",
+      "description": "Reference-derived four-tab navigation shown in 曜金; collection radius changes the outer/selected corners.",
       "html": "<nav class=\"ds-nav\" aria-label=\"音乐导航\"><button class=\"ds-nav-tab\" aria-current=\"page\">发现</button><button class=\"ds-nav-tab\">歌单</button><button class=\"ds-nav-tab\">排行榜</button><button class=\"ds-nav-tab\">我的</button></nav>",
-      "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:17px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:12px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:nowrap;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:22px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:17px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:nowrap;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     },
     {
-      "name": "Category Chip",
+      "name": "Category Chip — 青瓷 Light",
       "kind": "chip",
-      "refersTo": "chip",
-      "description": "Unselected category action with raised tone and thin outline.",
-      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">华语</button>",
-      "css": ".ds-chip{min-height:48px;padding:0 18px;border:1px solid #273242;border-radius:24px;background:#162130;color:#f3f5f8;font:400 16px sans-serif;cursor:pointer}.ds-chip:hover{opacity:.85}.ds-chip:active{opacity:.7}.ds-chip:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
-    },
-    {
-      "name": "Selected Category Chip",
-      "kind": "chip",
-      "refersTo": "chip-selected",
-      "description": "Gold selected category with on-gold text and explicit selected state.",
+      "refersTo": "chip-selected-porcelain-light",
+      "description": "Selected category action in the porcelain light palette; the existing category geometry remains 24 dp.",
       "html": "<button class=\"ds-chip-selected\" aria-pressed=\"true\">全部分类</button>",
-      "css": ".ds-chip-selected{min-height:48px;padding:0 18px;border:1px solid #273242;border-radius:24px;background:#e8b94f;color:#17130a;font:400 16px sans-serif;cursor:pointer}.ds-chip-selected:hover{opacity:.85}.ds-chip-selected:active{opacity:.7}.ds-chip-selected:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-chip-selected{min-height:48px;padding:0 18px;border:1px solid #94bcb0;border-radius:24px;background:#176b57;color:#ffffff;font:400 16px sans-serif;cursor:pointer}.ds-chip-selected:hover{opacity:.85}.ds-chip-selected:active{opacity:.7}.ds-chip-selected:focus-visible{outline:2px solid #176b57;outline-offset:3px}"
     },
     {
-      "name": "Playlist Import Field",
+      "name": "Playlist Import Field — 冰川 Light",
       "kind": "input",
-      "refersTo": "input",
-      "description": "Multiline playlist URL or ID field; native app uses TextInput and the platform keyboard. Focus outline is for this browser preview only.",
+      "refersTo": "input-glacier-light",
+      "description": "Native multiline import field follows the active palette; the preview uses glacier light and a browser-only focus outline.",
       "html": "<textarea class=\"ds-input\" aria-label=\"歌单链接或 ID\" placeholder=\"粘贴歌单链接或 ID\"></textarea>",
-      "css": ".ds-input{display:block;width:min(360px,85%);min-height:100px;padding:16px;border:0;border-radius:12px;background:#162130;color:#f3f5f8;font:400 16px sans-serif;resize:vertical}.ds-input::placeholder{color:#a0adbf}.ds-input:hover{background:#162130}.ds-input:active{background:#162130}.ds-input:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-input{display:block;box-sizing:border-box;width:min(360px,85%);min-height:100px;padding:16px;border:0;border-radius:12px;background:#d9e8f6;color:#172d46;font:400 16px sans-serif;resize:vertical}.ds-input::placeholder{color:#4c6780}.ds-input:hover{background:#d9e8f6}.ds-input:active{background:#d9e8f6}.ds-input:focus-visible{outline:2px solid #216ca3;outline-offset:3px}"
     },
     {
-      "name": "Library Card",
+      "name": "Library Card — 暮紫",
       "kind": "card",
-      "refersTo": "library-card",
-      "description": "Mine's unillustrated library/source tile. Photographic variants use documented APK assets and a protective gradient in the native application.",
+      "refersTo": "library-card-violet",
+      "description": "Mine's actual unillustrated library tile geometry, recolored through the violet dark palette.",
       "html": "<button class=\"ds-library-card\"><span class=\"ds-library-icon\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M10 4H2v16h20V6H12l-2-2zm10 14H4V8h16v10z\"/></svg></span><span class=\"ds-library-title\">本地音乐</span><span class=\"ds-library-detail\">设备与 USB</span></button>",
-      "css": ".ds-library-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;width:220px;min-height:126px;padding:18px;border:1px solid #273242;border-radius:17px;background:#101925;color:#f3f5f8;text-align:left;overflow:hidden;cursor:pointer}.ds-library-icon{display:flex;color:#e8b94f}.ds-library-title{font:700 21px/28px sans-serif}.ds-library-detail{font:400 14px/20px sans-serif;color:#a0adbf}.ds-library-card:hover{opacity:.85}.ds-library-card:active{opacity:.7}.ds-library-card:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-library-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;width:220px;min-height:126px;padding:18px;border:1px solid #6c587e;border-radius:17px;background:#332840;color:#faf1ff;text-align:left;overflow:hidden;cursor:pointer}.ds-library-icon{display:flex;color:#ddb3ff}.ds-library-title{font:700 21px/28px sans-serif}.ds-library-detail{font:400 14px/20px sans-serif;color:#c9b6d9}.ds-library-card:hover{opacity:.85}.ds-library-card:active{opacity:.7}.ds-library-card:focus-visible{outline:2px solid #ddb3ff;outline-offset:3px}"
     },
     {
-      "name": "Choice Row",
-      "kind": "custom",
-      "description": "Settings and modal choice row, including muted detail and a trailing action indicator.",
-      "html": "<button class=\"ds-choice\"><span class=\"ds-choice-copy\"><span class=\"ds-choice-label\">外观模式</span><span class=\"ds-choice-detail\">跟随系统</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M9.29 6.71 10.71 5.29 17.41 12l-6.7 6.71-1.42-1.42L14.59 12z\"/></svg></button>",
-      "css": ".ds-choice{display:flex;align-items:center;gap:18px;width:100%;min-height:64px;padding:16px 4px;border:0;border-bottom:1px solid #273242;background:#101925;color:#a0adbf;text-align:left;cursor:pointer}.ds-choice-copy{display:flex;flex-direction:column;flex:1}.ds-choice-label{font:400 18px sans-serif;color:#f3f5f8}.ds-choice-detail{margin-top:6px;font:400 14px sans-serif;color:#a0adbf}.ds-choice:hover,.ds-choice:active{background:#162130}.ds-choice:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "name": "Immersive Seek — 冰川",
+      "kind": "input",
+      "refersTo": "immersive-seek",
+      "description": "Browser illustration of the native 48 dp seeking area. The app supplies adjustable time values and bounded ±10-second accessibility actions on its real native slider.",
+      "html": "<input class=\"ds-immersive-seek\" type=\"range\" min=\"0\" max=\"120\" value=\"37\" step=\"any\" aria-label=\"沉浸播放进度\" aria-valuetext=\"37 秒，共 120 秒\">",
+      "css": ".ds-immersive-seek{display:block;width:100%;max-width:760px;height:48px;margin:0;padding:0;background:transparent;accent-color:#80cfff;cursor:pointer}.ds-immersive-seek:hover{opacity:.9}.ds-immersive-seek:active{opacity:.85}.ds-immersive-seek:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-seek:disabled{opacity:.4}"
     },
     {
-      "name": "Floating Record Player",
+      "name": "Mini-player — Metal Light",
       "kind": "custom",
-      "refersTo": "mini-player",
-      "description": "Persistent playback capsule in the native app. This preview uses the existing vector record fallback and disabled no-track state.",
+      "refersTo": "mini-player-metal-light",
+      "description": "Existing record, metadata and play control in the metal light material: 12 dp outer corners and accent outline.",
       "html": "<div class=\"ds-mini\"><button class=\"ds-mini-body\" aria-label=\"未播放，选择歌曲开始播放\"><span class=\"ds-disc\"><svg width=\"70\" height=\"70\" viewBox=\"0 0 400 400\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-vinyl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#10171b\"/><stop offset=\".45\" stop-color=\"#20272b\"/><stop offset=\".58\" stop-color=\"#141a1d\"/><stop offset=\"1\" stop-color=\"#30383c\"/></linearGradient></defs><circle cx=\"200\" cy=\"207\" r=\"163\" fill=\"#0c1012\"/><circle cx=\"200\" cy=\"200\" r=\"162\" fill=\"url(#ds-vinyl)\" stroke=\"#30383d\" stroke-width=\"1.4\"/><circle cx=\"200\" cy=\"200\" r=\"45\" fill=\"#605b6d\"/><circle cx=\"200\" cy=\"200\" r=\"35\" fill=\"none\" stroke=\"#9e97aa\" stroke-opacity=\".15\"/><circle cx=\"200\" cy=\"200\" r=\"5.6\" fill=\"#101719\"/></svg></span><span class=\"ds-mini-info\"><span class=\"ds-mini-title\">未播放</span><span class=\"ds-mini-detail\">选择歌曲开始播放</span><span class=\"ds-mini-track\"></span></span></button><button class=\"ds-mini-play\" aria-label=\"播放\" disabled><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button></div>",
-      "css": ".ds-mini{display:flex;align-items:center;gap:0;width:min(382px,100%);min-height:94px;padding:3px 9px 3px 3px;border:1px solid #273242;border-radius:50px;background:#101925;box-shadow:0 5px 16px rgba(0,0,0,.3)}.ds-mini-body{display:flex;flex:1;min-width:0;align-items:center;gap:11px;padding:0;border:0;background:transparent;color:#f3f5f8;text-align:left;cursor:pointer}.ds-disc{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:84px;height:84px;border:2px solid #e8b94f;border-radius:44px;background:#080d13}.ds-disc svg{border:1px solid #273242;border-radius:38px;padding:2px}.ds-mini-info{display:flex;flex:1;min-width:0;flex-direction:column;padding:10px 11px 10px 0}.ds-mini-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px sans-serif}.ds-mini-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font:400 14px sans-serif;color:#a0adbf}.ds-mini-track{display:block;height:3px;margin-top:7px;border-radius:2px;background:#273242}.ds-mini-play{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:60px;height:60px;border:1.5px solid #e8b94f;border-radius:30px;background:transparent;color:#a0adbf}.ds-mini-body:hover{opacity:.85}.ds-mini-body:active{opacity:.7}.ds-mini-body:focus-visible,.ds-mini-play:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-mini-play:not(:disabled):hover{opacity:.85}.ds-mini-play:not(:disabled):active{opacity:.6}"
+      "css": ".ds-mini{display:flex;align-items:center;gap:0;width:min(382px,100%);min-height:94px;padding:3px 9px 3px 3px;border:1px solid #30600f;border-radius:12px;background:#f1f5f2;box-shadow:0 5px 16px rgba(0,0,0,.3)}.ds-mini-body{display:flex;flex:1;min-width:0;align-items:center;gap:11px;padding:0;border:0;background:transparent;color:#18211b;text-align:left;cursor:pointer}.ds-disc{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:84px;height:84px;border:2px solid #30600f;border-radius:44px;background:#c9d3cd}.ds-disc svg{border:1px solid #94a398;border-radius:38px;padding:2px}.ds-mini-info{display:flex;flex:1;min-width:0;flex-direction:column;padding:10px 11px 10px 0}.ds-mini-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px sans-serif}.ds-mini-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font:400 14px sans-serif;color:#46594a}.ds-mini-track{display:block;height:3px;margin-top:7px;border-radius:2px;background:#94a398}.ds-mini-play{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:60px;height:60px;border:1.5px solid #30600f;border-radius:30px;background:transparent;color:#46594a}.ds-mini-body:hover{opacity:.85}.ds-mini-body:active{opacity:.7}.ds-mini-body:focus-visible,.ds-mini-play:focus-visible{outline:2px solid #30600f;outline-offset:3px}.ds-mini-play:not(:disabled):hover{opacity:.85}.ds-mini-play:not(:disabled):active{opacity:.6}"
+    },
+    {
+      "name": "Theme-center Preview — 冰川",
+      "kind": "card",
+      "refersTo": "theme-preview-glacier",
+      "description": "Existing glacier player miniature, rendered with the native SVG record fallback. Ceramic miniatures in the app now use the documented generated plinth asset; this panel does not substitute a flat ceramic model.",
+      "html": "<button class=\"ds-theme-card\" aria-label=\"预览冰川全局主题\"><span class=\"ds-theme-scene\"><span class=\"ds-theme-top\">⌄ <span>沉浸播放</span><span>•••</span></span><span class=\"ds-theme-art\"><svg width=\"72\" height=\"72\" viewBox=\"0 0 400 400\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-preview-record\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#10171b\"/><stop offset=\".45\" stop-color=\"#20272b\"/><stop offset=\".58\" stop-color=\"#141a1d\"/><stop offset=\"1\" stop-color=\"#30383c\"/></linearGradient></defs><rect width=\"400\" height=\"400\" rx=\"18\" fill=\"#222628\"/><circle cx=\"200\" cy=\"207\" r=\"163\" fill=\"#0c1012\"/><circle cx=\"200\" cy=\"200\" r=\"162\" fill=\"url(#ds-preview-record)\" stroke=\"#30383d\" stroke-width=\"1.4\"/><circle cx=\"200\" cy=\"200\" r=\"45\" fill=\"#605b6d\"/><circle cx=\"200\" cy=\"200\" r=\"5.6\" fill=\"#101719\"/></svg></span><span class=\"ds-theme-track\">音乐，正在此刻</span><span class=\"ds-theme-lyric\">让旋律留在眼前</span><span class=\"ds-theme-progress\"></span><span class=\"ds-theme-controls\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M6 6h2v12H6zm3.5 6L18 18V6z\"/></svg><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M16 6h2v12h-2zM6 6v12l8.5-6z\"/></svg></span></span><span class=\"ds-theme-name\">冰川</span><span class=\"ds-theme-description\">冰蓝留白，清晰而安静</span></button>",
+      "css": ".ds-theme-card{display:flex;flex-direction:column;width:300px;max-width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}.ds-theme-scene{display:flex;box-sizing:border-box;flex-direction:column;align-items:center;width:100%;height:252px;padding:12px;border:1px solid #466384;border-radius:18px;background:linear-gradient(147deg,#253e5ba6 0%,#182b4333 20%,#0c192c 50%,#253e5b73 85%,#182b434d 100%),#0c192c;overflow:hidden}.ds-theme-top{display:flex;align-items:center;gap:9px;width:100%;margin-bottom:13px;color:#80cfff;font:10px sans-serif}.ds-theme-top span:nth-child(2){color:#acc5df}.ds-theme-top span:last-child{margin-left:auto;color:#f0f7ff}.ds-theme-art{display:flex;padding:0;border-radius:9px;background:#253e5b}.ds-theme-track{margin-top:8px;color:#f0f7ff;font:600 12px sans-serif}.ds-theme-lyric{margin-top:7px;color:#80cfff;font:10px sans-serif}.ds-theme-progress{width:88%;height:2px;margin-top:12px;background:linear-gradient(to right,#80cfff 45%,#466384 45%)}.ds-theme-controls{display:flex;align-items:center;gap:25px;margin-top:8px;color:#f0f7ff}.ds-theme-controls svg{width:16px;height:16px}.ds-theme-controls svg:nth-child(2){width:23px;height:23px;color:#80cfff}.ds-theme-name{margin-top:12px;color:#f0f7ff;font:600 20px sans-serif}.ds-theme-description{margin-top:5px;color:#acc5df;font:14px/22px sans-serif}.ds-theme-card:hover{opacity:.85}.ds-theme-card:active{opacity:.7}.ds-theme-card:focus-visible{outline:2px solid #80cfff;outline-offset:3px}"
+    },
+    {
+      "name": "Immersive Transport — 冰川",
+      "kind": "custom",
+      "refersTo": "immersive-play-glacier",
+      "description": "Theme-independent immersive composition inherits glacier dark roles here; secondary controls are 48 dp, central play 70 dp at regular size.",
+      "html": "<div class=\"ds-immersive-transport\"><button class=\"ds-immersive-secondary\" aria-label=\"列表循环\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"上一首\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M6 6h2v12H6zm3.5 6L18 18V6z\"/></svg></button><button class=\"ds-immersive-play\" aria-label=\"播放\"><svg width=\"38\" height=\"38\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"下一首\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M16 6h2v12h-2zM6 6v12l8.5-6z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"播放队列\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M3 3h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-4v10.18A3 3 0 1 0 19 20V9h3V7z\"/></svg></button></div>",
+      "css": ".ds-immersive-transport{display:flex;align-items:center;justify-content:space-evenly;width:100%;max-width:760px;padding-top:10px;background:#0c192c}.ds-immersive-secondary,.ds-immersive-play{display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}.ds-immersive-secondary{width:48px;min-height:48px;padding:0;border:0;border-radius:18px;background:transparent;color:#f0f7ff}.ds-immersive-play{width:70px;min-height:70px;padding:0;border:1px solid #466384;border-radius:40px;background:#80cfff;color:#092d49}.ds-immersive-secondary:hover,.ds-immersive-play:hover{opacity:.85}.ds-immersive-secondary:active,.ds-immersive-play:active{opacity:.7}.ds-immersive-secondary:focus-visible,.ds-immersive-play:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-play:disabled{opacity:.4}"
     }
   ],
   "narrative": {
-    "northStar": "Auralis PRO 2.7.0 reference",
-    "overview": "The user assigned the supplied Android application as the visual and interaction authority. This system reproduces its near-black blue canvas, slate surfaces, gold selection, photographic shortcuts and floating record player while retaining the LX-N Music identity. It is a code-led reproduction with native screenshots as evidence; there is no generated concept image or newly invented aesthetic direction.\n\nThe interface is artwork-led, with compact metadata beneath large covers and rounded controls around generous touch areas. Dark and light schemes use the same hierarchy. Gold identifies selected navigation, active playback information and progress; music artwork provides most of the color variation.\n\nThis record was extracted from `src/theme/auralis.ts`, the Auralis Home components and `src/screens/PlayDetail/Auralis.tsx`. The direction contract is in `.impeccable/surfaces/src-screens-home-auralis-index-tsx.md`. Visual evidence inspected: `final-tablet.png`, `final-tablet-light.png`, `final-mine.png`, `final-phone-home.png`, `final-player.png`, `final-landscape-player.png`, `final-lyrics.png`, `lyric-add-lower-hit.png` and `lyric-queue-lower-hit.png` under `.impeccable/review/`. These are native Android emulator captures, not browser renderings. The final lyrics capture and UI bounds confirm the bottom controls clear the system area; taps near their lower edges opened the actual collection dialog and playback queue. The second finish verdict resolved all five listed fixes (search-row metadata, native light/dark navigation contrast, Mine photos, compact labels and lyrics bottom clearance), with a ship disposition limited to that fix list. It does not establish complete reference-function parity.",
+    "northStar": "One library, global themes, independent immersion",
+    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Theme selection changes the visual world across the application.\n\nImmersive playback is an independent feature available with every theme. Entering it changes the listening composition, while its colors, controls and materials inherit the current theme. Album-and-lyrics, lyric priority, record and cover gallery are separately selectable layouts. Neither applying a theme nor selecting an appearance should change the chosen immersive state, layout, queue or audio.\n\nEvidence scope: the final candidate was built for ARM64 and x86_64, installed on an API 30 x86_64 emulator at 320 dpi, and reviewed across 1440 × 1920 tablet portrait, 1920 × 1440 landscape and 720 × 1280 phone captures, including font scale 1.3. All 13 current PNG/XML pairs below were inspected. The fresh independent review in `.impeccable/review/themes-final-review.md` gives a **ship** disposition for the specified global-theme/independent-immersion matrix, accepting the modeled ceramic assembly and matching preview, modal/returned-home navigation chrome, actual 48 dp native seek target and compact toolbar spacing. The verification record in `.impeccable/review/themes-verification.md` also confirms local seeking, lyric restoration, queue/gallery changes and automatic entry; the source map matches the three revised TSX files and contains one published RNCSlider runtime registration. Whole-repository TypeScript still reports 201 baseline errors, with none in the changed feature files. This scoped acceptance does not establish ARM64 hardware performance, comprehensive accessibility/TalkBack coverage, online audio or authenticated reference-account parity, and does not mean every possible theme/state combination was captured.",
     "keyCharacteristics": [
       "Native Android system typography with Chinese labels and Material icons.",
-      "Slate tonal layers, restrained borders and gold state cues.",
-      "Square playlist covers, photographic shortcuts and a floating record capsule.",
-      "Responsive native layouts for compact portrait, tablet portrait and landscape.",
-      "Real provider, library and playback state, including visible empty and failure states."
+      "Five global collections, ten light/dark palettes and shared semantic roles.",
+      "Theme-dependent navigation, action and sheet shapes with coordinated background materials.",
+      "A retained artwork-led library and persistent mini-player.",
+      "Four immersive compositions driven by actual music, lyrics and playback-list state.",
+      "Responsive portrait, compact and landscape layouts with explicit motion guards."
     ],
     "rules": [
       {
         "name": "The State Accent Rule",
-        "body": "Use gold for selection and playback state; keep ordinary metadata muted and ordinary titles in the scheme's text color.",
+        "body": "Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color.",
         "section": "colors"
       },
       {
         "name": "The Floating Player Rule",
-        "body": "Preserve the record capsule's elevation and list clearance so it reads as persistent playback above scrolling content.",
+        "body": "Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content.",
         "section": "elevation"
+      },
+      {
+        "name": "The Independent Immersion Rule",
+        "body": "Every theme may use every immersive layout; changing theme or appearance must preserve immersion and audio state.",
+        "section": "components"
       }
     ],
     "dos": [
-      "**Do** retain LX-N Music identity while following the assigned Auralis reference.",
-      "**Do** resolve paired light/dark roles through the theme and keep native system-bar icons legible.",
-      "**Do** preserve artwork provenance and distinguish provider artwork from bundled reference assets.",
-      "**Do** preserve scalable native text, labeled controls and actual measured-width adaptations.",
-      "**Do** keep real loading, empty, disabled and failed-provider states visible.",
-      "**Do** retain the record capsule's scrolling clearance and verify native system insets on changed player layouts."
+      "**Do** retain LX-N Music identity and the approved reference-derived browsing structure.",
+      "**Do** apply the selected collection globally through existing theme roles, including native chrome.",
+      "**Do** let every theme use every immersive layout while preserving audio and independent settings.",
+      "**Do** use each appearance's paired accent and on-accent values rather than treating the historical gold name literally.",
+      "**Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic artwork with their provenance.",
+      "**Do** preserve scalable native content, labeled controls and measured-width adaptations.",
+      "**Do** retain mini-player clearance, visible real states and native inset checks for changed layouts."
     ],
     "donts": [
-      "**Don't** replace the assigned reference with a new decorative theme or generated concept.",
-      "**Don't** substitute placeholder song metadata for real title, artist and source fields.",
-      "**Don't** treat physical screenshot pixels as React Native layout units.",
-      "**Don't** add ornamental shadows to every card or spread the player's ambient background across ordinary lists.",
-      "**Don't** label WebDAV/LX sync as Quark account sync or claim unverified service parity.",
-      "**Don't** infer a full native accessibility or safe-area pass from a static design-panel preview."
+      "**Don't** enable or disable immersion as a side effect of applying a theme.",
+      "**Don't** describe the standard or immersive player as available only in 曜金.",
+      "**Don't** replace actual title, artist, lyrics or playback-list covers with theme-preview sample content.",
+      "**Don't** use physical screenshot pixels as native layout units or miniature preview text as production typography.",
+      "**Don't** infer blur, texture, full accessibility coverage or a final native pass from material names or panel snippets.",
+      "**Don't** claim QQ account features, Quark synchronization or unverified reference-function parity."
     ]
   }
 }

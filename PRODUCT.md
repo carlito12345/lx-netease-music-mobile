@@ -31,6 +31,11 @@ network/account/hardware-dependent capabilities recorded explicitly.
 The application remains LX-N Music. The user explicitly requested replication of
 Auralis UI **and functionality**, rather than a loosely inspired visual redesign.
 
+On 2026-11-05 the user requested multiple **global themes** like the existing
+曜金 theme, using QQ Music Car 3.16.0.2 (`12922269.apk`) and supplied screenshots.
+The immersive player is a separate feature available in every theme. It may
+inherit theme styling, but choosing a theme must not enable/disable immersion.
+
 ## Evidence on Hand
 
 - Reference: `/homes/linecode/codex-cache/workspace/files/上传中转/Auralis-PRO-2.7.0-本地解锁测试版-v2.apk`.

@@ -5,6 +5,7 @@ import { useHorizontalMode } from '@/utils/hooks'
 import Vertical from './Vertical'
 import Horizontal from './Horizontal'
 import AuralisPlayer from './Auralis'
+import ImmersivePlayer from './Immersive'
 import { useSettingValue } from '@/store/setting/hook'
 import PageContent from '@/components/PageContent'
 import StatusBar from '@/components/common/StatusBar'
@@ -16,6 +17,7 @@ export default ({ componentId }: { componentId: string }) => {
   const playerLayout = useSettingValue('ui.playerLayout')
   const fullscreen = useSettingValue('ui.playerFullscreen')
   const immersive = useSettingValue('ui.immersive')
+  const immersivePlayer = useSettingValue('ui.immersivePlayer')
 
   useEffect(() => {
     setComponentId(COMPONENT_IDS.playDetail, componentId)
@@ -23,8 +25,8 @@ export default ({ componentId }: { componentId: string }) => {
 
   return (
     <PageContent>
-      <StatusBar hidden={immersive || (playerLayout === 'auralis' && fullscreen)} />
-      {playerLayout === 'auralis' ? <AuralisPlayer componentId={componentId} /> : isHorizontalMode ? (
+      <StatusBar hidden={immersive || immersivePlayer || (playerLayout === 'auralis' && fullscreen)} />
+      {immersivePlayer ? <ImmersivePlayer componentId={componentId} /> : playerLayout === 'auralis' ? <AuralisPlayer componentId={componentId} /> : isHorizontalMode ? (
         <Horizontal componentId={componentId} />
       ) : (
         <Vertical componentId={componentId} />

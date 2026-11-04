@@ -97,6 +97,18 @@ export const pause = () => {
   lrcTools.lrc!.pause()
 }
 
+// The parser's playback callback does not advance while paused. Resolve saved
+// progress and paused seeks against the same lyric offset without starting it.
+export const getLyricLineAtTime = (time: number) => {
+  const position = time + Number(lrcTools.lrc?.tags.offset ?? 0) + 100
+  let line = 0
+  for (let index = 0; index < lrcTools.currentLines.length; index++) {
+    if (lrcTools.currentLines[index].time > position) break
+    line = index
+  }
+  return line
+}
+
 // on lyric play hook
 export const useLrcPlay = (autoUpdate = true) => {
   const [lrcInfo, setLrcInfo] = useState(lrcTools.currentLineData)

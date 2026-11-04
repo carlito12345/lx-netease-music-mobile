@@ -15,6 +15,9 @@ declare global {
       'ui.playerFullscreen': boolean
       'ui.fullscreenMargin': number
       'ui.playerLayout': 'auralis' | 'classic'
+      'ui.immersivePlayer': boolean
+      'ui.immersiveAutoEnter': boolean
+      'ui.immersiveLayout': 'album' | 'lyrics' | 'record' | 'gallery'
       version: string
       'version.autoCheckUpdate': boolean;
       /**

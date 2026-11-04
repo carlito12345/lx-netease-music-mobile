@@ -1,4 +1,10 @@
 import { useTheme } from '@/store/theme/hook'
+import collections from './collections.json'
+
+export const THEME_COLLECTIONS = collections
+export type ThemeCollection = typeof collections[number]
+export type Palette = ThemeCollection['dark']
+export const collectionFor = (id: string) => collections.find(item => id === `${item.id}_dark` || id === `${item.id}_light`)
 
 // Measured from the supplied 2.7.0 reference at 720 × 960 dp.
 export const AURALIS = {
@@ -9,4 +15,13 @@ export const AURALIS = {
   miniClearance: 132,
 } as const
 
-export const useAuralis = () => useTheme().isDark ? AURALIS.dark : AURALIS.light
+export const useAuralis = () => {
+  const theme = useTheme()
+  const collection = collectionFor(theme.id)
+  const palette = collection ? collection[theme.isDark ? 'dark' : 'light'] : {
+    background: theme['c-content-background'], surface: theme['c-main-background'],
+    raised: theme['c-primary-background'], border: theme['c-border-background'],
+    text: theme['c-font'], muted: theme['c-font-label'], gold: theme['c-primary'], onGold: theme['c-primary-font-on-primary'],
+  }
+  return { ...palette, isDark: theme.isDark, material: collection?.material ?? 'classic', radius: collection?.radius ?? 22, collection }
+}

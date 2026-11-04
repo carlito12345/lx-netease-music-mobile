@@ -69,6 +69,7 @@ buck-out/
 
 # Device review captures and UI automation trees stay local.
 .impeccable/review/
+.codex-attachments/
 
 # ASR model files (too large, downloaded separately)
 android/app/src/main/assets/iat/

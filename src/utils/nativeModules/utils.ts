@@ -5,6 +5,7 @@ const { UtilsModule } = NativeModules
 
 export const exitApp = UtilsModule.exitApp
 export const setNavigationBarLight = (light: boolean) => { UtilsModule.setNavigationBarLight(light) }
+export const setModalNavigationBarStyle = (tag: number, background: string, light: boolean) => { UtilsModule.setModalNavigationBarStyle(tag, background, light) }
 export const getNavigationBottomInset = (): Promise<number> => UtilsModule.getNavigationBottomInset()
 
 export const getSupportedAbis = UtilsModule.getSupportedAbis

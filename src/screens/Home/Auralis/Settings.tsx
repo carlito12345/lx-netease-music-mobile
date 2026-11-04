@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Appearance, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { useSettingValue } from '@/store/setting/hook'
 import { setNavActiveId, updateSetting } from '@/core/common'
-import { setTheme } from '@/core/theme'
+import { applyCollection } from '@/theme/appearance'
 import { useTheme } from '@/store/theme/hook'
-import { AURALIS, useAuralis } from '@/theme/auralis'
+import { AURALIS, THEME_COLLECTIONS, useAuralis } from '@/theme/auralis'
+import ThemeCenter from './ThemeCenter'
 import { Choice, Section, Sheet } from './Primitives'
 import SourceImport from './SourceImport'
 import Diagnostics from './Diagnostics'
@@ -20,7 +21,7 @@ import { version } from '../../../../package.json'
 type BooleanKey = { [K in keyof LX.AppSetting]: LX.AppSetting[K] extends boolean ? K : never }[keyof LX.AppSetting]
 function Group({ title, detail, children }: { title: string, detail: string, children: ReactNode }) {
   const c = useAuralis()
-  return <View style={[s.group, { backgroundColor: c.surface, borderColor: c.border }]}>
+  return <View style={[s.group, { backgroundColor: c.surface, borderColor: c.border, borderRadius: c.radius }]}>
     <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, fontWeight: '700' }}>{title}</Text>
     <Text style={[s.detail, { color: c.muted, marginBottom: 18 }]}>{detail}</Text>{children}
   </View>
@@ -48,6 +49,7 @@ export default function Settings() {
   const [cleaning, setCleaning] = useState(false)
   const [sourceImport, setSourceImport] = useState(false)
   const [diagnostics, setDiagnostics] = useState(false)
+  const [themesOpen, setThemesOpen] = useState(false)
   const advanced = (id: SettingScreenIds) => { global.lx.settingActiveId = id; setNavActiveId('nav_setting') }
   const refreshCache = () => { void Promise.all([getCacheSize(), getAppCacheSize()]).then(([a, b]) => { setCache(sizeFormate(a + b)) }).catch(() => { setCache('暂时无法读取') }) }
   useEffect(refreshCache, [])
@@ -69,14 +71,17 @@ export default function Settings() {
       <Toggle setting="player.normalizeLoudness" title="响度均衡" detail="实时估算并平滑调整歌曲音量；使用软件处理，下次启动生效" />
       </Group>
       <Group title="界面与显示" detail="外观、歌词、全屏与内容边距">
+      <Choice label="装扮中心 · 全局主题" detail={`${c.collection?.name ?? theme.name} · 首页、歌单、设置与播放器统一换肤`} onPress={() => { setThemesOpen(true) }} />
       <Choice label="外观模式" detail={automatic ? '跟随系统' : theme.isDark ? '深色' : '亮色'} onPress={() => { setSheet('appearance') }} />
       <Toggle setting="ui.keepAwake" title="保持屏幕常亮" />
       <Choice label="桌面歌词" detail="悬浮歌词、字号、颜色和位置" onPress={() => { advanced('lyric_desktop') }} />
       <Toggle setting="ui.immersive" title="沉浸式全屏" detail="隐藏状态栏和系统导航栏" />
       <Toggle setting="ui.playerFullscreen" title="播放页自动全屏" detail="只在打开播放器时隐藏系统栏" />
+      <Toggle setting="ui.immersivePlayer" title="沉浸播放器" detail="独立的封面与歌词播放界面，适用于所有主题" />
+      <Toggle setting="ui.immersiveAutoEnter" title="15 秒后自动沉浸" detail="在标准播放页中播放音乐，无操作 15 秒后进入；适用于全部主题" />
       <Choice label="全屏边距" detail={fullscreenMargin ? `${fullscreenMargin} dp` : '无额外边距'} onPress={() => { setSheet('margin') }} />
       <Toggle setting="theme.dynamicBg" title="透明播放背景" detail="以当前歌曲封面渲染背景" />
-      <Choice label="播放器布局" detail={playerLayout === 'auralis' ? '曜金播放器' : '经典特效播放器'} onPress={() => { updateSetting({ 'ui.playerLayout': playerLayout === 'auralis' ? 'classic' : 'auralis' }) }} />
+      <Choice label="播放器布局" detail={playerLayout === 'auralis' ? '标准播放器' : '经典特效播放器'} onPress={() => { updateSetting({ 'ui.playerLayout': playerLayout === 'auralis' ? 'classic' : 'auralis' }) }} />
       </Group>
       <Group title="音乐来源" detail="管理在线音源与个人音乐服务器">
       <Toggle setting="player.autoSource" title="自动选源" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />
@@ -102,8 +107,7 @@ export default function Settings() {
       {sheet === 'margin' && [0, 8, 16, 24, 32].map(value => <Choice key={value} label={value ? `${value} dp` : '无额外边距'} selected={fullscreenMargin === value} onPress={() => { updateSetting({ 'ui.fullscreenMargin': value }); setSheet(null) }} />)}
       {sheet === 'quality' && qualities.map(([id, label]) => <Choice key={id} label={label} selected={quality === id} onPress={() => { updateSetting({ 'player.playQuality': id }); setSheet(null) }} />)}
       {sheet === 'appearance' && ['深色', '亮色', '跟随系统'].map((label, index) => <Choice key={label} label={label} selected={automatic ? index === 2 : index === (theme.isDark ? 0 : 1)} onPress={() => {
-        updateSetting({ 'common.isAutoTheme': index === 2, 'theme.lightId': 'auralis_light', 'theme.darkId': 'auralis_dark' })
-        setTheme((index === 2 ? Appearance.getColorScheme() !== 'light' : index === 0) ? 'auralis_dark' : 'auralis_light')
+        applyCollection(c.collection ?? THEME_COLLECTIONS[0], index === 2 ? 'system' : index === 0 ? 'dark' : 'light')
         setSheet(null)
       }} />)}
       {sheet === 'cache' && [256, 512, 1024, 2048, 4096].map(size => <Choice key={size} label={`${size >= 1024 ? `${size / 1024} GB` : `${size} MB`}`} selected={Number(cacheLimit) === size} onPress={() => { updateSetting({ 'player.cacheSize': String(size) }); setSheet(null) }} />)}
@@ -111,6 +115,7 @@ export default function Settings() {
     </Sheet>
     <SourceImport visible={sourceImport} onClose={() => { setSourceImport(false) }} />
     <Diagnostics visible={diagnostics} onClose={() => { setDiagnostics(false) }} />
+    <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false) }} />
   </>
 }
 const s = StyleSheet.create({

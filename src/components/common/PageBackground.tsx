@@ -10,6 +10,8 @@ import ImageBackground from '@/components/common/ImageBackground'
 import { defaultHeaders } from './Image'
 import { useSettingValue } from '@/store/setting/hook'
 import AuroraBackground, { AURORA_PRESETS } from '@/components/common/AuroraBackground'
+import ThemeBackdrop from './ThemeBackdrop'
+import { collectionFor } from '@/theme/auralis'
 
 interface Props {
   /** 背景图片(无则用主题背景) */
@@ -32,6 +34,7 @@ export default ({ pic }: Props) => {
   } catch {}
 
 
+  if (!showAurora && !pic && collectionFor(theme.id)) return <ThemeBackdrop />
   if (showAurora) {
     return (
       <View

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "auralis", "name": "曜金", "description": "深蓝与暖金，熟悉的唱片时光", "material": "classic", "radius": 22,
+    "dark": { "background": "#080d13", "surface": "#101925", "raised": "#162130", "border": "#273242", "text": "#f3f5f8", "muted": "#a0adbf", "gold": "#e8b94f", "onGold": "#17130a" },
+    "light": { "background": "#f5f6f8", "surface": "#ffffff", "raised": "#e9edf3", "border": "#cdd5e0", "text": "#19202b", "muted": "#566479", "gold": "#8b5f11", "onGold": "#ffffff" }
+  },
+  {
+    "id": "metal", "name": "硬核金属", "description": "银色面板、石墨黑与电光绿", "material": "metal", "radius": 10,
+    "dark": { "background": "#101410", "surface": "#202820", "raised": "#303b30", "border": "#596559", "text": "#f1f5ed", "muted": "#b5c2b1", "gold": "#a5ed50", "onGold": "#142006" },
+    "light": { "background": "#dce3df", "surface": "#f1f5f2", "raised": "#c9d3cd", "border": "#94a398", "text": "#18211b", "muted": "#46594a", "gold": "#30600f", "onGold": "#ffffff" }
+  },
+  {
+    "id": "porcelain", "name": "青瓷", "description": "温润青绿，唱机般的圆润质感", "material": "ceramic", "radius": 30,
+    "dark": { "background": "#10262a", "surface": "#1b383d", "raised": "#294b50", "border": "#476b6e", "text": "#effaf6", "muted": "#a9cdca", "gold": "#69ddc3", "onGold": "#07342c" },
+    "light": { "background": "#e2efeb", "surface": "#f6fcf9", "raised": "#c9e1d9", "border": "#94bcb0", "text": "#18362e", "muted": "#456258", "gold": "#176b57", "onGold": "#ffffff" }
+  },
+  {
+    "id": "glacier", "name": "冰川", "description": "冰蓝留白，清晰而安静", "material": "glass", "radius": 18,
+    "dark": { "background": "#0c192c", "surface": "#182b43", "raised": "#253e5b", "border": "#466384", "text": "#f0f7ff", "muted": "#acc5df", "gold": "#80cfff", "onGold": "#092d49" },
+    "light": { "background": "#edf3fa", "surface": "#ffffff", "raised": "#d9e8f6", "border": "#aec6dd", "text": "#172d46", "muted": "#4c6780", "gold": "#216ca3", "onGold": "#ffffff" }
+  },
+  {
+    "id": "violet", "name": "暮紫", "description": "暮色紫与柔和的玫瑰银", "material": "satin", "radius": 26,
+    "dark": { "background": "#21192e", "surface": "#332840", "raised": "#493a59", "border": "#6c587e", "text": "#faf1ff", "muted": "#c9b6d9", "gold": "#ddb3ff", "onGold": "#36134f" },
+    "light": { "background": "#f3edf7", "surface": "#fffbff", "raised": "#e7dced", "border": "#c3a9d2", "text": "#35233f", "muted": "#705580", "gold": "#794a97", "onGold": "#ffffff" }
+  }
+]
