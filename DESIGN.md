@@ -306,4 +306,3 @@ Optional vinyl rotation uses a 24000 ms linear cycle with the native animation d
 - **Don't** add ornamental shadows to every card or spread the player's ambient background across ordinary lists.
 - **Don't** label WebDAV/LX sync as Quark account sync or claim unverified service parity.
 - **Don't** infer a full native accessibility or safe-area pass from a static design-panel preview.
-
