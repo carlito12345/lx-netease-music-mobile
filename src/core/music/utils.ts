@@ -22,13 +22,14 @@ const otherSourceCache = new Map<
 
 export const getOtherSource = async (
   musicInfo: LX.Music.MusicInfo | LX.Download.ListItem,
-  isRefresh = false
+  isRefresh = false,
+  exactSong = false
 ): Promise<LX.Music.MusicInfoOnline[]> => {
   // if (!isRefresh) {
   //   const cachedInfo = await getOtherSourceFromStore(musicInfo.id)
   //   if (cachedInfo.length) return cachedInfo
   // }
-  if (otherSourceCache.has(musicInfo)) return otherSourceCache.get(musicInfo)!
+  if (!exactSong && otherSourceCache.has(musicInfo)) return otherSourceCache.get(musicInfo)!
   let key: string
   let searchMusicInfo: {
     name: string
@@ -56,6 +57,7 @@ export const getOtherSource = async (
       interval: musicInfo.interval ?? '',
     }
   }
+  if (exactSong) key = JSON.stringify([key, searchMusicInfo, exactSong])
   if (getOtherSourcePromises.has(key)) return getOtherSourcePromises.get(key)
 
   const promise = new Promise<LX.Music.MusicInfoOnline[]>((resolve, reject) => {
@@ -63,11 +65,11 @@ export const getOtherSource = async (
       timeout = null
       reject(new Error('find music timeout'))
     }, 12_000)
-    findMusic(searchMusicInfo)
+    findMusic(searchMusicInfo, exactSong)
       .then((otherSource) => {
         if (otherSourceCache.size > 10) otherSourceCache.clear()
         const source = otherSource.map(toNewMusicInfo) as LX.Music.MusicInfoOnline[]
-        otherSourceCache.set(musicInfo, source)
+        if (!exactSong) otherSourceCache.set(musicInfo, source)
         resolve(source)
       })
       .catch(reject)

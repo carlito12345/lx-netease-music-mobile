@@ -206,7 +206,7 @@ const handleRestorePlay = async (restorePlayInfo: LX.Player.SavedPlayInfo) => {
 
   void getPicPath({ musicInfo, listId: playMusicInfo.listId }).then((url: string) => {
     if (
-      musicInfo.id != playMusicInfo.musicInfo?.id ||
+      musicInfo.id != playerState.playMusicInfo.musicInfo?.id ||
       playerState.musicInfo.pic == url ||
       playerState.loadErrorPicUrl == url
     )
@@ -217,7 +217,7 @@ const handleRestorePlay = async (restorePlayInfo: LX.Player.SavedPlayInfo) => {
 
   void getLyricInfo({ musicInfo })
     .then((lyricInfo) => {
-      if (musicInfo.id != playMusicInfo.musicInfo?.id) return
+      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
       setMusicInfo({
         lrc: lyricInfo.lyric,
         tlrc: lyricInfo.tlyric,
@@ -229,7 +229,7 @@ const handleRestorePlay = async (restorePlayInfo: LX.Player.SavedPlayInfo) => {
     })
     .catch((err) => {
       console.log(err)
-      if (musicInfo.id != playMusicInfo.musicInfo?.id) return
+      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
       setStatusText(global.i18n.t('lyric__load_error'))
     })
 

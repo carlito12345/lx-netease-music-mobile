@@ -1,5 +1,6 @@
 package com.lxnetease.music.mobile;
 
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -42,7 +43,12 @@ final class ImmersiveEffectsView extends WebView {
     private boolean rendererGone;
     private int sequence;
     private Object port;
-    private final Runnable readyTimeout = () -> report("fault", "视效引擎未能启动");
+    private final Runnable readyTimeout = () -> {
+        Log.w("ImmersiveEffects", scene + " first-frame timeout: port=" + (port != null)
+                + " ready=" + ready + " backend=" + rendererBackend + " size=" + getWidth() + "x" + getHeight()
+                + " hardwareAccelerated=" + isHardwareAccelerated());
+        report("fault", "视效引擎未能启动");
+    };
 
     ImmersiveEffectsView(ThemedReactContext context) {
         super(context);
@@ -93,6 +99,11 @@ final class ImmersiveEffectsView extends WebView {
         }
         removeCallbacks(readyTimeout);
         postDelayed(readyTimeout, 30000);
+        if (Build.VERSION.SDK_INT >= 26) {
+            PackageInfo provider = WebView.getCurrentWebViewPackage();
+            Log.d("ImmersiveEffects", scene + " WebView " + (provider == null ? "unknown" : provider.packageName + " " + provider.versionName)
+                    + " model=" + Build.MODEL);
+        }
         loadUrl(entry());
     }
 
@@ -139,7 +150,7 @@ final class ImmersiveEffectsView extends WebView {
                     if ("ready".equals(type) && !ready) {
                         ready = true;
                         rendererBackend = data.optString("webgl");
-                        Log.d("ImmersiveEffects", scene + " connected " + rendererBackend);
+                        Log.d("ImmersiveEffects", scene + " connected " + rendererBackend + " hardwareAccelerated=" + isHardwareAccelerated());
                         sendLayout();
                         sendLifecycle();
                         if (snapshot != null) send("control", "snapshot", snapshot);
@@ -179,6 +190,7 @@ final class ImmersiveEffectsView extends WebView {
 
     private void closePort() {
         ready = false;
+        rendererBackend = null;
         sequence = 0;
         if (Build.VERSION.SDK_INT >= 23 && port != null) {
             try { ((WebMessagePort) port).close(); } catch (IllegalStateException ignored) { }

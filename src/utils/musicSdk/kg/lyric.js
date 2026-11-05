@@ -4,7 +4,7 @@ import { decodeName } from '../../index'
 
 const headExp = /^.*\[id:\$\w+\]\n/
 
-const parseLyric = (str) => {
+export const parseKrcLyric = (str) => {
   str = str.replace(/\r/g, '')
   if (headExp.test(str)) str = str.replace(headExp, '')
   let trans = str.match(/\[language:([\w=\\/+]+)\]/)
@@ -142,7 +142,7 @@ export default {
 
       switch (body.fmt) {
         case 'krc':
-          return decodeLyric(body.content).then((result) => parseLyric(result))
+          return decodeLyric(body.content).then(parseKrcLyric)
         case 'lrc':
           return {
             lyric: Buffer.from(body.content, 'base64').toString('utf-8'),

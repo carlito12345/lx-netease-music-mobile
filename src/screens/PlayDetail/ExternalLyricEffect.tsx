@@ -13,6 +13,8 @@ const NativeEffect = requireNativeComponent<ViewProps & {
   scene: string, snapshot: string, artwork?: string, active: boolean, reduced: boolean, externalBackground: boolean, onEffectState: (event: EffectState) => void,
 }>('ImmersiveEffectsView')
 
+const revision = (value: string) => Array.from(value).reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0)
+
 export default function ExternalLyricEffect({ effect, palette, active, playing, reduced, onState }: {
   effect: ExternalEffect, palette: LyricPalette, active: boolean, playing: boolean, reduced: boolean, onState: (event: EffectState) => void,
 }) {
@@ -26,7 +28,10 @@ export default function ExternalLyricEffect({ effect, palette, active, playing, 
   const showTranslation = useSettingValue('player.isShowLyricTranslation')
   const background = useSettingValue('ui.immersiveFoliaBackground')
   const backgroundUrl = foliaEmbedUrl(useSettingValue('ui.immersiveFoliaBackgroundUrl'))
-  const trackRevision = useMemo(() => Array.from(music.id || 'idle').reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0), [music.id])
+  const trackRevision = useMemo(() => revision(music.id || 'idle'), [music.id])
+  const artworkRef = useMemo(() => music.pic
+    ? `https://appassets.androidplatform.net/music-wallpaper-media/artwork/${revision(`${trackRevision}\n${music.pic}`)}`
+    : null, [trackRevision, music.pic])
   const timeline = useMemo(() => {
     const timed = parseTimedLyrics(music.lxlrc)
     const byTime = new Map(timed.map(line => [line.time, line]))
@@ -47,7 +52,7 @@ export default function ExternalLyricEffect({ effect, palette, active, playing, 
     playbackState: playing ? 'playing' : 'paused', positionMs: progress.nowPlayTime * 1000, playbackRate,
     lyricPositionMs: progress.nowPlayTime * 1000 + getLyricOffset(), durationMs: progress.maxPlayTime * 1000,
     palette: [palette.gold, palette.background, palette.muted],
-    artworkRef: music.pic ? `https://appassets.androidplatform.net/music-wallpaper-media/artwork/${trackRevision}` : null,
+    artworkRef,
     lyricLines: timeline, effect: effect.mode,
     folia: { mode: effect.mode, background: FOLIA_BACKGROUNDS.some(item => item === background) ? background : 'common', backgroundUrl,
       fontScale: configuredFont / 200 * fontScale, quality: 'balanced', showLyrics: true },

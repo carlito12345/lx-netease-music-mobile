@@ -8,12 +8,25 @@ const enc_key = Buffer.from(
   [0x40, 0x47, 0x61, 0x77, 0x5e, 0x32, 0x74, 0x47, 0x51, 0x36, 0x31, 0x2d, 0xce, 0xd2, 0x6e, 0x69],
   'binary'
 )
-export const decodeLyric = (str) =>
+/** @param {string} str @param {number} [maxLength] @returns {Promise<string>} */
+export const decodeLyric = (str, maxLength) =>
   new Promise((resolve, reject) => {
-    if (!str.length) return
+    if (!str.length) return resolve('')
     const buf_str = Buffer.from(str, 'base64').slice(4)
     for (let i = 0, len = buf_str.length; i < len; i++) {
       buf_str[i] = buf_str[i] ^ enc_key[i % 16]
+    }
+    if (maxLength != null) {
+      const inflater = new pako.Inflate({ to: 'string' })
+      let length = 0
+      const append = inflater.onData.bind(inflater)
+      inflater.onData = chunk => {
+        length += chunk.length
+        if (length > maxLength) throw new Error('Decoded KRC is too large')
+        append(chunk)
+      }
+      if (!inflater.push(buf_str, true)) return reject(new Error(inflater.msg))
+      return resolve(inflater.result)
     }
     const result = pako.inflate(buf_str, { to: 'string' })
     resolve(result)

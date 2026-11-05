@@ -133,7 +133,12 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
     const value = packet.payload;
     if (packet.schemaVersion !== 1 || !value) return;
     if (packet.type === 'snapshot') {
-      if (snapshot?.trackRevision !== value.trackRevision) { levels = zero; spectrumAt = 0; }
+      if (snapshot?.trackRevision !== value.trackRevision) {
+        levels = zero;
+        spectrumAt = 0;
+        lyricsKey = undefined;
+      }
+      if (snapshot?.title !== value.title) currentIndex = -2;
       snapshot = value;
       playQueue = [{ name: value.title, artist: value.artist, cover: value.artworkRef }];
       receivedAt = performance.now();
@@ -153,6 +158,7 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
           const url = artworkRef;
           const image = new Image();
           image.onload = () => { if (artworkRef === url) renderer.setArtwork(image); };
+          image.onerror = () => { if (artworkRef === url) renderer.setArtwork(null); };
           image.src = url;
         }
       }

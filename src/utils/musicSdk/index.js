@@ -77,7 +77,7 @@ export const searchMusic = async ({ name, singer, source: s, limit = 25 }) => {
   return (await Promise.all(tasks)).filter((s) => s)
 }
 
-export const findMusic = async (musicInfo) => {
+export const findMusic = async (musicInfo, exactSong = false) => {
   const { name, singer, albumName, interval, source: s } = musicInfo
 
   const lists = await searchMusic({ name, singer, source: s, limit: 25 })
@@ -143,7 +143,9 @@ export const findMusic = async (musicInfo) => {
         item.fAlbumName = filterStr(String(item.albumName ?? '').toLowerCase())
         item.fInterval = getIntv(item.interval)
         // console.log(fMusicName, item.fMusicName, item.source)
-        if (!isEqualsInterval(item.fInterval)) {
+        const exactIdentity = item.fMusicName === fMusicName &&
+          (fSinger ? item.fSinger === fSinger : fInterval > 0 && item.fInterval > 0)
+        if (!isEqualsInterval(item.fInterval) || (exactSong && !exactIdentity)) {
           item.name = null
           continue
         }

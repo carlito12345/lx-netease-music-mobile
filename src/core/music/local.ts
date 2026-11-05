@@ -1,103 +1,51 @@
-import { saveLyric, saveMusicUrl } from '@/utils/data'
-import { updateListMusics } from '@/core/list'
+import { getPlayerLyric, saveLyric } from '@/utils/data'
 import {
   buildLyricInfo,
-  getCachedLyricInfo,
-  getOnlineOtherSourceLyricByLocal,
+  existTimeExp,
   getOnlineOtherSourceLyricInfo,
-  getOnlineOtherSourceMusicUrl,
-  getOnlineOtherSourceMusicUrlByLocal,
-  getOnlineOtherSourcePicByLocal,
-  getOnlineOtherSourcePicUrl,
   getOtherSource,
 } from './utils'
 import { getLocalFilePath } from '@/utils/music'
 import { readLyric, readPic } from '@/utils/localMediaMetadata'
 import { stat } from '@/utils/fs'
+import { readSidecarLyric } from './localLyricFile'
 
-const getOtherSourceByLocal = async <T>(
-  musicInfo: LX.Music.MusicInfoLocal,
-  handler: (infos: LX.Music.MusicInfoOnline[]) => Promise<T>
-) => {
-  let result: LX.Music.MusicInfoOnline[] = []
-  result = await getOtherSource(musicInfo)
-  if (result.length)
-    try {
-      return await handler(result)
-    } catch {}
-  if (musicInfo.name.includes('-')) {
-    const [name, singer] = musicInfo.name.split('-').map((val) => val.trim())
-    result = await getOtherSource(
-      {
-        ...musicInfo,
-        name,
-        singer,
-      },
-      true
-    )
-    if (result.length)
-      try {
-        return await handler(result)
-      } catch {}
-    result = await getOtherSource(
-      {
-        ...musicInfo,
-        name: singer,
-        singer: name,
-      },
-      true
-    )
-    if (result.length)
-      try {
-        return await handler(result)
-      } catch {}
+const matchLocalLyric = async (musicInfo: LX.Music.MusicInfoLocal, isRefresh: boolean,
+  onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void) => {
+  // Follow GD Lyrics Companion's metadata-first search, then clean filename queries.
+  const artist = (musicInfo.singer ?? '').trim().replace(/^(?:未知歌手|unknown(?: artist)?|<unknown>)$/i, '')
+  const seen = new Set<string>()
+  const search = async (name: string, singer: string) => {
+    const key = JSON.stringify([name.toLowerCase(), singer.toLowerCase()])
+    if (!name || seen.has(key) || (!singer && !/[1-9]/.test(musicInfo.interval ?? ''))) return null
+    seen.add(key)
+    const musicInfos = await getOtherSource({ ...musicInfo, name, singer }, isRefresh, true).catch(() => [])
+    if (!musicInfos.length) return null
+    const hit = await getOnlineOtherSourceLyricInfo({ musicInfos: [...musicInfos], isRefresh, onToggleSource }).catch(() => null)
+    return hit?.lyricInfo ?? null
   }
-  let fileName =
-    (await stat(musicInfo.meta.filePath).catch(() => ({ name: null }))).name ??
-    musicInfo.meta.filePath.split(/\/|\\/).at(-1)
-  if (fileName) {
-    fileName = fileName.substring(0, fileName.lastIndexOf('.'))
-    if (fileName != musicInfo.name) {
-      if (fileName.includes('-')) {
-        const [name, singer] = fileName.split('-').map((val) => val.trim())
-        result = await getOtherSource(
-          {
-            ...musicInfo,
-            name,
-            singer,
-          },
-          true
-        )
-        if (result.length)
-          try {
-            return await handler(result)
-          } catch {}
-        result = await getOtherSource(
-          {
-            ...musicInfo,
-            name: singer,
-            singer: name,
-          },
-          true
-        )
-      } else {
-        result = await getOtherSource(
-          {
-            ...musicInfo,
-            name: fileName,
-            singer: '',
-          },
-          true
-        )
-      }
-      if (result.length)
-        try {
-          return await handler(result)
-        } catch {}
+  const tagged = await search(musicInfo.name.trim(), artist)
+  if (tagged) return tagged
+
+  const path = musicInfo.meta.filePath
+  const fileName = (await stat(path).catch(() => null))?.name ?? path.split(/[\\/]/).at(-1) ?? ''
+  for (const candidate of [musicInfo.name, fileName.replace(/\.[^.]+$/, '')]) {
+    const cleaned = candidate.normalize('NFKC').replace(/^\s*(?:(?:cd|disc)\s*\d+[ ._-]+)?(?:track\s*)?\d{1,4}\s*[._、-]\s*/i, '')
+      .replace(/\s*[[(【](?:hi[ -]?res|lossless|flac|wav|mp3|hq|sq|无损|\d+\s*(?:kbps|bit))[\])】]/gi, ' ').trim()
+    const parts = cleaned.split(/\s+[-–—]\s+|[–—]|__(?=\S)/, 2).map(part => part.trim())
+    if (parts.length === 1 && !artist && /^[^-]+-[^-]+$/.test(cleaned)) parts.splice(0, 1, ...cleaned.split('-').map(part => part.trim()))
+    if (parts.length === 2 && parts.every(Boolean)) {
+      const [left, right] = parts
+      const split = artist
+        ? left.toLowerCase() === artist.toLowerCase() ? await search(right, artist)
+          : right.toLowerCase() === artist.toLowerCase() ? await search(left, artist) : null
+        : await search(right, left) ?? await search(left, right)
+      if (split) return split
     }
+    const fallback = await search(cleaned, artist)
+    if (fallback) return fallback
   }
-
-  throw new Error('source not found')
+  return null
 }
 
 export const getMusicUrl = async ({
@@ -147,13 +95,6 @@ export const getPicUrl = async ({
   return ''
 }
 
-const getMusicFileLyric = async (filePath: string) => {
-  const lyric = await readLyric(filePath).catch(() => null)
-  if (!lyric) return null
-  return {
-    lyric,
-  }
-}
 export const getLyricInfo = async ({
   musicInfo,
   isRefresh,
@@ -165,21 +106,25 @@ export const getLyricInfo = async ({
   isRefresh: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<LX.Player.LyricInfo> => {
-  if (!isRefresh && !skipFileLyric) {
-    // const lyricInfo = await getCachedLyricInfo(musicInfo)
-    // if (lyricInfo?.rawlrcInfo.lyric && lyricInfo.lyric != lyricInfo.rawlrcInfo.lyric) {
-    //   // 存在已编辑歌词
-    //   return buildLyricInfo(lyricInfo)
-    // }
-
-    // 尝试读取文件内歌词
-    const rawlrcInfo = await getMusicFileLyric(musicInfo.meta.filePath)
-    if (rawlrcInfo) return buildLyricInfo(rawlrcInfo)
-
-    const lyricInfo = await getCachedLyricInfo(musicInfo)
-    if (lyricInfo?.lyric) return buildLyricInfo(lyricInfo)
+  let embedded: string | null = null
+  if (!isRefresh) {
+    const cached = await getPlayerLyric(musicInfo).catch(() => null)
+    if (cached?.lyric && cached.lyric !== cached.rawlrcInfo.lyric) return buildLyricInfo(cached)
+    if (!skipFileLyric) {
+      const file = musicInfo.meta.filePath
+      const sidecar = await readSidecarLyric(file)
+      if (sidecar) return buildLyricInfo(sidecar)
+      embedded = await readLyric(file).catch(() => null)
+      if (embedded && existTimeExp.test(embedded)) return buildLyricInfo({ lyric: embedded })
+    }
+    if (cached?.lyric && existTimeExp.test(cached.lyric)) return buildLyricInfo(cached)
   }
 
-  // 网络搜索无果: 返回空歌词, 不再尝试
-  return buildLyricInfo({ lyric: '' })
+  const matched = await matchLocalLyric(musicInfo, isRefresh, onToggleSource)
+  if (matched) {
+    const raw = 'rawlrcInfo' in matched && existTimeExp.test(matched.rawlrcInfo.lyric) ? matched.rawlrcInfo : matched
+    await saveLyric(musicInfo, raw).catch(() => {})
+    return buildLyricInfo(raw)
+  }
+  return buildLyricInfo({ lyric: embedded ?? '' })
 }

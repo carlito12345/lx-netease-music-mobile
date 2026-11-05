@@ -153,6 +153,7 @@ export default forwardRef<MetadataFormType, {}>((props, ref) => {
     })
       .then(async ({ lyric, tlyric, rlyric }) => {
         if (isUnmounted.current || path != filePath.current) return
+        if (!lyric) throw new Error('No matching timed lyrics')
         toast(t('metadata_edit_modal_form_match_lyric_success'))
         let lrc = [
           lyric,
