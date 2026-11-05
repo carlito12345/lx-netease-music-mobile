@@ -120,5 +120,7 @@ Mineradio 与 Folia 联合预览包使用独立 Android 11 模拟器的 1440×19
 `LX-N-1.8.87-Immersive-Mineradio-Folia-arm64-v8a.apk` 为 56,196,392 字节，已通过 v1/v2 签名校验，
 SHA-256 为 `71ceca3dc777734723da002a2f9ac10df50b68f861946915b74e5c36d753cee7`。
 
-图文设置预览包 `LX-N-1.8.87-Immersive-Mineradio-Folia-VisualSettings-arm64-v8a.apk` 为 56,614,705 字节，
-已通过 v1/v2 签名校验，SHA-256 为 `54473f291a291039c40c93b102dba45f2ae74cac29fc10d76da6abc81d098aea`。
+图文设置面板已在 1440×1920 大屏和 720×1280、1.3 倍字体的手机布局验证。
+WebView 83 的兼容层已通过 Cadenza 和 Hanabi 的首帧检查。后台唤起和通知入口分别用允许和关闭悬浮权限验证。
+图文设置兼容包 `LX-N-1.8.87-Immersive-Mineradio-Folia-VisualSettings-Compat-arm64-v8a.apk` 为 56,615,704 字节，
+已通过 v1/v2 签名校验，SHA-256 为 `bd079a3c3393bf0d9240abc7f7e885f217570a059c4d8f5b2beb65c6fd1cb328`。

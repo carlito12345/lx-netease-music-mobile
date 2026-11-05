@@ -11,3 +11,5 @@ pnpm run build
 ```
 
 The build writes the local WebView assets to `android/app/src/main/assets/immersive/effects/folia`. `LICENSE` and `NOTICE.txt` cover the Folia renderer. The packaged dependency notices are generated from the locked modules.
+
+`public/legacy-dom.js` is copied with the build and loads before the renderer. It supplies the DOM and canvas operations used by the scenes on older Android WebViews.

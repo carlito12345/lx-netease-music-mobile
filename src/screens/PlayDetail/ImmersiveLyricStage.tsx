@@ -259,7 +259,9 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
           return <Pressable key={key} accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ selected }}
             onPress={() => { setEffectState(null); updateSetting({ 'ui.immersiveExternalEffect': key }); setEffectsOpen(false); show() }}
             style={({ pressed }) => [panelStyles.card, { width: effectColumns === 2 ? '48%' : '100%', backgroundColor: theme.raised, borderColor: selected ? theme.gold : theme.border, opacity: pressed ? 0.78 : 1 }]}>
-            <Image source={EFFECT_PREVIEWS[key]} accessible={false} style={panelStyles.cardImage} />
+            <View style={[panelStyles.cardImage, { backgroundColor: theme.background }]}>
+              <Image source={EFFECT_PREVIEWS[key]} accessible={false} resizeMode="contain" style={panelStyles.previewImage} />
+            </View>
             <View style={panelStyles.cardCaption}><Text style={{ flex: 1, color: theme.text, fontSize: 16, fontWeight: '600' }}>{name}</Text>{selected && <Glyph name="check-circle" size={22} color={theme.gold} />}</View>
           </Pressable>
         })}
@@ -293,6 +295,7 @@ const panelStyles = StyleSheet.create({
   galleryDetail: { fontSize: 14, lineHeight: 20, marginBottom: 12 },
   gallery: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   card: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
-  cardImage: { width: '100%', aspectRatio: 1.55 },
+  cardImage: { width: '100%', aspectRatio: 1.25 },
+  previewImage: { width: '100%', height: '100%' },
   cardCaption: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 6 },
 })
