@@ -63,7 +63,11 @@ layouts in favor of a new player compatible with these effects. Preserve the
 playback engine and secondary immersive lyrics; do not require switching to the
 old player to use effects. Continue testing on an isolated emulator only.
 The subsequent instructions add short motion handoffs for page/player changes
-and a seventh Ripple lyric style, with centered real lyrics and expanding rings.
+and a seventh Ripple lyric style with centered real lyrics and soft liquid relief.
+The user rejected the artificial circle prototype, then supplied React Bits
+Liquid Chrome, Gradient Waves, Sliced Waves, Molten Metal and Ripple Grid.
+Keep these as five switchable background materials inside one Ripple style.
+Remember the material independently of the lyric style, theme and playing track.
 Remove the visible immersive-lyric Back button; Android's system edge gesture and
 Back key must return to the normal player. Keep the 1–30 second automatic-entry
 settings and all theme choices independent.

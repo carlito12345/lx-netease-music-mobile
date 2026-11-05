@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { processColor, StyleSheet, View } from 'react-native'
 import GLShaderView from '@/components/common/GLShader/GLShaderView'
-import { type LyricPalette } from './lyricStyles'
+import { type LyricPalette, type RippleMaterial } from './lyricStyles'
 
 // A continuous height field supplies normals, refraction and reflected light.
 // Wave sources stay beyond the live viewport; no stroked circles or radius resets.
@@ -13,6 +13,7 @@ uniform vec3 uWarmCol;
 uniform vec3 uGreenCol;
 uniform vec3 uCoolCol;
 uniform vec3 uBgCol;
+uniform float uAmplitude;
 varying vec2 vUv;
 
 vec3 waterWave(vec2 p, vec2 source, float speed, float phase) {
@@ -25,30 +26,97 @@ vec3 waterWave(vec2 p, vec2 source, float speed, float phase) {
   return vec3(height, slope * delta / r);
 }
 vec3 field(vec2 p, float halfHeight) {
-  return waterWave(p, vec2(-0.08, halfHeight + 0.12), 0.93, 0.2)
-       + waterWave(p, vec2(0.10, -halfHeight - 0.18), 0.71, 1.6);
+  // Slow cross-currents pull the crests into uneven ribbons.
+  vec2 across = vec2(1.4, 3.8), along = vec2(4.1, -0.8);
+  float a = dot(p, across) - uTime * 0.31;
+  float b = dot(p, along) + uTime * 0.23 + 1.2;
+  vec2 shifted = p + vec2(0.065 * sin(a), 0.034 * sin(b));
+  vec3 wave = waterWave(shifted, vec2(-0.08, halfHeight + 0.12), 0.93, 0.2)
+            + waterWave(shifted, vec2(0.10, -halfHeight - 0.18), 0.71, 1.6);
+  vec2 slope = wave.yz + wave.y * 0.065 * cos(a) * across + wave.z * 0.034 * cos(b) * along;
+  return vec3(wave.x, slope);
 }
 vec3 ground(vec2 uv) {
   vec3 lower = mix(uBgCol, uGreenCol, smoothstep(0.0, 0.58, uv.y));
-  return mix(lower, uWarmCol, smoothstep(0.40, 1.06, uv.y));
+  return mix(lower, uWarmCol, smoothstep(0.33, 0.99, uv.y));
+}
+vec3 chrome(vec2 p, float halfHeight) {
+  vec3 wave = field(p, halfHeight);
+  vec3 normal = normalize(vec3(-wave.yz * 1.1, 1.0));
+  vec2 refracted = vUv + normal.xy * 0.045;
+  vec3 color = ground(refracted);
+  float relief = dot(wave.yz, vec2(-0.31, 0.83));
+  color *= clamp(1.0 + relief * 0.63, 0.74, 1.09);
+  float crest = smoothstep(0.008, 0.028, wave.x);
+  // Reflect a long soft light in the moving surface, so the glint bends with it.
+  vec3 reflected = reflect(vec3(0.0, 0.0, -1.0), normal);
+  vec2 lightStrip = (reflected.xy - vec2(-0.25, 0.37)) * vec2(1.8, 7.5);
+  float reflection = exp(-dot(lightStrip, lightStrip)) * crest;
+  return mix(color, uCoolCol, reflection * 0.16);
+}
+vec3 satin(vec2 p) {
+  vec3 color = ground(vUv);
+  for (int layer = 0; layer < 3; ++layer) {
+    float n = float(layer);
+    float phase = p.x * (4.6 + n * 0.7) + n * 0.9 - uTime * (0.31 + n * 0.07);
+    float ridge = 0.39 - 0.078 * n + 0.067 * sin(phase) + 0.026 * sin(phase * 1.83 + 1.2);
+    float distance = ridge - vUv.y;
+    float face = smoothstep(-0.013, 0.035, distance);
+    float sheen = exp(-95.0 * (distance - 0.060) * (distance - 0.060)) * (0.58 + 0.35 * cos(phase));
+    vec3 satinColor = mix(uGreenCol, uWarmCol, clamp(0.16 + n * 0.15 + sheen * 0.55, 0.0, 1.0));
+    color = mix(color, satinColor, face * (0.49 + n * 0.15));
+  }
+  return color;
+}
+vec3 slices(vec2 p) {
+  float stripe = p.x * 23.0;
+  float sliceX = floor(stripe) / 23.0;
+  float phase = sliceX * 6.8 - uTime * 0.64;
+  float center = 0.18 + 0.085 * sin(phase) + 0.032 * sin(phase * 1.7);
+  float halfSpan = 0.062 + 0.073 * (0.5 + 0.5 * sin(phase + 1.15));
+  float taper = 1.0 - smoothstep(halfSpan * 0.72, halfSpan, abs(vUv.y - center));
+  float cut = 1.0 - smoothstep(0.22, 0.40, abs(fract(stripe) - 0.5));
+  float glow = cut * taper;
+  vec3 ink = mix(uWarmCol, uCoolCol, 0.24 + 0.43 * taper);
+  return mix(ground(vUv), ink, glow * 0.86);
+}
+vec3 molten(vec2 p) {
+  float turn = length(p) * 2.4 + 0.34 * sin(uTime * 0.38);
+  float s = sin(turn), c = cos(turn);
+  vec2 q = mat2(c, -s, s, c) * p;
+  float fold = 8.6 * q.x + 3.7 * q.y + 1.7 * sin(q.y * 6.2 - uTime * 0.36);
+  float vein = abs(sin(fold));
+  float heat = smoothstep(0.29, 0.93, 0.5 + 0.5 * cos(q.x * 9.0 - q.y * 12.0 + uTime * 0.44));
+  float glow = exp(-8.0 * vein) * heat;
+  float core = exp(-38.0 * vein) * heat * heat;
+  return mix(mix(ground(vUv), uWarmCol, glow * 0.77), uCoolCol, core * 0.83);
+}
+vec3 grid(vec2 p, float halfHeight) {
+  vec3 wave = field(p, halfHeight);
+  vec2 cells = (p + wave.yz * 0.039) * 15.0;
+  vec2 line = 1.0 - smoothstep(vec2(0.012), vec2(0.068), abs(fract(cells + 0.5) - 0.5));
+  float lit = smoothstep(0.015, 0.46, length(wave.yz));
+  float edge = 1.0 - smoothstep(0.31, 0.68, abs(p.x));
+  return mix(ground(vUv), mix(uWarmCol, uCoolCol, 0.38 + lit * 0.34), max(line.x, line.y) * edge * (0.17 + lit * 0.68));
 }
 void main() {
   float shortSide = max(1.0, min(uResolution.x, uResolution.y));
   vec2 p = (vUv - 0.5) * uResolution.xy / shortSide;
   float halfHeight = uResolution.y / shortSide * 0.5;
-  vec3 wave = field(p, halfHeight);
-  vec3 normal = normalize(vec3(-wave.yz * 1.1, 1.0));
-  vec3 light = normalize(vec3(-0.30, 0.55, 1.0));
-  vec3 halfLight = normalize(light + vec3(0.0, 0.0, 1.0));
-  vec2 refracted = vUv + normal.xy * 0.065;
-  vec3 color = ground(refracted);
-  float relief = dot(wave.yz, vec2(-0.45, 0.85));
-  float diffuse = 0.94 + relief * 0.95;
-  float reflection = max(0.0, pow(max(dot(normal, halfLight), 0.0), 28.0) - 0.36);
-  color *= clamp(diffuse, 0.60, 1.24);
-  color = mix(color, uCoolCol, reflection * 0.13);
-  // The broad reflected field softens the crests into their neighboring troughs.
-  color += wave.x * vec3(0.10, 0.025, 0.025);
+#if defined(MATERIAL_GRADIENT)
+  vec3 color = satin(p);
+#elif defined(MATERIAL_SLICES)
+  vec3 color = slices(p);
+#elif defined(MATERIAL_MOLTEN)
+  vec3 color = molten(p);
+#elif defined(MATERIAL_GRID)
+  vec3 color = grid(p, halfHeight);
+#else
+  vec3 color = chrome(p, halfHeight);
+#endif
+  // Keep the lyric band readable through every phase and screen aspect ratio.
+  float edge = smoothstep(0.16, 0.43, abs(vUv.y - 0.5));
+  color = mix(ground(vUv), color, uAmplitude * mix(0.07, 1.0, edge));
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`
 
@@ -56,9 +124,10 @@ function rgb(color: string): [number, number, number] {
   const value = processColor(color)
   return typeof value === 'number' ? [((value >>> 16) & 255) / 255, ((value >>> 8) & 255) / 255, (value & 255) / 255] : [0.2, 0.04, 0.08]
 }
-export default function RippleAtmosphere({ palette: c, animate }: { palette: LyricPalette, animate: boolean }) {
+export default function RippleAtmosphere({ palette: c, animate, material }: { palette: LyricPalette, animate: boolean, material: RippleMaterial }) {
   const params = useMemo(() => ({ palette: [...rgb(c.raised), ...rgb(c.surface), ...rgb(c.text)] as [number, number, number, number, number, number, number, number, number], bgColor: rgb(c.background) }), [c.raised, c.surface, c.text, c.background])
+  const shader = `#define MATERIAL_${material.toUpperCase()}\n${RIPPLE_WATER_SHADER}`
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]}>
-    <GLShaderView shaderSource={RIPPLE_WATER_SHADER} animate={animate} maxRenderWidth={960} interactive={false} params={params} style={StyleSheet.absoluteFill} />
+    <GLShaderView shaderSource={shader} animate={animate} amplitude={c.isDark ? 1 : 0.30} maxRenderWidth={720} interactive={false} params={params} style={StyleSheet.absoluteFill} />
   </View>
 }

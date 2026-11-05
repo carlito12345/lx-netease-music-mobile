@@ -48,6 +48,7 @@ const defaultSetting: LX.AppSetting = {
   'ui.immersiveLayout': 'album',
   'ui.immersiveExperience': 'lyrics',
   'ui.immersiveLyricStyle': 'flow',
+  'ui.immersiveRippleMaterial': 'chrome',
   'ui.immersiveFollowTheme': true,
   'player.visual.mode': 'off',
   'player.visual.palette': 'theme',

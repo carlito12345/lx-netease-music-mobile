@@ -6,7 +6,7 @@ const source = fs.readFileSync(require('node:path').join(__dirname, '../src/scre
 const code = babel.transformSync(source, { filename: 'lyricStyles.ts', configFile: false, babelrc: false, presets: ['module:@react-native/babel-preset'] }).code
 const context = { exports: {}, require }
 vm.runInNewContext(code, context)
-const { parseTimedLyrics, lyricTokens, lyricPalette, LYRIC_STYLES } = context.exports
+const { parseTimedLyrics, lyricTokens, lyricPalette, LYRIC_STYLES, RIPPLE_MATERIALS, resolveRippleMaterial } = context.exports
 const delay = context.exports.immersiveDelaySeconds
 for (const [input, expected] of [[1,1],[15,15],[30,30],[0,1],[31,30],[14.6,15],[NaN,15],[undefined,15]]) assert.equal(delay(input), expected)
 const timed = parseTimedLyrics('[offset:-200]\n[00:10.50]<0,500>你<500,800>好\n[01:02.003]<100,350>world')
@@ -29,4 +29,11 @@ for (const style of LYRIC_STYLES) {
   assert.equal(lyricPalette(theme, style.id, true).background, style.id === 'cosmos' ? '#012345' : '#123456')
 }
 assert.equal(theme.isDark, false, 'The star scene must not switch the global theme appearance')
-console.log('PASS: 7 styles, independent palettes, actual LX word timing, line-only fallback, wrapping and invalid/empty timing')
+assert.equal(resolveRippleMaterial(undefined), 'chrome', 'An old backup must keep the default red material')
+assert.equal(resolveRippleMaterial('unknown'), 'chrome')
+assert.equal(new Set(RIPPLE_MATERIALS.map(({ id }) => lyricPalette(theme, 'ripple', false, id).background)).size, 5)
+for (const { id } of RIPPLE_MATERIALS) {
+  assert.equal(lyricPalette(theme, 'ripple', true, id), theme, 'Changing a material must not override theme following')
+  assert.equal(lyricPalette(theme, 'flow', false, id), lyricPalette(theme, 'flow', false), 'Ripple materials must not affect other lyric styles')
+}
+console.log('PASS: 7 styles, 5 independent Ripple materials, palette fallback, actual LX timing, line-only fallback and wrapping')

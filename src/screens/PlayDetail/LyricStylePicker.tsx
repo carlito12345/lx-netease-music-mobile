@@ -7,15 +7,15 @@ import { setModalNavigationBarStyle } from '@/utils/nativeModules/utils'
 import { Action, Glyph } from '../Home/Auralis/Primitives'
 import RecordArtwork from '../Home/Auralis/RecordArtwork'
 import LyricAtmosphere from './LyricAtmosphere'
-import { LYRIC_STYLES, lyricPalette, type LyricStyle } from './lyricStyles'
+import { LYRIC_STYLES, lyricPalette, resolveRippleMaterial, type LyricStyle, type RippleMaterial } from './lyricStyles'
 import ImmersiveDelayControl from './ImmersiveDelayControl'
 
-function Preview({ style, follow }: { style: LyricStyle, follow: boolean }) {
+function Preview({ style, follow, material }: { style: LyricStyle, follow: boolean, material: RippleMaterial }) {
   const theme = useAuralis()
-  const c = lyricPalette(theme, style, follow)
+  const c = lyricPalette(theme, style, follow, material)
   const centered = style !== 'flow' && style !== 'depth'
   if (style === 'ripple') return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ height: 248, overflow: 'hidden', borderRadius: 16 }}>
-    <LyricAtmosphere palette={c} style={style} animate={false} />
+    <LyricAtmosphere palette={c} style={style} animate={false} material={material} />
     <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 10 }}><Text allowFontScaling={false} style={{ position: 'absolute', top: 96, left: 0, right: 0, fontFamily: 'serif', color: c.background, opacity: 0.3, fontSize: 32, textAlign: 'center' }}>回响</Text><Text allowFontScaling={false} style={{ color: c.gold, fontFamily: 'serif', fontSize: 15, fontWeight: '600', textAlign: 'center' }}>让这一刻慢慢回响</Text></View>
   </View>
   return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ height: 248, overflow: 'hidden', borderRadius: 16 }}>
@@ -32,6 +32,7 @@ function Preview({ style, follow }: { style: LyricStyle, follow: boolean }) {
 export default function LyricStylePicker({ visible, onClose }: { visible: boolean, onClose: () => void }) {
   const theme = useAuralis()
   const selected = useSettingValue('ui.immersiveLyricStyle')
+  const material = resolveRippleMaterial(useSettingValue('ui.immersiveRippleMaterial'))
   const follow = useSettingValue('ui.immersiveFollowTheme')
   const automatic = useSettingValue('ui.immersiveAutoEnter')
   const { width } = useWindowDimensions()
@@ -51,7 +52,7 @@ export default function LyricStylePicker({ visible, onClose }: { visible: boolea
         {automatic && <ImmersiveDelayControl />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
           {LYRIC_STYLES.map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`使用${item.name}沉浸歌词`} accessibilityState={{ selected: selected === item.id }} onPress={() => { updateSetting({ 'ui.immersiveLyricStyle': item.id, 'ui.immersiveExperience': 'lyrics' }); onClose() }} style={{ width: cardWidth, padding: 3, borderWidth: 2, borderRadius: 20, borderColor: selected === item.id ? theme.gold : 'transparent' }}>
-            <Preview style={item.id} follow={follow} />
+            <Preview style={item.id} follow={follow} material={material} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, paddingHorizontal: 3 }}><Text style={{ color: theme.text, fontSize: 18, fontWeight: '600', flex: 1 }}>{item.name}</Text>{selected === item.id && <Glyph name="check-circle" size={22} color={theme.gold} />}</View>
             <Text numberOfLines={3} style={{ width: cardWidth - 16, color: theme.muted, fontSize: 13, lineHeight: 19, paddingTop: 4, paddingBottom: 10, paddingHorizontal: 3 }}>{item.detail}</Text>
           </Pressable>)}

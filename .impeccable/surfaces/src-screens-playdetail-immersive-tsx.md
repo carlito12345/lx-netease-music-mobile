@@ -7,8 +7,18 @@ add the seventh 涟漪 style (1002686415.jpg), centered real lyrics with warm se
 text/lyric-derived defocused ghost text and a continuous softly shaded water field
 from offscreen top/bottom sources. The user rejected the stroked-circle prototype;
 use surface normals, diffuse shading and restrained refraction rather than rings.
-Its own palette is
-red, while the existing follow-theme switch remains independent. Remove the
+The user added [Liquid Chrome](https://reactbits.dev/backgrounds/liquid-chrome) as
+a reference for uneven flowing crests and reflections that bend with the water.
+Then the user explicitly specified one style with switchable materials and added
+[Gradient Waves](https://reactbits.dev/backgrounds/gradient-waves),
+[Sliced Waves](https://reactbits.dev/backgrounds/sliced-waves),
+[Molten Metal](https://reactbits.dev/backgrounds/molten-metal) and
+[Ripple Grid](https://reactbits.dev/backgrounds/ripple-grid). The single Ripple
+style has five native background choices under its revealed 背景素材 action.
+The default 液态铬 retains the original red water composition. Each material has
+an own palette; the existing follow-theme switch remains independent. Selecting a
+material saves only that preference and preserves the song, timeline, and lyric layout.
+Remove the
 visible exit button from every immersive lyric style. Native Android edge Back
 and the Back key must return to the unified player. Add brief reduced-motion-aware
 handoffs between pages/player states; classic player layouts are retired. See the

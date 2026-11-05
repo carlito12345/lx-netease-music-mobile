@@ -17,7 +17,7 @@ import NativeSeekBar from './NativeSeekBar'
 import StageLyrics from './StageLyrics'
 import LyricStylePicker from './LyricStylePicker'
 import LyricAtmosphere from './LyricAtmosphere'
-import { LYRIC_STYLES, lyricPalette } from './lyricStyles'
+import { LYRIC_STYLES, RIPPLE_MATERIALS, lyricPalette, resolveRippleMaterial } from './lyricStyles'
 
 function Cover({ pic, size }: { pic: string | null | undefined, size: number }) {
   return <View style={{ width: size, height: size, borderRadius: size * 0.13, overflow: 'hidden' }}>{pic ? <Image source={{ uri: pic }} style={{ width: size, height: size }} /> : <RecordArtwork size={size} square />}</View>
@@ -26,11 +26,12 @@ function Cover({ pic, size }: { pic: string | null | undefined, size: number }) 
 export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ 'ui.immersivePlayer': false }) } }: { componentId: string, onExit?: () => void }) {
   const theme = useAuralis()
   const style = useSettingValue('ui.immersiveLyricStyle')
+  const material = resolveRippleMaterial(useSettingValue('ui.immersiveRippleMaterial'))
   const follow = useSettingValue('ui.immersiveFollowTheme')
   const font = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const translation = useSettingValue('player.isShowLyricTranslation')
   const margin = useSettingValue('ui.fullscreenMargin')
-  const c = useMemo(() => lyricPalette(theme, style, follow), [theme.background, theme.surface, theme.raised, theme.text, theme.muted, theme.border, theme.gold, theme.onGold, theme.isDark, theme.collection, style, follow])
+  const c = useMemo(() => lyricPalette(theme, style, follow, material), [theme.background, theme.surface, theme.raised, theme.text, theme.muted, theme.border, theme.gold, theme.onGold, theme.isDark, theme.collection, style, follow, material])
   const window = useWindowDimensions()
   const [box, setBox] = useState({ width: window.width, height: window.height })
   const compact = box.width < 500 || box.height < 550
@@ -46,6 +47,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   const [inset, setInset] = useState(0)
   const [controls, setControls] = useState(false)
   const [stylesOpen, setStylesOpen] = useState(false)
+  const [materialsOpen, setMaterialsOpen] = useState(false)
   const [themesOpen, setThemesOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   const [seek, setSeek] = useState<number | null>(null)
@@ -82,12 +84,12 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   const controlStyle = useAnimatedStyle(() => ({ opacity: fade.get() }))
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (stylesOpen || themesOpen || settings) return false
+      if (stylesOpen || materialsOpen || themesOpen || settings) return false
       onExit()
       return true
     })
     return () => { back.remove() }
-  }, [onExit, stylesOpen, themesOpen, settings])
+  }, [onExit, stylesOpen, materialsOpen, themesOpen, settings])
 
   const gutter = Math.max(margin, style === 'depth' ? box.width * 0.10 : compact ? 28 : 52)
   const systemTop = StatusBar.currentHeight ?? 0
@@ -120,7 +122,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
       const start = touchStart.current; touchStart.current = null
       if (start && Date.now() - start.at < 550 && Math.hypot(event.nativeEvent.pageX - start.x, event.nativeEvent.pageY - start.y) < 12) show()
     }} onLayout={event => { setBox(event.nativeEvent.layout) }} style={{ flex: 1, backgroundColor: c.background }}>
-    <LyricAtmosphere palette={c} style={style} animate={playing && foreground && !reduced && !stylesOpen && !themesOpen && !settings} pic={music.pic} />
+    <LyricAtmosphere palette={c} style={style} material={material} animate={playing && foreground && !reduced && !stylesOpen && !materialsOpen && !themesOpen && !settings} pic={music.pic} />
     <Pressable accessible={false} onPress={show} style={StyleSheet.absoluteFill} />
     <View pointerEvents="box-none" style={{ flex: 1, paddingHorizontal: gutter, paddingTop: stageTop, paddingBottom: Math.max(20, margin) + inset }}>
       {style === 'flow' ? <><View style={{ marginBottom: compact ? 22 : 34 }}>{identity(compact ? 58 : 82, true)}</View>{lyrics}</>
@@ -129,8 +131,14 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
     </View>
     <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, controlStyle]}>
       <View style={{ position: 'absolute', top: systemTop + Math.max(8, margin), left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', backgroundColor: c.surface, borderRadius: 28, padding: 4 }}>
-        <Text style={{ color: c.text, fontSize: 16, alignSelf: 'center', paddingLeft: 14, flex: 1 }}>{LYRIC_STYLES.find(item => item.id === style)?.name ?? '沉浸歌词'}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>{button('沉浸歌词样式', 'auto-awesome', () => { setStylesOpen(true) })}{button('全局主题', 'palette', () => { setThemesOpen(true) })}{button('歌词设置', 'tune', () => { setSettings(true) })}</View>
+        <View style={{ flex: 1, minWidth: 0, justifyContent: 'center', paddingLeft: 14, paddingRight: 4 }}>
+          <Text numberOfLines={1} style={{ color: c.text, fontSize: 16 }}>{LYRIC_STYLES.find(item => item.id === style)?.name ?? '沉浸歌词'}</Text>
+          {style === 'ripple' && <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12, marginTop: 2 }}>{RIPPLE_MATERIALS.find(item => item.id === material)?.name}</Text>}
+        </View>
+        <View style={{ flexDirection: 'row', gap: compact ? 4 : 8 }}>
+          {style === 'ripple' && button('背景素材', 'layers', () => { setMaterialsOpen(true) })}
+          {button('沉浸歌词样式', 'auto-awesome', () => { setStylesOpen(true) })}{button('全局主题', 'palette', () => { setThemesOpen(true) })}{button('歌词设置', 'tune', () => { setSettings(true) })}
+        </View>
       </View>
       <View style={{ position: 'absolute', bottom: Math.max(12, margin) + inset, left: (box.width - Math.min(box.width - 32, 760)) / 2, width: Math.min(box.width - 32, 760), backgroundColor: c.surface, borderColor: c.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, paddingHorizontal: 12, paddingBottom: 10 }}>
         {status && <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12, textAlign: 'center', paddingTop: 8 }}>{status}</Text>}
@@ -149,6 +157,11 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
     </Animated.View>
     <LyricStylePicker visible={stylesOpen} onClose={() => { setStylesOpen(false); setControls(false) }} />
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false); setControls(false) }} />
+    <Sheet visible={style === 'ripple' && materialsOpen} title="涟漪背景素材" onClose={() => { setMaterialsOpen(false); show() }}>
+      {RIPPLE_MATERIALS.map(item => <Choice key={item.id} label={item.name} detail={item.detail} selected={material === item.id} onPress={() => {
+        updateSetting({ 'ui.immersiveRippleMaterial': item.id }); setMaterialsOpen(false); show()
+      }} />)}
+    </Sheet>
     <Sheet visible={settings} title="沉浸歌词设置" onClose={() => { setSettings(false); show() }}>
       <Choice label="歌词样式" detail="七款独立样式，随时切换" onPress={() => { setSettings(false); setStylesOpen(true) }} />
       <Choice label="跟随全局主题" detail={follow ? '已开启' : '使用样式自身配色'} onPress={() => { updateSetting({ 'ui.immersiveFollowTheme': !follow }) }} />
