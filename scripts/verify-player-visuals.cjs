@@ -36,7 +36,7 @@ function geometry(mode, before, after, blend) {
   }
   v.drawVisualPath({
     moveTo: (...args) => record('move', args), lineTo: (...args) => record('line', args),
-    addRect: rect => record('bar', [rect.x, rect.y, rect.width, rect.height]),
+    addRRect: ({ rect, rx, ry }) => record('bar', [rect.x, rect.y, rect.width, rect.height, rx, ry]),
     addCircle: (...args) => record('dot', args),
   }, mode, before, after, blend, 320, 136, 1)
   return commands
@@ -45,6 +45,9 @@ const quiet = v.emptyVisualFrame()
 assert.deepEqual(geometry('wave', frame, frame, 1).map(command => command[0]), ['move', ...Array(63).fill('line')])
 assert.equal(geometry('spectrum', quiet, frame, 0.5).length, 32)
 assert.equal(geometry('spectrum', quiet, frame, 0.5)[0][4], 30, 'Interpolate bar height before drawing')
+const firstBar = geometry('spectrum', quiet, frame, 0.5)[0]
+assert.equal(firstBar[5], firstBar[3] / 2, 'Round the cap to half the bar width')
+assert.equal(firstBar[6], firstBar[5])
 assert.equal(geometry('dots', frame, frame, 1).length, 128)
 assert.equal(geometry('off', frame, frame, 1).length, 0)
 assert.equal(geometry('dots', quiet, frame, 0).length, 0)

@@ -38,7 +38,7 @@ export function visualFrame(data: { bins?: unknown, waveform?: unknown }): Visua
   return { bins, waveform: Array.from({ length: 64 }, (_, i) => visualNumber(raw[Math.floor(i * raw.length / 64)], 0, -1, 1)) }
 }
 
-export function drawVisualPath(path: Pick<SkPath, 'moveTo' | 'lineTo' | 'addRect' | 'addCircle'>,
+export function drawVisualPath(path: Pick<SkPath, 'moveTo' | 'lineTo' | 'addRRect' | 'addCircle'>,
   mode: VisualMode, before: VisualFrame, frame: VisualFrame, blend: number, width: number, height: number, gain: number) {
   'worklet'
   const w = Math.max(1, width - 24), h = Math.max(1, height - 16), left = 12, top = 8
@@ -51,11 +51,12 @@ export function drawVisualPath(path: Pick<SkPath, 'moveTo' | 'lineTo' | 'addRect
       else path.moveTo(x, y)
     }
   } else if (mode === 'spectrum') {
-    const gap = w / 32, bar = gap * 0.62, base = top + h
+    const gap = w / 32, bar = gap * 0.48, base = top + h
     for (let i = 0; i < 32; i++) {
       const level = before.bins[i] + (frame.bins[i] - before.bins[i]) * blend
-      const barHeight = Math.max(0.015, Math.min(1, level * gain)) * h
-      path.addRect({ x: left + i * gap, y: base - barHeight, width: bar, height: barHeight })
+      const barHeight = Math.max(0.008, Math.min(1, level * gain)) * h
+      const radius = Math.min(bar, barHeight) / 2
+      path.addRRect({ rect: { x: left + i * gap + (gap - bar) / 2, y: base - barHeight, width: bar, height: barHeight }, rx: radius, ry: radius })
     }
   } else if (mode === 'dots') {
     const step = w / 32, radius = Math.max(0.7, Math.min(step * 0.25, 3.5))

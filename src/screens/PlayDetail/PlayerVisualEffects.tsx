@@ -1,13 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { PixelRatio, Platform, StyleSheet, View } from 'react-native'
 import Animated, { cancelAnimation, Easing, runOnUI, useAnimatedProps, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
-import { Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Skia, vec } from '@shopify/react-native-skia'
+import { Blend, Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Skia, vec } from '@shopify/react-native-skia'
 import Svg, { Circle as SvgCircle } from 'react-native-svg'
 import { retryAudioPermission, subscribeAudioSpectrum } from '@/components/echo/useAudioSpectrum'
 import { drawVisualPath, emptyVisualFrame, visualFrame, type VisualMode } from './visualEffects'
 
 const AnimatedCircle = Animated.createAnimatedComponent(SvgCircle)
 const LINEAR = Easing.linear
+const MAX_VISUAL_PIXELS = 720_000
 
 export function useVisualSignal(enabled: boolean, smoothing: number) {
   const previous = useSharedValue(emptyVisualFrame())
@@ -76,9 +77,16 @@ export default memo(function PlayerVisualEffects({ signal, mode, colors, gain, g
   const sceneWidth = !preview && width > height ? width * 0.50 : width
   const sceneHeight = preview ? height : Math.min(380, height * 0.42)
   const top = preview ? 0 : height * 0.16
-  const canvasTop = glow ? Math.max(0, top - sceneHeight * 0.70) : top
-  const canvasBottom = Math.min(height, top + sceneHeight * (glow ? 1.90 : 1))
+  const spectrum = mode === 'spectrum'
+  const haloRadius = sceneHeight * (spectrum ? 0.8 : 1.3)
+  const haloY = top + sceneHeight * 0.6
+  const canvasTop = glow ? Math.max(0, Math.min(top, haloY - haloRadius)) : top
+  const canvasBottom = Math.min(height, glow ? Math.max(top + sceneHeight, haloY + haloRadius) : top + sceneHeight)
   const canvasWidth = Math.min(width, sceneWidth * (glow ? 1.15 : 1))
+  const canvasHeight = canvasBottom - canvasTop
+  // Bound the texture size on large Android displays while keeping the visual layout in dp.
+  const pixels = canvasWidth * canvasHeight * PixelRatio.get() ** 2
+  const resolution = Platform.OS === 'android' && pixels > MAX_VISUAL_PIXELS ? Math.sqrt(MAX_VISUAL_PIXELS / pixels) : 1
   const [startColor, endColor] = colors
   const glowColors = useMemo(() => {
     const inner = Skia.Color(startColor), middle = Skia.Color(endColor), outer = Skia.Color(endColor)
@@ -97,16 +105,21 @@ export default memo(function PlayerVisualEffects({ signal, mode, colors, gain, g
   const ripple = useAnimatedProps(() => ({ cx: touchX?.get() ?? 0, cy: touchY?.get() ?? 0, r: 16 + (touchProgress?.get() ?? 1) * 145, opacity: (1 - (touchProgress?.get() ?? 1)) * 0.55 }))
   if (mode === 'off' || canvasWidth <= 0 || canvasBottom <= canvasTop) return null
   const wave = mode === 'wave'
+  const ink = <LinearGradient start={vec(12, 0)} end={vec(Math.max(13, sceneWidth - 12), 0)} colors={colors} />
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-    <Canvas style={{ position: 'absolute', left: 0, top: canvasTop, width: canvasWidth, height: canvasBottom - canvasTop }}>
-      <Group opacity={preview ? 1 : opacity}>
-        {glow && <Group opacity={halo} transform={[{ translateX: sceneWidth * 0.5 }, { translateY: top - canvasTop + sceneHeight * 0.6 },
-          { scaleX: sceneWidth * 0.65 }, { scaleY: sceneHeight * 1.3 }]}>
+    <Canvas style={{ position: 'absolute', left: 0, top: canvasTop, width: canvasWidth * resolution, height: canvasHeight * resolution,
+      transformOrigin: 'left top', transform: [{ scale: 1 / resolution }] }}>
+      <Group opacity={preview ? 1 : opacity} transform={[{ scale: resolution }]}>
+        {glow && <Group opacity={halo} transform={[{ translateX: sceneWidth * 0.5 }, { translateY: haloY - canvasTop },
+          { scaleX: sceneWidth * 0.65 }, { scaleY: haloRadius }]}>
           <Circle r={1} cx={0} cy={0}><RadialGradient c={vec(0, 0)} r={1} colors={glowColors} positions={[0, 0.55, 1]} /></Circle>
         </Group>}
         <Group transform={[{ translateY: top - canvasTop }]}>
           <Path path={path} style={wave ? 'stroke' : 'fill'} strokeWidth={wave ? preview ? 2.5 : 3 : 0} strokeJoin="round" strokeCap="round">
-            <LinearGradient start={vec(12, 0)} end={vec(Math.max(13, sceneWidth - 12), 0)} colors={colors} />
+            {spectrum ? <Blend mode="dstIn">
+              {ink}
+              <LinearGradient start={vec(0, 8)} end={vec(0, sceneHeight - 8)} colors={['#ffffff', '#ffffff', '#ffffff28']} positions={[0, 0.60, 1]} />
+            </Blend> : ink}
           </Path>
         </Group>
       </Group>
