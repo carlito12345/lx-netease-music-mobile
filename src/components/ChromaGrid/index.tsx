@@ -49,6 +49,8 @@ import { SvgIcon } from '@/components/common/SvgIcon'
 import { Icon } from '@/components/common/Icon'
 import PlayingIcon from '@/components/common/PlayingIcon'
 import { DESIGN } from '@/theme/design'
+import { useWindowSize } from '@/utils/hooks'
+import { useAuralis } from '@/theme/auralis'
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -205,16 +207,17 @@ const ChromaCard = memo(({
   spotlightRadius,
 }: CardProps) => {
   const theme = useTheme()
+  const c = useAuralis()
 
   // 主题统一: 默认取 App token, 调用方可传渐变/色框覆盖
-  const isCustomGradient = !!(item.gradientFrom || item.gradientTo)
-  const bgFrom = item.gradientFrom || theme['c-content-background']
-  const bgTo = item.gradientTo || theme['c-primary-light-900']
+  const isCustomGradient = !c.collection && !!(item.gradientFrom || item.gradientTo)
+  const bgFrom = c.collection ? c.surface : item.gradientFrom || theme['c-content-background']
+  const bgTo = c.collection ? c.raised : item.gradientTo || theme['c-primary-light-900']
   const titleColor = isCustomGradient ? '#ffffff' : theme['c-font']
   const subtitleColor = isCustomGradient ? 'rgba(255,255,255,0.7)' : theme['c-font-label']
   const borderColor = item.isPlaying
     ? theme['c-primary']
-    : (item.borderColor || DEFAULT_BORDER)
+    : c.collection ? c.border : (item.borderColor || DEFAULT_BORDER)
 
   // 入场动画:每张卡片交错 fade + 上移
   const entryAnim = useRef(new Animated.Value(entranceAnimation ? 0 : 1)).current
@@ -413,7 +416,7 @@ ChromaCard.displayName = 'ChromaCard'
 
 const ChromaGrid = memo(forwardRef<ChromaGridRef, ChromaGridProps>(({
   items,
-  columns = 2,
+  columns: requestedColumns = 2,
   gap = 10,
   borderRadius = 16,
   entranceAnimation = true,
@@ -439,10 +442,8 @@ const ChromaGrid = memo(forwardRef<ChromaGridRef, ChromaGridProps>(({
   const theme = useTheme()
 
   // 动态读取窗口尺寸(不能用模块级捕获:windowSizeTools.init 是异步且重新赋值)
-  const [screen, setScreen] = useState(getScreenSize)
-  useEffect(() => {
-    return windowSizeTools.onSizeChanged(() => setScreen(getScreenSize()))
-  }, [])
+  const screen = useWindowSize()
+  const columns = screen.width >= 840 && requestedColumns === 2 ? 3 : requestedColumns
 
   // 计算卡片宽度
   const cardWidth = useMemo(() => {

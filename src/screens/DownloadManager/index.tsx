@@ -143,7 +143,7 @@ const styles = createStyle({
   // 筛选保持单行；大字号或数量较多时允许横向滑动，不挤成两行。
   filterScroll: { flexGrow: 0, flexShrink: 0 },
   filters: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6 },
-  filter: { paddingHorizontal: 7, paddingVertical: 9, borderRadius: 4 },
+  filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12 },
   // 工具栏自动换行，适应窄屏和大字体。
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: 10 },
   empty: { padding: 24, textAlign: 'center' },

@@ -1,6 +1,5 @@
 import { useImperativeHandle, forwardRef, useMemo, useRef, useState, type Ref } from 'react'
-import { View, Animated, TouchableHighlight } from 'react-native'
-import { useWindowSize } from '@/utils/hooks'
+import { View, Animated, TouchableHighlight, useWindowDimensions } from 'react-native'
 
 import Modal, { type ModalType } from './Modal'
 
@@ -87,14 +86,14 @@ const Menu = ({
   center = false,
 }: Props) => {
   const theme = useTheme()
-  const windowSize = useWindowSize()
+  const windowSize = useWindowDimensions()
   // const fadeAnim = useRef(new Animated.Value(0)).current
   // console.log(buttonPosition)
 
   const menuItemStyle = useMemo(() => {
     return {
       width: width ?? menuSize.width ?? menuItemWidth,
-      height: height ?? menuSize.height ?? menuItemHeight,
+      height: Math.max(48, height ?? menuSize.height ?? menuItemHeight),
     }
   }, [menuSize, width, height])
 
@@ -140,9 +139,9 @@ const Menu = ({
   // console.log(menuStyle)
   // console.log(menuItemStyle)
   return (
-    <BackgroundColorProvider initialMode="white">
+    <BackgroundColorProvider initialMode="theme">
       <View
-        style={{ ...styles.menu, ...menuStyle, backgroundColor: DESIGN.cardDark }}
+        style={{ ...styles.menu, ...menuStyle, backgroundColor: theme['c-main-background'], borderColor: theme['c-border-background'], borderWidth: 1 }}
         onStartShouldSetResponder={() => true}
       >
       <Animated.ScrollView keyboardShouldPersistTaps={'always'}>

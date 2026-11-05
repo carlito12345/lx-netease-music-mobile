@@ -21,7 +21,7 @@ const styles = createStyle({
     borderRadius: 2,
     paddingTop: 0,
     paddingBottom: 0,
-    height: 32,
+    minHeight: 48,
     paddingLeft: 5,
     paddingRight: 0,
     flexGrow: 1,
@@ -35,7 +35,9 @@ const styles = createStyle({
     flexShrink: 0,
   },
   clearBtn: {
-    height: '70%',
+    minHeight: 48,
+    minWidth: 48,
+    alignItems: 'center',
     paddingLeft: 5,
     paddingRight: 5,
     justifyContent: 'center',
@@ -122,7 +124,7 @@ export default forwardRef<InputType, InputProps>(
             { ...styles.input, color: theme['c-font'], fontSize: setSpText(size) },
             style
           )}
-          placeholderTextColor={theme['c-primary-dark-100-alpha-600']}
+          placeholderTextColor={theme['c-font-label']}
           selectionColor={theme['c-primary-light-100-alpha-300']}
           ref={inputRef}
           {...props}
@@ -131,7 +133,7 @@ export default forwardRef<InputType, InputProps>(
       <Animated.View style={{ ...styles.clearBtnContent, transform: [{ scale: scaleClearBtn }] }}> */}
         {clearBtn ? (
           <View style={styles.clearBtnContent}>
-            <TouchableOpacity style={styles.clearBtn} onPress={clearText}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="清空输入" style={styles.clearBtn} onPress={clearText}>
               <Icon name="remove" color={theme['c-primary-dark-100-alpha-500']} size={11} />
             </TouchableOpacity>
           </View>

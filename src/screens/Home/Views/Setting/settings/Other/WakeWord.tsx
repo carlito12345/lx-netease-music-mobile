@@ -38,7 +38,7 @@ export default memo(function WakeWord() {
       {enabled && (
         <View style={styles.inputRow}>
           <TextInput
-            style={[styles.input, { color: theme['c-font'], borderColor: theme['c-font-label'] + '40', backgroundColor: theme['c-bg-secondary'] || 'rgba(255,255,255,0.06)' }]}
+            style={[styles.input, { color: theme['c-font'], borderColor: theme['c-font-label'] + '40', backgroundColor: theme['c-primary-input-background'] }]}
             value={word}
             onChangeText={changeWord}
             placeholder="小乐小乐"
@@ -54,5 +54,5 @@ export default memo(function WakeWord() {
 const styles = createStyle({
   content: { marginBottom: 8 },
   inputRow: { paddingLeft: 20, paddingRight: 20, marginTop: 4 },
-  input: { height: 38, borderRadius: 6, borderWidth: 1, paddingHorizontal: 12, fontSize: 14 },
+  input: { minHeight: 48, borderRadius: 6, borderWidth: 1, paddingHorizontal: 12, fontSize: 14 },
 })

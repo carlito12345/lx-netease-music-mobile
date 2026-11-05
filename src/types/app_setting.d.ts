@@ -8,6 +8,7 @@ declare global {
 
     interface AppSetting {
       'player.preloadNext': boolean
+      'common.startOnBoot': boolean
       'player.autoSource': boolean
       'player.normalizeLoudness': boolean
       'ui.keepAwake': boolean
@@ -17,7 +18,11 @@ declare global {
       'ui.playerLayout': 'auralis' | 'classic'
       'ui.immersivePlayer': boolean
       'ui.immersiveAutoEnter': boolean
+      'ui.immersiveEnterDelay': number
       'ui.immersiveLayout': 'album' | 'lyrics' | 'record' | 'gallery'
+      'ui.immersiveExperience': 'lyrics' | 'player'
+      'ui.immersiveLyricStyle': 'flow' | 'sleeve' | 'focus' | 'cosmos' | 'depth' | 'pet'
+      'ui.immersiveFollowTheme': boolean
       version: string
       'version.autoCheckUpdate': boolean;
       /**

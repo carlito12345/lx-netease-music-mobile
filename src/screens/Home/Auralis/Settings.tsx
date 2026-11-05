@@ -6,6 +6,9 @@ import { applyCollection } from '@/theme/appearance'
 import { useTheme } from '@/store/theme/hook'
 import { AURALIS, THEME_COLLECTIONS, useAuralis } from '@/theme/auralis'
 import ThemeCenter from './ThemeCenter'
+import LyricStylePicker from '../../PlayDetail/LyricStylePicker'
+import { immersiveDelaySeconds } from '../../PlayDetail/lyricStyles'
+import ImmersiveDelayControl from '../../PlayDetail/ImmersiveDelayControl'
 import { Choice, Section, Sheet } from './Primitives'
 import SourceImport from './SourceImport'
 import Diagnostics from './Diagnostics'
@@ -26,10 +29,10 @@ function Group({ title, detail, children }: { title: string, detail: string, chi
     <Text style={[s.detail, { color: c.muted, marginBottom: 18 }]}>{detail}</Text>{children}
   </View>
 }
-function Toggle({ setting, title, detail }: { setting: BooleanKey, title: string, detail?: string }) {
+function Toggle({ setting, title, detail, onChange }: { setting: BooleanKey, title: string, detail?: string, onChange?: (value: boolean) => void }) {
   const c = useAuralis()
   const enabled = useSettingValue(setting)
-  const change = (value: boolean) => { updateSetting({ [setting]: value }) }
+  const change = (value: boolean) => { if (onChange) onChange(value); else updateSetting({ [setting]: value }) }
   return <Pressable accessibilityRole="switch" accessibilityState={{ checked: enabled }} accessibilityLabel={title} onPress={() => { change(!enabled) }} style={[s.row, { borderBottomColor: c.border }]}>
     <View style={{ flex: 1 }}><Text style={[s.title, { color: c.text }]}>{title}</Text>{detail && <Text style={[s.detail, { color: c.muted }]}>{detail}</Text>}</View>
     <Switch accessible={false} value={enabled} onValueChange={change} thumbColor={enabled ? c.gold : c.muted} trackColor={{ false: c.border, true: c.raised }} />
@@ -44,12 +47,14 @@ export default function Settings() {
   const cacheLimit = useSettingValue('player.cacheSize')
   const playerLayout = useSettingValue('ui.playerLayout')
   const fullscreenMargin = useSettingValue('ui.fullscreenMargin')
-  const [sheet, setSheet] = useState<'quality' | 'appearance' | 'cache' | 'source' | 'margin' | null>(null)
+  const immersiveDelay = immersiveDelaySeconds(useSettingValue('ui.immersiveEnterDelay'))
+  const [sheet, setSheet] = useState<'quality' | 'appearance' | 'cache' | 'source' | 'margin' | 'immersiveDelay' | null>(null)
   const [cache, setCache] = useState('正在计算…')
   const [cleaning, setCleaning] = useState(false)
   const [sourceImport, setSourceImport] = useState(false)
   const [diagnostics, setDiagnostics] = useState(false)
   const [themesOpen, setThemesOpen] = useState(false)
+  const [lyricStyles, setLyricStyles] = useState(false)
   const advanced = (id: SettingScreenIds) => { global.lx.settingActiveId = id; setNavActiveId('nav_setting') }
   const refreshCache = () => { void Promise.all([getCacheSize(), getAppCacheSize()]).then(([a, b]) => { setCache(sizeFormate(a + b)) }).catch(() => { setCache('暂时无法读取') }) }
   useEffect(refreshCache, [])
@@ -62,9 +67,10 @@ export default function Settings() {
   }
   const qualities: Array<[LX.Quality, string]> = [['128k', '标准 · 128 kbps'], ['320k', '高品质 · 320 kbps'], ['flac', '无损 · FLAC'], ['hires', '高解析 · 24 bit']]
   return <>
-    <ScrollView contentContainerStyle={{ paddingHorizontal: AURALIS.gutter, paddingBottom: AURALIS.miniClearance }}>
-      <View style={[s.identity, { borderColor: c.border, backgroundColor: c.surface }]}><Text style={{ color: c.gold, fontSize: 28, fontWeight: '700' }}>LX-N Music</Text><Text style={[s.detail, { color: c.muted }]}>网易版 · {version}</Text></View>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: AURALIS.gutter, paddingBottom: c.miniClearance }}>
+      <View style={[s.identity, { borderColor: c.border, backgroundColor: c.surface }]}><Text style={{ color: c.gold, fontSize: 28, fontWeight: '700' }}>LX-N Music</Text><Text style={{ color: c.gold, fontSize: 18, fontWeight: '600', marginTop: 8 }}>carlito</Text><Text style={[s.detail, { color: c.muted }]}>网易版 · {version}</Text></View>
       <Group title="播放与音质" detail="续播、默认音质与音频处理">
+      <Toggle setting="common.startOnBoot" title="开机自动启动" detail="默认关闭；开启后系统启动时打开应用" />
       <Toggle setting="player.startupAutoPlay" title="启动后自动续播" detail="从上次停下的歌曲继续播放" />
       <Choice label="默认播放音质" detail={qualities.find(([id]) => id === quality)?.[1] ?? quality} onPress={() => { setSheet('quality') }} />
       <Toggle setting="player.preloadNext" title="预加载下一首" detail="提前解析并检查下一首的播放地址，会使用网络流量" />
@@ -77,8 +83,9 @@ export default function Settings() {
       <Choice label="桌面歌词" detail="悬浮歌词、字号、颜色和位置" onPress={() => { advanced('lyric_desktop') }} />
       <Toggle setting="ui.immersive" title="沉浸式全屏" detail="隐藏状态栏和系统导航栏" />
       <Toggle setting="ui.playerFullscreen" title="播放页自动全屏" detail="只在打开播放器时隐藏系统栏" />
-      <Toggle setting="ui.immersivePlayer" title="沉浸播放器" detail="独立的封面与歌词播放界面，适用于所有主题" />
-      <Toggle setting="ui.immersiveAutoEnter" title="15 秒后自动沉浸" detail="在标准播放页中播放音乐，无操作 15 秒后进入；适用于全部主题" />
+      <Choice label="沉浸歌词样式" detail="流光、写真、律动、星空、景深双语、萌宠陪伴" onPress={() => { setLyricStyles(true) }} />
+      <Toggle setting="ui.immersiveAutoEnter" title="自动进入沉浸歌词" detail={`播放中无操作 ${immersiveDelay} 秒后进入；适用于全部主题`} />
+      <Choice label="沉浸等待时间" detail={`${immersiveDelay} 秒 · 可选 1–30 秒`} onPress={() => { setSheet('immersiveDelay') }} />
       <Choice label="全屏边距" detail={fullscreenMargin ? `${fullscreenMargin} dp` : '无额外边距'} onPress={() => { setSheet('margin') }} />
       <Toggle setting="theme.dynamicBg" title="透明播放背景" detail="以当前歌曲封面渲染背景" />
       <Choice label="播放器布局" detail={playerLayout === 'auralis' ? '标准播放器' : '经典特效播放器'} onPress={() => { updateSetting({ 'ui.playerLayout': playerLayout === 'auralis' ? 'classic' : 'auralis' }) }} />
@@ -103,7 +110,8 @@ export default function Settings() {
       <Choice label="关于 LX-N Music" onPress={() => { advanced('about') }} />
       </Group>
     </ScrollView>
-    <Sheet visible={sheet != null} title={sheet === 'quality' ? '默认播放音质' : sheet === 'appearance' ? '外观模式' : sheet === 'cache' ? '最大音频缓存' : sheet === 'margin' ? '全屏边距' : '选择音源'} onClose={() => { setSheet(null) }}>
+    <Sheet visible={sheet != null} title={sheet === 'quality' ? '默认播放音质' : sheet === 'appearance' ? '外观模式' : sheet === 'cache' ? '最大音频缓存' : sheet === 'margin' ? '全屏边距' : sheet === 'immersiveDelay' ? '沉浸等待时间 · 1–30 秒' : '选择音源'} onClose={() => { setSheet(null) }}>
+      {sheet === 'immersiveDelay' && <ImmersiveDelayControl />}
       {sheet === 'margin' && [0, 8, 16, 24, 32].map(value => <Choice key={value} label={value ? `${value} dp` : '无额外边距'} selected={fullscreenMargin === value} onPress={() => { updateSetting({ 'ui.fullscreenMargin': value }); setSheet(null) }} />)}
       {sheet === 'quality' && qualities.map(([id, label]) => <Choice key={id} label={label} selected={quality === id} onPress={() => { updateSetting({ 'player.playQuality': id }); setSheet(null) }} />)}
       {sheet === 'appearance' && ['深色', '亮色', '跟随系统'].map((label, index) => <Choice key={label} label={label} selected={automatic ? index === 2 : index === (theme.isDark ? 0 : 1)} onPress={() => {
@@ -116,6 +124,7 @@ export default function Settings() {
     <SourceImport visible={sourceImport} onClose={() => { setSourceImport(false) }} />
     <Diagnostics visible={diagnostics} onClose={() => { setDiagnostics(false) }} />
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false) }} />
+    <LyricStylePicker visible={lyricStyles} onClose={() => { setLyricStyles(false) }} />
   </>
 }
 const s = StyleSheet.create({

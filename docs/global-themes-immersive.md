@@ -2,6 +2,10 @@
 
 用户在 2026-11-05 明确：主题必须像曜金一样覆盖整个应用；沉浸播放器是独立功能，任何主题都能使用，并可以跟随主题风格。
 
+后续录屏进一步明确了真正的沉浸歌词构图，现已扩展为六款独立歌词样式，详见
+[沉浸歌词说明](immersive-lyrics.md)。本页下方四种旧布局作为「全屏播放器样式」保留，
+此前的审查结论和交付哈希只对应上一版构建。
+
 ## 参考分析
 
 参考 `/homes/linecode/codex-cache/workspace/files/上传中转/12922269.apk`：
@@ -69,7 +73,7 @@
 - 测试音频为两首本地 WAV 和配套 LRC。在线音源播放与 QQ 账号功能不在这些验证结论内。
 - `src/resources/themes/metal-disc.png` 和 `ceramic-plinth.png` 通过内置 image_gen 生成；完整提示保存在同目录同名 `.prompt.txt` 并嵌入 PNG 元数据。青瓷底座与唱臂固定，真实唱片在透明孔后旋转。新增素材溯源扫描 2 张、0 缺失。
 
-## 交付包
+## 上一版交付包
 
 - 文件：`LX-N-1.8.87-Global-Themes-Immersive-arm64-v8a.apk`。
 - 已上传：workspace → files → 上传中转；上传返回的 SHA256 与本地一致，远端列表确认大小一致。

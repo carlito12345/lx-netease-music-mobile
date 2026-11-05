@@ -1,0 +1,115 @@
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FlatList, Pressable, Text, View, type TextStyle } from 'react-native'
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
+import { getLyricLineAtTime, getLyricOffset, useLrcPlay, useLrcSet, type Line } from '@/plugins/lyric'
+import { useIsPlay, usePlayerMusicInfo, useProgress } from '@/store/player/hook'
+import { useSettingValue } from '@/store/setting/hook'
+import { lyricTokens, parseTimedLyrics, type LyricToken, type LyricStyle, type LyricPalette } from './lyricStyles'
+import DepthText from './DepthText'
+
+const ease = Easing.bezier(0.23, 1, 0.32, 1)
+
+const Word = memo(({ token, clock, textStyle, color }: { token: LyricToken, clock: SharedValue<number>, textStyle: TextStyle, color: string }) => {
+  const [width, setWidth] = useState(0)
+  const measuredWidth = useSharedValue(0)
+  const wipe = useAnimatedStyle(() => ({ width: measuredWidth.get() * Math.max(0, Math.min(1, (clock.get() - token.start) / Math.max(1, token.end - token.start))) }), [token.start, token.end])
+  // Completed tokens own their color independently of the clipped wipe. Android
+  // may reuse an unchanged full-width clip when a virtualized row changes text.
+  const sung = useAnimatedStyle(() => ({ color: clock.get() >= token.end ? color : textStyle.color }), [token.end, color, textStyle.color])
+  return <View accessible={false} style={{ position: 'relative' }}>
+    <Animated.Text onLayout={event => { const nextWidth = event.nativeEvent.layout.width; setWidth(nextWidth); measuredWidth.set(nextWidth) }} style={[textStyle, sung]}>{token.text}</Animated.Text>
+    {/* Keep one mounted animated width owner across pause/resume. Replacing it
+        with a static width resets elapsed tokens without a new animated diff. */}
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' }, wipe]}>
+      <Text style={[textStyle, { color, width: width + 1 }]} numberOfLines={1}>{token.text}</Text>
+    </Animated.View>
+  </View>
+})
+
+const Row = memo(({ item, index, active, browsing, tokens, clock, palette: c, style, font, anchorRows, onSeek }: {
+  item: Line, index: number, active: number, browsing: boolean, tokens: LyricToken[], clock: SharedValue<number>, palette: LyricPalette,
+  style: LyricStyle, font: number, anchorRows: number, onSeek: (line: Line) => void,
+}) => {
+  const selected = active === index
+  const distance = index - active
+  const opacity = useSharedValue(1)
+  useEffect(() => {
+    const value = browsing || selected ? 1 : distance < 0 ? Math.max(0.04, 0.68 - Math.abs(distance) * 0.16) : Math.max(0.04, 0.78 * (1 - Math.max(0, distance - 1) / Math.max(2, anchorRows - 1)))
+    opacity.set(() => withTiming(value, { duration: 180, easing: ease }))
+  }, [browsing, selected, distance, anchorRows, opacity])
+  const fading = useAnimatedStyle(() => ({ opacity: opacity.get() }))
+  const centered = style !== 'flow' && style !== 'depth'
+  const blurred = style === 'depth' && !browsing && Math.abs(distance) > 1
+  const textStyle: TextStyle = { color: c.text, fontSize: font, lineHeight: font * 1.5, fontWeight: selected ? style === 'depth' ? '500' : '700' : '400' }
+  return <Animated.View style={fading}>
+    <Pressable accessibilityRole="button" accessibilityLabel={item.text} accessibilityHint="跳转到这句歌词并显示播放控制" accessibilityState={{ selected }}
+      onPress={() => { onSeek(item) }}
+      style={{ minHeight: 48, paddingVertical: style === 'focus' || style === 'cosmos' || style === 'depth' ? 14 : 7, justifyContent: 'center' }}>
+      {selected ? <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: centered ? 'center' : 'flex-start' }}>
+        {tokens.map((token, tokenIndex) => <Word key={tokenIndex} token={token} clock={clock} color={c.gold} textStyle={textStyle} />)}
+      </View> : blurred ? <DepthText text={item.text} font={font} lineHeight={font * 1.5} color={c.text} radius={Math.min(6, Math.abs(distance) * 1.3)} /> : <Text style={[textStyle, { textAlign: centered ? 'center' : 'left' }]}>{item.text}</Text>}
+      {item.extendedLyrics?.map((text, extIndex) => <View key={extIndex} style={{ marginTop: 3 }}>{blurred ? <DepthText text={text} font={font * 0.70} lineHeight={font} color={c.muted} radius={Math.min(6, Math.abs(distance) * 1.3)} /> : <Text style={{ color: selected && style === 'depth' ? c.gold : c.muted, textAlign: centered ? 'center' : 'left', fontSize: font * (style === 'depth' ? 0.70 : 0.62), lineHeight: font }}>{text}</Text>}</View>)}
+    </Pressable>
+  </Animated.View>
+})
+
+export default function StageLyrics({ palette, style, reduced, foreground, compact, onReveal }: {
+  palette: LyricPalette, style: LyricStyle, reduced: boolean, foreground: boolean, compact: boolean, onReveal: () => void,
+}) {
+  const lines = useLrcSet()
+  const playing = useIsPlay()
+  const music = usePlayerMusicInfo()
+  const progress = useProgress()
+  const playback = useLrcPlay()
+  const rate = useSettingValue('player.playbackRate')
+  const configuredFont = useSettingValue('playDetail.vertical.style.lrcFontSize') / 10
+  const activeLine = playing ? playback.line : getLyricLineAtTime(progress.nowPlayTime * 1000)
+  const active = Math.max(0, Math.min(lines.length - 1, activeLine))
+  const baseFont = style === 'depth' ? compact ? 28 : 38 : style === 'focus' || style === 'cosmos' ? compact ? 27 : 36 : compact ? 20 : 28
+  const font = baseFont * configuredFont / 20
+  const [height, setHeight] = useState(300)
+  const [browsing, setBrowsing] = useState(false)
+  const list = useRef<FlatList<Line>>(null)
+  const resume = useRef<ReturnType<typeof setTimeout>>()
+  const retry = useRef<ReturnType<typeof setTimeout>>()
+  const retries = useRef(0)
+  const clock = useSharedValue(progress.nowPlayTime * 1000 + getLyricOffset())
+  const timed = useMemo(() => parseTimedLyrics(music.lxlrc), [music.lxlrc])
+  const tokens = useMemo(() => lines.map((line, index) => lyricTokens(line.text, line.time, lines[index + 1]?.time ?? Math.max(line.time + 5000, progress.maxPlayTime * 1000), timed)), [lines, timed, progress.maxPlayTime])
+  const anchor = style === 'flow' ? 0.30 : style === 'depth' ? 0.32 : style === 'sleeve' || style === 'pet' ? 0.38 : 0.46
+  const follow = useCallback((animated = !reduced) => {
+    if (lines.length) list.current?.scrollToIndex({ index: active, viewPosition: anchor, animated })
+  }, [active, lines.length, anchor, reduced])
+  useEffect(() => {
+    cancelAnimation(clock)
+    const now = progress.nowPlayTime * 1000 + getLyricOffset()
+    clock.set(now)
+    if (playing && foreground) clock.set(() => withTiming(now + 1250 * rate, { duration: 1250, easing: Easing.linear, reduceMotion: ReduceMotion.Never }))
+    return () => { cancelAnimation(clock) }
+  }, [clock, progress.nowPlayTime, playing, rate, foreground, lines])
+  useEffect(() => {
+    retries.current = 0
+    if (!browsing) follow()
+  }, [follow, browsing, height])
+  useEffect(() => () => { clearTimeout(resume.current); clearTimeout(retry.current) }, [])
+  useEffect(() => { setBrowsing(false); clearTimeout(resume.current) }, [music.id])
+  const seek = useCallback((line: Line) => {
+    global.app_event.setProgress(Math.max(0, (line.time - getLyricOffset()) / 1000))
+    clearTimeout(resume.current); setBrowsing(false); onReveal()
+  }, [onReveal])
+  const restartFollowing = () => { clearTimeout(resume.current); resume.current = setTimeout(() => { setBrowsing(false) }, 4000) }
+  return <View style={{ flex: 1, minHeight: 0 }} onLayout={event => { setHeight(event.nativeEvent.layout.height) }}>
+    <FlatList ref={list} data={lines} keyExtractor={(_, index) => String(index)} showsVerticalScrollIndicator={false}
+      initialNumToRender={18} windowSize={7} removeClippedSubviews={false}
+      contentContainerStyle={{ paddingTop: Math.max(0, height * anchor - font), paddingBottom: Math.max(0, height * (1 - anchor) - font) }}
+      onScrollBeginDrag={() => { clearTimeout(resume.current); setBrowsing(true) }} onScrollEndDrag={restartFollowing}
+      onMomentumScrollBegin={() => { clearTimeout(resume.current) }} onMomentumScrollEnd={restartFollowing}
+      onScrollToIndexFailed={({ index, averageItemLength }) => {
+        list.current?.scrollToOffset({ offset: Math.max(0, index * averageItemLength), animated: false })
+        if (retries.current++ < 2) { clearTimeout(retry.current); retry.current = setTimeout(() => { follow(false) }, 100) }
+      }}
+      ListEmptyComponent={<View style={{ alignItems: style === 'flow' ? 'flex-start' : 'center', paddingVertical: 20 }}><Text style={{ color: palette.text, fontSize: font, fontWeight: '600' }}>{music.id ? '此刻，静静听' : '选择一首歌'}</Text><Text style={{ color: palette.muted, fontSize: 16, marginTop: 12 }}>{music.id ? '这首歌暂无歌词' : '开始你的音乐时光'}</Text></View>}
+      renderItem={({ item, index }) => <Row item={item} index={index} active={active} browsing={browsing} tokens={tokens[index]} clock={clock} palette={palette} style={style} font={font} anchorRows={height * (1 - anchor) / (font * 1.5 + 14)} onSeek={seek} />} />
+    {browsing && <Pressable accessibilityRole="button" onPress={() => { clearTimeout(resume.current); setBrowsing(false) }} style={{ position: 'absolute', bottom: 8, alignSelf: 'center', minHeight: 48, paddingHorizontal: 20, justifyContent: 'center', borderRadius: 24, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1 }}><Text style={{ color: palette.text, fontSize: 15 }}>回到当前歌词</Text></Pressable>}
+  </View>
+}

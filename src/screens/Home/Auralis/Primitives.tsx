@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons'
 import { useAuralis } from '@/theme/auralis'
 
@@ -31,13 +31,13 @@ export const Section = ({ title, action, onPress, style }: { title: string, acti
 export const Sheet = ({ visible, title, onClose, children }: { visible: boolean, title: string, onClose: () => void, children: ReactNode }) => {
   const c = useAuralis()
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-    <View style={s.scrim}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.scrim}>
       <Pressable accessibilityLabel="关闭弹窗" accessibilityRole="button" onPress={onClose} style={StyleSheet.absoluteFill} />
       <View accessibilityViewIsModal style={[s.sheet, { backgroundColor: c.surface, borderColor: c.border, borderRadius: c.radius }]}>
         <View style={s.sheetHeader}><Text accessibilityRole="header" style={[s.heading, { color: c.text, flex: 1 }]}>{title}</Text><Action label="关闭" icon="close" onPress={onClose} /></View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>{children}</ScrollView>
+        <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: 16 }}>{children}</ScrollView>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   </Modal>
 }
 

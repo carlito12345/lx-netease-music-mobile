@@ -82,7 +82,7 @@ export default ({ onChangeId }: { onChangeId: (id: SettingScreenIds) => void }) 
 
 const styles = createStyle({
   container: {
-    height: 50,
+    minHeight: 58,
     flexGrow: 0,
     flexShrink: 0,
     borderBottomWidth: BorderWidths.normal,
@@ -100,7 +100,7 @@ const styles = createStyle({
 
   listItem: {
     // width: '33.33%',
-    height: 40,
+    minHeight: 48,
     paddingLeft: 15,
     paddingRight: 15,
     // height: 'auto',

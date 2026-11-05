@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, AppState, Pressable, StyleSheet, Text, View, useWindowDimensions, type HostComponent } from 'react-native'
-// Slider 4.5.6 applies `style` to a wrapper, leaving Android's native SeekBar
-// at its 18 dp intrinsic height. Size the same native component directly.
-import type { NativeProps as NativeSliderProps } from '@react-native-community/slider/src/RNCSliderNativeComponent'
+import { AccessibilityInfo, AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useIsPlay, usePlayerMusicInfo, usePlayMusicInfo, useProgress, useStatusText } from '@/store/player/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { playNext, playPrev, togglePlay } from '@/core/player/player'
@@ -23,10 +20,8 @@ import ThemeCenter from '../Home/Auralis/ThemeCenter'
 import ImmersiveArtwork from './ImmersiveArtwork'
 import ImmersiveLyrics from './ImmersiveLyrics'
 import CoverGallery from './CoverGallery'
-
-// Reuse the published wrapper's exact runtime module, not the TS source copy:
-// loading both would register the RNCSlider native view twice in Metro.
-const NativeSlider = require('@react-native-community/slider/dist/RNCSliderNativeComponent').default as HostComponent<NativeSliderProps>
+import NativeSlider from './NativeSeekBar'
+import ImmersiveLyricStage from './ImmersiveLyricStage'
 
 const modes: Array<{ id: LX.AppSetting['player.togglePlayMethod'], name: string, icon: string }> = [
   { id: 'listLoop', name: '列表循环', icon: 'repeat' }, { id: 'random', name: '随机播放', icon: 'shuffle' },
@@ -39,7 +34,7 @@ export const IMMERSIVE_LAYOUTS = [
   { id: 'gallery', name: '立体封面', detail: '浏览当前播放列表，滑动或点选切歌' },
 ] as const
 
-export default function ImmersivePlayer({ componentId }: { componentId: string }) {
+function FullScreenPlayer({ componentId }: { componentId: string }) {
   const c = useAuralis()
   const window = useWindowDimensions()
   const [box, setBox] = useState({ width: window.width, height: window.height })
@@ -123,7 +118,7 @@ export default function ImmersivePlayer({ componentId }: { componentId: string }
     <ThemeBackdrop />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? 8 : 12, marginBottom: compact ? 8 : 18 }}>
       <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} />
-      <Text numberOfLines={1} style={{ color: c.muted, fontSize: 16, flex: 1 }}>沉浸播放</Text>
+      <Text numberOfLines={1} style={{ color: c.muted, fontSize: 16, flex: 1 }}>全屏播放器</Text>
       <Action label="装扮中心" icon="palette" onPress={() => { setThemesOpen(true) }} />
       <Action label="沉浸播放设置" icon="tune" onPress={() => { setSettings(true) }} />
       <Action label="退出沉浸播放" icon="fullscreen-exit" onPress={() => { updateSetting({ 'ui.immersivePlayer': false }) }} />
@@ -147,7 +142,8 @@ export default function ImmersivePlayer({ componentId }: { componentId: string }
         <Action label="播放队列" icon="queue-music" onPress={() => { queue.current?.show() }} style={styles.secondary} />
       </View>
     </View>
-    <Sheet visible={settings} title="沉浸播放设置" onClose={() => { setSettings(false) }}>
+    <Sheet visible={settings} title="全屏播放器样式" onClose={() => { setSettings(false) }}>
+      <Choice label="进入沉浸歌词" detail="六款独立歌词样式" onPress={() => { updateSetting({ 'ui.immersiveExperience': 'lyrics' }) }} />
       {IMMERSIVE_LAYOUTS.map(item => <Choice key={item.id} label={item.name} detail={item.detail} selected={layout === item.id} onPress={() => { setLayout(item.id); setSettings(false) }} />)}
       <Choice label="15 秒后自动沉浸" detail={autoImmersive ? '已开启 · 正常播放页无操作时进入' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
       <Choice label="唱片旋转" detail={spin ? '播放时旋转，暂停时停止' : '已关闭'} onPress={() => { updateSetting({ 'playDetail.isCoverSpin': !spin }) }} />
@@ -158,5 +154,9 @@ export default function ImmersivePlayer({ componentId }: { componentId: string }
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false) }} />
     <PlayerPlaylist ref={queue} /><MusicAddModal ref={add} /><TimeoutExitEditModal ref={timer} timeInfo={timeInfo} />
   </View>
+}
+export default function ImmersivePlayer({ componentId }: { componentId: string }) {
+  const experience = useSettingValue('ui.immersiveExperience')
+  return experience === 'player' ? <FullScreenPlayer componentId={componentId} /> : <ImmersiveLyricStage componentId={componentId} />
 }
 const styles = StyleSheet.create({ secondary: { backgroundColor: 'transparent', borderWidth: 0, width: 48, minHeight: 48 } })

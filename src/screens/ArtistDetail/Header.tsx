@@ -139,7 +139,7 @@ const styles = createStyle({
     justifyContent: 'center',
     height: '100%',
     paddingTop: 10,
-    paddingBottom: 34,
+    paddingBottom: 60,
   },
   name: {
     fontWeight: 'bold',
@@ -150,6 +150,7 @@ const styles = createStyle({
     maxHeight: 90,
   },
   followButton: {
+    minHeight: 48,
     paddingHorizontal: 15,
     paddingVertical: 8,
     borderRadius: 20,
@@ -163,7 +164,7 @@ const styles = createStyle({
     right: 15,
     bottom: 12,
     minWidth: 82,
-    height: 30,
+    minHeight: 48,
     paddingHorizontal: 10,
     borderRadius: 15,
     backgroundColor: 'rgba(255,255,255,0.2)',

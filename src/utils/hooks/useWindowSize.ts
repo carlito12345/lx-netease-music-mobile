@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { Dimensions } from 'react-native'
 import { type SizeHandler, windowSizeTools } from '@/utils/windowSizeTools'
 
+const ContentWindow = createContext<{ width: number, height: number } | null>(null)
+export const ContentWindowProvider = ContentWindow.Provider
+
 export default () => {
+  const contentWindow = useContext(ContentWindow)
   // 初始: 优先 windowSizeTools(已初始化), 否则用 Dimensions 兜底(立即拿到 dp)
   const initSize = windowSizeTools.getSize()
   const [size, setSize] = useState(
@@ -20,5 +24,5 @@ export default () => {
     }
   }, [])
 
-  return size
+  return contentWindow ?? size
 }

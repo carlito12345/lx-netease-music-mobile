@@ -56,3 +56,28 @@ for (const item of collections) for (const appearance of ['light', 'dark', 'syst
   assert.deepEqual(Object.keys(settings).sort(), ['common.isAutoTheme', 'theme.darkId', 'theme.lightId'])
 }
 console.log('PASS: applying any theme/appearance leaves immersive mode, player layout and playback settings untouched')
+
+// Exercise the final runtime mapper, after all legacy dark-theme overrides.
+const mapperCode = babel.transformSync(fs.readFileSync(path.join(root, 'src/theme/themes/index.ts'), 'utf8'), { filename: 'index.ts', configFile: false, babelrc: false, presets: ['module:@react-native/babel-preset'] }).code
+const mapper = { exports: {}, require: id => {
+  if (id.startsWith('@babel/runtime/')) return require(id)
+  if (id === '@/theme/themes/themes') return themes
+  if (id === '../collections.json') return collections
+  if (id.endsWith('.png') || id.endsWith('.jpg')) return 0
+  if (id === '@/utils/fs') return { privateStorageDirectoryPath: '/qa' }
+  if (id === '@/utils') return { isUrl: () => false }
+  return {}
+} }
+vm.runInNewContext(mapperCode, mapper)
+for (const collection of collections) for (const mode of ['light', 'dark']) {
+  const palette = collection[mode]
+  const active = mapper.exports.buildActiveThemeColors(structuredClone(themes.find(t => t.id === `${collection.id}_${mode}`)))
+  for (const [role, expected] of Object.entries({
+    'c-font': palette.text, 'c-font-label': palette.muted, 'c-main-background': palette.surface,
+    'c-content-background': palette.background, 'c-border-background': palette.border,
+    'c-primary-input-background': palette.surface, 'c-primary-font-active': palette.gold,
+    'c-button-background': palette.raised, 'c-button-font': palette.text,
+    'c-button-background-selected': palette.gold, 'c-button-font-selected': palette.onGold,
+  })) assert.equal(active[role], expected, `${collection.id}/${mode}: legacy runtime role ${role}`)
+}
+console.log('PASS: runtime legacy text, surfaces, inputs, buttons and selected states match all 10 palettes')

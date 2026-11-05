@@ -36,6 +36,8 @@ const styles = createStyle({
     flexDirection: 'row-reverse',
   },
   btn: {
+    minHeight: 48,
+    justifyContent: 'center',
     flex: 1,
     paddingTop: 9,
     paddingBottom: 9,

@@ -40,7 +40,7 @@ export default function Mine({ componentId }: { componentId: string }) {
     <View style={{ flexShrink: 1 }}><Text style={{ color: c.text, fontSize: width < 560 ? 17 : 21, fontWeight: '700', lineHeight: 28 }}>{title}</Text><Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>{subtitle}</Text></View>
   </Pressable>
   return <>
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: width < 560 ? 16 : AURALIS.gutter, paddingBottom: AURALIS.miniClearance }}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: width < 560 ? 16 : AURALIS.gutter, paddingBottom: c.miniClearance }}>
       <Section title="我的音乐" style={{ minHeight: 32, marginTop: 18 }} />
       <View style={s.row}>
         {tile('我喜欢', `${loveCount} 首歌曲`, 'favorite-border', () => { openList(LIST_IDS.LOVE) }, false, require('@/resources/auralis/freestyle.png'))}

@@ -24,9 +24,9 @@ export default memo(
         style={styles.slider}
         minimumValue={minimumValue}
         maximumValue={maximumValue}
-        minimumTrackTintColor={theme['c-button-background-active']}
-        maximumTrackTintColor={theme['c-button-background']}
-        thumbTintColor={theme['c-primary-light-100']}
+        minimumTrackTintColor={theme['c-primary']}
+        maximumTrackTintColor={theme['c-border-background']}
+        thumbTintColor={theme['c-primary']}
         onSlidingStart={onSlidingStart}
         onSlidingComplete={onSlidingComplete}
         onValueChange={onValueChange}
@@ -42,7 +42,7 @@ const styles = createStyle({
     flexGrow: 1,
     // width: '100%',
     maxWidth: 300,
-    height: 40,
+    height: 48,
     marginTop: -6,
   },
 })

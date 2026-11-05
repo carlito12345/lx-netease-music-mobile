@@ -13,6 +13,7 @@ import { useTheme } from '@/store/theme/hook'
 import Text from '@/components/common/Text'
 import { Icon } from '@/components/common/Icon'
 import { BackgroundColorProvider } from '@/store/backgroundColor'
+import { useAuralis } from '@/theme/auralis'
 
 interface Props {
   title: string
@@ -36,12 +37,14 @@ export default ({
   hideTitle = bgColor != null,
 }: Props) => {
   const theme = useTheme()
+  const c = useAuralis()
+  const collection = c.collection != null
   const [openState, setOpenState] = useState(defaultOpen)
   const isControlled = openProp != null
   const open = isControlled ? openProp : openState
 
   // 深色卡标题白字, 无 bgColor 跟随主题
-  const headerTitleColor = bgColor ? '#ffffff' : theme['c-font']
+  const headerTitleColor = collection ? c.text : bgColor ? '#ffffff' : theme['c-font']
 
   const toggle = useCallback(() => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut)
@@ -70,7 +73,7 @@ export default ({
 
   // 深色卡片: 局部 Provider 白字(仅影响卡片子树, 不触发全局重渲染)
   const cardContent = bgColor ? (
-    <BackgroundColorProvider initialMode="white">
+    <BackgroundColorProvider initialMode={collection ? 'theme' : 'white'}>
       {content}
     </BackgroundColorProvider>
   ) : content
@@ -89,13 +92,15 @@ export default ({
           style={[
             styles.card,
             {
-              backgroundColor: bgColor ?? theme['c-main-background'],
-              borderColor: bgColor ? 'transparent' : theme['c-border-background'],
+              backgroundColor: collection ? c.surface : bgColor ?? theme['c-main-background'],
+              borderColor: collection ? c.border : bgColor ? 'transparent' : theme['c-border-background'],
+              borderRadius: collection ? c.radius : 18,
             },
           ]}
         >
           {collapsible ? (
             <TouchableOpacity
+              accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={title}
               style={styles.header}
               activeOpacity={0.6}
               onPress={toggle}
@@ -137,7 +142,8 @@ const styles = createStyle({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    height: 46,
+    minHeight: 56,
+    paddingVertical: 12,
   },
   headerTitle: {
     fontWeight: '600',

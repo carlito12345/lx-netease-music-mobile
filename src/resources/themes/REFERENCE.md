@@ -13,3 +13,9 @@ tonearm overlay generated with the built-in image_gen tool on 2026-11-05.
 The circular alpha opening displays the live rotating LX record and song artwork;
 the overlay remains stationary. Its glazed rim, counterweight, pivot and stylus
 replace the first-pass flat native frame. No reference UI pixels are included.
+
+`lyric-puppy.png` is an original transparent golden-retriever / lavender alcove
+asset generated with built-in image_gen on 2026-11-05 for the user's pet-companion
+lyric-style reference. The exact prompt is in `lyric-puppy.prompt.txt` and embedded
+in the PNG. It contains no captured UI, song text, logo or control; native song,
+lyric and playback components render independently around it.

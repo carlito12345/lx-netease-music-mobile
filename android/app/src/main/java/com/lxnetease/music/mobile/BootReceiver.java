@@ -18,6 +18,8 @@ public class BootReceiver extends BroadcastReceiver {
     if (intent == null) return;
     String action = intent.getAction();
     if (action == null) return;
+    if (!context.getSharedPreferences("launch_preferences", Context.MODE_PRIVATE)
+        .getBoolean("start_on_boot", false)) return;
     // 开机完成: 标准开机 / 快速开机(部分平板/车机) / 锁屏后开机
     if (!Intent.ACTION_BOOT_COMPLETED.equals(action)
         && !"android.intent.action.QUICKBOOT_POWERON".equals(action)

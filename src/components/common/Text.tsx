@@ -51,7 +51,8 @@ export default memo(({ style, size = 15, color, children, ...props }: TextProps)
   const textShadow = useTextShadow()
   const { textColorMode } = useBackgroundColor()
   // 文字色: 根据背景模式针对性
-  const adaptiveColor = getTextColorByMode(textColorMode, theme.isDark)
+  const adaptiveColor = textColorMode === 'theme' ? theme['c-font'] : getTextColorByMode(textColorMode, theme.isDark)
+  const neutralColor = textColorMode === 'theme' ? theme['c-font-label'] : adaptiveColor
   // 统一语言: style 内的灰色系 color 也做自适应替换(与 color prop 一致)
   // 先移除 style 里的灰色系 color, 让下方 base 的自适应色生效
   const needStripStyleColor = color == null && (() => {
@@ -60,8 +61,9 @@ export default memo(({ style, size = 15, color, children, ...props }: TextProps)
   })()
   let resolvedColor = color == null
     ? adaptiveColor
-    : (typeof color === 'string' && isGrayColor(color) ? adaptiveColor : color)
+    : (typeof color === 'string' && isGrayColor(color) ? neutralColor : color)
   if (needStripStyleColor) {
+    resolvedColor = neutralColor
     const stripColor = (st: any): any => {
       if (Array.isArray(st)) return st.map(stripColor).filter(Boolean)
       if (st && typeof st === 'object') {
@@ -144,10 +146,11 @@ export const AnimatedColorText = ({ style, size = 15, opacity: _opacity, color: 
   const { textColorMode } = useBackgroundColor()
 
   // 文字色: 根据背景模式针对性
-  const adaptiveColor = getTextColorByMode(textColorMode, theme.isDark)
+  const adaptiveColor = textColorMode === 'theme' ? theme['c-font'] : getTextColorByMode(textColorMode, theme.isDark)
+  const neutralColor = textColorMode === 'theme' ? theme['c-font-label'] : adaptiveColor
   const resolvedColor = _color == null
     ? adaptiveColor
-    : (typeof _color === 'string' && isGrayColor(_color) ? adaptiveColor : _color)
+    : (typeof _color === 'string' && isGrayColor(_color) ? neutralColor : _color)
   const [color] = useAnimateColor(resolvedColor)
   const [opacity] = useAnimateNumber(_opacity ?? 1, DEFAULT_DURATION, false)
 

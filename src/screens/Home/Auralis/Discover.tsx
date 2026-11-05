@@ -113,7 +113,7 @@ export default function Discover({ source, componentId, playlists = false }: { s
   }
   return <>
     <FlatList ref={listRef} key={columns} data={list} numColumns={columns} keyExtractor={item => `${item.source}:${item.id}`}
-      style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: AURALIS.miniClearance }}
+      style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: c.miniClearance }}
       columnWrapperStyle={{ gap }} showsVerticalScrollIndicator={false}
       refreshing={loading && page.current === 0} onRefresh={() => { void load(true) }}
       onEndReached={() => { if (!error) void load() }} onEndReachedThreshold={0.6}

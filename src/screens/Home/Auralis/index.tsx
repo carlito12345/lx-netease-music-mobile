@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { BackHandler, Keyboard, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native'
+import { BackHandler, Keyboard, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { Navigation } from 'react-native-navigation'
 import { useComponentIds, useNavActiveId } from '@/store/common/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import commonState from '@/store/common/state'
 import { setNavActiveId, exitApp } from '@/core/common'
-import { screenkeepAwake, screenUnkeepAwake, setNavigationBarLight } from '@/utils/nativeModules/utils'
+import { screenkeepAwake, screenUnkeepAwake, setNavigationBarLight, getNavigationBottomInset } from '@/utils/nativeModules/utils'
 import { useWindowSize } from '@/utils/hooks'
+import { ContentWindowProvider } from '@/utils/hooks/useWindowSize'
 import { getData, saveData } from '@/plugins/storage'
 import { COMPONENT_IDS, type NAV_ID_Type } from '@/config/constant'
 import songlistState from '@/store/songlist/state'
 import StatusBar from '@/components/common/StatusBar'
 import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import ThemeCenter from './ThemeCenter'
-import { AURALIS, useAuralis } from '@/theme/auralis'
+import { AURALIS, PlayerClearance, useAuralis } from '@/theme/auralis'
 import Discover from './Discover'
 import { SOURCE_NAMES } from './sources'
 import Mine from './Mine'
@@ -34,27 +35,33 @@ const titles: Partial<Record<NAV_ID_Type, string>> = {
 
 export default function AuralisHome({ componentId }: { componentId: string }) {
   const c = useAuralis()
-  const { width } = useWindowSize()
+  const { width, height } = useWindowSize()
+  const { fontScale } = useWindowDimensions()
   const nav = useNavActiveId()
   const componentIds = useComponentIds()
   const keepAwake = useSettingValue('ui.keepAwake')
   const immersive = useSettingValue('ui.immersive')
-  const playerFullscreen = useSettingValue('ui.playerFullscreen')
-  const playerLayout = useSettingValue('ui.playerLayout')
-  const immersivePlayer = useSettingValue('ui.immersivePlayer')
   const fullscreenMargin = useSettingValue('ui.fullscreenMargin')
   const dynamic = useSettingValue('theme.dynamicBg')
   const [source, setSource] = useState<LX.OnlineSource>('wy')
   const [sourceOpen, setSourceOpen] = useState(false)
   const [keyboard, setKeyboard] = useState(false)
   const [themesOpen, setThemesOpen] = useState(false)
+  const [miniHeight, setMiniHeight] = useState(94)
+  const [navigationInset, setNavigationInset] = useState(0)
+  const miniBottom = 30 + (immersive ? navigationInset : 0)
+  const miniClearance = keyboard ? 16 : miniHeight + miniBottom + 16
   const sourceChosen = useRef(false)
   const rootTab = useRef<NAV_ID_Type>(['nav_local', 'nav_love', 'nav_all_music', 'nav_play_history', 'nav_auralis_settings', 'nav_setting', 'nav_onedrive', 'nav_my_playlist'].includes(nav) ? 'nav_mine' : 'nav_discover')
   const isRoot = tabs.some(item => item.id === nav)
   if (isRoot) rootTab.current = nav
   const availableWidth = width - (immersive ? fullscreenMargin * 2 : 0)
-  const compact = availableWidth < 700
+  const expanded = availableWidth >= 840 && width > height
+  const contentWidth = availableWidth - (expanded ? 104 : 0)
+  const compact = contentWidth < 700 * Math.max(1, fontScale)
   const back = () => { setNavActiveId(nav === 'nav_setting' ? 'nav_auralis_settings' : rootTab.current) }
+
+  useEffect(() => { void getNavigationBottomInset().then(setNavigationInset).catch(() => {}) }, [width, height, immersive])
 
   useEffect(() => {
     void getData<LX.OnlineSource>('auralis.browseSource').then(saved => { if (!sourceChosen.current && saved && songlistState.sources.includes(saved)) setSource(saved) })
@@ -68,11 +75,13 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   }, [keepAwake])
   useEffect(() => {
     for (const item of componentIds) {
-      const hidden = immersive || (item.name === COMPONENT_IDS.playDetail && (immersivePlayer || (playerLayout === 'auralis' && playerFullscreen)))
+      // The mounted player owns its transient in-place immersive state/chrome.
+      if (item.name === COMPONENT_IDS.playDetail) continue
+      const hidden = immersive
       Navigation.mergeOptions(item.id, { statusBar: { visible: !hidden, style: c.isDark ? 'light' : 'dark' }, navigationBar: { visible: !hidden, backgroundColor: c.background } })
     }
     setNavigationBarLight(!c.isDark)
-  }, [immersive, immersivePlayer, playerFullscreen, playerLayout, componentIds, c.background, c.isDark])
+  }, [immersive, componentIds, c.background, c.isDark])
   useEffect(() => {
     // Navigation reapplies native chrome after presenting a screen, including
     // the initial root. Set icon contrast after that presentation has finished.
@@ -88,13 +97,21 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
     return () => { subscription.remove() }
   }, [nav, isRoot])
 
-  return <View style={[s.root, { backgroundColor: dynamic ? 'transparent' : c.background, padding: immersive ? fullscreenMargin : 0, paddingTop: (immersive ? fullscreenMargin : RNStatusBar.currentHeight ?? 0) + 22.5 }]}>
+  return <PlayerClearance.Provider value={miniClearance}><View style={[s.root, { backgroundColor: dynamic ? 'transparent' : c.background, padding: immersive ? fullscreenMargin : 0, paddingTop: (immersive ? fullscreenMargin : RNStatusBar.currentHeight ?? 0) + 22.5 }]}>
     {!dynamic && <ThemeBackdrop />}
     <StatusBar />
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+    {expanded && <View accessibilityLabel="主导航" style={{ width: 104, paddingHorizontal: 10, gap: 14, paddingTop: 8, borderRightWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+      {tabs.map((tab, index) => <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: rootTab.current === tab.id }} onPress={() => { setNavActiveId(tab.id) }} style={{ minHeight: 78, alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: c.radius, backgroundColor: rootTab.current === tab.id ? c.gold : 'transparent' }}>
+        <Glyph name={['explore', 'queue-music', 'leaderboard', 'person-outline'][index]} color={rootTab.current === tab.id ? c.onGold : c.muted} />
+        <Text style={{ fontSize: 16, color: rootTab.current === tab.id ? c.onGold : c.muted }}>{tab.title}</Text>
+      </Pressable>)}
+    </View>}
+    <View style={{ flex: 1, minWidth: 0 }}>
     <View style={[s.toolbar, { paddingHorizontal: compact ? 16 : AURALIS.gutter, flexWrap: compact && isRoot ? 'wrap' : 'nowrap' }]}>
-      {isRoot ? <View style={[s.tabs, { backgroundColor: c.surface, borderRadius: c.radius, width: compact ? '100%' : Math.min(394, availableWidth - 398) }]}>
+      {isRoot && expanded ? <Text accessibilityRole="header" style={{ color: c.text, fontSize: 26, fontWeight: '700', flex: 1 }}>{tabs.find(tab => tab.id === nav)?.title}</Text> : isRoot ? <View style={[s.tabs, { backgroundColor: c.surface, borderRadius: c.radius, width: compact ? '100%' : Math.min(394, contentWidth - 398) }]}>
         {tabs.map(tab => <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: nav === tab.id }} onPress={() => { setNavActiveId(tab.id) }} style={[s.tab, { borderRadius: Math.max(6, c.radius - 5), backgroundColor: nav === tab.id ? c.gold : 'transparent' }]}>
-          <Text numberOfLines={1} style={{ color: nav === tab.id ? c.onGold : c.muted, fontSize: 18, fontWeight: '700' }}>{tab.title}</Text>
+          <Text numberOfLines={compact ? 2 : 1} style={{ color: nav === tab.id ? c.onGold : c.muted, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{tab.title}</Text>
         </Pressable>)}
       </View> : <View style={s.secondary}><Action label="返回" icon="arrow-back" onPress={back} /><Text accessibilityRole="header" style={{ color: c.text, fontSize: 26, fontWeight: '700', flex: 1 }}>{titles[nav] ?? '音乐'}</Text></View>}
       <View style={[s.tools, compact && { gap: 8 }]}>
@@ -105,19 +122,23 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
       </View>
     </View>
     <View style={{ flex: 1 }}>
+      <ContentWindowProvider value={{ width: contentWidth, height }}>
       {nav === 'nav_discover' || nav === 'nav_songlist' ? <Discover key={nav} source={source} componentId={componentId} playlists={nav === 'nav_songlist'} />
         : nav === 'nav_top' ? <Rankings source={source} />
           : nav === 'nav_mine' ? <Mine componentId={componentId} />
           : nav === 'nav_auralis_settings' ? <Settings />
             : nav === 'nav_all_music' ? <AllMusic />
-            : <View style={{ flex: 1, paddingBottom: 118 }}><Main /></View>}
+            : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}
+      </ContentWindowProvider>
     </View>
-    {!keyboard && <MiniPlayer componentId={componentId} />}
+    </View>
+    </View>
+    {!keyboard && <MiniPlayer componentId={componentId} bottom={miniBottom} onHeight={setMiniHeight} />}
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false) }} />
     <Sheet visible={sourceOpen} title="音乐平台" onClose={() => { setSourceOpen(false) }}>
       {songlistState.sources.map(id => <Choice key={id} label={SOURCE_NAMES[id] ?? id} selected={source === id} onPress={() => { sourceChosen.current = true; setSource(id); void saveData('auralis.browseSource', id); setSourceOpen(false) }} />)}
     </Sheet>
-  </View>
+  </View></PlayerClearance.Provider>
 }
 const s = StyleSheet.create({
   root: { flex: 1 }, toolbar: { flexDirection: 'row', alignItems: 'center', gap: 13.5, paddingBottom: 1 },

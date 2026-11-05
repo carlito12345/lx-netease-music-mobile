@@ -24,6 +24,7 @@ export default memo(() => {
 
   return (
     <Section title={t('setting_about')} bgColor={DESIGN.cardDark2}>
+      <View style={styles.part}><Text color={theme['c-primary']} style={{ fontSize: 20, fontWeight: '700' }}>carlito · LX-N Music 网易版</Text></View>
       <View style={styles.part}>
         <Text style={styles.text}>本软件(LX-Netease Music简称LX-N Music)完全免费，代码已开源。开源地址：</Text>
         <TouchableOpacity onPress={openHomePage}>

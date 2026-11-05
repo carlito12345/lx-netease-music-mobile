@@ -1,6 +1,6 @@
 ---
-name: "LX-N Music — Global Themes and Immersive Player"
-description: "Five global theme collections with paired appearances and an independent native immersive player."
+name: LX-N Music — Global Themes and Immersive Lyrics
+description: Five global theme collections and six secondary lyric-page styles, with comfortable native sizing and configurable automatic entry.
 colors:
   auralis-dark-background: "#080d13"
   auralis-dark-surface: "#101925"
@@ -83,114 +83,221 @@ colors:
   violet-light-gold: "#794a97"
   violet-light-on-gold: "#ffffff"
   modal-scrim: "#000000b8"
+  lyric-flow-background: "#eceff3"
+  lyric-flow-surface: "#f6f7fa"
+  lyric-flow-raised: "#e8d5e4"
+  lyric-flow-border: "#bcc0cb"
+  lyric-flow-text: "#16181d"
+  lyric-flow-muted: "#565761"
+  lyric-flow-gold: "#ad3655"
+  lyric-flow-on-gold: "#ffffff"
+  lyric-sleeve-background: "#152d2b"
+  lyric-sleeve-surface: "#23423d"
+  lyric-sleeve-raised: "#3c6354"
+  lyric-sleeve-border: "#638a77"
+  lyric-sleeve-text: "#f4faf5"
+  lyric-sleeve-muted: "#bfd5c7"
+  lyric-sleeve-gold: "#b5dfb9"
+  lyric-sleeve-on-gold: "#12332a"
+  lyric-focus-background: "#e9edf9"
+  lyric-focus-surface: "#f9faff"
+  lyric-focus-raised: "#d4c9ee"
+  lyric-focus-border: "#acaacb"
+  lyric-focus-text: "#202c4c"
+  lyric-focus-muted: "#545c7d"
+  lyric-focus-gold: "#4a58a0"
+  lyric-focus-on-gold: "#ffffff"
+  lyric-cosmos-background: "#060f20"
+  lyric-cosmos-surface: "#111f35"
+  lyric-cosmos-raised: "#1d3452"
+  lyric-cosmos-border: "#3c5674"
+  lyric-cosmos-text: "#edf5ff"
+  lyric-cosmos-muted: "#a8bdd7"
+  lyric-cosmos-gold: "#96d9ff"
+  lyric-cosmos-on-gold: "#0b2b40"
+  lyric-depth-background: "#202335"
+  lyric-depth-surface: "#30364c"
+  lyric-depth-raised: "#526581"
+  lyric-depth-border: "#6b7996"
+  lyric-depth-text: "#f0f2fa"
+  lyric-depth-muted: "#bdc6db"
+  lyric-depth-gold: "#a6b8ff"
+  lyric-depth-on-gold: "#202746"
+  lyric-pet-background: "#54427f"
+  lyric-pet-surface: "#63518f"
+  lyric-pet-raised: "#8a70b0"
+  lyric-pet-border: "#a18cbe"
+  lyric-pet-text: "#fff8ff"
+  lyric-pet-muted: "#ddd1f0"
+  lyric-pet-gold: "#f8e3a2"
+  lyric-pet-on-gold: "#42301b"
 typography:
   headline-player:
-    fontFamily: "sans-serif"
-    fontSize: "29px"
+    fontFamily: sans-serif
+    fontSize: 29px
     fontWeight: 700
   headline-player-compact:
-    fontFamily: "sans-serif"
-    fontSize: "23px"
+    fontFamily: sans-serif
+    fontSize: 23px
     fontWeight: 700
   headline-section:
-    fontFamily: "sans-serif"
-    fontSize: "23px"
+    fontFamily: sans-serif
+    fontSize: 23px
     fontWeight: 700
   title-card:
-    fontFamily: "sans-serif"
-    fontSize: "18px"
+    fontFamily: sans-serif
+    fontSize: 18px
     fontWeight: 600
   title-mini:
-    fontFamily: "sans-serif"
-    fontSize: "19px"
+    fontFamily: sans-serif
+    fontSize: 19px
     fontWeight: 700
   body:
-    fontFamily: "sans-serif"
-    fontSize: "18px"
+    fontFamily: sans-serif
+    fontSize: 18px
     fontWeight: 400
   body-detail:
-    fontFamily: "sans-serif"
-    fontSize: "14px"
+    fontFamily: sans-serif
+    fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   label-tab:
-    fontFamily: "sans-serif"
-    fontSize: "18px"
+    fontFamily: sans-serif
+    fontSize: 18px
     fontWeight: 700
   label-chip:
-    fontFamily: "sans-serif"
-    fontSize: "16px"
+    fontFamily: sans-serif
+    fontSize: 16px
     fontWeight: 400
   label-time:
-    fontFamily: "sans-serif"
-    fontSize: "14px"
+    fontFamily: sans-serif
+    fontSize: 14px
     fontWeight: 400
-    fontFeature: "tnum"
-  headline-immersive:
-    fontFamily: "sans-serif"
-    fontSize: "26px"
-    fontWeight: 700
-  headline-immersive-compact:
-    fontFamily: "sans-serif"
-    fontSize: "20px"
-    fontWeight: 700
+    fontFeature: tnum
   title-theme:
-    fontFamily: "sans-serif"
-    fontSize: "20px"
+    fontFamily: sans-serif
+    fontSize: 20px
     fontWeight: 600
-  lyric-immersive:
-    fontFamily: "sans-serif"
-    fontSize: "19px"
-    fontWeight: 400
-  lyric-prominent:
-    fontFamily: "sans-serif"
-    fontSize: "26px"
+  lyric-stage:
+    fontFamily: sans-serif
+    fontSize: 28px
     fontWeight: 400
     lineHeight: 1.5
+  lyric-stage-compact:
+    fontFamily: sans-serif
+    fontSize: 20px
+    fontWeight: 400
+    lineHeight: 1.5
+  lyric-stage-focus:
+    fontFamily: sans-serif
+    fontSize: 36px
+    fontWeight: 400
+    lineHeight: 1.5
+  lyric-stage-focus-compact:
+    fontFamily: sans-serif
+    fontSize: 27px
+    fontWeight: 400
+    lineHeight: 1.5
+  lyric-stage-depth:
+    fontFamily: sans-serif
+    fontSize: 38px
+    fontWeight: 400
+    lineHeight: 1.5
+  lyric-stage-depth-compact:
+    fontFamily: sans-serif
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 1.5
+  title-stage:
+    fontFamily: sans-serif
+    fontSize: 22px
+    fontWeight: 600
+  title-stage-compact:
+    fontFamily: sans-serif
+    fontSize: 16px
+    fontWeight: 600
+  clock-stage:
+    fontFamily: sans-serif
+    fontSize: 64px
+    fontWeight: 300
+    fontFeature: tnum
+  clock-stage-compact:
+    fontFamily: sans-serif
+    fontSize: 42px
+    fontWeight: 300
+    fontFeature: tnum
+  label-stage-time:
+    fontFamily: sans-serif
+    fontSize: 12px
+    fontWeight: 400
+  headline-theme:
+    fontFamily: sans-serif
+    fontSize: 26px
+    fontWeight: 700
+  label-immersive-delay:
+    fontFamily: sans-serif
+    fontSize: 28px
+    fontWeight: 600
+  identity-name:
+    fontFamily: sans-serif
+    fontSize: 28px
+    fontWeight: 700
 rounded:
-  theme-auralis: "22px"
-  theme-metal: "10px"
-  theme-porcelain: "30px"
-  theme-glacier: "18px"
-  theme-violet: "26px"
-  source-badge: "8px"
-  song-cover: "10px"
-  card: "12px"
-  feature: "14px"
-  library-card: "17px"
-  navigation-selected-auralis: "17px"
-  category-chip: "24px"
-  player-circle: "28px"
-  capsule: "50px"
-  mini-metal: "12px"
-  mini-glacier: "24px"
-  theme-preview: "18px"
+  theme-auralis: 22px
+  theme-metal: 10px
+  theme-porcelain: 30px
+  theme-glacier: 18px
+  theme-violet: 26px
+  source-badge: 8px
+  song-cover: 10px
+  card: 12px
+  feature: 14px
+  library-card: 17px
+  navigation-selected-auralis: 17px
+  category-chip: 24px
+  player-circle: 28px
+  capsule: 50px
+  mini-metal: 12px
+  mini-glacier: 24px
+  theme-preview: 18px
+  lyric-preview: 16px
+  lyric-style-card: 20px
+  lyric-controls: 24px
+  lyric-toolbar: 28px
+  lyric-play: 30px
+  common-input: 2px
 spacing:
-  tab-inset: "4.5px"
-  control-gap: "8px"
-  toolbar-gap: "13.5px"
-  compact-grid-gap: "14px"
-  compact-gutter: "16px"
-  grid-gap: "18px"
-  group-inset: "20px"
-  sheet-inset: "22px"
-  gutter: "22.5px"
-  mini-clearance: "132px"
-  theme-grid-gap: "20px"
-  immersive-landscape-gap: "24px"
+  tab-inset: 4.5px
+  control-gap: 8px
+  toolbar-gap: 13.5px
+  compact-grid-gap: 14px
+  compact-gutter: 16px
+  grid-gap: 18px
+  group-inset: 20px
+  sheet-inset: 22px
+  gutter: 22.5px
+  theme-grid-gap: 20px
+  lyric-gutter: 52px
+  lyric-gutter-compact: 28px
+  lyric-style-gap: 16px
+  lyric-landscape-gap: 36px
+  mini-clearance-fallback: 132px
+  mini-clearance-gap: 16px
+  navigation-rail-gap: 14px
+  lyric-stage-top-min: 72px
 components:
   button-surface:
     backgroundColor: "{colors.auralis-dark-surface}"
     textColor: "{colors.auralis-dark-text}"
     rounded: "{rounded.theme-auralis}"
-    width: "54px"
-    height: "54px"
+    width: 54px
+    height: 54px
   button-accent:
     backgroundColor: "{colors.auralis-dark-gold}"
     textColor: "{colors.auralis-dark-on-gold}"
     rounded: "{rounded.theme-auralis}"
-    width: "54px"
-    height: "54px"
+    width: 54px
+    height: 54px
   navigation:
     backgroundColor: "{colors.auralis-dark-surface}"
     rounded: "{rounded.theme-auralis}"
@@ -200,102 +307,148 @@ components:
     textColor: "{colors.auralis-dark-on-gold}"
     typography: "{typography.label-tab}"
     rounded: "{rounded.navigation-selected-auralis}"
-    height: "48px"
+    height: 48px
   chip:
     backgroundColor: "{colors.auralis-dark-raised}"
     textColor: "{colors.auralis-dark-text}"
     typography: "{typography.label-chip}"
     rounded: "{rounded.category-chip}"
-    padding: "0px 18px"
-    height: "48px"
+    padding: 0px 18px
+    height: 48px
   chip-selected:
     backgroundColor: "{colors.auralis-dark-gold}"
     textColor: "{colors.auralis-dark-on-gold}"
     typography: "{typography.label-chip}"
     rounded: "{rounded.category-chip}"
-    padding: "0px 18px"
-    height: "48px"
+    padding: 0px 18px
+    height: 48px
   input:
     backgroundColor: "{colors.auralis-dark-raised}"
     textColor: "{colors.auralis-dark-text}"
     typography: "{typography.label-chip}"
     rounded: "{rounded.card}"
     padding: "{spacing.compact-gutter}"
-    height: "100px"
+    height: 100px
   library-card:
     backgroundColor: "{colors.auralis-dark-surface}"
     textColor: "{colors.auralis-dark-text}"
     rounded: "{rounded.library-card}"
     padding: "{spacing.grid-gap}"
-    height: "126px"
+    height: 126px
   sheet:
     backgroundColor: "{colors.auralis-dark-surface}"
     textColor: "{colors.auralis-dark-text}"
     rounded: "{rounded.theme-auralis}"
-    padding: "0px 22px"
-    width: "600px"
+    padding: 0px 22px
+    width: 600px
   mini-player:
     backgroundColor: "{colors.auralis-dark-surface}"
     textColor: "{colors.auralis-dark-text}"
     rounded: "{rounded.capsule}"
-    width: "382px"
-    height: "94px"
+    width: 382px
+    height: 94px
   button-surface-metal:
     backgroundColor: "{colors.metal-dark-surface}"
     textColor: "{colors.metal-dark-text}"
     rounded: "{rounded.theme-metal}"
-    width: "54px"
-    height: "54px"
+    width: 54px
+    height: 54px
   chip-selected-porcelain-light:
     backgroundColor: "{colors.porcelain-light-gold}"
     textColor: "{colors.porcelain-light-on-gold}"
     typography: "{typography.label-chip}"
     rounded: "{rounded.category-chip}"
-    padding: "0px 18px"
-    height: "48px"
+    padding: 0px 18px
+    height: 48px
   input-glacier-light:
     backgroundColor: "{colors.glacier-light-raised}"
     textColor: "{colors.glacier-light-text}"
     typography: "{typography.label-chip}"
     rounded: "{rounded.card}"
     padding: "{spacing.compact-gutter}"
-    height: "100px"
+    height: 100px
   library-card-violet:
     backgroundColor: "{colors.violet-dark-surface}"
     textColor: "{colors.violet-dark-text}"
     rounded: "{rounded.library-card}"
     padding: "{spacing.grid-gap}"
-    height: "126px"
+    height: 126px
   mini-player-metal-light:
     backgroundColor: "{colors.metal-light-surface}"
     textColor: "{colors.metal-light-text}"
     rounded: "{rounded.mini-metal}"
-    width: "382px"
-    height: "94px"
+    width: 382px
+    height: 94px
   theme-preview-glacier:
     backgroundColor: "{colors.glacier-dark-background}"
     textColor: "{colors.glacier-dark-text}"
     rounded: "{rounded.theme-preview}"
-    height: "252px"
-  immersive-play-glacier:
-    backgroundColor: "{colors.glacier-dark-gold}"
-    textColor: "{colors.glacier-dark-on-gold}"
-    rounded: "40px"
-    width: "70px"
-    height: "70px"
+    height: 252px
   immersive-seek:
-    height: "48px"
+    height: 48px
+  lyric-style-preview-flow:
+    backgroundColor: "{colors.lyric-flow-background}"
+    textColor: "{colors.lyric-flow-text}"
+    rounded: "{rounded.lyric-preview}"
+    height: 248px
+    padding: 15px
+  lyric-line-flow:
+    textColor: "{colors.lyric-flow-text}"
+    typography: "{typography.lyric-stage}"
+    padding: 7px 0px
+  lyric-play-flow:
+    backgroundColor: "{colors.lyric-flow-gold}"
+    textColor: "{colors.lyric-flow-on-gold}"
+    rounded: "{rounded.lyric-play}"
+    height: 60px
+    width: 60px
+  navigation-rail:
+    width: 104px
+    padding: 8px 10px 0px
+  navigation-rail-selected:
+    backgroundColor: "{colors.auralis-dark-gold}"
+    textColor: "{colors.auralis-dark-on-gold}"
+    typography: "{typography.label-chip}"
+    rounded: "{rounded.theme-auralis}"
+    height: 78px
+  common-input:
+    textColor: "{colors.auralis-dark-text}"
+    rounded: "{rounded.common-input}"
+    padding: 0px 0px 0px 5px
+    height: 48px
+  common-input-clear:
+    width: 48px
+    height: 48px
+  lyric-exit:
+    backgroundColor: "{colors.auralis-dark-surface}"
+    textColor: "{colors.auralis-dark-text}"
+    rounded: "{rounded.lyric-controls}"
+    width: 48px
+    height: 48px
+  immersive-delay-slider:
+    height: 48px
+  legacy-menu-item:
+    height: 48px
+    padding: 0px 10px
+  legacy-section-header:
+    backgroundColor: "{colors.auralis-dark-surface}"
+    textColor: "{colors.auralis-dark-text}"
+    height: 56px
+    padding: 12px 16px
+  download-header-back:
+    width: 48px
+    height: 48px
 ---
 
-# Design System: LX-N Music — Global Themes and Immersive Player
+# Design System: LX-N Music — Global Themes and Immersive Lyrics
 
 ## Overview
 
 **Creative North Star: "One library, global themes, independent immersion"**
 
-LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Theme selection changes the visual world across the application.
+LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.
 
-Immersive playback is an independent feature available with every theme. Entering it changes the listening composition, while its colors, controls and materials inherit the current theme. Album-and-lyrics, lyric priority, record and cover gallery are separately selectable layouts. Neither applying a theme nor selecting an appearance should change the chosen immersive state, layout, queue or audio.
+Immersive lyrics are an independent secondary page available with every theme. The user's latest amendment restores setting-controlled, whole-page selection in PlayDetail: the lyric stage replaces the normal player composition, and exit returns to the configured standard or classic player. The stage uses timed text, compact track identity, a live clock and controls that disappear after inactivity; its exit action remains visible. Six lyric styles inherit the global theme by default and can instead use their own palettes. Applying a theme or appearance preserves the current track, queue and style. The former four-layout immersive player remains historical source, not a current user-facing mode choice.
 
 **Key Characteristics:**
 
@@ -303,14 +456,26 @@ Immersive playback is an independent feature available with every theme. Enterin
 - Five global collections, ten light/dark palettes and shared semantic roles.
 - Theme-dependent navigation, action and sheet shapes with coordinated background materials.
 - A retained artwork-led library and persistent mini-player.
-- Four immersive compositions driven by actual music, lyrics and playback-list state.
-- Responsive portrait, compact and landscape layouts with explicit motion guards.
+- Six styles in the secondary lyric page, with direct return and optional automatic entry disabled by default.
+- Real word timing where supplied, continuous line-timing fallback and actual translations only.
+- App-local comfortable sizing, responsive portrait/landscape navigation and measured playback clearance.
+- Explicit motion guards with native system font scaling preserved.
 
-This document merges the approved 2026-11-05 extension into the established system; the earlier Auralis-only color restrictions are superseded. Source authority is `src/theme/collections.json`, `auralis.ts`, `appearance.ts`, `ThemeBackdrop.tsx`, `ThemeCenter.tsx`, `Immersive.tsx`, `ImmersiveArtwork.tsx`, `ImmersiveLyrics.tsx` and `CoverGallery.tsx`. Direction contracts remain in `.impeccable/surfaces/src-screens-home-auralis-index-tsx.md` and `src-screens-playdetail-immersive-tsx.md`.
+This document incorporates the approved 2026-11-05 global-theme extension, lyric-stage correction and actual-device comfortable-sizing requirement without replacing the established five collections. Source authority includes `src/theme/collections.json`, `auralis.ts`, `appearance.ts`, `ThemeBackdrop.tsx`, `ThemeCenter.tsx`, and `src/screens/PlayDetail/{Immersive,ImmersiveLyricStage,StageLyrics,DepthText,LyricAtmosphere,LyricStylePicker,NativeSeekBar,lyricStyles,ImmersiveArtwork,ImmersiveLyrics,CoverGallery}`. Android glyph blur is implemented by `android/app/src/main/java/com/lxnetease/music/mobile/lyric/{LyricDepthView,LyricDepthViewManager,LyricPackage}.java`. App sizing is defined by `ComfortDisplay.java`, `MainApplication.java`, `MainActivity.java`, `src/utils/hooks/useWindowSize.ts`, `src/utils/pixelRatio.ts`, the Auralis home/mini-player and common Input. Direction contracts remain in `.impeccable/surfaces/src-screens-home-auralis-index-tsx.md` and `src-screens-playdetail-immersive-tsx.md`; reference interpretation is recorded in `docs/immersive-lyrics.md`.
 
-Evidence scope: the final candidate was built for ARM64 and x86_64, installed on an API 30 x86_64 emulator at 320 dpi, and reviewed across 1440 × 1920 tablet portrait, 1920 × 1440 landscape and 720 × 1280 phone captures, including font scale 1.3. All 13 current PNG/XML pairs below were inspected. The fresh independent review in `.impeccable/review/themes-final-review.md` gives a **ship** disposition for the specified global-theme/independent-immersion matrix, accepting the modeled ceramic assembly and matching preview, modal/returned-home navigation chrome, actual 48 dp native seek target and compact toolbar spacing. The verification record in `.impeccable/review/themes-verification.md` also confirms local seeking, lyric restoration, queue/gallery changes and automatic entry; the source map matches the three revised TSX files and contains one published RNCSlider runtime registration. Whole-repository TypeScript still reports 201 baseline errors, with none in the changed feature files. This scoped acceptance does not establish ARM64 hardware performance, comprehensive accessibility/TalkBack coverage, online audio or authenticated reference-account parity, and does not mean every possible theme/state combination was captured.
+Evidence scope: `.impeccable/review/themes-final-review.md` records the historical **ship** checkpoint for the earlier global-theme/four-layout-player matrix. Its 13 native PNG/XML pairs below cover API 30 x86_64 at 320 dpi, tablet portrait, landscape, phone and font scale 1.3. Those observations establish the earlier ceramic assembly, modal chrome, 48 dp seek target and local playback interactions; they do not validate the new lyric stage. The user's 17-second recording and six supplied screenshots supersede the earlier immersive composition interpretation. `.impeccable/review/lyrics-reference-review.md` therefore records **rebuild**, followed by the six-style source implementation documented here.
 
-| Current native evidence | Files under `.impeccable/review/` (`.png` and `.xml`) |
+The final R2 implementation handoff records successful ARM64/x86_64 builds in 4 minutes 31 seconds. Delivery is `LX-N-1.8.87-carlito-BigScreen-6Styles-R2-arm64-v8a.apk`: version `1.8.87-carlito-preview`, version code `70003`, minimum API 21 and target API 34; 48,713,070 bytes; SHA-256 `d513cc9457760a2485256e717ec1317a1bd8951ff319f68b19f3759716bc2ed8`. V1/v2 signature checks pass. R2 was installed only on the isolated API 30 emulator, not the ARM64/shared VM. All 35 current shipped source files, including DownloadManager Header, match the source map with one Slider runtime registration. Post-test AndroidRuntime/ReactNativeJS error logs were empty. The R2 upload to workspace `files/上传中转` has a matching hash and a verified 48,713,070-byte listing. Three focused verifiers pass; TypeScript retains 200 baseline errors with none in the new lyric files; seven theme/Auralis rasters have provenance and none are missing it. These build/delivery results are implementation-handoff evidence.
+
+Reviewed lyric evidence under `.impeccable/review/` was captured on the preceding ba2 candidate (SHA-256 `ba2cf5900a8f33a0658123c0150848ef56bafea05b3e39b23a22b7a9bde50015`). R2 changes only DownloadManager Header; the 35-file source-map check confirms that the lyric implementation is unchanged, so this scoped evidence remains applicable without claiming those captures were rerun on R2. `secondary-original.png`, `secondary-enter.png`, `secondary-exit.png` and `secondary-back.png` retain the same track at 45 seconds across the page round trips. `lyrics-flow-tablet.png` shows the settled flow stage. `carlito-timed-play-a.png` / `carlito-timed-play-b.png` and `carlito-timed-play-state.txt` record connected prefix progress during actual LX-timed playback with player state 3. `settled-pause-a.png` / `settled-pause-b.png` hold the same ordinary-LRC prefix; `settled-forward.png` reaches 90 seconds / line 22 and `settled-backward.png` returns to 43 seconds / line 10. The overwritten `lyrics-sleeve-tablet.png` confirms photograph feathering on both axes, and `lyrics-flow-phone.png` confirms exit/header clearance at 720 × 1280.
+
+The independent `.impeccable/review/lyrics-verdict.md` records **ship for the scored fixes only**: F1 timed/pause/seek rendering, F2 sleeve masking, F3 documentation/secondary-page evidence and the known compact exit overlap are resolved, with no visible regressions in those recaptures. It does not certify the whole surface or extend the earlier six-style matrix. Transient entry/resume captures are not settled first-viewport or seek proof. Build, signature, source-map, verifier and provenance results remain implementation-handoff evidence rather than checks rerun by that reviewer; supplemental global comfort/legacy coverage retains its stated limits.
+
+The independent `.impeccable/review/large-screen-review.md` records **ship for all five comfort fixes and three legacy corrective classes**. Its accepted packet includes expanded light/dark settings, context menu, create dialog, empty downloads, classic queue and the R2 Back confirmation. `legacy-download-r2.png` / XML measure Back at `[0,40][126,166]`: 126 × 126 physical pixels, or 63 × 63 dp at density 2. A tap at (63,156), near its lower edge, returns to Mine in `legacy-download-r2-back.png` / XML. No material findings remain in that declared fix list. Album identity is closed in source; authenticated album/artist/OneDrive, live download jobs and populated/error retry flows were not natively exercised. This bounded verdict is not full functional parity or an exhaustive review of every legacy route, theme or state.
+
+Earlier comfortable-sizing evidence on the actual ARM64 Android 11 VM covers enlarged home/settings/player, landscape player/rail and typed legacy input at font scale 1.3; those captures remain intermediate-candidate evidence. The preceding ba2 APK was installed on that shared VM before the user revoked further operations. System density stayed at 181 dpi and font scale 1.0 / rotation 0 were restored. Subsequent verification, including R2 installation and Back testing, used only the isolated emulator. `lyric-stage-boot.png` is an ANR capture and remains excluded from UI evidence. The scoped verdicts do not establish account/network behavior, live-download/error retry, actual boot execution, physical-hardware motion, comprehensive TalkBack operation or API 21–22 rendering parity.
+
+| Historical native evidence, preceding lyric-stage correction | Files under `.impeccable/review/` (`.png` and `.xml`) |
 | --- | --- |
 | Tablet themes and materials | `final-tablet-porcelain`, `final-tablet-metal`, `final-tablet-metal-home`, `final-tablet-gold` |
 | Large text | `final-tablet-violet-large` |
@@ -345,49 +510,59 @@ Use the active accent for selected navigation/categories, filled primary playbac
 
 **The State Accent Rule.** Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color.
 
-`useAuralis()` resolves collection palettes and returns `isDark`, `material` and `radius`. Older/custom themes fall back to the active theme's existing semantic roles with classic material and a 22 dp base radius. `createThemes.js` maps collection colors into the existing theme engine, so legacy settings/list surfaces receive the same global palette. `applyCollection()` stores both light and dark IDs, sets light/dark/system-follow behavior, and applies the matching theme. Native icon contrast uses `isDark`; it must not infer darkness by comparing a background to the original blue-black hex.
+`useAuralis()` resolves collection palettes and returns `isDark`, `material` and `radius`. Older/custom themes fall back to the active theme's existing semantic roles with classic material and a 22 dp base radius. `createThemes.js` supplies the collection themes; the final override in `buildActiveThemeColors()` applies their semantic roles after legacy derivations. It maps text/muted, surface/background/border, raised input/button states, accent/on-accent and liked state consistently for all ten palettes. Existing Text/Icon theme mode respects semantic muted foreground instead of treating all neutral colors as a fixed foreground. `applyCollection()` stores both light and dark IDs, sets light/dark/system-follow behavior, and applies the matching theme. Native icon contrast uses `isDark`; it must not infer darkness by comparing a background to the original blue-black hex.
 
-The sidecar's eight-step OKLCH ramps are synthesized panel metadata at each source hue/chroma, not extra production colors. Its component previews show explicit collection examples; they do not add a separate web theme engine. These collections do not implement wallpaper-derived Dynamic Color.
+The six `lyric-{style}-*` palette families in frontmatter come directly from `lyricStyles.ts`. They are local stage alternatives, not additional global themes. With `ui.immersiveFollowTheme` enabled (the default), flow, sleeve, focus, depth and pet use the active collection appearance. Cosmos uses that collection's dark palette without changing the application appearance. With follow-theme disabled, flow uses pale grey with rose accents; sleeve uses forest green; focus uses pale periwinkle; cosmos uses midnight blue; depth uses slate violet; pet uses lavender with a warm cream accent. Each keeps the same eight semantic roles as the global palettes.
+
+Album detail identity uses the collection's surface, text and muted roles. For a recognized global collection, classic PlayQueue uses that collection's background, chrome and row colors; an old custom image or solid background does not override the collection inside the queue. Noncollection themes keep the older player-background behavior.
+
+The sidecar's eight-step OKLCH ramps are synthesized panel metadata at each source hue/chroma, not extra production colors. Its component previews show explicit collection or local-stage examples; they do not add a separate web theme engine. These collections do not implement wallpaper-derived Dynamic Color.
 
 ## Typography
 
 **Display and body face:** Android's default sans-serif with its Chinese glyph fallback. No new text font is loaded. MaterialIcons supplies icons, not text.
 
-Portable YAML uses `px` strings to carry logical native values: layout values mean dp and text sizes mean scalable sp. They are not physical screenshot pixels. The primary 1440 × 1920 target at 320 dpi corresponds to 720 × 960 dp.
+Portable YAML uses `px` strings to carry logical native values: layout values mean app dp and text sizes mean scalable sp, not physical screenshot pixels. The actual primary target is the user's Android 11 VM at 1440 × 1920, system density 181 dpi and font scale 1.0: approximately 1273 × 1697 system dp. The comfortable-sizing policy gives that window approximately 720 × 960 app dp at 320 app dpi. A 54 dp action therefore maps to 108 physical pixels under that policy, instead of about 61 pixels at the raw system density. These are sizing calculations; native observations are limited to the configurations and candidate scope recorded above.
 
 ### Hierarchy
 
 - **Standard-player headline:** 29 sp, or 23 sp on compact widths; up to two lines.
-- **Immersive headline:** 26 sp, or 20 sp in compact mode; centered and up to two lines. Artist text uses 16 sp, or 14 sp compact.
 - **Section headline:** 23 sp bold; settings groups use the observed adjacent size of 24 sp.
 - **Theme-center headline:** 26 sp bold. Theme names use 20 sp semibold; descriptions use 14 sp with 22 sp line height.
 - **Card / mini-player title:** 18 sp semibold on playlist cards and 19 sp bold in the mini-player, each single-line with truncation.
 - **Body and labels:** 18 sp setting/choice labels, 14 sp detail, 18 sp bold navigation labels and 16 sp category/appearance chips.
 - **Song rows:** 20/16 sp title/artist on wide rows; 17/13 sp on compact rows. Title, artist and source remain distinct fields.
 - **Standard lyrics:** minimum 18 sp and line height at least 30 sp or 1.5 times the user size.
-- **Immersive lyrics:** minimum 19 sp with line height at least 29 sp; lyric-priority uses minimum 26 sp with at least 39 sp line height. Both honor a larger user lyric-size setting. Current lines are bold in the active accent.
-- **Time:** tabular numerals; standard player uses 14 sp and immersive playback uses 13 sp.
+- **Lyric stage:** flow, sleeve and pet use a 28 sp base, or 20 sp compact; focus and cosmos use 36/27 sp; depth uses 38/28 sp. The resolved size is the style base multiplied by the configured lyric size divided by 20. The stage setting displays that multiplier as a percentage and cycles 90–170% in 10-point steps. Frontmatter records the 100% base sizes, not minimums. Native font scaling still applies. Line height is 1.5 times the resolved font. Current text is weight 700 except depth's 500; other lines are 400. Extended lyrics use 0.70 times the primary size in depth and 0.62 otherwise, with line height equal to the primary size.
+- **Stage identity and clock:** flow and bottom identity use 22/16 sp semibold titles and 15/12 sp artist text (regular/compact). Sleeve/pet use centered 24/18 sp titles and 14 sp artist text. Flow's light-weight clock is 64/42 sp; bottom identity uses 42/30 sp; sleeve/pet use a 22 sp upper clock. The clock displays the real local hour and minute, refreshed every 15 seconds.
+- **Time:** standard player uses 14 sp; revealed lyric-stage elapsed/duration labels use 12 sp. Identity clocks use tabular numerals.
+- **Identity:** settings retains the 28 sp bold LX-N Music name and adds an 18 sp semibold carlito attribution. About identifies carlito · LX-N Music 网易版; the application identity is unchanged.
 
-Preserve native font scaling for real controls and content. The theme-center miniature scene alone uses non-scaling 10–12 sp illustrative text and is hidden from accessibility traversal; the surrounding named selection and apply controls remain accessible. Do not reuse miniature preview sizing for real song lists. No fixed brand tracking or uppercase treatment is imposed.
+Preserve native font scaling for real controls and content. `ComfortDisplay` copies the user's `fontScale` unchanged; Android derives scaled density from the app-local configuration. Legacy `pixelRatio.ts` reads current window dimensions, applies its existing screen-size/app-font multiplier and no longer divides by a cached system font scale. It does not cancel Android text scaling. Theme-center and lyric-style miniature scenes alone use non-scaling illustrative text and are hidden from accessibility traversal; their surrounding selection controls remain accessible. The lyric previews use 9–18 sp sample text in a 248 dp scene. Do not reuse miniature sizing or sample lyrics in real content. No fixed brand tracking or uppercase treatment is imposed.
 
 ## Layout
 
-The browsing structure remains the user-assigned Auralis composition. Dimensions and breakpoints below are native dp.
+The browsing structure retains the user-assigned Auralis composition and adapts to the actual window. Unless explicitly called system dp, dimensions and breakpoints below are native app dp.
+
+`ComfortDisplay` wraps Application and Activity base contexts before React Native initializes. Density increases continuously from the existing 720 system-dp short-side baseline, using `max(systemDpi, min(round(systemDpi × 1.8), round(shortSidePixels × 160 / 720)))`. This targets a 720 app-dp short side until the rounded 1.8× system-density cap is reached; larger windows then retain a larger logical canvas. The former hard 840 dp activation step is removed. On configuration changes it refreshes both Activity and Application resources. API 30+ Activity measurement uses current window bounds, including the system-bar/IME area, so keyboard appearance does not itself shrink the sizing basis; other cases derive dimensions from Configuration. Rotation and window resizing can change layout. The policy changes only this application's resource configuration, not Android display settings or other applications.
 
 - **Browsing grid:** two columns below 560 dp; three columns from 560 to 1079 dp; four at 1080 dp and above. Compact gutter/gap are 16/14 dp, regular gutter/gap 22.5/18 dp. Covers remain square.
-- **Home toolbar:** below 700 dp available width, root tabs take a full row and tools wrap below. Wider layouts share a row. The new theme-center action joins platform/settings, search and power. Compact tools use an 8 dp gap and a 115 dp platform selector. Available width accounts for configured global full-screen margins. This remains top navigation rather than a newly implemented bottom bar or rail.
+- **Legacy ChromaGrid:** consumes content-window width and promotes a requested two-column grid to three columns at 840 dp. Card width accounts for its 10 dp default gap/side padding; callers can supply container width or other column counts. Collection palettes replace per-item demonstration gradients and border colors with surface/raised/border roles, while the currently playing outline remains accent.
+- **Home navigation and toolbar:** landscape with at least 840 dp available width uses a 104 dp left rail, 78 dp minimum tab targets, 16 sp labels and 14 dp gaps. This rail breakpoint is separate from continuous density sizing. Other windows retain top tabs. After subtracting configured full-screen margins and any rail, compact mode applies when content width is below `700 × max(1, fontScale)` dp. Root tabs then take a full row with tools below, and centered tab labels allow two lines; regular labels retain one line. This raises the compact threshold to 910 dp at font scale 1.3. Compact tools use an 8 dp gap and a 115 dp platform selector. `ContentWindowProvider` passes the post-rail width to child grids and existing list surfaces so they reflow against their actual column.
 - **Feature shortcuts:** four across; compact tiles are 80 dp high, with 13 sp titles allowing two lines.
 - **Song rows:** actual measured row width switches at 640 dp; compact retains cover, title, artist, favorite and overflow. Wide rows add index, source and secondary actions.
 - **Mine:** three photographic personal-library tiles, followed by two library/source tiles. Source tiles use horizontal content at 560 dp and above.
-- **Mini-player:** width capped at 382 dp or window width minus 54 dp; left offset 27 dp and bottom offset 30 dp. Browsing lists retain 132 dp clearance. It hides when the keyboard opens.
-- **Sheets:** maximum width 600 dp and maximum height 88%; centered with scrollable contents and keyboard taps retained.
+- **Mini-player:** width capped at 382 dp or window width minus 54 dp; left offset 27 dp and minimum height 94 dp. Bottom offset is 30 dp plus the native navigation inset when global full-screen mode is active. `onLayout` reports actual capsule height; `PlayerClearance` gives browsing/settings lists that measured height plus bottom offset plus 16 dp. The 132 dp context constant is only a fallback outside the provider, not the current home reservation. The capsule hides with the keyboard and home clearance becomes 16 dp.
+- **Sheets and keyboard:** maximum width 600 dp and maximum height 88%; centered, with a shrinking ScrollView, 16 dp bottom content padding, handled keyboard taps and drag-to-dismiss keyboard. Android uses its resize behavior (`adjustResize` on the Activity); the Sheet's KeyboardAvoidingView uses explicit padding only on iOS. Source support for resizing/scrolling is not a claim that every keyboard/window combination has passed native review.
 - **Theme center:** full-screen native modal; content capped at 1120 dp with 22 dp horizontal padding and 20 dp grid gap. One column below 550 dp, two from 550 to 899 dp, three at 900 dp and above. Miniature scenes are 252 dp high; the selected theme's preview is capped at 600 dp. Appearance chips wrap and the apply action is at least 56 dp high.
 - **Standard player:** portrait stacks cover/controls; landscape uses a 40 dp gap. Controls cap at 496 dp portrait or 580 dp landscape. Cover is clamped between 144 and 480 dp. Below 500 dp, secondary/main transport targets are 48/64 dp; otherwise 54/80 dp.
-- **Immersive frame:** compact when measured width is below 500 dp or height below 550 dp. Horizontal padding is at least 18 dp, top at least 12 dp, and bottom at least 16 dp plus the native navigation inset; configured full-screen margins may increase these. Toolbar actions use an 8 dp gap in compact mode and 12 dp otherwise. Toolbar, flexible listening body and fixed-size bottom transport form three vertical regions.
-- **Immersive compositions:** portrait stacks artwork, centered identity and flexible lyrics. Landscape splits artwork and lyrics with a 24 dp gap; artwork occupies 42% of body width, or 51% for the gallery. Lyric-priority replaces large artwork with a 48/64 dp thumbnail and expands lyrics. The lyric-priority content caps at 900 dp, portrait identity at 620 dp and portrait lyric column at 720 dp.
-- **Immersive cover / transport:** cover clamps between 72 and 360 dp, using body width and available height. Transport caps at 760 dp; secondary actions are 48 dp and main play is 60 dp compact or 70 dp otherwise. The slider package's published native component is sized directly to 48 dp, with its source module imported for types only. Current tablet, landscape and phone XML records confirm actual SeekBar bounds of 96 physical pixels at 320 dpi (48 dp). A native phone drag moved paused progress from 00:57 to 01:43 with the matching lyric highlighted. This verifies the measured seek target and tested interaction, not a comprehensive accessibility audit.
+- **Lyric-stage frame:** compact when measured width is below 500 dp or height below 550 dp. Horizontal gutter is at least 28 dp compact or 52 dp regular; depth instead uses 10% of measured width. Configured full-screen margins can enlarge these. Top padding reserves at least 72 dp for the permanent exit, including compact windows; the existing configured-margin and proportional top spacing can increase it. Bottom padding is at least 20 dp plus the native navigation inset. The settled tablet and final 720 × 1280 phone captures document this frame; the scored review accepts the visible exit/header clearance.
+- **Lyric-stage compositions:** flow places a 58/82 dp cover, track identity and large clock above left-aligned lyrics. Focus, cosmos and depth place compact 42/56 dp identity and a clock below the lyric region. Sleeve/pet stack artwork and centered lyrics in portrait; landscape places artwork in a 40%-width column separated from lyrics by 36 dp. Their artwork base is clamped to 76–270 dp from 50% of width and 25% of portrait height or 43% of landscape height. Sleeve's blend container is 1.2 times that base wide and one base high; the puppy's contain box is 1.2 times wide and 1.1 times high.
+- **Lyric following anchors:** the current line's `viewPosition` is 0.30 for flow, 0.32 depth, 0.38 sleeve/pet and 0.46 focus/cosmos within the measured lyric viewport. List padding derives from that viewport and resolved font size. These are source anchors, not a verified claim of a constant screen-relative percentage on every device.
+- **Lyric controls and exit:** revealed top actions sit at least 8 dp from the top with 12 dp side offsets and 8 dp gaps. Bottom transport is inset at least 12 dp plus the native navigation inset and caps at 760 dp or window width minus 32 dp. Actions are 48 dp and main play is 60 dp. A separate permanent exit target is at least 48 × 48 dp, left 16 dp and top `max(12, full-screen margin)`, outside the fading controls. The stage's `NativeSeekBar.tsx` uses the published RNCSlider runtime component at 48 dp height, with source imported only for types. Final isolated-native evidence confirms forward/backward seeking and lyric-line restoration; this does not claim a complete target-size or accessibility audit.
+- **Lyric-style picker:** full-screen modal with content capped at 1120 dp, 20 dp horizontal padding and 16 dp grid gaps. It uses two columns below 600 dp, three from 600 to 899 dp and four at 900 dp. Each native scene is 248 dp high inside a selected-outline card. Follow-theme and default-off automatic-entry switches precede the grid; enabling automatic entry reveals the shared waiting-time control.
 
-Home and player chrome react to global full-screen, standard-player full-screen and the independent immersive-player flag. System Back remains connected to native navigation. Both player implementations read the Android bottom inset; the immersive frame reserves it beneath transport. Theme center owns a native Dialog window: `setModalNavigationBarStyle` applies the active background and light/dark navigation-icon appearance to that window on show and theme changes. It does not rewrite the underlying Activity window when closing. The final theme-center and returned-home captures confirm matching light-theme navigation chrome; the final tablet, landscape, phone and enlarged-text captures retain reachable transport. These are observations from the reviewed emulator configurations, not universal device-inset coverage.
+Home and player chrome react to global full-screen, standard-player full-screen and the `ui.immersivePlayer` setting. Player surfaces read the Android bottom inset. Theme center and the lyric-style picker own native Dialog windows: `setModalNavigationBarStyle` applies the global theme's background and navigation-icon appearance on show and theme changes without rewriting the underlying Activity window on close. Historical theme-center/returned-home captures confirm that earlier modal path. Final isolated-native captures confirm entry, explicit exit and Back for the restored secondary stage, accepted within the scored lyric-review scope above.
 
 ## Elevation & Depth
 
@@ -395,7 +570,13 @@ The system retains tonal background/surface/raised layering, fine outlines and a
 
 `ThemeBackdrop` uses a plain background for classic material. Other materials use a theme-colored SVG gradient: raised at 65% opacity, surface at 20%, background at the midpoint, raised at 45%, then surface at 30%. Metal runs this gradient horizontally and adds 1 dp vertical seams at 13% and 87% of the width at 22% border opacity. Ceramic, glass and satin use the same diagonal gradient construction with their own palettes. These names describe the chosen visual treatment; glass does not imply a shipped blur filter, and satin does not imply a raster fabric texture.
 
-Home uses the theme backdrop unless the existing dynamic-background setting is enabled. Standard playback uses the collection backdrop and raised controls; the old hard-coded translucent transport colors are no longer normative. The original teal no-cover ambient field is retained only for the 曜金 collection. Immersive playback consistently uses the active theme backdrop. Photo shortcuts and Mine tiles retain protective shading over artwork.
+Home uses the theme backdrop unless the existing dynamic-background setting is enabled. Standard playback uses the collection backdrop and semantic controls. The original teal no-cover ambient field is retained only for the 曜金 collection. Photo shortcuts and Mine tiles retain protective shading over artwork. Legacy menus retain elevation 6 while using the active surface/border, and their placement uses the full modal window rather than a rail-reduced content width.
+
+The lyric stage uses `LyricAtmosphere`: two native SVG radial ellipses blend the resolved accent and raised roles into the background. The overscanned layer starts at the stage's top edge, extends 15% past each side and 22% below the bottom. In its 1000 × 1000 SVG coordinate space, the raised ellipse is centered at (680, 680) for focus or (680, 880) otherwise; the accent ellipse is at (270, 730) or (270, 940). Starting the field at the top avoids the former hard horizontal layer boundary. Sleeve and depth can place the actual cover behind it at opacity 0.17 and 0.10 respectively, with native image blur radius 28. Cosmos adds 64 deterministic native SVG stars; no raster stage background or generated album cover is introduced.
+
+Sleeve renders the actual cover through two SVG alpha masks in a rectangle 1.2 times cover-size wide and one cover-size high. The vertical mask rises from transparent at the top to opaque at 18%, stays opaque through 35%, then reaches transparent at the bottom. The horizontal mask is transparent at both edges and opaque from 20% through 80%. Nested masks reveal the real stage atmosphere through the feathered image rather than painting background-colored rectangles over it. `preserveAspectRatio="xMidYMid slice"` fills the matching native rectangle.
+
+Depth's peripheral lyric treatment is pinned by the supplied reference. Beyond one row from the active line, `DepthText` supplies Android's `LyricDepthText` view with glyph blur radius `min(6, distance × 1.3)` dp. It uses a software `BlurMaskFilter` and cached `StaticLayout`, rebuilt when content, style or size changes. API 23+ uses `StaticLayout.Builder`; API 21–22 uses the older constructor. A transparent ordinary Text reserves layout space, while the native overlay receives font-scaled sizes and draws both original and actual translated lyrics. The current line uses native Animated.Text with continuous accent clipping and independent completed-word color; browsing restores sharp text. Non-Android fallback is ordinary text at 0.45 opacity, not native glyph blur. This treatment belongs to depth and does not imply a global glass filter or generated translation.
 
 **The Floating Player Rule.** Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content.
 
@@ -413,13 +594,19 @@ Theme radius is a shared base, with component-specific constraints rather than a
 
 Navigation containers, sheets, settings groups and theme-center chips use the base radius. Shared Action clamps it to 22 dp; selected tabs use the base minus 5 dp with a 6 dp minimum. Explicit standard-player circle/control overrides remain in place. Theme previews cap outer corners at 18 dp.
 
-Playlist cover, shortcut, Mine tile and category-chip geometry retain their observed fixed radii (12, 14, 17 and 24 dp respectively). Standard rounded album covers retain 18 dp. Immersive album covers clamp their radius to the smaller of 18 dp and theme radius. The immersive main play action uses a 14 dp corner in metal and a 40 dp radius in other materials. The record layout has a material-specific assembly described below.
+Playlist cover, shortcut, Mine tile and category-chip geometry retain their observed fixed radii (12, 14, 17 and 24 dp respectively). Standard rounded album covers retain 18 dp. Legacy settings Section uses the selected collection's base radius, surface, border and foreground; noncollection themes retain their prior fallback behavior. Historical record-player geometry is recorded below only for source/provenance continuity.
+
+The lyric stage preserves its own composition shapes across themes: identity covers use a radius of 13% of their size, the revealed top bar uses 28 dp, bottom control tray 24 dp and play button 30 dp. Lyric-style cards have a 20 dp outer radius and 2 dp selection outline around a 16 dp clipped preview. This is a local style system layered over the unchanged global collection shapes.
 
 ## Components
 
 ### Buttons
 
 Shared Action is an icon-only native Pressable with label, disabled state, current theme surface/accent colors and the derived theme radius. It is 54 dp square before caller overrides, with pressed opacity 0.7 and disabled opacity 0.4. Home toolbar actions suppress borders. Row/card secondary targets retain their existing 48 dp areas.
+
+Shared legacy dialog close controls, confirmation buttons, settings buttons, OneDrive fields/actions and download filters/inline/retry actions declare at least 48 dp targets. The corrective batch extends that minimum to album and artist detail actions and the settings Slider, navigation and wake-word controls. Download metadata rows wrap rather than forcing every field onto one line. Menu row height is clamped to at least 48 dp and menu geometry uses the full current window. These are source defaults and changed surfaces, not a complete application-wide target-size audit.
+
+DownloadManager Header Back has a purpose-specific label and minimum 48 dp width/height in source. R2 native bounds measure 63 × 63 dp, replacing the previous candidate's 25 dp target. The lower-edge tap returns to Mine, and the global reviewer accepts this correction within the declared fix list.
 
 Native components have no added hover styling. Sidecar HTML/CSS snippets are isolated design-panel translations with browser hover, active and focus-visible feedback; they are not the application runtime.
 
@@ -437,21 +624,29 @@ The metal record assembly uses the original generated transparent asset `src/res
 
 The ceramic record assembly now uses `src/resources/themes/ceramic-plinth.png` (1254 × 1254 RGBA): an original generated glazed celadon plinth with a modeled pivot, counterweight, bent metal tonearm, headshell and stylus. Its exterior and circular opening are transparent. The actual rotating record and album image show through that opening while the plinth/arm overlay stays stationary. The matching `.prompt.txt` and the directory's `REFERENCE.md` document provenance; both theme PNGs have embedded `impeccable:prompt` text matching their prompt files. The theme-center ceramic miniature uses this same asset and composition rather than a flat substitute.
 
+The pet lyric style adds `src/resources/themes/lyric-puppy.png` (1254 × 1254 RGBA), an original built-in image-generation asset showing a golden retriever in a glazed lavender alcove. Its alpha channel is retained and `resizeMode="contain"` preserves the square asset ratio within the responsive box. `lyric-puppy.prompt.txt` matches its embedded `impeccable:prompt` exactly; provenance is recorded beside it in `REFERENCE.md`. It supplies only the decorative subject: title, artist, clock, lyrics and controls remain native live content. No other raster assets were added for the six lyric styles. The implementation handoff records seven theme/Auralis rasters scanned with no missing provenance.
+
 ### Inputs / Fields
 
 Playlist import remains a multiline native TextInput with raised fill, 12 dp radius, 16 dp padding, muted placeholder and a 100 dp minimum height. It follows current theme roles and native keyboard, selection and font scaling. Source does not define a custom focus glow or separate error-surface variant.
 
+The shared common Input used by existing search/forms has a 48 dp minimum input height and a separate 48 × 48 dp minimum clear target labeled “清空输入”. Its default logical text size passes through the existing `setSpText` helper, and Android font scaling remains active. Caller style overrides remain possible; the minimum describes the shared component's default rather than a completed audit of every form.
+
 ### Navigation
 
-The four root destinations remain “发现”, “歌单”, “排行榜” and “我的”, with accent selection and muted inactive text. Secondary pages retain back/title; “我的” substitutes settings for the provider selector. Theme center is reachable from the root toolbar, settings and immersive toolbar. Icon actions have purpose-specific labels.
+The four root destinations remain “发现”, “歌单”, “排行榜” and “我的”, with accent selection and muted inactive text. They move from the top strip to the left rail in expanded landscape; the root toolbar then shows the current destination heading. Secondary pages retain back/title; “我的” substitutes settings for the provider selector. Theme center is reachable from the root toolbar, settings and immersive toolbar. Icon actions have purpose-specific labels.
 
-Theme selection is global: `applyCollection()` changes theme IDs and appearance only. `ui.immersivePlayer`, `ui.immersiveLayout` and `ui.immersiveAutoEnter` are separate settings. The player router prioritizes the immersive flag, then restores the configured standard/classic player when immersion is exited.
+Theme selection is global: `applyCollection()` changes theme IDs and appearance only. `ui.immersivePlayer` selects the secondary lyric page inside the existing PlayDetail component. Entry sets it true; exit and native Back set it false. The selected lyric page and normal Auralis/classic composition are conditional alternatives, without a kept-mounted player beneath an absolute stage overlay. This uses the existing navigation framework and screen registration. Lyric style, follow-theme, optional automatic entry and its waiting time remain separate preferences; flow, follow-theme and a false immersive-player default are retained. The old `immersiveExperience`/four-layout source is historical and does not add another current management choice.
 
-**The Independent Immersion Rule.** Every theme may use every immersive layout; changing theme or appearance must preserve immersion and audio state.
+**The Independent Immersion Rule.** Every theme may use every lyric style in the secondary lyric page; changing theme preserves audio and style, and exiting lyrics returns to the configured normal player.
 
 ### Choice rows, sheets and settings
 
 Choice rows retain a 64 dp minimum, optional detail, hairline divider and check/chevron. Pressed rows use the raised role. Sheets close through close action, scrim or native modal Back. Settings use native Android switches with the current accent thumb and muted detail. Theme center adds an explicit current-selection indicator, a selected-theme detail view, light/dark/system options and “应用全局主题”; returning from preview does not silently apply it.
+
+Settings and About carry the carlito attribution under the existing LX-N identity. “开机自动启动” and “启动后自动续播” are separate controls, both defaulting off. The boot preference is mirrored by initialization/updates into native storage; BootReceiver checks that native value with a false fallback before any JavaScript startup. These defaults do not imply a physical reboot test or force existing users' saved choices off.
+
+Local music opens the download-aware Library directly, without a second ScannerPage tab. That library retains configured/download paths, song/folder/album/artist groups, sorting and metadata editing. Theme changes do not replace it with a separate visual-only scanner.
 
 The interface retains the actual service boundaries documented in `docs/auralis-ui.md`. Quark account synchronization is absent; WebDAV/LX sync keeps its real name. No QQ subscription, account or paid-service features are added by the visual extension.
 
@@ -459,23 +654,48 @@ The interface retains the actual service boundaries documented in `docs/auralis-
 
 The persistent player retains an 88 dp outlined disc, title, artist/status, 3 dp progress and a 60 dp circular play control. Its outer shape and border now reflect material; the record's backing uses the current raised tone. Tap opens playback, long press opens the queue, and no-track state disables play. Long status text truncates without displacing the play target.
 
-### Standard and immersive playback
+### Standard playback and lyric-stage entry
 
-The standard player retains cover/lyrics switching, seeking, favorite, previous/next, play mode, collection, queue and timer. Its cover swipe changes tracks; long press opens settings. A dedicated action enters immersion in any theme. Optional auto-entry runs after 15 seconds without interaction while this standard composition is playing, active and without its settings sheet open.
+The standard player retains cover/lyrics switching, seeking, favorite, previous/next, play mode, collection, queue and timer. Its cover swipe changes tracks; long press opens settings. A dedicated action selects the secondary lyric stage in any theme; classic playback also has a manual entry action. The stage's permanent exit and native Back clear `ui.immersivePlayer` and restore the configured normal composition. Style, theme, delay and startup preferences keep their existing values.
 
-Immersive playback uses the same music and actions. “封面与歌词” shows cover and synchronized lyrics together. “歌词优先” allocates most space to lyrics. “唱片空间” renders a record assembly: metal uses the generated disc with a 24%-diameter album center; ceramic places a 70%-size rotating record at left 6.4% and top 14.4% beneath its stationary generated plinth/tonearm overlay; other materials use native SVG record artwork. Ceramic and the other SVG records retain a 39%-diameter album center relative to the disc. Theme-center ceramic previews use the same ratios in a 78 dp assembly. Tapping the large artwork switches to lyric priority. Layout changes do not select a new track.
+Automatic entry is a separate preference defaulting off. The Auralis inactivity timer runs only while playing, foreground, not already immersed and with its settings sheet closed; interaction resets it. `ui.immersiveEnterDelay` defaults to 15 seconds and is normalized to an integer from 1 through 30, with nonfinite values falling back to 15. Fifteen seconds is a default, not a fixed behavior. `ImmersiveDelayControl` is shared by player settings, the global waiting-time Sheet and the style picker when automatic entry is enabled. It has a one-second-step native Slider in a declared 48 dp box, a 28 sp semibold live value, muted 16 sp explanation and separate decrement/increment Actions (54 dp by the shared default).
 
-The immersive seek bar exposes an adjustable accessibility role, its current/minimum/maximum time and disabled state. Increment/decrement accessibility actions seek by 10 seconds within track bounds. Native drag events preserve the preview time until release; direct native changes can also seek without a drag session. The design-panel range is a browser illustration of this native control, not proof of device accessibility behavior.
+On the reviewed ba2 candidate in the independent API 30 emulator, `delay-final-30.png` shows 30 seconds with increment disabled, and `delay-final-1.png` shows 1 second with decrement disabled. During local-track playback, `delay-auto-1.png` records automatic entry after the one-second setting. For 30 seconds, `delay-before-30.png` retains the normal player after 20 seconds and `delay-after-30.png` shows the lyric stage after a further 12 seconds. This sequence used the actual UI slider/toggle, without a fixture-time setting; R2 retains the same delay implementation. These endpoint and entry observations do not establish stopwatch precision, every integer delay or the Slider wrapper's actual 48 dp native hit bounds; direct-native seek measurements must not be reused as proof of delay-control bounds.
 
-“立体封面” reads the active playback list and displays up to two neighbors on each side of the current item, bounded by list ends. Real covers come from those items; absent images use the existing record fallback. The centered cover is full opacity; neighbors use 0.72 opacity, 0.82 scale and 23 degrees of Y rotation per offset with perspective 850. Horizontal swipe changes previous/next; tapping a neighboring cover calls playback at that list index. If there is no indexed list, the current cover remains visible.
+### Immersive lyric stage
+
+The six styles are separate native compositions, not color-only presets:
+
+| Style | Identity and lyric treatment |
+| --- | --- |
+| 流光 (`flow`) | Small cover/song/artist at the top with a large live clock; left-aligned lyric field and lower ambient light. |
+| 专辑写真 (`sleeve`) | Actual album image with blended edges; centered lyrics; portrait stack or landscape artwork column. |
+| 律动歌词 (`focus`) | Larger centered current line with fading neighboring text; compact identity and clock below. |
+| 星空漫游 (`cosmos`) | Centered lyrics over a dark palette and procedural stars; compact bottom identity and clock. |
+| 景深双语 (`depth`) | Large left-aligned lyrics, actual translations and native peripheral glyph blur; compact bottom identity and clock. |
+| 萌宠陪伴 (`pet`) | Original transparent puppy/alcove artwork, live song identity and centered lyrics. |
+
+Tapping blank stage space or the identity reveals top actions and bottom seek/transport controls. They hide after 4500 ms without interaction; an active seek drag prevents the hide timer. Screen-reader mode keeps them visible. The separate top-left exit never participates in that fade. Its callback and native Back clear the immersive-player setting; open native modals handle their own Back. Stage buttons use pressed opacity 0.65 and disabled opacity 0.4. Revealed actions include style selection, global themes, lyric settings, previous/play/next and the actual queue. The lyric settings sheet contains style, follow-theme, percentage size and the existing real-translation switch.
+
+The lyric stage uses a 48 dp `NativeSeekBar` with adjustable role, current/minimum/maximum time and disabled state. Increment/decrement accessibility actions seek by 10 seconds within track bounds. Native drag events preserve preview time until release; direct native changes can also seek without a drag session. Final isolated captures verify settled forward/backward seek positions and highlighted lyric lines. Source accessibility declarations and design-panel ranges still do not establish TalkBack behavior.
+
+### Historical four-layout player source
+
+`Immersive.tsx`, `ImmersiveArtwork.tsx`, `ImmersiveLyrics.tsx` and `CoverGallery.tsx` retain the earlier album/lyrics, lyric-priority, record and gallery implementation, but the active player no longer routes to it. Its historical record assembly uses a generated metal disc with a 24%-diameter album center; ceramic places a 70%-size rotating record at left 6.4% and top 14.4% beneath the stationary generated plinth/tonearm overlay. Ceramic and other SVG records use a 39%-diameter album center. Theme-center ceramic previews still use this material asset and composition in a 78 dp assembly, so their artwork provenance remains relevant.
+
+The retained gallery source uses actual queue covers, up to two neighbors per side, with 0.72 neighbor opacity, 0.82 scale and 23-degree Y rotation per offset at perspective 850. This describes historical source and prior review evidence, not an advertised current route or an extra switch to restore.
 
 ### Lyrics and motion
 
-Immersive lyric lines seek on tap and expose the selected line to accessibility. During playback they follow live lyric state; while paused they derive the line from current progress. Manual dragging pauses centering, displays “回到当前歌词” and resumes after 3500 ms or explicit return. Empty lyrics show “暂无歌词” and a short quiet-state message.
+Stage lyric rows seek on tap and expose their text and selected state to accessibility, while duplicate timed-overlay text is excluded from traversal. Playing selects the live lyric line; paused state derives it from progress. Seeking accounts for the actual lyric offset. Manual dragging suspends following, sharpens peripheral depth text and shows “回到当前歌词”; following resumes after 4000 ms or explicit return. Each row has at least 48 dp height. Missing lyrics show “此刻，静静听” with “这首歌暂无歌词”; a missing track shows “选择一首歌”.
 
-Record rotation is a 24000 ms linear native-driver turn. Immersive rotation pauses/resumes from its current angle and runs only for record layout, active app, playing audio, enabled cover spin and Reduce Motion off. The ceramic plinth and its modeled tonearm remain stationary; only the separate disc and album center rotate beneath the transparent opening.
+`StageLyrics` parses actual LX enhanced `<relative offset,duration>` word timings when text and line time match. Otherwise it uses the current-to-next-line interval as a continuous wipe. CJK characters and Latin runs of at most eight characters wrap using proportional subdivisions of the supplied interval; these are rendering subdivisions, not fabricated syllable timestamps. Each word's clip overlay stays mounted and keeps one animated width owner. Layout writes its measured width into a shared value; clip width derives from that value and the shared playback clock. The base Animated.Text independently switches to accent when the clock reaches the token end, so completed words do not depend on an unchanged full-width clip reused by Android virtualization. Each progress update resets the clock to playback time plus lyric offset and, while playing in the foreground, interpolates 1250 ms at the current rate. Pause or background cancels interpolation; paused progress still updates the same clock/width/color path, without replacing it with a static-style branch. Extended lyric rows come only from the existing lyric data/translation toggle.
 
-Immersive lyric centering uses instant scrolling under Reduce Motion. Gallery translation, perspective and scale are omitted in that mode; otherwise drag translation is clamped to ±60 dp and release springs to zero with overshoot clamping. Standard-player vinyl retains its own reduced-motion guard, but its lyric autoscroll still requests animation. Shared sheets request native fade and theme center requests native slide without an explicit reduced-motion branch. Do not claim complete application-wide reduced-motion coverage.
+Ambient drift is a 14000 ms reversing sine cycle on Reanimated's UI thread: horizontal translation from −18 to 18 dp, vertical translation from 10 to −10 dp and scale 1.04 to 1.08. Star opacity moves from 0.60 to 0.95 on the same phase. The stage runs it only while playing, foreground, Reduce Motion off and neither style picker nor theme center is open; the settings sheet is not included in that guard. Static picker previews never animate. Reanimated animation factories are returned from `.set()` callbacks for 3.16 compatibility.
+
+Stage control reveal uses 180 ms `cubic-bezier(0.23, 1, 0.32, 1)` opacity, or zero duration under Reduce Motion. Row fading also requests 180 ms with that curve and relies on Reanimated's default system reduction behavior. Rows below the current line fade according to the remaining viewport height below the style anchor, with a 0.04 opacity floor; previous rows fade by distance with the same floor. Current or manually browsed rows stay at full opacity. Lyric following scrolls instantly under Reduce Motion, while semantic timed-prefix progress explicitly uses `ReduceMotion.Never` so singing position still updates. The lyric-style modal requests native fade with no explicit reduction branch.
+
+The normal standard player's 24000 ms linear native-driver vinyl rotation retains its playing/foreground/Reduce Motion guards; that composition is not kept mounted underneath the secondary lyric page. Its lyric autoscroll still requests animation. Legacy ChromaGrid entry/spotlight motion and collapsible settings Section retain their existing animation paths; this theme bridge does not add comprehensive reduction guards. Shared sheets request native fade and theme center requests native slide without explicit reduction branches. Do not claim complete application-wide reduced-motion coverage.
 
 ## Do's and Don'ts
 
@@ -483,17 +703,21 @@ Immersive lyric centering uses instant scrolling under Reduce Motion. Gallery tr
 
 - **Do** retain LX-N Music identity and the approved reference-derived browsing structure.
 - **Do** apply the selected collection globally through existing theme roles, including native chrome.
-- **Do** let every theme use every immersive layout while preserving audio and independent settings.
+- **Do** let every theme use every lyric style while preserving audio and returning to the configured normal player.
 - **Do** use each appearance's paired accent and on-accent values rather than treating the historical gold name literally.
-- **Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic artwork with their provenance.
+- **Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic/puppy assets with their provenance.
+- **Do** use actual word timings when present, label line-timing behavior accurately and display only supplied translations.
 - **Do** preserve scalable native content, labeled controls and measured-width adaptations.
+- **Do** preserve the user's system font scale and apply comfortable sizing only within this application's configuration.
 - **Do** retain mini-player clearance, visible real states and native inset checks for changed layouts.
 
 ### Don't:
 
 - **Don't** enable or disable immersion as a side effect of applying a theme.
+- **Don't** replace the requested secondary lyric page with a kept-mounted player overlay or make the waiting time fixed again.
 - **Don't** describe the standard or immersive player as available only in 曜金.
 - **Don't** replace actual title, artist, lyrics or playback-list covers with theme-preview sample content.
+- **Don't** treat the historical four-layout player review as acceptance of the corrected six-style lyric stage.
 - **Don't** use physical screenshot pixels as native layout units or miniature preview text as production typography.
 - **Don't** infer blur, texture, full accessibility coverage or a final native pass from material names or panel snippets.
 - **Don't** claim QQ account features, Quark synchronization or unverified reference-function parity.

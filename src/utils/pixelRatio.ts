@@ -5,7 +5,7 @@
  * width:375
  * height:667
  */
-import { PixelRatio, Dimensions } from 'react-native'
+import { Dimensions } from 'react-native'
 import { windowSizeTools } from './windowSizeTools'
 
 // 高保真的宽度和高度
@@ -45,8 +45,6 @@ const getScale = () => {
   return Math.min(scaleW, scaleH, 2.8)
 }
 
-let fontScale = PixelRatio.getFontScale()
-
 /**
  * 设置text
  * @param size  px
@@ -57,7 +55,7 @@ export function getTextSize(size: number) {
   let scaleWidth = w / designWidth
   let scaleHeight = h / designHeight
   let scale = Math.min(scaleWidth, scaleHeight, 1.3)
-  size = Math.floor((size * scale) / fontScale)
+  size = Math.floor(size * scale)
   return size
 }
 export function setSpText(size: number) {

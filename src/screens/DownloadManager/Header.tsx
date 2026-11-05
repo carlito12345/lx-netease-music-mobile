@@ -18,7 +18,7 @@ export default memo(({ componentId, onBack }: { componentId: string, onBack?: ()
   return (
     <View style={{ height: HEADER_HEIGHT + statusBarHeight, paddingTop: statusBarHeight }}>
       <View style={styles.container}>
-        <TouchableOpacity onPress={back} style={{ ...styles.button, width: HEADER_HEIGHT }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回" onPress={back} style={{ ...styles.button, width: HEADER_HEIGHT }}>
           <Icon name="chevron-left" size={18} />
         </TouchableOpacity>
         <Text numberOfLines={1} size={16} style={styles.title}>下载管理</Text>
@@ -35,6 +35,8 @@ const styles = createStyle({
     height: '100%',
   },
   button: {
+    minWidth: 48,
+    minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
   },

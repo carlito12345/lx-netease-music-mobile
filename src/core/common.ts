@@ -1,5 +1,5 @@
 import { hideDesktopLyric } from './desktopLyric'
-import { exitApp as utilExitApp } from '@/utils/nativeModules/utils'
+import { exitApp as utilExitApp, setStartOnBoot } from '@/utils/nativeModules/utils'
 import { updateWidget } from '@/utils/nativeModules/musicWidget'
 import { destroy as destroyPlayer } from '@/plugins/player/utils'
 import { initSetting as initAppSetting } from '@/config/setting'
@@ -27,6 +27,7 @@ const throttleSaveSetting = throttle(() => {
 export const initSetting = async () => {
   const setting = (await initAppSetting()).setting
   settingActions.updateSetting(setting)
+  setStartOnBoot(setting['common.startOnBoot'])
   return setting
 }
 
@@ -36,6 +37,7 @@ export const initSetting = async () => {
  */
 export const updateSetting = (setting: Partial<LX.AppSetting>) => {
   settingActions.updateSetting(setting);
+  if (setting['common.startOnBoot'] != null) setStartOnBoot(setting['common.startOnBoot']);
   throttleSaveSetting();
 };
 

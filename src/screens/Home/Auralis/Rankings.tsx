@@ -41,7 +41,7 @@ export default function Rankings({ source }: { source: LX.OnlineSource }) {
     } catch { toast(collect ? '榜单收藏失败，请重试' : '榜单播放失败，请检查音源') }
     finally { setBusy(false) }
   }
-  return <View style={{ flex: 1, paddingBottom: AURALIS.miniClearance }}>
+  return <View style={{ flex: 1, paddingBottom: c.miniClearance }}>
     <View style={{ paddingHorizontal: AURALIS.gutter }}><Section title="切换榜单" /></View>
     {loading && <ActivityIndicator color={c.gold} style={{ padding: 48 }} />}
     {error && <Choice label="排行榜加载失败，点此重试" onPress={() => { void load() }} />}

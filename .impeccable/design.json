@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T19:53:46.957Z",
-  "title": "Design System: LX-N Music — Global Themes and Immersive Player",
+  "generatedAt": "2026-11-05T02:34:05.225Z",
+  "title": "Design System: LX-N Music — Global Themes and Immersive Lyrics",
   "extensions": {
     "colorMeta": {
       "auralis-dark-background": {
@@ -1137,6 +1137,678 @@
           "oklch(83.57% 0.00000 0.00 / 0.722)",
           "oklch(95% 0.00000 0.00 / 0.722)"
         ]
+      },
+      "lyric-flow-background": {
+        "role": "neutral",
+        "displayName": "流光 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.00627 255.48)",
+          "oklch(26.43% 0.00627 255.48)",
+          "oklch(37.86% 0.00627 255.48)",
+          "oklch(49.29% 0.00627 255.48)",
+          "oklch(60.71% 0.00627 255.48)",
+          "oklch(72.14% 0.00627 255.48)",
+          "oklch(83.57% 0.00627 255.48)",
+          "oklch(95% 0.00627 255.48)"
+        ]
+      },
+      "lyric-flow-surface": {
+        "role": "neutral",
+        "displayName": "流光 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00413 271.37)",
+          "oklch(26.43% 0.00413 271.37)",
+          "oklch(37.86% 0.00413 271.37)",
+          "oklch(49.29% 0.00413 271.37)",
+          "oklch(60.71% 0.00413 271.37)",
+          "oklch(72.14% 0.00413 271.37)",
+          "oklch(83.57% 0.00413 271.37)",
+          "oklch(95% 0.00413 271.37)"
+        ]
+      },
+      "lyric-flow-raised": {
+        "role": "neutral",
+        "displayName": "流光 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.02888 332.88)",
+          "oklch(26.43% 0.02888 332.88)",
+          "oklch(37.86% 0.02888 332.88)",
+          "oklch(49.29% 0.02888 332.88)",
+          "oklch(60.71% 0.02888 332.88)",
+          "oklch(72.14% 0.02888 332.88)",
+          "oklch(83.57% 0.02888 332.88)",
+          "oklch(95% 0.02888 332.88)"
+        ]
+      },
+      "lyric-flow-border": {
+        "role": "neutral",
+        "displayName": "流光 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.01604 269.95)",
+          "oklch(26.43% 0.01604 269.95)",
+          "oklch(37.86% 0.01604 269.95)",
+          "oklch(49.29% 0.01604 269.95)",
+          "oklch(60.71% 0.01604 269.95)",
+          "oklch(72.14% 0.01604 269.95)",
+          "oklch(83.57% 0.01604 269.95)",
+          "oklch(95% 0.01604 269.95)"
+        ]
+      },
+      "lyric-flow-text": {
+        "role": "neutral",
+        "displayName": "流光 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.01038 268.19)",
+          "oklch(26.43% 0.01038 268.19)",
+          "oklch(37.86% 0.01038 268.19)",
+          "oklch(49.29% 0.01038 268.19)",
+          "oklch(60.71% 0.01038 268.19)",
+          "oklch(72.14% 0.01038 268.19)",
+          "oklch(83.57% 0.01038 268.19)",
+          "oklch(95% 0.01038 268.19)"
+        ]
+      },
+      "lyric-flow-muted": {
+        "role": "neutral",
+        "displayName": "流光 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.01618 281.20)",
+          "oklch(26.43% 0.01618 281.20)",
+          "oklch(37.86% 0.01618 281.20)",
+          "oklch(49.29% 0.01618 281.20)",
+          "oklch(60.71% 0.01618 281.20)",
+          "oklch(72.14% 0.01618 281.20)",
+          "oklch(83.57% 0.01618 281.20)",
+          "oklch(95% 0.01618 281.20)"
+        ]
+      },
+      "lyric-flow-gold": {
+        "role": "primary",
+        "displayName": "流光 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.15533 8.84)",
+          "oklch(26.43% 0.15533 8.84)",
+          "oklch(37.86% 0.15533 8.84)",
+          "oklch(49.29% 0.15533 8.84)",
+          "oklch(60.71% 0.15533 8.84)",
+          "oklch(72.14% 0.15533 8.84)",
+          "oklch(83.57% 0.15533 8.84)",
+          "oklch(95% 0.15533 8.84)"
+        ]
+      },
+      "lyric-flow-on-gold": {
+        "role": "neutral",
+        "displayName": "流光 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "lyric-sleeve-background": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.03040 188.62)",
+          "oklch(26.43% 0.03040 188.62)",
+          "oklch(37.86% 0.03040 188.62)",
+          "oklch(49.29% 0.03040 188.62)",
+          "oklch(60.71% 0.03040 188.62)",
+          "oklch(72.14% 0.03040 188.62)",
+          "oklch(83.57% 0.03040 188.62)",
+          "oklch(95% 0.03040 188.62)"
+        ]
+      },
+      "lyric-sleeve-surface": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.03815 182.57)",
+          "oklch(26.43% 0.03815 182.57)",
+          "oklch(37.86% 0.03815 182.57)",
+          "oklch(49.29% 0.03815 182.57)",
+          "oklch(60.71% 0.03815 182.57)",
+          "oklch(72.14% 0.03815 182.57)",
+          "oklch(83.57% 0.03815 182.57)",
+          "oklch(95% 0.03815 182.57)"
+        ]
+      },
+      "lyric-sleeve-raised": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.05098 167.79)",
+          "oklch(26.43% 0.05098 167.79)",
+          "oklch(37.86% 0.05098 167.79)",
+          "oklch(49.29% 0.05098 167.79)",
+          "oklch(60.71% 0.05098 167.79)",
+          "oklch(72.14% 0.05098 167.79)",
+          "oklch(83.57% 0.05098 167.79)",
+          "oklch(95% 0.05098 167.79)"
+        ]
+      },
+      "lyric-sleeve-border": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.05228 163.22)",
+          "oklch(26.43% 0.05228 163.22)",
+          "oklch(37.86% 0.05228 163.22)",
+          "oklch(49.29% 0.05228 163.22)",
+          "oklch(60.71% 0.05228 163.22)",
+          "oklch(72.14% 0.05228 163.22)",
+          "oklch(83.57% 0.05228 163.22)",
+          "oklch(95% 0.05228 163.22)"
+        ]
+      },
+      "lyric-sleeve-text": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.00912 150.69)",
+          "oklch(26.43% 0.00912 150.69)",
+          "oklch(37.86% 0.00912 150.69)",
+          "oklch(49.29% 0.00912 150.69)",
+          "oklch(60.71% 0.00912 150.69)",
+          "oklch(72.14% 0.00912 150.69)",
+          "oklch(83.57% 0.00912 150.69)",
+          "oklch(95% 0.00912 150.69)"
+        ]
+      },
+      "lyric-sleeve-muted": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.03044 157.79)",
+          "oklch(26.43% 0.03044 157.79)",
+          "oklch(37.86% 0.03044 157.79)",
+          "oklch(49.29% 0.03044 157.79)",
+          "oklch(60.71% 0.03044 157.79)",
+          "oklch(72.14% 0.03044 157.79)",
+          "oklch(83.57% 0.03044 157.79)",
+          "oklch(95% 0.03044 157.79)"
+        ]
+      },
+      "lyric-sleeve-gold": {
+        "role": "primary",
+        "displayName": "专辑写真 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.06811 147.53)",
+          "oklch(26.43% 0.06811 147.53)",
+          "oklch(37.86% 0.06811 147.53)",
+          "oklch(49.29% 0.06811 147.53)",
+          "oklch(60.71% 0.06811 147.53)",
+          "oklch(72.14% 0.06811 147.53)",
+          "oklch(83.57% 0.06811 147.53)",
+          "oklch(95% 0.06811 147.53)"
+        ]
+      },
+      "lyric-sleeve-on-gold": {
+        "role": "neutral",
+        "displayName": "专辑写真 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.04231 172.82)",
+          "oklch(26.43% 0.04231 172.82)",
+          "oklch(37.86% 0.04231 172.82)",
+          "oklch(49.29% 0.04231 172.82)",
+          "oklch(60.71% 0.04231 172.82)",
+          "oklch(72.14% 0.04231 172.82)",
+          "oklch(83.57% 0.04231 172.82)",
+          "oklch(95% 0.04231 172.82)"
+        ]
+      },
+      "lyric-focus-background": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.01670 271.24)",
+          "oklch(26.43% 0.01670 271.24)",
+          "oklch(37.86% 0.01670 271.24)",
+          "oklch(49.29% 0.01670 271.24)",
+          "oklch(60.71% 0.01670 271.24)",
+          "oklch(72.14% 0.01670 271.24)",
+          "oklch(83.57% 0.01670 271.24)",
+          "oklch(95% 0.01670 271.24)"
+        ]
+      },
+      "lyric-focus-surface": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.00671 277.17)",
+          "oklch(26.43% 0.00671 277.17)",
+          "oklch(37.86% 0.00671 277.17)",
+          "oklch(49.29% 0.00671 277.17)",
+          "oklch(60.71% 0.00671 277.17)",
+          "oklch(72.14% 0.00671 277.17)",
+          "oklch(83.57% 0.00671 277.17)",
+          "oklch(95% 0.00671 277.17)"
+        ]
+      },
+      "lyric-focus-raised": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.05203 298.89)",
+          "oklch(26.43% 0.05203 298.89)",
+          "oklch(37.86% 0.05203 298.89)",
+          "oklch(49.29% 0.05203 298.89)",
+          "oklch(60.71% 0.05203 298.89)",
+          "oklch(72.14% 0.05203 298.89)",
+          "oklch(83.57% 0.05203 298.89)",
+          "oklch(95% 0.05203 298.89)"
+        ]
+      },
+      "lyric-focus-border": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.04709 287.99)",
+          "oklch(26.43% 0.04709 287.99)",
+          "oklch(37.86% 0.04709 287.99)",
+          "oklch(49.29% 0.04709 287.99)",
+          "oklch(60.71% 0.04709 287.99)",
+          "oklch(72.14% 0.04709 287.99)",
+          "oklch(83.57% 0.04709 287.99)",
+          "oklch(95% 0.04709 287.99)"
+        ]
+      },
+      "lyric-focus-text": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.06056 267.18)",
+          "oklch(26.43% 0.06056 267.18)",
+          "oklch(37.86% 0.06056 267.18)",
+          "oklch(49.29% 0.06056 267.18)",
+          "oklch(60.71% 0.06056 267.18)",
+          "oklch(72.14% 0.06056 267.18)",
+          "oklch(83.57% 0.06056 267.18)",
+          "oklch(95% 0.06056 267.18)"
+        ]
+      },
+      "lyric-focus-muted": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.05422 273.67)",
+          "oklch(26.43% 0.05422 273.67)",
+          "oklch(37.86% 0.05422 273.67)",
+          "oklch(49.29% 0.05422 273.67)",
+          "oklch(60.71% 0.05422 273.67)",
+          "oklch(72.14% 0.05422 273.67)",
+          "oklch(83.57% 0.05422 273.67)",
+          "oklch(95% 0.05422 273.67)"
+        ]
+      },
+      "lyric-focus-gold": {
+        "role": "primary",
+        "displayName": "律动歌词 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.11631 273.05)",
+          "oklch(26.43% 0.11631 273.05)",
+          "oklch(37.86% 0.11631 273.05)",
+          "oklch(49.29% 0.11631 273.05)",
+          "oklch(60.71% 0.11631 273.05)",
+          "oklch(72.14% 0.11631 273.05)",
+          "oklch(83.57% 0.11631 273.05)",
+          "oklch(95% 0.11631 273.05)"
+        ]
+      },
+      "lyric-focus-on-gold": {
+        "role": "neutral",
+        "displayName": "律动歌词 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
+      },
+      "lyric-cosmos-background": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.03850 261.03)",
+          "oklch(26.43% 0.03850 261.03)",
+          "oklch(37.86% 0.03850 261.03)",
+          "oklch(49.29% 0.03850 261.03)",
+          "oklch(60.71% 0.03850 261.03)",
+          "oklch(72.14% 0.03850 261.03)",
+          "oklch(83.57% 0.03850 261.03)",
+          "oklch(95% 0.03850 261.03)"
+        ]
+      },
+      "lyric-cosmos-surface": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.04678 259.12)",
+          "oklch(26.43% 0.04678 259.12)",
+          "oklch(37.86% 0.04678 259.12)",
+          "oklch(49.29% 0.04678 259.12)",
+          "oklch(60.71% 0.04678 259.12)",
+          "oklch(72.14% 0.04678 259.12)",
+          "oklch(83.57% 0.04678 259.12)",
+          "oklch(95% 0.04678 259.12)"
+        ]
+      },
+      "lyric-cosmos-raised": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.06124 255.64)",
+          "oklch(26.43% 0.06124 255.64)",
+          "oklch(37.86% 0.06124 255.64)",
+          "oklch(49.29% 0.06124 255.64)",
+          "oklch(60.71% 0.06124 255.64)",
+          "oklch(72.14% 0.06124 255.64)",
+          "oklch(83.57% 0.06124 255.64)",
+          "oklch(95% 0.06124 255.64)"
+        ]
+      },
+      "lyric-cosmos-border": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.05882 252.62)",
+          "oklch(26.43% 0.05882 252.62)",
+          "oklch(37.86% 0.05882 252.62)",
+          "oklch(49.29% 0.05882 252.62)",
+          "oklch(60.71% 0.05882 252.62)",
+          "oklch(72.14% 0.05882 252.62)",
+          "oklch(83.57% 0.05882 252.62)",
+          "oklch(95% 0.05882 252.62)"
+        ]
+      },
+      "lyric-cosmos-text": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.01590 253.90)",
+          "oklch(26.43% 0.01590 253.90)",
+          "oklch(37.86% 0.01590 253.90)",
+          "oklch(49.29% 0.01590 253.90)",
+          "oklch(60.71% 0.01590 253.90)",
+          "oklch(72.14% 0.01590 253.90)",
+          "oklch(83.57% 0.01590 253.90)",
+          "oklch(95% 0.01590 253.90)"
+        ]
+      },
+      "lyric-cosmos-muted": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.04368 253.85)",
+          "oklch(26.43% 0.04368 253.85)",
+          "oklch(37.86% 0.04368 253.85)",
+          "oklch(49.29% 0.04368 253.85)",
+          "oklch(60.71% 0.04368 253.85)",
+          "oklch(72.14% 0.04368 253.85)",
+          "oklch(83.57% 0.04368 253.85)",
+          "oklch(95% 0.04368 253.85)"
+        ]
+      },
+      "lyric-cosmos-gold": {
+        "role": "primary",
+        "displayName": "星空漫游 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.08583 234.00)",
+          "oklch(26.43% 0.08583 234.00)",
+          "oklch(37.86% 0.08583 234.00)",
+          "oklch(49.29% 0.08583 234.00)",
+          "oklch(60.71% 0.08583 234.00)",
+          "oklch(72.14% 0.08583 234.00)",
+          "oklch(83.57% 0.08583 234.00)",
+          "oklch(95% 0.08583 234.00)"
+        ]
+      },
+      "lyric-cosmos-on-gold": {
+        "role": "neutral",
+        "displayName": "星空漫游 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.05351 241.46)",
+          "oklch(26.43% 0.05351 241.46)",
+          "oklch(37.86% 0.05351 241.46)",
+          "oklch(49.29% 0.05351 241.46)",
+          "oklch(60.71% 0.05351 241.46)",
+          "oklch(72.14% 0.05351 241.46)",
+          "oklch(83.57% 0.05351 241.46)",
+          "oklch(95% 0.05351 241.46)"
+        ]
+      },
+      "lyric-depth-background": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.03405 276.50)",
+          "oklch(26.43% 0.03405 276.50)",
+          "oklch(37.86% 0.03405 276.50)",
+          "oklch(49.29% 0.03405 276.50)",
+          "oklch(60.71% 0.03405 276.50)",
+          "oklch(72.14% 0.03405 276.50)",
+          "oklch(83.57% 0.03405 276.50)",
+          "oklch(95% 0.03405 276.50)"
+        ]
+      },
+      "lyric-depth-surface": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.03973 272.36)",
+          "oklch(26.43% 0.03973 272.36)",
+          "oklch(37.86% 0.03973 272.36)",
+          "oklch(49.29% 0.03973 272.36)",
+          "oklch(60.71% 0.03973 272.36)",
+          "oklch(72.14% 0.03973 272.36)",
+          "oklch(83.57% 0.03973 272.36)",
+          "oklch(95% 0.03973 272.36)"
+        ]
+      },
+      "lyric-depth-raised": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.05053 257.96)",
+          "oklch(26.43% 0.05053 257.96)",
+          "oklch(37.86% 0.05053 257.96)",
+          "oklch(49.29% 0.05053 257.96)",
+          "oklch(60.71% 0.05053 257.96)",
+          "oklch(72.14% 0.05053 257.96)",
+          "oklch(83.57% 0.05053 257.96)",
+          "oklch(95% 0.05053 257.96)"
+        ]
+      },
+      "lyric-depth-border": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.04788 264.72)",
+          "oklch(26.43% 0.04788 264.72)",
+          "oklch(37.86% 0.04788 264.72)",
+          "oklch(49.29% 0.04788 264.72)",
+          "oklch(60.71% 0.04788 264.72)",
+          "oklch(72.14% 0.04788 264.72)",
+          "oklch(83.57% 0.04788 264.72)",
+          "oklch(95% 0.04788 264.72)"
+        ]
+      },
+      "lyric-depth-text": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.01090 274.89)",
+          "oklch(26.43% 0.01090 274.89)",
+          "oklch(37.86% 0.01090 274.89)",
+          "oklch(49.29% 0.01090 274.89)",
+          "oklch(60.71% 0.01090 274.89)",
+          "oklch(72.14% 0.01090 274.89)",
+          "oklch(83.57% 0.01090 274.89)",
+          "oklch(95% 0.01090 274.89)"
+        ]
+      },
+      "lyric-depth-muted": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.03105 267.16)",
+          "oklch(26.43% 0.03105 267.16)",
+          "oklch(37.86% 0.03105 267.16)",
+          "oklch(49.29% 0.03105 267.16)",
+          "oklch(60.71% 0.03105 267.16)",
+          "oklch(72.14% 0.03105 267.16)",
+          "oklch(83.57% 0.03105 267.16)",
+          "oklch(95% 0.03105 267.16)"
+        ]
+      },
+      "lyric-depth-gold": {
+        "role": "primary",
+        "displayName": "景深双语 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.10313 272.93)",
+          "oklch(26.43% 0.10313 272.93)",
+          "oklch(37.86% 0.10313 272.93)",
+          "oklch(49.29% 0.10313 272.93)",
+          "oklch(60.71% 0.10313 272.93)",
+          "oklch(72.14% 0.10313 272.93)",
+          "oklch(83.57% 0.10313 272.93)",
+          "oklch(95% 0.10313 272.93)"
+        ]
+      },
+      "lyric-depth-on-gold": {
+        "role": "neutral",
+        "displayName": "景深双语 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.05784 272.59)",
+          "oklch(26.43% 0.05784 272.59)",
+          "oklch(37.86% 0.05784 272.59)",
+          "oklch(49.29% 0.05784 272.59)",
+          "oklch(60.71% 0.05784 272.59)",
+          "oklch(72.14% 0.05784 272.59)",
+          "oklch(83.57% 0.05784 272.59)",
+          "oklch(95% 0.05784 272.59)"
+        ]
+      },
+      "lyric-pet-background": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Background",
+        "tonalRamp": [
+          "oklch(15% 0.09941 295.49)",
+          "oklch(26.43% 0.09941 295.49)",
+          "oklch(37.86% 0.09941 295.49)",
+          "oklch(49.29% 0.09941 295.49)",
+          "oklch(60.71% 0.09941 295.49)",
+          "oklch(72.14% 0.09941 295.49)",
+          "oklch(83.57% 0.09941 295.49)",
+          "oklch(95% 0.09941 295.49)"
+        ]
+      },
+      "lyric-pet-surface": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Surface",
+        "tonalRamp": [
+          "oklch(15% 0.09877 295.84)",
+          "oklch(26.43% 0.09877 295.84)",
+          "oklch(37.86% 0.09877 295.84)",
+          "oklch(49.29% 0.09877 295.84)",
+          "oklch(60.71% 0.09877 295.84)",
+          "oklch(72.14% 0.09877 295.84)",
+          "oklch(83.57% 0.09877 295.84)",
+          "oklch(95% 0.09877 295.84)"
+        ]
+      },
+      "lyric-pet-raised": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Raised",
+        "tonalRamp": [
+          "oklch(15% 0.09918 302.17)",
+          "oklch(26.43% 0.09918 302.17)",
+          "oklch(37.86% 0.09918 302.17)",
+          "oklch(49.29% 0.09918 302.17)",
+          "oklch(60.71% 0.09918 302.17)",
+          "oklch(72.14% 0.09918 302.17)",
+          "oklch(83.57% 0.09918 302.17)",
+          "oklch(95% 0.09918 302.17)"
+        ]
+      },
+      "lyric-pet-border": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Outline",
+        "tonalRamp": [
+          "oklch(15% 0.07596 303.63)",
+          "oklch(26.43% 0.07596 303.63)",
+          "oklch(37.86% 0.07596 303.63)",
+          "oklch(49.29% 0.07596 303.63)",
+          "oklch(60.71% 0.07596 303.63)",
+          "oklch(72.14% 0.07596 303.63)",
+          "oklch(83.57% 0.07596 303.63)",
+          "oklch(95% 0.07596 303.63)"
+        ]
+      },
+      "lyric-pet-text": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Text",
+        "tonalRamp": [
+          "oklch(15% 0.01179 325.67)",
+          "oklch(26.43% 0.01179 325.67)",
+          "oklch(37.86% 0.01179 325.67)",
+          "oklch(49.29% 0.01179 325.67)",
+          "oklch(60.71% 0.01179 325.67)",
+          "oklch(72.14% 0.01179 325.67)",
+          "oklch(83.57% 0.01179 325.67)",
+          "oklch(95% 0.01179 325.67)"
+        ]
+      },
+      "lyric-pet-muted": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local Muted Text",
+        "tonalRamp": [
+          "oklch(15% 0.04400 303.06)",
+          "oklch(26.43% 0.04400 303.06)",
+          "oklch(37.86% 0.04400 303.06)",
+          "oklch(49.29% 0.04400 303.06)",
+          "oklch(60.71% 0.04400 303.06)",
+          "oklch(72.14% 0.04400 303.06)",
+          "oklch(83.57% 0.04400 303.06)",
+          "oklch(95% 0.04400 303.06)"
+        ]
+      },
+      "lyric-pet-gold": {
+        "role": "primary",
+        "displayName": "萌宠陪伴 · Local Accent",
+        "tonalRamp": [
+          "oklch(15% 0.08566 92.28)",
+          "oklch(26.43% 0.08566 92.28)",
+          "oklch(37.86% 0.08566 92.28)",
+          "oklch(49.29% 0.08566 92.28)",
+          "oklch(60.71% 0.08566 92.28)",
+          "oklch(72.14% 0.08566 92.28)",
+          "oklch(83.57% 0.08566 92.28)",
+          "oklch(95% 0.08566 92.28)"
+        ]
+      },
+      "lyric-pet-on-gold": {
+        "role": "neutral",
+        "displayName": "萌宠陪伴 · Local On Accent",
+        "tonalRamp": [
+          "oklch(15% 0.04242 69.69)",
+          "oklch(26.43% 0.04242 69.69)",
+          "oklch(37.86% 0.04242 69.69)",
+          "oklch(49.29% 0.04242 69.69)",
+          "oklch(60.71% 0.04242 69.69)",
+          "oklch(72.14% 0.04242 69.69)",
+          "oklch(83.57% 0.04242 69.69)",
+          "oklch(95% 0.04242 69.69)"
+        ]
       }
     },
     "typographyMeta": {
@@ -1180,25 +1852,65 @@
         "displayName": "Elapsed Time",
         "purpose": "Player time labels with tabular numbers."
       },
-      "headline-immersive": {
-        "displayName": "Immersive Headline",
-        "purpose": "Centered track title at regular size; the theme-center title shares 26 sp bold."
-      },
-      "headline-immersive-compact": {
-        "displayName": "Compact Immersive Headline",
-        "purpose": "20 sp title when measured width <500 dp or height <550 dp."
-      },
       "title-theme": {
         "displayName": "Theme Name",
         "purpose": "Accessible theme names outside non-scaling miniature scenes."
       },
-      "lyric-immersive": {
-        "displayName": "Immersive Lyric Minimum",
-        "purpose": "19 sp baseline, increased by user lyric setting; line height is max(29 sp, user size ×1.5)."
+      "lyric-stage": {
+        "displayName": "Lyric Stage",
+        "purpose": "Flow/sleeve/pet 100% base; resolved size = base × configured lyric size / 20. Current line uses weight 700; native font scaling applies."
       },
-      "lyric-prominent": {
-        "displayName": "Lyric-priority Minimum",
-        "purpose": "26 sp baseline with 39 sp minimum line height; larger user setting is preserved."
+      "lyric-stage-compact": {
+        "displayName": "Lyric Stage Compact",
+        "purpose": "Compact flow/sleeve/pet 100% base, multiplied by the lyric-size percentage."
+      },
+      "lyric-stage-focus": {
+        "displayName": "Lyric Stage Focus",
+        "purpose": "Focus/cosmos 100% base, multiplied by configured lyric size / 20."
+      },
+      "lyric-stage-focus-compact": {
+        "displayName": "Lyric Stage Focus Compact",
+        "purpose": "Compact focus/cosmos 100% base, multiplied by the lyric-size percentage."
+      },
+      "lyric-stage-depth": {
+        "displayName": "Lyric Stage Depth",
+        "purpose": "Depth 100% base; current line weight 500; scale = configured lyric size / 20. Peripheral original/translated text uses native cached glyph blur."
+      },
+      "lyric-stage-depth-compact": {
+        "displayName": "Lyric Stage Depth Compact",
+        "purpose": "Compact depth 100% base, multiplied by the lyric-size percentage."
+      },
+      "title-stage": {
+        "displayName": "Title Stage",
+        "purpose": "Flow/bottom live identity, up to two lines."
+      },
+      "title-stage-compact": {
+        "displayName": "Title Stage Compact",
+        "purpose": "Compact flow/bottom identity."
+      },
+      "clock-stage": {
+        "displayName": "Clock Stage",
+        "purpose": "Flow real local HH:mm clock, updated every 15 seconds."
+      },
+      "clock-stage-compact": {
+        "displayName": "Clock Stage Compact",
+        "purpose": "Compact flow clock; regular bottom identity uses this size."
+      },
+      "label-stage-time": {
+        "displayName": "Label Stage Time",
+        "purpose": "Revealed lyric-stage elapsed and duration labels."
+      },
+      "headline-theme": {
+        "displayName": "Theme-center Headline",
+        "purpose": "Current theme-center title at 26 sp bold."
+      },
+      "label-immersive-delay": {
+        "displayName": "Immersive Waiting Time",
+        "purpose": "28 sp semibold live seconds value; normalization rounds and clamps 1–30 seconds, default 15."
+      },
+      "identity-name": {
+        "displayName": "Settings Identity",
+        "purpose": "LX-N Music name above the 18 sp semibold carlito attribution."
       }
     },
     "shadows": [
@@ -1206,28 +1918,18 @@
         "name": "floating-player-native",
         "value": "elevation: 8; shadowColor: #000; shadowOffset: {width: 0, height: 5}; shadowOpacity: 0.3; shadowRadius: 16",
         "purpose": "Native persistent-player separation. CSS in the panel sample is a preview translation."
+      },
+      {
+        "name": "legacy-menu-native",
+        "value": "elevation: 6",
+        "purpose": "Existing modal menu lift with current theme surface/border and full-window geometry."
       }
     ],
     "motion": [
       {
         "name": "record-rotation",
         "value": "24000ms linear, native driver",
-        "purpose": "Immersive record layout resumes its stored angle; only while active, playing, spin-enabled and Reduce Motion off. The ceramic plinth and physical tonearm remain stationary over the separately rotating disc and album center. Standard player retains its existing guarded loop."
-      },
-      {
-        "name": "immersive-lyric-centering",
-        "value": "scrollToIndex viewPosition: 0.5; animated: !reduced; drag resume: 3500ms",
-        "purpose": "Live lyric state while playing, progress-derived line while paused; manual return action resumes centering."
-      },
-      {
-        "name": "gallery-drag",
-        "value": "translation clamp: -60dp…60dp from dx × 0.3; release: native Animated.spring, overshootClamping: true",
-        "purpose": "Horizontal swipe changes track at ±45 dp. Reduced mode omits visible translation and perspective transforms."
-      },
-      {
-        "name": "gallery-perspective",
-        "value": "perspective: 850; rotateY: offset × -23deg; neighbor scale: 0.82; neighbor opacity: 0.72",
-        "purpose": "Current playback-list cover and up to two real neighbors per side; no perspective or scale under Reduce Motion."
+        "purpose": "Normal standard-player vinyl uses its playing/foreground/spin/Reduce Motion guards. That composition is conditionally replaced by the secondary lyric page, not kept mounted below it; historical four-layout source remains inactive."
       },
       {
         "name": "standard-lyric-centering",
@@ -1236,7 +1938,7 @@
       },
       {
         "name": "native-modals",
-        "value": "shared sheet: fade; theme center: slide",
+        "value": "shared sheet: fade; lyric-style picker: fade; theme center: slide",
         "purpose": "Native Modal transitions; no explicit reduced-motion branch or project-set duration."
       },
       {
@@ -1246,8 +1948,33 @@
       },
       {
         "name": "auto-immersion",
-        "value": "15000ms inactivity delay",
-        "purpose": "Optional independent setting in the active, playing standard composition while its settings sheet is closed; interactions reset the timer."
+        "value": "1000–30000ms inactivity delay; integer seconds; default 15000ms; disabled by default",
+        "purpose": "While normal Auralis playback is playing/foreground with settings closed, the configured inactivity timer sets ui.immersivePlayer true to select the secondary lyric page. Exit/Back set it false. The existing PlayDetail screen is reused; other preferences are retained."
+      },
+      {
+        "name": "lyric-stage-centering",
+        "value": "viewPosition: flow .30, depth .32, sleeve/pet .38, focus/cosmos .46; animated: !reduced; browse resume: 4000ms",
+        "purpose": "Measured lyric viewport anchors; active line follows live lyrics while playing and actual progress while paused."
+      },
+      {
+        "name": "lyric-stage-clock",
+        "value": "1250ms linear interpolation at playback rate; ReduceMotion.Never",
+        "purpose": "A mounted clip uses shared measuredWidth and the playback clock; base Animated.Text independently turns accent after token.end to preserve completed words across reused full-width clips. Progress plus offset resets the clock; foreground playback interpolates 1250 ms, and pause cancels interpolation without swapping to a static style."
+      },
+      {
+        "name": "lyric-stage-atmosphere",
+        "value": "14000ms reversing sine; translateX -18..18dp; translateY 10..-10dp; scale 1.04..1.08; star opacity .60...95",
+        "purpose": "UI-thread repeat only while playing, foreground, Reduce Motion off and neither style nor theme picker is open. Static previews do not animate; settings sheet is not included in the guard."
+      },
+      {
+        "name": "lyric-stage-reveal",
+        "value": "4500ms idle hide; opacity 180ms cubic-bezier(.23,1,.32,1), 0ms with Reduce Motion",
+        "purpose": "Tap blank/identity to reveal transient controls. Seeking holds them; screen-reader mode keeps them visible. A separate permanent 48 dp exit remains outside the fade, with at least 72 dp stage-top clearance."
+      },
+      {
+        "name": "lyric-stage-row-fade",
+        "value": "180ms cubic-bezier(.23,1,.32,1)",
+        "purpose": "Rows below the active line fade according to remaining viewport height below the style anchor, with opacity floor .04; earlier rows fade by distance. Current/browsed rows stay opaque. Reanimated default system reduction applies; factories are returned through .set callbacks."
       }
     ],
     "breakpoints": [
@@ -1276,8 +2003,8 @@
         "value": "640px"
       },
       {
-        "name": "toolbar-single-row-min-available-width",
-        "value": "700px"
+        "name": "toolbar-compact-below-font-adjusted-content-width",
+        "value": "700px × max(1, system fontScale)"
       },
       {
         "name": "theme-center-three-columns-min-width",
@@ -1290,6 +2017,34 @@
       {
         "name": "player-landscape",
         "value": "width > height"
+      },
+      {
+        "name": "lyric-style-three-columns-min-width",
+        "value": "600px"
+      },
+      {
+        "name": "lyric-style-four-columns-min-width",
+        "value": "900px"
+      },
+      {
+        "name": "comfort-continuous-system-short-side-baseline",
+        "value": "720px"
+      },
+      {
+        "name": "comfort-normalized-app-short-side-target",
+        "value": "720px"
+      },
+      {
+        "name": "home-landscape-rail-min-available-width",
+        "value": "840px"
+      },
+      {
+        "name": "comfort-app-density-cap",
+        "value": "round(systemDpi × 1.8)"
+      },
+      {
+        "name": "legacy-chroma-three-columns-min-content-width",
+        "value": "840px"
       }
     ]
   },
@@ -1314,9 +2069,9 @@
       "name": "Top Navigation",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Reference-derived four-tab navigation shown in 曜金; collection radius changes the outer/selected corners.",
+      "description": "Four top tabs in 曜金 outside expanded landscape; compact uses contentWidth <700 × max(1,fontScale) app dp and two-line labels. Landscape >=840 app dp uses a 104 dp rail. These structural fixes are accepted within large-screen-review.md’s bounded five-comfort/three-legacy ship scope.",
       "html": "<nav class=\"ds-nav\" aria-label=\"音乐导航\"><button class=\"ds-nav-tab\" aria-current=\"page\">发现</button><button class=\"ds-nav-tab\">歌单</button><button class=\"ds-nav-tab\">排行榜</button><button class=\"ds-nav-tab\">我的</button></nav>",
-      "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:22px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:17px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:nowrap;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
+      "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:22px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:17px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:normal;text-align:center;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     },
     {
       "name": "Category Chip — 青瓷 Light",
@@ -1335,18 +2090,18 @@
       "css": ".ds-input{display:block;box-sizing:border-box;width:min(360px,85%);min-height:100px;padding:16px;border:0;border-radius:12px;background:#d9e8f6;color:#172d46;font:400 16px sans-serif;resize:vertical}.ds-input::placeholder{color:#4c6780}.ds-input:hover{background:#d9e8f6}.ds-input:active{background:#d9e8f6}.ds-input:focus-visible{outline:2px solid #216ca3;outline-offset:3px}"
     },
     {
-      "name": "Library Card — 暮紫",
-      "kind": "card",
-      "refersTo": "library-card-violet",
-      "description": "Mine's actual unillustrated library tile geometry, recolored through the violet dark palette.",
-      "html": "<button class=\"ds-library-card\"><span class=\"ds-library-icon\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M10 4H2v16h20V6H12l-2-2zm10 14H4V8h16v10z\"/></svg></span><span class=\"ds-library-title\">本地音乐</span><span class=\"ds-library-detail\">设备与 USB</span></button>",
-      "css": ".ds-library-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;width:220px;min-height:126px;padding:18px;border:1px solid #6c587e;border-radius:17px;background:#332840;color:#faf1ff;text-align:left;overflow:hidden;cursor:pointer}.ds-library-icon{display:flex;color:#ddb3ff}.ds-library-title{font:700 21px/28px sans-serif}.ds-library-detail{font:400 14px/20px sans-serif;color:#c9b6d9}.ds-library-card:hover{opacity:.85}.ds-library-card:active{opacity:.7}.ds-library-card:focus-visible{outline:2px solid #ddb3ff;outline-offset:3px}"
+      "name": "Immersive Waiting Time — 曜金",
+      "kind": "input",
+      "refersTo": "immersive-delay-slider",
+      "description": "Static 1–30-second control, default 15 with auto entry separately off. Reviewed ba2 API 30 UI tests show disabled endpoint actions, entry at the 1-second setting, and normal player at 20 seconds then stage 12 seconds later for 30 seconds. R2 retains this code; stopwatch precision, every integer delay and wrapper hit bounds are not established.",
+      "html": "<div class=\"ds-delay\"><p class=\"ds-delay-help\">播放中停止操作后的等待时间</p><div class=\"ds-delay-value\"><button class=\"ds-delay-action\" aria-label=\"减少等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><span aria-live=\"polite\">15 秒</span><button class=\"ds-delay-action\" aria-label=\"增加等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14M12 5v14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button></div><input class=\"ds-delay-range\" type=\"range\" min=\"1\" max=\"30\" step=\"1\" value=\"15\" aria-label=\"沉浸歌词等待时间，1 至 30 秒\"><div class=\"ds-delay-ends\"><span>1 秒</span><span>30 秒</span></div></div>",
+      "css": ".ds-delay{max-width:360px;padding:12px;background:#080d13;color:#f3f5f8;font-family:sans-serif}.ds-delay-help{margin:0 0 8px;color:#a0adbf;font-size:16px}.ds-delay-value{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:28px;font-weight:600}.ds-delay-action{display:flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:22px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-delay-range{display:block;width:100%;height:48px;margin:8px 0 0;accent-color:#e8b94f;cursor:pointer}.ds-delay-ends{display:flex;justify-content:space-between;color:#a0adbf;font-size:14px}.ds-delay-action:hover,.ds-delay-range:hover{opacity:.85}.ds-delay-action:active,.ds-delay-range:active{opacity:.7}.ds-delay-action:focus-visible,.ds-delay-range:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-delay-action:disabled{opacity:.4}"
     },
     {
       "name": "Immersive Seek — 冰川",
       "kind": "input",
       "refersTo": "immersive-seek",
-      "description": "Browser illustration of the native 48 dp seeking area. The app supplies adjustable time values and bounded ±10-second accessibility actions on its real native slider.",
+      "description": "Browser illustration of the lyric-stage direct-native 48 dp seek control. Final isolated captures confirm 90 seconds/line 22 forward and 43 seconds/line 10 backward. Accessibility actions and delay-slider wrapper bounds are not established by those observations.",
       "html": "<input class=\"ds-immersive-seek\" type=\"range\" min=\"0\" max=\"120\" value=\"37\" step=\"any\" aria-label=\"沉浸播放进度\" aria-valuetext=\"37 秒，共 120 秒\">",
       "css": ".ds-immersive-seek{display:block;width:100%;max-width:760px;height:48px;margin:0;padding:0;background:transparent;accent-color:#80cfff;cursor:pointer}.ds-immersive-seek:hover{opacity:.9}.ds-immersive-seek:active{opacity:.85}.ds-immersive-seek:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-seek:disabled{opacity:.4}"
     },
@@ -1354,37 +2109,39 @@
       "name": "Mini-player — Metal Light",
       "kind": "custom",
       "refersTo": "mini-player-metal-light",
-      "description": "Existing record, metadata and play control in the metal light material: 12 dp outer corners and accent outline.",
+      "description": "Metal-light mini-player with 12 dp corners and accent outline. Native onLayout reports its actual height for list clearance: measured height + bottom offset/native inset + 16 dp; keyboard hides it.",
       "html": "<div class=\"ds-mini\"><button class=\"ds-mini-body\" aria-label=\"未播放，选择歌曲开始播放\"><span class=\"ds-disc\"><svg width=\"70\" height=\"70\" viewBox=\"0 0 400 400\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-vinyl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#10171b\"/><stop offset=\".45\" stop-color=\"#20272b\"/><stop offset=\".58\" stop-color=\"#141a1d\"/><stop offset=\"1\" stop-color=\"#30383c\"/></linearGradient></defs><circle cx=\"200\" cy=\"207\" r=\"163\" fill=\"#0c1012\"/><circle cx=\"200\" cy=\"200\" r=\"162\" fill=\"url(#ds-vinyl)\" stroke=\"#30383d\" stroke-width=\"1.4\"/><circle cx=\"200\" cy=\"200\" r=\"45\" fill=\"#605b6d\"/><circle cx=\"200\" cy=\"200\" r=\"35\" fill=\"none\" stroke=\"#9e97aa\" stroke-opacity=\".15\"/><circle cx=\"200\" cy=\"200\" r=\"5.6\" fill=\"#101719\"/></svg></span><span class=\"ds-mini-info\"><span class=\"ds-mini-title\">未播放</span><span class=\"ds-mini-detail\">选择歌曲开始播放</span><span class=\"ds-mini-track\"></span></span></button><button class=\"ds-mini-play\" aria-label=\"播放\" disabled><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button></div>",
       "css": ".ds-mini{display:flex;align-items:center;gap:0;width:min(382px,100%);min-height:94px;padding:3px 9px 3px 3px;border:1px solid #30600f;border-radius:12px;background:#f1f5f2;box-shadow:0 5px 16px rgba(0,0,0,.3)}.ds-mini-body{display:flex;flex:1;min-width:0;align-items:center;gap:11px;padding:0;border:0;background:transparent;color:#18211b;text-align:left;cursor:pointer}.ds-disc{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:84px;height:84px;border:2px solid #30600f;border-radius:44px;background:#c9d3cd}.ds-disc svg{border:1px solid #94a398;border-radius:38px;padding:2px}.ds-mini-info{display:flex;flex:1;min-width:0;flex-direction:column;padding:10px 11px 10px 0}.ds-mini-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px sans-serif}.ds-mini-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font:400 14px sans-serif;color:#46594a}.ds-mini-track{display:block;height:3px;margin-top:7px;border-radius:2px;background:#94a398}.ds-mini-play{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:60px;height:60px;border:1.5px solid #30600f;border-radius:30px;background:transparent;color:#46594a}.ds-mini-body:hover{opacity:.85}.ds-mini-body:active{opacity:.7}.ds-mini-body:focus-visible,.ds-mini-play:focus-visible{outline:2px solid #30600f;outline-offset:3px}.ds-mini-play:not(:disabled):hover{opacity:.85}.ds-mini-play:not(:disabled):active{opacity:.6}"
     },
     {
-      "name": "Theme-center Preview — 冰川",
+      "name": "Lyric-style Preview — 流光",
       "kind": "card",
-      "refersTo": "theme-preview-glacier",
-      "description": "Existing glacier player miniature, rendered with the native SVG record fallback. Ceramic miniatures in the app now use the documented generated plinth asset; this panel does not substitute a flat ceramic model.",
-      "html": "<button class=\"ds-theme-card\" aria-label=\"预览冰川全局主题\"><span class=\"ds-theme-scene\"><span class=\"ds-theme-top\">⌄ <span>沉浸播放</span><span>•••</span></span><span class=\"ds-theme-art\"><svg width=\"72\" height=\"72\" viewBox=\"0 0 400 400\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-preview-record\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#10171b\"/><stop offset=\".45\" stop-color=\"#20272b\"/><stop offset=\".58\" stop-color=\"#141a1d\"/><stop offset=\"1\" stop-color=\"#30383c\"/></linearGradient></defs><rect width=\"400\" height=\"400\" rx=\"18\" fill=\"#222628\"/><circle cx=\"200\" cy=\"207\" r=\"163\" fill=\"#0c1012\"/><circle cx=\"200\" cy=\"200\" r=\"162\" fill=\"url(#ds-preview-record)\" stroke=\"#30383d\" stroke-width=\"1.4\"/><circle cx=\"200\" cy=\"200\" r=\"45\" fill=\"#605b6d\"/><circle cx=\"200\" cy=\"200\" r=\"5.6\" fill=\"#101719\"/></svg></span><span class=\"ds-theme-track\">音乐，正在此刻</span><span class=\"ds-theme-lyric\">让旋律留在眼前</span><span class=\"ds-theme-progress\"></span><span class=\"ds-theme-controls\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M6 6h2v12H6zm3.5 6L18 18V6z\"/></svg><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M16 6h2v12h-2zM6 6v12l8.5-6z\"/></svg></span></span><span class=\"ds-theme-name\">冰川</span><span class=\"ds-theme-description\">冰蓝留白，清晰而安静</span></button>",
-      "css": ".ds-theme-card{display:flex;flex-direction:column;width:300px;max-width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}.ds-theme-scene{display:flex;box-sizing:border-box;flex-direction:column;align-items:center;width:100%;height:252px;padding:12px;border:1px solid #466384;border-radius:18px;background:linear-gradient(147deg,#253e5ba6 0%,#182b4333 20%,#0c192c 50%,#253e5b73 85%,#182b434d 100%),#0c192c;overflow:hidden}.ds-theme-top{display:flex;align-items:center;gap:9px;width:100%;margin-bottom:13px;color:#80cfff;font:10px sans-serif}.ds-theme-top span:nth-child(2){color:#acc5df}.ds-theme-top span:last-child{margin-left:auto;color:#f0f7ff}.ds-theme-art{display:flex;padding:0;border-radius:9px;background:#253e5b}.ds-theme-track{margin-top:8px;color:#f0f7ff;font:600 12px sans-serif}.ds-theme-lyric{margin-top:7px;color:#80cfff;font:10px sans-serif}.ds-theme-progress{width:88%;height:2px;margin-top:12px;background:linear-gradient(to right,#80cfff 45%,#466384 45%)}.ds-theme-controls{display:flex;align-items:center;gap:25px;margin-top:8px;color:#f0f7ff}.ds-theme-controls svg{width:16px;height:16px}.ds-theme-controls svg:nth-child(2){width:23px;height:23px;color:#80cfff}.ds-theme-name{margin-top:12px;color:#f0f7ff;font:600 20px sans-serif}.ds-theme-description{margin-top:5px;color:#acc5df;font:14px/22px sans-serif}.ds-theme-card:hover{opacity:.85}.ds-theme-card:active{opacity:.7}.ds-theme-card:focus-visible{outline:2px solid #80cfff;outline-offset:3px}"
+      "refersTo": "lyric-style-preview-flow",
+      "description": "Static translation of the native picker miniature with follow-theme disabled. Illustrative lyrics and clock are not live track content or native acceptance evidence.",
+      "html": "<button class=\"ds-lyric-card\" aria-label=\"使用流光沉浸歌词\" aria-pressed=\"true\"><span class=\"ds-lyric-scene\"><span class=\"ds-lyric-identity\"><svg aria-hidden=\"true\" width=\"26\" height=\"26\" viewBox=\"0 0 26 26\"><rect width=\"26\" height=\"26\" rx=\"3.38\" fill=\"#e8d5e4\"/><circle cx=\"13\" cy=\"13\" r=\"9\" fill=\"#565761\"/><circle cx=\"13\" cy=\"13\" r=\"3\" fill=\"#ad3655\"/></svg><span>音乐，正在此刻</span><span class=\"ds-lyric-clock\">16:16</span></span><span class=\"ds-lyric-before\">让旋律慢慢靠近</span><strong>这一刻，听见自己</strong><span class=\"ds-lyric-after\">把时光留在歌里</span><span class=\"ds-lyric-after\">继续下一段旅程</span></span><span class=\"ds-lyric-name\">流光 <svg aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"#ad3655\"/><path d=\"m7 12 3 3 7-7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/></svg></span></button>",
+      "css": ".ds-lyric-card{display:block;width:240px;padding:3px;border:2px solid #ad3655;border-radius:20px;background:transparent;color:#16181d;font-family:sans-serif;text-align:left;cursor:pointer}.ds-lyric-scene{display:block;height:248px;overflow:hidden;border-radius:16px;padding:15px;background:radial-gradient(ellipse at 27% 110%,#ad365566,transparent 65%),radial-gradient(ellipse at 68% 95%,#e8d5e4e6,transparent 70%),#eceff3}.ds-lyric-identity{display:flex;gap:6px;align-items:center;margin:10px 0 18px;font-size:9px}.ds-lyric-identity>span:first-of-type{flex:1}.ds-lyric-clock{font-size:18px;font-variant-numeric:tabular-nums}.ds-lyric-scene>strong{display:block;color:#ad3655;font-size:14px;margin-bottom:12px}.ds-lyric-before,.ds-lyric-after{display:block;font-size:11px;margin-bottom:12px}.ds-lyric-before{opacity:.28}.ds-lyric-after{opacity:.5}.ds-lyric-name{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;font-size:18px;font-weight:600}.ds-lyric-card:hover{border-color:#565761}.ds-lyric-card:active{opacity:.75}.ds-lyric-card:focus-visible{outline:2px solid #ad3655;outline-offset:3px}"
     },
     {
-      "name": "Immersive Transport — 冰川",
+      "name": "Timed Lyric Row — 流光",
       "kind": "custom",
-      "refersTo": "immersive-play-glacier",
-      "description": "Theme-independent immersive composition inherits glacier dark roles here; secondary controls are 48 dp, central play 70 dp at regular size.",
-      "html": "<div class=\"ds-immersive-transport\"><button class=\"ds-immersive-secondary\" aria-label=\"列表循环\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"上一首\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M6 6h2v12H6zm3.5 6L18 18V6z\"/></svg></button><button class=\"ds-immersive-play\" aria-label=\"播放\"><svg width=\"38\" height=\"38\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"下一首\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M16 6h2v12h-2zM6 6v12l8.5-6z\"/></svg></button><button class=\"ds-immersive-secondary\" aria-label=\"播放队列\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M3 3h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-4v10.18A3 3 0 1 0 19 20V9h3V7z\"/></svg></button></div>",
-      "css": ".ds-immersive-transport{display:flex;align-items:center;justify-content:space-evenly;width:100%;max-width:760px;padding-top:10px;background:#0c192c}.ds-immersive-secondary,.ds-immersive-play{display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}.ds-immersive-secondary{width:48px;min-height:48px;padding:0;border:0;border-radius:18px;background:transparent;color:#f0f7ff}.ds-immersive-play{width:70px;min-height:70px;padding:0;border:1px solid #466384;border-radius:40px;background:#80cfff;color:#092d49}.ds-immersive-secondary:hover,.ds-immersive-play:hover{opacity:.85}.ds-immersive-secondary:active,.ds-immersive-play:active{opacity:.7}.ds-immersive-secondary:focus-visible,.ds-immersive-play:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-play:disabled{opacity:.4}"
+      "refersTo": "lyric-line-flow",
+      "description": "Static timed-color illustration: shared clip plus independent completed-token Animated.Text color. Lyrics-verdict.md accepts the scored ba2 playback/pause/seek fixes. R2 changes only Download Header and preserves the verified lyric source; this is not whole-surface certification.",
+      "html": "<button class=\"ds-stage-line\" aria-label=\"跳转到这句歌词：这一刻，听见自己\"><span class=\"ds-stage-text\">这一刻，听见自己</span><span class=\"ds-stage-wipe\" aria-hidden=\"true\"><span>这一刻，听见自己</span></span></button>",
+      "css": ".ds-stage-line{position:relative;display:block;min-height:48px;padding:7px 0;border:0;background:#eceff3;color:#16181d;font:700 28px/1.5 sans-serif;text-align:left;cursor:pointer}.ds-stage-text{white-space:nowrap}.ds-stage-wipe{position:absolute;left:0;top:7px;width:48%;overflow:hidden;color:#ad3655;pointer-events:none}.ds-stage-wipe>span{white-space:nowrap}.ds-stage-line:hover{background:#f6f7fa}.ds-stage-line:active{opacity:.75}.ds-stage-line:focus-visible{outline:2px solid #ad3655;outline-offset:3px}"
     }
   ],
   "narrative": {
     "northStar": "One library, global themes, independent immersion",
-    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Theme selection changes the visual world across the application.\n\nImmersive playback is an independent feature available with every theme. Entering it changes the listening composition, while its colors, controls and materials inherit the current theme. Album-and-lyrics, lyric priority, record and cover gallery are separately selectable layouts. Neither applying a theme nor selecting an appearance should change the chosen immersive state, layout, queue or audio.\n\nEvidence scope: the final candidate was built for ARM64 and x86_64, installed on an API 30 x86_64 emulator at 320 dpi, and reviewed across 1440 × 1920 tablet portrait, 1920 × 1440 landscape and 720 × 1280 phone captures, including font scale 1.3. All 13 current PNG/XML pairs below were inspected. The fresh independent review in `.impeccable/review/themes-final-review.md` gives a **ship** disposition for the specified global-theme/independent-immersion matrix, accepting the modeled ceramic assembly and matching preview, modal/returned-home navigation chrome, actual 48 dp native seek target and compact toolbar spacing. The verification record in `.impeccable/review/themes-verification.md` also confirms local seeking, lyric restoration, queue/gallery changes and automatic entry; the source map matches the three revised TSX files and contains one published RNCSlider runtime registration. Whole-repository TypeScript still reports 201 baseline errors, with none in the changed feature files. This scoped acceptance does not establish ARM64 hardware performance, comprehensive accessibility/TalkBack coverage, online audio or authenticated reference-account parity, and does not mean every possible theme/state combination was captured.",
+    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.\n\nImmersive lyrics are an independent secondary page available with every theme. The user's latest amendment restores setting-controlled, whole-page selection in PlayDetail: the lyric stage replaces the normal player composition, and exit returns to the configured standard or classic player. The stage uses timed text, compact track identity, a live clock and controls that disappear after inactivity; its exit action remains visible. Six lyric styles inherit the global theme by default and can instead use their own palettes. Applying a theme or appearance preserves the current track, queue and style. The former four-layout immersive player remains historical source, not a current user-facing mode choice.",
     "keyCharacteristics": [
       "Native Android system typography with Chinese labels and Material icons.",
       "Five global collections, ten light/dark palettes and shared semantic roles.",
       "Theme-dependent navigation, action and sheet shapes with coordinated background materials.",
       "A retained artwork-led library and persistent mini-player.",
-      "Four immersive compositions driven by actual music, lyrics and playback-list state.",
-      "Responsive portrait, compact and landscape layouts with explicit motion guards."
+      "Six styles in the secondary lyric page, with direct return and optional automatic entry disabled by default.",
+      "Real word timing where supplied, continuous line-timing fallback and actual translations only.",
+      "App-local comfortable sizing, responsive portrait/landscape navigation and measured playback clearance.",
+      "Explicit motion guards with native system font scaling preserved."
     ],
     "rules": [
       {
@@ -1399,23 +2156,27 @@
       },
       {
         "name": "The Independent Immersion Rule",
-        "body": "Every theme may use every immersive layout; changing theme or appearance must preserve immersion and audio state.",
+        "body": "Every theme may use every lyric style in the secondary lyric page; changing theme preserves audio and style, and exiting lyrics returns to the configured normal player.",
         "section": "components"
       }
     ],
     "dos": [
       "**Do** retain LX-N Music identity and the approved reference-derived browsing structure.",
       "**Do** apply the selected collection globally through existing theme roles, including native chrome.",
-      "**Do** let every theme use every immersive layout while preserving audio and independent settings.",
+      "**Do** let every theme use every lyric style while preserving audio and returning to the configured normal player.",
       "**Do** use each appearance's paired accent and on-accent values rather than treating the historical gold name literally.",
-      "**Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic artwork with their provenance.",
+      "**Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic/puppy assets with their provenance.",
+      "**Do** use actual word timings when present, label line-timing behavior accurately and display only supplied translations.",
       "**Do** preserve scalable native content, labeled controls and measured-width adaptations.",
+      "**Do** preserve the user's system font scale and apply comfortable sizing only within this application's configuration.",
       "**Do** retain mini-player clearance, visible real states and native inset checks for changed layouts."
     ],
     "donts": [
       "**Don't** enable or disable immersion as a side effect of applying a theme.",
+      "**Don't** replace the requested secondary lyric page with a kept-mounted player overlay or make the waiting time fixed again.",
       "**Don't** describe the standard or immersive player as available only in 曜金.",
       "**Don't** replace actual title, artist, lyrics or playback-list covers with theme-preview sample content.",
+      "**Don't** treat the historical four-layout player review as acceptance of the corrected six-style lyric stage.",
       "**Don't** use physical screenshot pixels as native layout units or miniature preview text as production typography.",
       "**Don't** infer blur, texture, full accessibility coverage or a final native pass from material names or panel snippets.",
       "**Don't** claim QQ account features, Quark synchronization or unverified reference-function parity."

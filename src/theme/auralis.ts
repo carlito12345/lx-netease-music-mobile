@@ -1,5 +1,8 @@
 import { useTheme } from '@/store/theme/hook'
 import collections from './collections.json'
+import { createContext, useContext } from 'react'
+
+export const PlayerClearance = createContext(132)
 
 export const THEME_COLLECTIONS = collections
 export type ThemeCollection = typeof collections[number]
@@ -16,6 +19,7 @@ export const AURALIS = {
 } as const
 
 export const useAuralis = () => {
+  const miniClearance = useContext(PlayerClearance)
   const theme = useTheme()
   const collection = collectionFor(theme.id)
   const palette = collection ? collection[theme.isDark ? 'dark' : 'light'] : {
@@ -23,5 +27,5 @@ export const useAuralis = () => {
     raised: theme['c-primary-background'], border: theme['c-border-background'],
     text: theme['c-font'], muted: theme['c-font-label'], gold: theme['c-primary'], onGold: theme['c-primary-font-on-primary'],
   }
-  return { ...palette, isDark: theme.isDark, material: collection?.material ?? 'classic', radius: collection?.radius ?? 22, collection }
+  return { ...palette, isDark: theme.isDark, material: collection?.material ?? 'classic', radius: collection?.radius ?? 22, collection, miniClearance }
 }

@@ -11,7 +11,7 @@ import Text from './Text'
 import { scaleSizeH } from '@/utils/pixelRatio'
 import { DESIGN } from '@/theme/design'
 
-const HEADER_HEIGHT = 20
+const HEADER_HEIGHT = 48
 const styles = createStyle({
   centeredView: {
     flex: 1,
@@ -34,6 +34,7 @@ const styles = createStyle({
     elevation: 3,
   },
   header: {
+    alignItems: 'center',
     flexGrow: 0,
     flexShrink: 0,
     flexDirection: 'row',
@@ -42,9 +43,8 @@ const styles = createStyle({
     height: HEADER_HEIGHT,
   },
   title: {
-    paddingLeft: 5,
-    paddingRight: 25,
-    lineHeight: HEADER_HEIGHT,
+    paddingLeft: 16,
+    paddingRight: 56,
   },
   closeBtn: {
     position: 'absolute',
@@ -98,11 +98,12 @@ export default forwardRef<DialogType, DialogProps>(
     const closeBtnComponent = useMemo(() => {
       return closeBtn ? (
         <TouchableHighlight
-          style={{ ...styles.closeBtn, width: scaleSizeH(HEADER_HEIGHT) }}
+          accessibilityRole="button" accessibilityLabel="关闭弹窗"
+          style={{ ...styles.closeBtn, width: 48 }}
           underlayColor={theme['c-primary-dark-200-alpha-600']}
           onPress={() => modalRef.current?.setVisible(false)}
         >
-          <Icon name="close" color={theme['c-primary-dark-500-alpha-500']} size={10} />
+          <Icon name="close" color={theme['c-font']} rawSize={22} />
         </TouchableHighlight>
       ) : null
     }, [closeBtn, theme])
@@ -122,12 +123,12 @@ export default forwardRef<DialogType, DialogProps>(
             onStartShouldSetResponder={() => true}
           >
             <View
-              style={{ ...styles.header, backgroundColor: theme['c-primary-light-100-alpha-100'] }}
+              style={{ ...styles.header, backgroundColor: theme['c-main-background'] }}
             >
               <Text
                 style={styles.title}
                 size={13}
-                color={theme['c-primary-light-1000']}
+                color={theme['c-font']}
                 numberOfLines={1}
               >
                 {title}

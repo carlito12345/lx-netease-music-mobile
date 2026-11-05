@@ -10,7 +10,7 @@ import { Glyph } from './Primitives'
 import RecordArtwork from './RecordArtwork'
 import { useWindowSize } from '@/utils/hooks'
 
-export default function MiniPlayer({ componentId }: { componentId: string }) {
+export default function MiniPlayer({ componentId, bottom = 30, onHeight }: { componentId: string, bottom?: number, onHeight?: (height: number) => void }) {
   const c = useAuralis()
   const { width } = useWindowSize()
   const music = usePlayerMusicInfo()
@@ -20,7 +20,7 @@ export default function MiniPlayer({ componentId }: { componentId: string }) {
   const queue = useRef<PlayerPlaylistType>(null)
   const percent = progress.maxPlayTime > 0 ? Math.max(0, Math.min(100, progress.nowPlayTime / progress.maxPlayTime * 100)) : 0
   return <>
-    <View style={[s.capsule, { width: Math.min(382, width - 54), backgroundColor: c.surface, borderColor: c.material === 'metal' ? c.gold : c.border, borderRadius: c.material === 'metal' ? 12 : c.material === 'glass' ? 24 : 50 }]}>
+    <View onLayout={event => { onHeight?.(event.nativeEvent.layout.height) }} style={[s.capsule, { bottom, width: Math.min(382, width - 54), backgroundColor: c.surface, borderColor: c.material === 'metal' ? c.gold : c.border, borderRadius: c.material === 'metal' ? 12 : c.material === 'glass' ? 24 : 50 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={music.id ? `打开播放器：${music.name}` : '未播放，选择歌曲开始播放'} accessibilityHint="长按打开播放队列" onLongPress={() => { queue.current?.show() }} onPress={() => { if (music.id) navigations.pushPlayDetailScreen(componentId, true) }} style={s.body}>
         <View style={[s.disc, { borderColor: c.gold, backgroundColor: c.raised }]}><View style={[s.groove, { borderColor: c.border }]}>{music.pic ? <Image url={music.pic} style={s.cover} /> : <RecordArtwork size={70} />}</View></View>
         <View style={s.info}>

@@ -175,7 +175,7 @@ android {
             matchingFallbacks = ['release']
             signingConfig signingConfigs.debug
             applicationIdSuffix ".preview"
-            versionNameSuffix "-themes-preview"
+            versionNameSuffix "-carlito-preview"
         }
     }
 

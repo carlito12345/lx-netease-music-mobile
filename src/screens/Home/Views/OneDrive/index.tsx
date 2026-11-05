@@ -722,7 +722,7 @@ const styles = createStyle({
   input: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 4,
-    height: 38,
+    minHeight: 48,
     paddingHorizontal: 6,
     paddingVertical: 0,
     marginTop: 6,
@@ -739,6 +739,8 @@ const styles = createStyle({
     marginTop: 12,
   },
   button: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 4,
@@ -766,18 +768,20 @@ const styles = createStyle({
   searchInput: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 4,
-    height: 34,
+    minHeight: 48,
     paddingHorizontal: 8,
     paddingVertical: 0,
     fontSize: 13,
   },
   headerIconButton: {
-    width: 34,
-    height: 34,
+    width: 48,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
   scanButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 4,

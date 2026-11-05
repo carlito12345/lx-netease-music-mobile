@@ -124,7 +124,7 @@ export default memo(({ task: initialTask, onRemove, selecting, selected, onSelec
   );
 
   return (
-    <TouchableOpacity style={styles.container} activeOpacity={0.7}
+    <TouchableOpacity style={[styles.container, { borderBottomColor: theme['c-border-background'] }]} activeOpacity={0.7}
       onLongPress={() => { if (!selecting) onSelect(task.id); }}
       onPress={() => { if (selecting) onSelect(task.id); }}
       accessibilityRole={selecting ? 'checkbox' : 'button'} accessibilityState={{ checked: selected }}>
@@ -194,11 +194,16 @@ const styles = createStyle({
     marginTop: 2,
   },
   detailsRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     marginTop: 4,
     marginBottom: 4,
   },
   actionButton: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 10,
   },
   actionsContainer: {
@@ -206,6 +211,7 @@ const styles = createStyle({
     alignItems: 'center',
   },
   metadataContainer: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -217,6 +223,10 @@ const styles = createStyle({
     gap: 2,
   },
   retryButton: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginLeft: 'auto',
     padding: 4,
   }

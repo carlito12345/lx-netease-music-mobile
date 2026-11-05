@@ -75,6 +75,12 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   }
 
   @ReactMethod
+  public void setStartOnBoot(boolean enabled) {
+    reactContext.getSharedPreferences("launch_preferences", Context.MODE_PRIVATE)
+      .edit().putBoolean("start_on_boot", enabled).apply();
+  }
+
+  @ReactMethod
   public void getNavigationBottomInset(Promise promise) {
     UiThreadUtil.runOnUiThread(() -> {
       Activity activity = getCurrentActivity();

@@ -15,8 +15,13 @@ Merge the latest `souvenp/lx-netease-music-mobile` changes into the user's
 ## Operating Context
 
 The user specified **1440 × 1920 portrait** as the primary target on 2026-11-04.
-Physical pixel dimensions do not establish device density; verification uses an
-Android emulator at 320 dpi (720 × 960 dp), plus compact and landscape layouts.
+The user's Android 11 VM at `192.168.1.18:10000` reports 181 dpi and font scale 1.0,
+approximately 1273 × 1697 system dp. The user reported that the fixed-size UI was
+too small there. This actual density is the primary acceptance configuration.
+The app's comfort policy targets approximately 720 × 960 app dp in that window,
+while preserving system font scaling and reflowing navigation/content for the
+current window. System display settings and other apps are unaffected. The prior
+320 dpi emulator, compact phones and landscape remain regression configurations.
 
 ## Capabilities and Constraints
 
@@ -35,6 +40,21 @@ On 2026-11-05 the user requested multiple **global themes** like the existing
 曜金 theme, using QQ Music Car 3.16.0.2 (`12922269.apk`) and supplied screenshots.
 The immersive player is a separate feature available in every theme. It may
 inherit theme styling, but choosing a theme must not enable/disable immersion.
+
+The user's 2026-11-05 recording corrects the immersive reference: a full-screen
+lyric stage with compact song identity and clock, timed colored text and soft
+ambient motion, with controls hidden at rest. The user explicitly requested
+multiple immersive lyric styles. These styles are separate from global themes
+and the preserved album/record/gallery player layouts.
+
+The latest instruction restores the original secondary immersive lyric page,
+replacing the interim kept-mounted overlay. Enter from the player and return with
+exit or Back, preserving the audio queue and other settings. Automatic entry has its own
+disabled-by-default switch and a configurable 1–30 second idle delay (15 seconds
+by default). Both boot launch and playback on application launch default off.
+Settings identifies this fork as `carlito`. Keep only the upstream local music
+library, and carry the global themes and comfortable sizing through legacy routes,
+menus, dialogs and advanced settings.
 
 ## Evidence on Hand
 

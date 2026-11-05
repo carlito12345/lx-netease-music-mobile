@@ -5,6 +5,7 @@ import themeState from '@/store/theme/state'
 import { isUrl } from '@/utils'
 import { privateStorageDirectoryPath } from '@/utils/fs'
 import { type ImageSourcePropType } from 'react-native'
+import collections from '../collections.json'
 
 export const BG_IMAGES = {
   'china_ink.jpg': require('./images/china_ink.jpg') as ImageSourcePropType,
@@ -120,6 +121,22 @@ export const buildActiveThemeColors = (theme: LX.Theme): LX.ActiveTheme => {
     }
   }
 
+  const collection = collections.find(item => theme.id === `${item.id}_dark` || theme.id === `${item.id}_light`)
+  if (collection) {
+    const c = collection[theme.isDark ? 'dark' : 'light']
+    Object.assign(activeTheme, {
+      'c-font': c.text, 'c-font-label': c.muted, 'c-primary': c.gold,
+      'c-primary-font': c.gold, 'c-primary-font-hover': c.gold, 'c-primary-font-active': c.gold,
+      'c-primary-font-on-primary': c.onGold, 'c-main-background': c.surface,
+      'c-content-background': c.background, 'c-border-background': c.border,
+      'c-primary-background': c.raised, 'c-primary-background-hover': c.raised,
+      'c-primary-background-active': c.raised, 'c-primary-input-background': c.surface,
+      'c-button-font': c.text, 'c-button-font-selected': c.onGold,
+      'c-button-background': c.raised, 'c-button-background-selected': c.gold,
+      'c-button-background-hover': c.surface, 'c-button-background-active': c.raised,
+      'c-list-header-border-bottom': c.border, 'c-liked': c.gold,
+    })
+  }
   return activeTheme;
 }
 

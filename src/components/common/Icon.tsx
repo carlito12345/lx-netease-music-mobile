@@ -99,7 +99,8 @@ export const Icon = memo(({ size = 15, rawSize, color, style, name, ...props }: 
   const theme = useTheme()
   const textShadow = useTextShadow()
   const { textColorMode } = useBackgroundColor()
-  const adaptiveColor = getTextColorByMode(textColorMode, theme.isDark)
+  const adaptiveColor = textColorMode === 'theme' ? theme['c-font'] : getTextColorByMode(textColorMode, theme.isDark)
+  const neutralColor = textColorMode === 'theme' ? theme['c-font-label'] : adaptiveColor
   const materialName = ICON_MAP[name as string] || name
   let newStyle = textShadow
     ? StyleSheet.compose(
@@ -115,11 +116,11 @@ export const Icon = memo(({ size = 15, rawSize, color, style, name, ...props }: 
   // 统一语言: style 内的灰色系 color 也做自适应替换(与 color prop 一致)
   let resolvedColor = color == null
     ? adaptiveColor
-    : (typeof color === 'string' && isGrayColor(color) ? adaptiveColor : color)
+    : (typeof color === 'string' && isGrayColor(color) ? neutralColor : color)
   if (color == null) {
     const styleColor = extractStyleColor(newStyle)
     if (typeof styleColor === 'string' && isGrayColor(styleColor)) {
-      resolvedColor = adaptiveColor
+      resolvedColor = neutralColor
       // 移除 style 中的灰色系 color, 避免覆盖 prop 的自适应色
       const stripColor = (st: any): any => {
         if (Array.isArray(st)) return st.map(stripColor).filter(Boolean)

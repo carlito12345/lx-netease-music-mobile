@@ -77,7 +77,7 @@ export default function AllMusic() {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: c.muted, fontSize: 16 }}>全部歌曲 · {songs.length} 首</Text><Action label="播放全部歌曲" icon="play-arrow" disabled={!visible.length} onPress={() => { void play(0) }} /></View>
       <TextInput accessibilityLabel="搜索全部歌曲" value={query} onChangeText={setQuery} placeholder="搜索歌曲、歌手、专辑" placeholderTextColor={c.muted} style={{ minHeight: 52, borderRadius: 14, backgroundColor: c.surface, color: c.text, paddingHorizontal: 18, fontSize: 17 }} />
     </View>
-    <FlatList data={visible} keyExtractor={item => item.id} refreshing={loading} onRefresh={() => { void load() }} contentContainerStyle={{ paddingBottom: AURALIS.miniClearance }}
+    <FlatList data={visible} keyExtractor={item => item.id} refreshing={loading} onRefresh={() => { void load() }} contentContainerStyle={{ paddingBottom: c.miniClearance }}
       ListEmptyComponent={<View style={{ padding: AURALIS.gutter }}>{error ? <Choice label="音乐库读取失败" detail="点击重试" onPress={() => { void load() }} /> : <Text style={{ color: c.muted, fontSize: 17 }}>{loading ? '正在读取音乐库…' : query ? '没有找到匹配的歌曲' : '收藏歌曲或扫描本地音乐后，会出现在这里'}</Text>}</View>}
       renderItem={({ item, index }) => <View style={{ minHeight: 82, flexDirection: 'row', alignItems: 'center', paddingHorizontal: AURALIS.gutter, gap: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={`播放 ${item.name}`} onPress={() => { void play(index) }} onLongPress={() => { setSelected(item) }} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 }}>

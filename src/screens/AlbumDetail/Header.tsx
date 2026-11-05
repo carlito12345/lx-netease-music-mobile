@@ -59,28 +59,28 @@ export default memo(({ albumInfo, componentId }: Props) => {
 
 
   const artists = albumInfo.artists?.map((artist: any, index: number) => (
-      <TouchableOpacity key={artist.id || `${artist.name}_${index}`} onPress={() => handleArtistPress(artist)}>
-        <Text style={styles.artistName} size={14} color="rgba(255,255,255,0.9)">
+      <TouchableOpacity style={{ minHeight: 48, justifyContent: 'center' }} key={artist.id || `${artist.name}_${index}`} onPress={() => handleArtistPress(artist)}>
+        <Text style={styles.artistName} size={14} color={theme['c-font-label']}>
           {artist.name}{index < albumInfo.artists.length - 1 ? ' / ' : ''}
         </Text>
       </TouchableOpacity>
   ))
 
   return (
-    <View style={{ paddingTop: statusBarHeight, backgroundColor: 'rgba(0,0,0,0.2)' }}>
+    <View style={{ paddingTop: statusBarHeight, backgroundColor: theme['c-main-background'] }}>
       <View style={styles.headerContainer}>
         <TouchableOpacity activeOpacity={0.85} disabled={!albumPic} onPress={() => setPreviewVisible(true)}>
           <Image url={albumPic} style={styles.albumArt} />
         </TouchableOpacity>
         <View style={styles.infoContainer}>
-          <Text style={styles.albumName} size={18} color="#FFF" numberOfLines={2}>{albumInfo.name}</Text>
+          <Text style={styles.albumName} size={18} color={theme['c-font']} numberOfLines={2}>{albumInfo.name}</Text>
           <View style={styles.artistContainer}>{artists}</View>
-          <Text style={styles.metaInfo} size={12} color="rgba(255,255,255,0.8)">
+          <Text style={styles.metaInfo} size={12} color={theme['c-font-label']}>
             {albumInfo.publishTime ? dateFormat(albumInfo.publishTime, 'Y.M.D') : ''} • {albumInfo.size || albumInfo.total} tracks
           </Text>
         </View>
-        <TouchableOpacity style={styles.followButton} onPress={toggleSubscribe}>
-          <Icon name={isSubscribed ? 'love-filled' : 'love'} color={isSubscribed ? theme['c-liked'] : '#fff'} size={18} />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={isSubscribed ? '取消收藏专辑' : '收藏专辑'} style={[styles.followButton, { backgroundColor: theme['c-button-background'] }]} onPress={toggleSubscribe}>
+          <Icon name={isSubscribed ? 'love-filled' : 'love'} color={isSubscribed ? theme['c-liked'] : theme['c-font']} size={18} />
         </TouchableOpacity>
       </View>
       <ImagePreviewModal
@@ -131,6 +131,10 @@ const styles = createStyle({
     marginTop: 8,
   },
   followButton: {
+    minHeight: 48,
+    minWidth: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 15,
     paddingVertical: 8,
     borderRadius: 20,

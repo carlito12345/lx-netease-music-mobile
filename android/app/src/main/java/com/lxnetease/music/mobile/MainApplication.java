@@ -24,6 +24,11 @@ import com.lxnetease.music.mobile.permission.PermissionPackage;
 
 public class MainApplication extends NavigationApplication {
 
+  @Override
+  protected void attachBaseContext(android.content.Context base) {
+    super.attachBaseContext(ComfortDisplay.wrap(base));
+  }
+
   private final ReactNativeHost mReactNativeHost =
       new NavigationReactNativeHost(this) {
         @Override

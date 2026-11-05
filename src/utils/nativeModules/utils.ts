@@ -4,6 +4,7 @@ import settingState from '@/store/setting/state'
 const { UtilsModule } = NativeModules
 
 export const exitApp = UtilsModule.exitApp
+export const setStartOnBoot = (enabled: boolean) => { UtilsModule.setStartOnBoot(enabled) }
 export const setNavigationBarLight = (light: boolean) => { UtilsModule.setNavigationBarLight(light) }
 export const setModalNavigationBarStyle = (tag: number, background: string, light: boolean) => { UtilsModule.setModalNavigationBarStyle(tag, background, light) }
 export const getNavigationBottomInset = (): Promise<number> => UtilsModule.getNavigationBottomInset()

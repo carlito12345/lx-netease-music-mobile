@@ -3,7 +3,8 @@
  * 同步播放器背景/文字颜色
  */
 import { memo, useCallback, useEffect, useState } from 'react'
-import { View, FlatList, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, FlatList, TouchableOpacity, StyleSheet, StatusBar as NativeStatusBar } from 'react-native'
+import { useAuralis } from '@/theme/auralis'
 import { pop } from '@/navigation'
 import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
@@ -17,7 +18,6 @@ import { removeTempPlayList, clearTempPlayeList } from '@/core/player/tempPlayLi
 import { getListMusicSync } from '@/utils/listManage'
 import { LIST_IDS } from '@/config/constant'
 import StatusBar from '@/components/common/StatusBar'
-import LiquidGlass from '@/components/common/LiquidGlass'
 import playerState from '@/store/player/state'
 import { useBgPic } from '@/store/common/hook'
 import { scanAudioFiles } from '@/utils/localMediaMetadata'
@@ -33,6 +33,7 @@ export default memo(({ componentId, initialQueue = [] }: PlayQueueProps) => {
   const t = (global.i18n?.t) || ((s: string) => s)
   
   const theme = useTheme()
+  const palette = useAuralis()
   const mi = usePlayerMusicInfo()
   const followCover = useSettingValue('playDetail.background.followCover')
   const solidColor = useSettingValue('playDetail.background.solidColor')
@@ -72,10 +73,10 @@ export default memo(({ componentId, initialQueue = [] }: PlayQueueProps) => {
     return solidColor || theme['c-content-background']
   })()
 
-  const bgColor = (rawBg || '#1a1a2e').startsWith('#') ? (rawBg || '#1a1a2e') : '#1a1a2e'
+  const bgColor = palette.collection ? palette.background : (rawBg || '#1a1a2e').startsWith('#') ? (rawBg || '#1a1a2e') : '#1a1a2e'
   // 统一白色文字(深色背景)
-  const textColor = '#FFFFFF'
-  const secondaryColor = 'rgba(255,255,255,0.75)'
+  const textColor = palette.collection ? palette.text : getContrastTextColor(bgColor)
+  const secondaryColor = palette.collection ? palette.muted : getSecondaryTextColor(bgColor)
 
   // 半透明背景
   const c = bgColor.replace('#', '')
@@ -164,26 +165,26 @@ export default memo(({ componentId, initialQueue = [] }: PlayQueueProps) => {
     const singer = item.musicInfo?.singer || item.singer || ''
     const primaryColor = theme['c-primary'] || '#07c556'
     // 当前歌曲: 主题色背景 + 自动黑白对比文字
-    const currentBg = primaryColor + '30' // 约 19% 透明度
-    const currentText = '#FFFFFF'
-    const lightWhite = 'rgba(255,255,255,0.7)'
+    const currentBg = palette.raised
+    const currentText = isCurrent ? palette.gold : textColor
+    const lightWhite = secondaryColor
     return (
       <TouchableOpacity
-        style={[styles.item, isCurrent && { backgroundColor: currentBg, borderLeftWidth: 3, borderLeftColor: primaryColor }]}
+        style={[styles.item, { borderBottomColor: palette.border }, isCurrent && { backgroundColor: currentBg }]}
         onPress={() => handlePlay(index)}
         onLongPress={() => handleRemove(index)}
         activeOpacity={0.6}
       >
         <View style={styles.itemIcon}>
-          <Text size={16} color={currentText}>{isCurrent ? '▶' : '♪'}</Text>
+          <Icon name={isCurrent ? 'play' : 'music-note'} rawSize={24} color={currentText} />
         </View>
         <View style={styles.itemContent}>
           <Text size={14} color={currentText} numberOfLines={1} style={isCurrent ? { fontWeight: 'bold', fontSize: 15 } : {}}>{name}</Text>
           <Text size={12} color={lightWhite} numberOfLines={1} style={isCurrent ? { opacity: 0.8 } : {}}>{singer}</Text>
         </View>
         {!isCurrent && (
-          <TouchableOpacity style={styles.removeBtn} onPress={() => handleRemove(index)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Text size={14} color={lightWhite}>✕</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={`移除${name}`} style={styles.removeBtn} onPress={() => handleRemove(index)}>
+            <Icon name="close" rawSize={24} color={lightWhite} />
           </TouchableOpacity>
         )}
       </TouchableOpacity>
@@ -191,12 +192,12 @@ export default memo(({ componentId, initialQueue = [] }: PlayQueueProps) => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: bgColor }]}>
       {/* 磨砂柔光层: 透明透出播放器页背景 + 白色玻璃罩 + 光感 */}
-      <LiquidGlass tone="light" opacity={0.28} radius={0} glowIntensity={0.85} style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
       <StatusBar />
-      <View style={styles.headerContent}>
-        <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
+      <View style={[styles.headerContent, { backgroundColor: palette.surface, paddingTop: NativeStatusBar.currentHeight ?? 0 }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回播放器" onPress={handleBack} style={styles.backBtn}>
           <Icon name="chevron-left" size={22} color={textColor} />
         </TouchableOpacity>
         <View style={styles.headerTitle}>
@@ -217,21 +218,21 @@ export default memo(({ componentId, initialQueue = [] }: PlayQueueProps) => {
       ) : (
         <FlatList data={allQueue} keyExtractor={(_, i) => String(i)} renderItem={renderItem} style={styles.list} contentContainerStyle={{ paddingBottom: 40 }} />
       )}
-      </LiquidGlass>
+      </View>
     </View>
   )
 })
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  headerContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, height: 50 },
-  backBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
+  headerContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, minHeight: 72 },
+  backBtn: { width: 48, minHeight: 48, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { flex: 1, marginLeft: 8 },
-  clearBtn: { paddingVertical: 8, paddingHorizontal: 12 },
+  clearBtn: { minWidth: 48, minHeight: 48, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 12 },
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   list: { flex: 1 },
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 0.5, borderBottomColor: 'rgba(128,128,128,0.15)' },
   itemIcon: { width: 30, alignItems: 'center' },
   itemContent: { flex: 1, marginHorizontal: 10 },
-  removeBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
+  removeBtn: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
 })

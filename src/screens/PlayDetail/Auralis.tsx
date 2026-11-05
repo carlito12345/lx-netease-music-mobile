@@ -25,6 +25,8 @@ import { PlayDetailBackground } from '@/components/common/PlayDetailBackground'
 import StatusBar from '@/components/common/StatusBar'
 import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import RecordArtwork from '../Home/Auralis/RecordArtwork'
+import { immersiveDelaySeconds } from './lyricStyles'
+import ImmersiveDelayControl from './ImmersiveDelayControl'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 
 const modes: Array<{ id: LX.AppSetting['player.togglePlayMethod'], name: string, icon: string }> = [
@@ -54,7 +56,7 @@ function Lyrics() {
     </Pressable>} />
 }
 
-export default function AuralisPlayer({ componentId }: { componentId: string }) {
+export default function AuralisPlayer({ componentId, immersed = false, onEnterImmersive }: { componentId: string, immersed?: boolean, onEnterImmersive: () => void }) {
   const c = useAuralis()
   const { width, height } = useWindowSize()
   const [layoutHeight, setLayoutHeight] = useState(height)
@@ -76,6 +78,7 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
   const coverStyle = useSettingValue('playDetail.cover.style')
   const quality = useSettingValue('player.playQuality')
   const autoImmersive = useSettingValue('ui.immersiveAutoEnter')
+  const immersiveDelay = immersiveDelaySeconds(useSettingValue('ui.immersiveEnterDelay'))
   const [interaction, setInteraction] = useState(0)
   const lyricFontSize = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const [sheet, setSheet] = useState(false)
@@ -118,16 +121,16 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
     return () => { mounted = false; motion.remove(); app.remove() }
   }, [])
   useEffect(() => {
-    if (!spin || !playing || !active || reduceMotion || coverStyle !== 'vinyl' || page === 1) return
+    if (immersed || !spin || !playing || !active || reduceMotion || coverStyle !== 'vinyl' || page === 1) return
     const animation = Animated.loop(Animated.timing(angle, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: true }))
     animation.start()
     return () => { animation.stop() }
-  }, [spin, playing, active, reduceMotion, coverStyle, page, angle])
+  }, [immersed, spin, playing, active, reduceMotion, coverStyle, page, angle])
   useEffect(() => {
-    if (!autoImmersive || !playing || !active || sheet) return
-    const timeout = setTimeout(() => { updateSetting({ 'ui.immersivePlayer': true }) }, 15000)
+    if (immersed || !autoImmersive || !playing || !active || sheet) return
+    const timeout = setTimeout(onEnterImmersive, immersiveDelay * 1000)
     return () => { clearTimeout(timeout) }
-  }, [autoImmersive, playing, active, sheet, interaction])
+  }, [immersed, autoImmersive, immersiveDelay, playing, active, sheet, interaction, onEnterImmersive])
   useEffect(() => {
     let mounted = true
     const update = () => { void getListMusics(LIST_IDS.LOVE).then(list => { if (mounted) setLiked(list.some(item => item.id === track?.id)) }) }
@@ -189,7 +192,7 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
       <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} style={circle} />
       <Action label={immersive ? '退出全屏' : '全屏播放'} icon={immersive ? 'fullscreen-exit' : 'fullscreen'} onPress={() => { updateSetting({ 'ui.playerFullscreen': !immersive, ...(globalImmersive ? { 'ui.immersive': false } : {}) }) }} style={circle} />
       <View style={{ flex: 1 }} />
-      <Action label="进入沉浸播放" icon="auto-awesome" onPress={() => { updateSetting({ 'ui.immersivePlayer': true }) }} style={circle} />
+      <Action label="进入沉浸歌词" icon="auto-awesome" onPress={onEnterImmersive} style={circle} />
       {page === 1 && <Action label="显示封面" icon="album" onPress={() => { setPage(0) }} style={circle} />}
     </View>
     {page === 1 ? <View style={{ height: Math.max(0, Math.min(layoutHeight, height) - headerHeight - inset * 2), paddingBottom: 22 + (immersive ? navigationInset : 0), alignItems: 'center' }}><View style={{ flex: 1, minHeight: 0, width: '92%', overflow: 'hidden' }}><Lyrics /></View>{controls}</View>
@@ -197,8 +200,9 @@ export default function AuralisPlayer({ componentId }: { componentId: string }) 
         {cover}{controls}
       </ScrollView>}
     <Sheet visible={sheet} title="播放设置" onClose={() => { setSheet(false) }}>
-      <Choice label="进入沉浸播放" detail="封面与歌词同屏，布局独立于全局主题" onPress={() => { updateSetting({ 'ui.immersivePlayer': true }); setSheet(false) }} />
-      <Choice label="15 秒后自动沉浸" detail={autoImmersive ? '已开启' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
+      <Choice label="进入沉浸歌词" detail="打开独立歌词页面，退出返回播放器" onPress={() => { setSheet(false); onEnterImmersive() }} />
+      <Choice label={`${immersiveDelay} 秒后自动沉浸`} detail={autoImmersive ? '已开启' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
+      <ImmersiveDelayControl />
       <Choice label="封面 / 歌词" detail={page === 1 ? '正在显示歌词' : '正在显示封面'} onPress={() => { setPage(page === 1 ? 0 : 1); setSheet(false) }} />
       <Choice label="封面样式" detail={coverStyle === 'vinyl' ? '黑胶唱片' : '方形圆角'} onPress={() => { updateSetting({ 'playDetail.cover.style': coverStyle === 'vinyl' ? 'rounded' : 'vinyl' }) }} />
       <Choice label="定时停止" detail={timeInfo.active ? '定时停止已开启' : '播放一段时间后自动停止'} onPress={() => { setSheet(false); timer.current?.show() }} />
