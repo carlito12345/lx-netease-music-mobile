@@ -4,7 +4,10 @@ Mode: Operate / Experience. Extend the shipped LX-N Auralis interface, targeting
 
 Latest user amendments supersede the historical exit-button contract below:
 add the seventh 涟漪 style (1002686415.jpg), centered real lyrics with warm serif
-text/lyric-derived ghost text and expanding top/bottom rings. Its own palette is
+text/lyric-derived defocused ghost text and a continuous softly shaded water field
+from offscreen top/bottom sources. The user rejected the stroked-circle prototype;
+use surface normals, diffuse shading and restrained refraction rather than rings.
+Its own palette is
 red, while the existing follow-theme switch remains independent. Remove the
 visible exit button from every immersive lyric style. Native Android edge Back
 and the Back key must return to the unified player. Add brief reduced-motion-aware

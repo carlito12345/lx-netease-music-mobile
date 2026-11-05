@@ -36,6 +36,12 @@ public class GLShaderViewManager extends SimpleViewManager<GLShaderView> {
     return new GLShaderView(reactContext);
   }
 
+  @ReactProp(name = "animate", defaultBoolean = true)
+  public void setAnimating(GLShaderView view, boolean value) { view.setAnimating(value); }
+  @ReactProp(name = "maxRenderWidth", defaultInt = 0)
+  public void setMaxRenderWidth(GLShaderView view, int value) { view.setMaxRenderWidth(value); }
+  @Override protected void onAfterUpdateTransaction(GLShaderView view) { super.onAfterUpdateTransaction(view); view.requestRender(); }
+
   @ReactProp(name = "shaderSource")
   public void setShaderSource(GLShaderView view, @Nullable String source) {
     if (source != null) view.setShaderSource(source);

@@ -13,7 +13,7 @@ export function nativeSceneAnimations(startup = false) {
     } },
     pop: { enabled: !reduced, content: {
       alpha: { from: 1, to: 0, duration: outgoing },
-      translationY: { from: 0, to: 12, duration: outgoing, interpolation: { type: 'accelerate' as const } },
+      translationY: { from: 0, to: 12, duration: outgoing, interpolation: { type: 'decelerate' as const } },
     } },
   }
 }

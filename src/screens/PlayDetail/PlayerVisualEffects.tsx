@@ -74,13 +74,14 @@ export default function PlayerVisualEffects({ signal, mode, colors, gain, glow, 
   const id = useId().replace(/:/g, '')
   const { previous, current, blend } = signal
   const touchX = touch?.x, touchY = touch?.y, touchProgress = touch?.progress
-  const sceneHeight = preview ? height : Math.min(240, height * 0.29)
-  const top = preview ? 0 : height * 0.52
+  const sceneWidth = !preview && width > height ? width * 0.50 : width
+  const sceneHeight = preview ? height : Math.min(380, height * 0.42)
+  const top = preview ? 0 : height * 0.16
   const path = useAnimatedProps(() => {
     const t = blend.get(), before = previous.get(), now = current.get()
     const frame = { bins: now.bins.map((v, i) => before.bins[i] + (v - before.bins[i]) * t), waveform: now.waveform.map((v, i) => before.waveform[i] + (v - before.waveform[i]) * t) }
-    return { d: visualPath(mode, frame, width, sceneHeight, gain) }
-  }, [mode, gain, width, sceneHeight])
+    return { d: visualPath(mode, frame, sceneWidth, sceneHeight, gain) }
+  }, [mode, gain, sceneWidth, sceneHeight])
   const halo = useAnimatedProps(() => {
     const values = current.get().bins
     return { opacity: 0.10 + values.reduce((sum, value) => sum + value, 0) / 32 * 0.26 }
@@ -94,7 +95,7 @@ export default function PlayerVisualEffects({ signal, mode, colors, gain, glow, 
         <RadialGradient id={`glow-${id}`}><Stop offset="0" stopColor={colors[0]} stopOpacity={0.8} /><Stop offset="0.55" stopColor={colors[1]} stopOpacity={0.22} /><Stop offset="1" stopColor={colors[1]} stopOpacity={0} /></RadialGradient>
       </Defs>
       <G opacity={preview ? 1 : opacity}>
-        {glow && <AnimatedGroup animatedProps={halo}><Ellipse cx={width * 0.5} cy={top + sceneHeight * 0.6} rx={width * 0.65} ry={sceneHeight * 1.3} fill={`url(#glow-${id})`} /></AnimatedGroup>}
+        {glow && <AnimatedGroup animatedProps={halo}><Ellipse cx={sceneWidth * 0.5} cy={top + sceneHeight * 0.6} rx={sceneWidth * 0.65} ry={sceneHeight * 1.3} fill={`url(#glow-${id})`} /></AnimatedGroup>}
         <G y={top}><AnimatedPath animatedProps={path} fill={mode === 'wave' ? 'none' : `url(#ink-${id})`} stroke={mode === 'wave' ? `url(#ink-${id})` : 'none'} strokeWidth={mode === 'wave' ? preview ? 2.5 : 3 : 0} strokeLinejoin="round" strokeLinecap="round" /></G>
       </G>
       {touch && <AnimatedCircle animatedProps={ripple} fill="none" stroke={colors[0]} strokeWidth={2} />}

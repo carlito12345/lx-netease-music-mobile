@@ -38,6 +38,8 @@ export interface DenseParams {
 
 interface Props {
   shaderSource: string
+  animate?: boolean
+  maxRenderWidth?: number
   interactive?: boolean
   baseColor?: [number, number, number]
   amplitude?: number
@@ -51,6 +53,8 @@ interface Props {
 
 const GLShaderView = forwardRef<GLShaderViewHandle, Props>(({
   shaderSource,
+  animate = true,
+  maxRenderWidth = 0,
   interactive = false,
   baseColor = [0.3, 0.5, 0.9],
   amplitude = 0.06,
@@ -109,6 +113,8 @@ const GLShaderView = forwardRef<GLShaderViewHandle, Props>(({
     <NativeGLShaderView
       ref={viewRef}
       shaderSource={shaderSource}
+      animate={animate}
+      maxRenderWidth={maxRenderWidth}
       interactive={interactive}
       baseColor={baseColor}
       amplitude={amplitude}

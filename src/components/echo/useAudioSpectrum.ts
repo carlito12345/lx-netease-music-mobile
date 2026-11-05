@@ -26,7 +26,7 @@ export function subscribeAudioSpectrum(frame: Consumer['frame'], error: Consumer
         if (!permission && !permissionPrompted) {
           permissionPrompted = true
           permission = await PermissionsAndroid.request('android.permission.RECORD_AUDIO', {
-            title: '启用音乐可视化', message: 'Android 需要录音权限来读取本播放器的音频波形与频谱。不会采集麦克风或保存录音。', buttonPositive: '允许', buttonNegative: '取消',
+            title: '启用音乐可视化', message: 'Android 需要录音权限来读取本播放器的音频波形与频谱。不会采集麦克风或保存录音。', buttonPositive: '继续',
           }) === PermissionsAndroid.RESULTS.GRANTED
         }
         if (token !== generation || !consumers.size) return

@@ -63,6 +63,9 @@ public class GLShaderRenderer implements GLSurfaceView.Renderer {
 
   private final FloatBuffer vertexBuffer;
   private long startTimeMs = 0;
+  private volatile boolean animating = true;
+  private volatile long pausedAtMs = 0, pausedTotalMs = 0;
+  private volatile boolean shaderDirty = false;
   private int surfaceWidth = 1;
   private int surfaceHeight = 1;
 
@@ -127,11 +130,20 @@ public class GLShaderRenderer implements GLSurfaceView.Renderer {
 
   public void setShaderSource(String source) {
     this.shaderSource = source;
+    shaderDirty = true;
     // 需要 GL 线程重建 program
     if (program != 0) {
       // 简单标记, onSurfaceCreated 时会重建; 这里让 renderer 重建
       // (GL 操作必须在 GL 线程, 通过 queueEvent)
     }
+  }
+
+  public synchronized void setAnimating(boolean value) {
+    if (animating == value) return;
+    long now = SystemClock.elapsedRealtime();
+    if (!value) pausedAtMs = now;
+    else { if (pausedAtMs > 0) pausedTotalMs += now - pausedAtMs; pausedAtMs = 0; }
+    animating = value;
   }
 
   public void setMouse(float x, float y) {
@@ -257,6 +269,14 @@ public class GLShaderRenderer implements GLSurfaceView.Renderer {
     GLES20.glDisable(GLES20.GL_DEPTH_TEST);
     GLES20.glDisable(GLES20.GL_CULL_FACE);
     startTimeMs = SystemClock.elapsedRealtime();
+    pausedTotalMs = 0;
+    pausedAtMs = animating ? 0 : startTimeMs;
+    rebuildProgram();
+  }
+
+  private void rebuildProgram() {
+    shaderDirty = false;
+    if (program != 0) { GLES20.glDeleteProgram(program); program = 0; }
     GLShaderView.fileLog("SURFACE_CREATED shaderSource=" + (shaderSource != null));
     if (shaderSource == null) return;
     program = createProgram(VERTEX_SHADER, shaderSource);
@@ -306,6 +326,7 @@ public class GLShaderRenderer implements GLSurfaceView.Renderer {
 
   @Override
   public void onDrawFrame(GL10 gl) {
+    if (shaderDirty) rebuildProgram();
     // 半透明混合: 透出下层封面/特效
     GLES20.glEnable(GLES20.GL_BLEND);
     GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
@@ -317,7 +338,8 @@ public class GLShaderRenderer implements GLSurfaceView.Renderer {
       return;
     }
 
-    float time = (SystemClock.elapsedRealtime() - startTimeMs) / 1000f;
+    long clock = animating ? SystemClock.elapsedRealtime() : pausedAtMs;
+    float time = Math.max(0, clock - startTimeMs - pausedTotalMs) / 1000f;
     GLES20.glUseProgram(program);
 
     // 顶点

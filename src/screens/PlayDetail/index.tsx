@@ -20,13 +20,15 @@ export default ({ componentId }: { componentId: string }) => {
   }, [])
 
   useEffect(() => {
-    const hidden = immersive || immersivePlayer || fullscreen
+    const hidden = !immersivePlayer && (immersive || fullscreen)
+    // Hiding system bars consumes the first edge gesture just to reveal them.
+    // Keep both available on the lyric page so edge Back can exit immediately.
     Navigation.mergeOptions(componentId, { statusBar: { visible: !hidden }, navigationBar: { visible: !hidden }, hardwareBackButton: { popStackOnPress: !immersivePlayer } })
   }, [componentId, immersive, immersivePlayer, fullscreen])
 
   return (
     <PageContent>
-      <StatusBar hidden={immersive || immersivePlayer || fullscreen} />
+      <StatusBar hidden={!immersivePlayer && (immersive || fullscreen)} />
       <SceneTransition sceneKey={immersivePlayer ? 'lyrics' : 'player'} duration={160}>
         {immersivePlayer ? <ImmersiveLyricStage componentId={componentId} /> : <AuralisPlayer componentId={componentId} onEnterImmersive={enterImmersive} />}
       </SceneTransition>

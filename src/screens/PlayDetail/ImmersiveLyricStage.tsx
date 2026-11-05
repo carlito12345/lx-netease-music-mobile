@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, AppState, BackHandler, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, AppState, BackHandler, Image, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import Svg, { Defs, G, Image as SvgImage, LinearGradient, Mask, Rect, Stop } from 'react-native-svg'
 import { updateSetting } from '@/core/common'
@@ -50,6 +50,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   const [settings, setSettings] = useState(false)
   const [seek, setSeek] = useState<number | null>(null)
   const seekDragging = useRef(false)
+  const touchStart = useRef<{ x: number, y: number, at: number } | null>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout>>()
   const queue = useRef<PlayerPlaylistType>(null)
   const fade = useSharedValue(0)
@@ -89,7 +90,8 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   }, [onExit, stylesOpen, themesOpen, settings])
 
   const gutter = Math.max(margin, style === 'depth' ? box.width * 0.10 : compact ? 28 : 52)
-  const stageTop = style === 'ripple' ? Math.max(margin, 20) : Math.max(margin + 64, 72, Math.min(80, box.height * 0.075))
+  const systemTop = StatusBar.currentHeight ?? 0
+  const stageTop = systemTop + (style === 'ripple' ? Math.max(margin, 20) : Math.max(margin + 64, 72, Math.min(80, box.height * 0.075)))
   const clock = `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`
   const identity = (size: number, largeClock: boolean) => <Pressable accessibilityRole="button" accessibilityLabel={`${music.name || '选择歌曲'}，${music.singer || '未知歌手'}，显示播放控制`} onPress={show} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: compact ? 14 : 22 }}>
     <Cover pic={music.pic} size={size} />
@@ -113,7 +115,11 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
     <Text numberOfLines={2} style={{ color: c.text, fontSize: compact ? 18 : 24, fontWeight: '600', marginTop: style === 'pet' ? 12 : 2, textAlign: 'center' }}>{music.name || '选择歌曲'}</Text><Text numberOfLines={1} style={{ color: c.muted, fontSize: 14, marginTop: 6 }}>{music.singer || '未知歌手'}</Text>
   </Pressable>
   const button = (label: string, icon: string, onPress: () => void, primary = false, disabled = false) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => { show(); onPress() }} style={({ pressed }) => ({ width: primary ? 60 : 48, height: primary ? 60 : 48, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? c.gold : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.65 : 1 })}><Glyph name={icon} color={primary ? c.onGold : c.text} size={primary ? 34 : 25} /></Pressable>
-  return <View onLayout={event => { setBox(event.nativeEvent.layout) }} style={{ flex: 1, backgroundColor: c.background }}>
+  return <View onTouchStart={event => { touchStart.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, at: Date.now() } }}
+    onTouchCancel={() => { touchStart.current = null }} onTouchEnd={event => {
+      const start = touchStart.current; touchStart.current = null
+      if (start && Date.now() - start.at < 550 && Math.hypot(event.nativeEvent.pageX - start.x, event.nativeEvent.pageY - start.y) < 12) show()
+    }} onLayout={event => { setBox(event.nativeEvent.layout) }} style={{ flex: 1, backgroundColor: c.background }}>
     <LyricAtmosphere palette={c} style={style} animate={playing && foreground && !reduced && !stylesOpen && !themesOpen && !settings} pic={music.pic} />
     <Pressable accessible={false} onPress={show} style={StyleSheet.absoluteFill} />
     <View pointerEvents="box-none" style={{ flex: 1, paddingHorizontal: gutter, paddingTop: stageTop, paddingBottom: Math.max(20, margin) + inset }}>
@@ -122,7 +128,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
           : style === 'ripple' ? lyrics : <>{lyrics}<View style={{ paddingTop: 18, paddingBottom: 8 }}>{identity(compact ? 42 : 56, false)}</View></>}
     </View>
     <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, controlStyle]}>
-      <View style={{ position: 'absolute', top: Math.max(8, margin), left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', backgroundColor: c.surface, borderRadius: 28, padding: 4 }}>
+      <View style={{ position: 'absolute', top: systemTop + Math.max(8, margin), left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', backgroundColor: c.surface, borderRadius: 28, padding: 4 }}>
         <Text style={{ color: c.text, fontSize: 16, alignSelf: 'center', paddingLeft: 14, flex: 1 }}>{LYRIC_STYLES.find(item => item.id === style)?.name ?? '沉浸歌词'}</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>{button('沉浸歌词样式', 'auto-awesome', () => { setStylesOpen(true) })}{button('全局主题', 'palette', () => { setThemesOpen(true) })}{button('歌词设置', 'tune', () => { setSettings(true) })}</View>
       </View>

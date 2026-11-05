@@ -218,7 +218,7 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
   }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
     <PlayDetailBackground />
     {c.collection && <ThemeBackdrop />}
-    {!visualsOpen && <PlayerVisualEffects width={layoutWidth} height={layoutHeight} signal={signal} mode={visual.mode} colors={visual.colors} gain={visual.gain} glow={visual.glow} opacity={visual.opacity} touch={visual.touch ? visualTouch : undefined} />}
+    {!visualsOpen && <PlayerVisualEffects width={layoutWidth} height={layoutHeight} signal={signal} mode={visual.mode} colors={visual.colors} gain={visual.gain} glow={visual.glow} opacity={page === 1 ? visual.opacity * 0.25 : visual.opacity} touch={visual.touch ? visualTouch : undefined} />}
     {!music.pic && c.collection?.id === 'auralis' && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><RadialGradient id="ambient" cx="0" cy="0.8" rx="1" ry="0.8"><Stop offset="0" stopColor="#245759" stopOpacity="0.42" /><Stop offset="1" stopColor="#080d13" stopOpacity="0" /></RadialGradient></Defs><Rect width="100%" height="100%" fill="url(#ambient)" /></Svg></View>}
     <View onLayout={({ nativeEvent }) => { setHeaderHeight(nativeEvent.layout.height) }} style={[s.header, { gap: compact ? 8 : 14, paddingTop: (immersive ? 0 : StatusBar.currentHeight) + 22 }]}>
       <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} style={circle} />
