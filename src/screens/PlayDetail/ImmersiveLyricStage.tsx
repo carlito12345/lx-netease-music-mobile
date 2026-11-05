@@ -17,7 +17,7 @@ import NativeSeekBar from './NativeSeekBar'
 import StageLyrics from './StageLyrics'
 import LyricStylePicker from './LyricStylePicker'
 import LyricAtmosphere from './LyricAtmosphere'
-import { lyricPalette } from './lyricStyles'
+import { LYRIC_STYLES, lyricPalette } from './lyricStyles'
 
 function Cover({ pic, size }: { pic: string | null | undefined, size: number }) {
   return <View style={{ width: size, height: size, borderRadius: size * 0.13, overflow: 'hidden' }}>{pic ? <Image source={{ uri: pic }} style={{ width: size, height: size }} /> : <RecordArtwork size={size} square />}</View>
@@ -89,7 +89,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   }, [onExit, stylesOpen, themesOpen, settings])
 
   const gutter = Math.max(margin, style === 'depth' ? box.width * 0.10 : compact ? 28 : 52)
-  const stageTop = Math.max(margin + 64, 72, Math.min(80, box.height * 0.075))
+  const stageTop = style === 'ripple' ? Math.max(margin, 20) : Math.max(margin + 64, 72, Math.min(80, box.height * 0.075))
   const clock = `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`
   const identity = (size: number, largeClock: boolean) => <Pressable accessibilityRole="button" accessibilityLabel={`${music.name || '选择歌曲'}，${music.singer || '未知歌手'}，显示播放控制`} onPress={show} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: compact ? 14 : 22 }}>
     <Cover pic={music.pic} size={size} />
@@ -114,16 +114,16 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   </Pressable>
   const button = (label: string, icon: string, onPress: () => void, primary = false, disabled = false) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => { show(); onPress() }} style={({ pressed }) => ({ width: primary ? 60 : 48, height: primary ? 60 : 48, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? c.gold : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.65 : 1 })}><Glyph name={icon} color={primary ? c.onGold : c.text} size={primary ? 34 : 25} /></Pressable>
   return <View onLayout={event => { setBox(event.nativeEvent.layout) }} style={{ flex: 1, backgroundColor: c.background }}>
-    <LyricAtmosphere palette={c} style={style} animate={playing && foreground && !reduced && !stylesOpen && !themesOpen} pic={music.pic} />
+    <LyricAtmosphere palette={c} style={style} animate={playing && foreground && !reduced && !stylesOpen && !themesOpen && !settings} pic={music.pic} />
     <Pressable accessible={false} onPress={show} style={StyleSheet.absoluteFill} />
     <View pointerEvents="box-none" style={{ flex: 1, paddingHorizontal: gutter, paddingTop: stageTop, paddingBottom: Math.max(20, margin) + inset }}>
       {style === 'flow' ? <><View style={{ marginBottom: compact ? 22 : 34 }}>{identity(compact ? 58 : 82, true)}</View>{lyrics}</>
         : style === 'sleeve' || style === 'pet' ? <><View style={{ alignItems: 'flex-end', marginBottom: 12 }}><Text style={{ color: c.text, fontSize: 22, fontVariant: ['tabular-nums'] }}>{clock}</Text></View><View style={{ flex: 1, minHeight: 0, flexDirection: landscape ? 'row' : 'column', gap: landscape ? 36 : 0 }}>{landscape ? <View style={{ width: '40%', justifyContent: 'center' }}>{album}</View> : album}<View style={{ flex: 1, minHeight: 0 }}>{lyrics}</View></View></>
-          : <>{lyrics}<View style={{ paddingTop: 18, paddingBottom: 8 }}>{identity(compact ? 42 : 56, false)}</View></>}
+          : style === 'ripple' ? lyrics : <>{lyrics}<View style={{ paddingTop: 18, paddingBottom: 8 }}>{identity(compact ? 42 : 56, false)}</View></>}
     </View>
     <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, controlStyle]}>
       <View style={{ position: 'absolute', top: Math.max(8, margin), left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', backgroundColor: c.surface, borderRadius: 28, padding: 4 }}>
-        <View style={{ width: 48 }} />
+        <Text style={{ color: c.text, fontSize: 16, alignSelf: 'center', paddingLeft: 14, flex: 1 }}>{LYRIC_STYLES.find(item => item.id === style)?.name ?? '沉浸歌词'}</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>{button('沉浸歌词样式', 'auto-awesome', () => { setStylesOpen(true) })}{button('全局主题', 'palette', () => { setThemesOpen(true) })}{button('歌词设置', 'tune', () => { setSettings(true) })}</View>
       </View>
       <View style={{ position: 'absolute', bottom: Math.max(12, margin) + inset, left: (box.width - Math.min(box.width - 32, 760)) / 2, width: Math.min(box.width - 32, 760), backgroundColor: c.surface, borderColor: c.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, paddingHorizontal: 12, paddingBottom: 10 }}>
@@ -133,7 +133,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
           onAccessibilityAction={event => { if (progress.maxPlayTime) global.app_event.setProgress(Math.max(0, Math.min(progress.maxPlayTime, progress.nowPlayTime + (event.nativeEvent.actionName === 'increment' ? 10 : -10)))); show() }}
           style={{ width: '100%', height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} lowerLimit={0} upperLimit={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} disabled={!progress.maxPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold}
           onRNCSliderSlidingStart={event => { seekDragging.current = true; setSeek(event.nativeEvent.value); clearTimeout(hideTimer.current) }}
-          onChange={event => { if (event.nativeEvent.fromUser === false) return; if (seekDragging.current) setSeek(event.nativeEvent.value); else global.app_event.setProgress(event.nativeEvent.value) }}
+          onChange={event => { if (event.nativeEvent.fromUser && !seekDragging.current) global.app_event.setProgress(event.nativeEvent.value) }}
           onRNCSliderSlidingComplete={event => { seekDragging.current = false; global.app_event.setProgress(event.nativeEvent.value); setSeek(null); show() }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12 }}><Text style={{ color: c.muted, fontSize: 12 }}>{seek == null ? progress.nowPlayTimeStr : `${Math.floor(seek / 60).toString().padStart(2, '0')}:${Math.floor(seek % 60).toString().padStart(2, '0')}`}</Text><Text style={{ color: c.muted, fontSize: 12 }}>{progress.maxPlayTimeStr}</Text></View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', gap: 8, marginTop: 8 }}>
@@ -141,11 +141,10 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
         </View>
       </View>
     </Animated.View>
-    <Pressable accessibilityRole="button" accessibilityLabel="退出沉浸歌词，返回原播放器" onPress={onExit} style={{ position: 'absolute', left: 16, top: Math.max(12, margin), minWidth: 48, minHeight: 48, borderRadius: 24, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}><Glyph name="arrow-back" color={c.text} size={25} /></Pressable>
     <LyricStylePicker visible={stylesOpen} onClose={() => { setStylesOpen(false); setControls(false) }} />
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false); setControls(false) }} />
     <Sheet visible={settings} title="沉浸歌词设置" onClose={() => { setSettings(false); show() }}>
-      <Choice label="歌词样式" detail="六款独立样式，随时切换" onPress={() => { setSettings(false); setStylesOpen(true) }} />
+      <Choice label="歌词样式" detail="七款独立样式，随时切换" onPress={() => { setSettings(false); setStylesOpen(true) }} />
       <Choice label="跟随全局主题" detail={follow ? '已开启' : '使用样式自身配色'} onPress={() => { updateSetting({ 'ui.immersiveFollowTheme': !follow }) }} />
       <Choice label="歌词字号" detail={`${Math.round(font / 2)}%`} onPress={() => { updateSetting({ 'playDetail.vertical.style.lrcFontSize': font >= 340 ? 180 : font + 20 }) }} />
       <Choice label="显示歌词翻译" detail={translation ? '已开启 · 有译文时显示' : '已关闭'} onPress={() => { updateSetting({ 'player.isShowLyricTranslation': !translation }); void toggleTranslation(!translation) }} />

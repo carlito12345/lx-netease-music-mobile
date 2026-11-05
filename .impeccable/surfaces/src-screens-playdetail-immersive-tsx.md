@@ -2,6 +2,16 @@
 
 Mode: Operate / Experience. Extend the shipped LX-N Auralis interface, targeting 1440 × 1920 portrait, compact phones and landscape. User confirmed global themes on 2026-11-05; immersion is an independent feature available with every theme, inheriting its materials and palette.
 
+Latest user amendments supersede the historical exit-button contract below:
+add the seventh 涟漪 style (1002686415.jpg), centered real lyrics with warm serif
+text/lyric-derived ghost text and expanding top/bottom rings. Its own palette is
+red, while the existing follow-theme switch remains independent. Remove the
+visible exit button from every immersive lyric style. Native Android edge Back
+and the Back key must return to the unified player. Add brief reduced-motion-aware
+handoffs between pages/player states; classic player layouts are retired. See the
+current visual-controls surface brief and docs/player-visual-effects.md. Historical
+six-style/R2 verdicts do not approve these new changes.
+
 ## Direction contract
 
 THESIS: One library, independent global themes, player layouts and immersive lyric styles. Choosing a theme recolors app surfaces; entering immersive lyrics reveals a quiet lyric stage without changing the music or chosen theme.

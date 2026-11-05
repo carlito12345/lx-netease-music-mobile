@@ -9,6 +9,7 @@ export const LYRIC_STYLES: Array<{ id: LyricStyle, name: string, detail: string 
   { id: 'cosmos', name: '星空漫游', detail: '深色星空里，留下歌声与时间' },
   { id: 'depth', name: '景深双语', detail: '清晰当前句，原文与译文渐入远景' },
   { id: 'pet', name: '萌宠陪伴', detail: '一只温柔小狗，陪你听完这首歌' },
+  { id: 'ripple', name: '涟漪', detail: '一行歌词浮在渐变与缓缓扩散的圆环之间' },
 ]
 const own: Record<LyricStyle, LyricPalette> = {
   flow: { background: '#eceff3', surface: '#f6f7fa', raised: '#e8d5e4', border: '#bcc0cb', text: '#16181d', muted: '#565761', gold: '#ad3655', onGold: '#ffffff', isDark: false },
@@ -17,6 +18,7 @@ const own: Record<LyricStyle, LyricPalette> = {
   cosmos: { background: '#060f20', surface: '#111f35', raised: '#1d3452', border: '#3c5674', text: '#edf5ff', muted: '#a8bdd7', gold: '#96d9ff', onGold: '#0b2b40', isDark: true },
   depth: { background: '#202335', surface: '#30364c', raised: '#526581', border: '#6b7996', text: '#f0f2fa', muted: '#bdc6db', gold: '#a6b8ff', onGold: '#202746', isDark: true },
   pet: { background: '#54427f', surface: '#63518f', raised: '#8a70b0', border: '#a18cbe', text: '#fff8ff', muted: '#ddd1f0', gold: '#f8e3a2', onGold: '#42301b', isDark: true },
+  ripple: { background: '#2b131b', surface: '#8b2d3b', raised: '#f65165', border: '#b76a77', text: '#fff1df', muted: '#f1c6c6', gold: '#ffe2c0', onGold: '#3e101b', isDark: true },
 }
 export function lyricPalette(theme: ReturnType<typeof useAuralis>, style: LyricStyle, follow: boolean): LyricPalette {
   if (!follow) return own[style]

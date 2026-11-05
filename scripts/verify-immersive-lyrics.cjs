@@ -22,11 +22,11 @@ assert.equal(fallback.at(-1).end, 14000)
 assert(lyricTokens('结束', 120000, 120000, []).every(token => token.end > token.start))
 assert.equal(parseTimedLyrics(null).length, 0)
 assert.equal(parseTimedLyrics('[00:10.00]ordinary\nmetadata').length, 0)
-assert.equal(new Set(LYRIC_STYLES.map(style => style.id)).size, 6)
+assert.equal(new Set(LYRIC_STYLES.map(style => style.id)).size, 7)
 const theme = { background: '#123456', gold: '#abcdef', isDark: false, collection: { dark: { background: '#012345', gold: '#efabcd' } } }
 for (const style of LYRIC_STYLES) {
   assert(lyricPalette(theme, style.id, false).text)
   assert.equal(lyricPalette(theme, style.id, true).background, style.id === 'cosmos' ? '#012345' : '#123456')
 }
 assert.equal(theme.isDark, false, 'The star scene must not switch the global theme appearance')
-console.log('PASS: 6 styles, independent palettes, actual LX word timing, line-only fallback, wrapping and invalid/empty timing')
+console.log('PASS: 7 styles, independent palettes, actual LX word timing, line-only fallback, wrapping and invalid/empty timing')

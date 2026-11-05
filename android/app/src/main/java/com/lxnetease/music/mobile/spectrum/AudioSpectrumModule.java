@@ -5,6 +5,7 @@ import android.content.pm.PackageManager;
 import android.media.audiofx.Visualizer;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.core.content.ContextCompat;
 
@@ -43,6 +44,9 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
   private final Handler mainHandler = new Handler(Looper.getMainLooper());
   private boolean running = false;
   private int silentFrameCount = 0;
+  private volatile float[] waveform = new float[OUTPUT_BINS];
+  private long lastFrameAt = 0;
+  private int emittedFrames = 0;
 
   public AudioSpectrumModule(ReactApplicationContext reactContext) {
     super(reactContext);
@@ -72,27 +76,42 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
       int[] range = Visualizer.getCaptureSizeRange();
       int captureSize = Math.min(range[1], FFT_SIZE);
       captureSize = Math.max(captureSize, range[0]);
-      // 使用与播放器共享的音频会话(精确采集自身音频); 未创建时回退默认会话
-      visualizer = new Visualizer(AudioSession.current());
+      int session = AudioSession.current();
+      if (session <= 0) throw new IllegalStateException("Player audio session is not ready");
+      visualizer = new Visualizer(session);
+      smoothedBins = null;
+      noiseFloor = null;
+      lastFrameAt = 0;
+      emittedFrames = 0;
       visualizer.setCaptureSize(captureSize);
       visualizer.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
         @Override
         public void onWaveFormDataCapture(Visualizer visualizer, byte[] waveform, int samplingRate) {
-          // 波形数据(时域), 不使用
+          float[] samples = new float[OUTPUT_BINS];
+          if (waveform.length == 0) return;
+          for (int i = 0; i < OUTPUT_BINS; i++) {
+            int start = i * waveform.length / OUTPUT_BINS;
+            int end = Math.max(start + 1, (i + 1) * waveform.length / OUTPUT_BINS);
+            float sum = 0;
+            for (int j = start; j < end; j++) sum += ((waveform[j] & 0xff) - 128) / 128f;
+            samples[i] = sum / (end - start);
+          }
+          AudioSpectrumModule.this.waveform = samples;
         }
 
         @Override
         public void onFftDataCapture(Visualizer visualizer, byte[] fft, int samplingRate) {
           processVisualizerFft(fft, samplingRate);
         }
-      }, Visualizer.getMaxCaptureRate() / 2, false, true);
+      }, Math.min(Visualizer.getMaxCaptureRate(), 20000), true, true);
       visualizer.setEnabled(true);
       running = true;
-      android.util.Log.d("AudioSpectrum", "Visualizer started, captureSize=" + captureSize);
+      android.util.Log.d("AudioSpectrum", "Visualizer started, session=" + session + ", captureSize=" + captureSize);
       // 静音检测: 无音频播放时停止推送
       mainHandler.postDelayed(silentCheck, 2000);
       promise.resolve(true);
     } catch (Exception e) {
+      stop();
       sendError("Visualizer start failed: " + e.getMessage());
       promise.reject("START_FAILED", e.getMessage());
     }
@@ -131,6 +150,8 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
 
   /** Visualizer FFT 字节 → 64 bins 归一化频谱 (移植 Mineradio AudioCapture) */
   private void processVisualizerFft(byte[] data, int samplingRate) {
+    if (!running || SystemClock.elapsedRealtime() - lastFrameAt < 45) return;
+    lastFrameAt = SystemClock.elapsedRealtime();
     int numBins = data.length / 2;
     if (numBins <= 0) return;
 
@@ -155,6 +176,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
     // MIUI 兼容: 全零数据静音
     if (allZero) {
       silentFrameCount++;
+      sendFrame(new float[OUTPUT_BINS], true);
       return;
     }
     silentFrameCount = 0;
@@ -179,16 +201,28 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
       bins[i] = smoothedBins[i];
     }
 
-    // 推送事件
+    sendFrame(bins, false);
+  }
+
+  private void sendFrame(float[] bins, boolean silent) {
     WritableArray arr = Arguments.createArray();
     for (int i = 0; i < OUTPUT_BINS; i++) {
       arr.pushDouble(bins[i]);
     }
     WritableMap params = Arguments.createMap();
     params.putArray("bins", arr);
-    params.putBoolean("silent", false);
+    WritableArray samples = Arguments.createArray();
+    float peak = 0;
+    for (float sample : waveform) { samples.pushDouble(sample); peak = Math.max(peak, Math.abs(sample)); }
+    params.putArray("waveform", samples);
+    params.putBoolean("silent", silent);
+    if (++emittedFrames == 1 || emittedFrames % 100 == 0)
+      android.util.Log.d("AudioSpectrum", "Captured frames=" + emittedFrames + ", waveformPeak=" + peak + ", silent=" + silent);
     sendEvent(EVENT_SPECTRUM, params);
   }
+
+  @ReactMethod public void addListener(String eventName) { /* NativeEventEmitter contract. */ }
+  @ReactMethod public void removeListeners(double count) { /* JS owns subscriptions. */ }
 
   private void sendEvent(String eventName, WritableMap params) {
     reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)

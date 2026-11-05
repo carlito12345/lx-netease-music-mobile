@@ -14,6 +14,10 @@ function Preview({ style, follow }: { style: LyricStyle, follow: boolean }) {
   const theme = useAuralis()
   const c = lyricPalette(theme, style, follow)
   const centered = style !== 'flow' && style !== 'depth'
+  if (style === 'ripple') return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ height: 248, overflow: 'hidden', borderRadius: 16 }}>
+    <LyricAtmosphere palette={c} style={style} animate={false} />
+    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 10 }}><Text allowFontScaling={false} style={{ position: 'absolute', top: 96, left: 0, right: 0, fontFamily: 'serif', color: c.background, opacity: 0.3, fontSize: 32, textAlign: 'center' }}>回响</Text><Text allowFontScaling={false} style={{ color: c.gold, fontFamily: 'serif', fontSize: 15, fontWeight: '600', textAlign: 'center' }}>让这一刻慢慢回响</Text></View>
+  </View>
   return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ height: 248, overflow: 'hidden', borderRadius: 16 }}>
     <LyricAtmosphere palette={c} style={style} animate={false} />
     <View style={{ flex: 1, padding: 15 }}>

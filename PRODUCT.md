@@ -56,6 +56,18 @@ Settings identifies this fork as `carlito`. Keep only the upstream local music
 library, and carry the global themes and comfortable sizing through legacy routes,
 menus, dialogs and advanced settings.
 
+The user next prioritized the 曜音 PRO interactive visual effects: unified
+visualization controls for Wave/Spectrum/Dots/Off, independent effect colors,
+soft light and touch feedback. They explicitly retired the old classic player
+layouts in favor of a new player compatible with these effects. Preserve the
+playback engine and secondary immersive lyrics; do not require switching to the
+old player to use effects. Continue testing on an isolated emulator only.
+The subsequent instructions add short motion handoffs for page/player changes
+and a seventh Ripple lyric style, with centered real lyrics and expanding rings.
+Remove the visible immersive-lyric Back button; Android's system edge gesture and
+Back key must return to the normal player. Keep the 1–30 second automatic-entry
+settings and all theme choices independent.
+
 ## Evidence on Hand
 
 - Reference: `/homes/linecode/codex-cache/workspace/files/上传中转/Auralis-PRO-2.7.0-本地解锁测试版-v2.apk`.

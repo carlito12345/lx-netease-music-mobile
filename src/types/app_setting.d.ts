@@ -21,8 +21,17 @@ declare global {
       'ui.immersiveEnterDelay': number
       'ui.immersiveLayout': 'album' | 'lyrics' | 'record' | 'gallery'
       'ui.immersiveExperience': 'lyrics' | 'player'
-      'ui.immersiveLyricStyle': 'flow' | 'sleeve' | 'focus' | 'cosmos' | 'depth' | 'pet'
+      'ui.immersiveLyricStyle': 'flow' | 'sleeve' | 'focus' | 'cosmos' | 'depth' | 'pet' | 'ripple'
       'ui.immersiveFollowTheme': boolean
+      'player.visual.mode': 'wave' | 'spectrum' | 'dots' | 'off'
+      'player.visual.palette': 'theme' | 'aurora' | 'sunset' | 'ice' | 'custom'
+      'player.visual.colorA': string
+      'player.visual.colorB': string
+      'player.visual.gain': number
+      'player.visual.smoothing': number
+      'player.visual.opacity': number
+      'player.visual.glow': boolean
+      'player.visual.touch': boolean
       version: string
       'version.autoCheckUpdate': boolean;
       /**

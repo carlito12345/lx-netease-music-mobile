@@ -24,6 +24,7 @@ import AllMusic from './AllMusic'
 import Main from '../Horizontal/Main'
 import MiniPlayer from './MiniPlayer'
 import { Action, Choice, Glyph, Sheet } from './Primitives'
+import SceneTransition from '@/components/common/SceneTransition'
 
 const tabs: Array<{ id: NAV_ID_Type, title: string }> = [
   { id: 'nav_discover', title: '发现' }, { id: 'nav_songlist', title: '歌单' }, { id: 'nav_top', title: '排行榜' }, { id: 'nav_mine', title: '我的' },
@@ -123,13 +124,14 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
     </View>
     <View style={{ flex: 1 }}>
       <ContentWindowProvider value={{ width: contentWidth, height }}>
+      <SceneTransition sceneKey={nav}>
       {nav === 'nav_discover' || nav === 'nav_songlist' ? <Discover key={nav} source={source} componentId={componentId} playlists={nav === 'nav_songlist'} />
         : nav === 'nav_top' ? <Rankings source={source} />
           : nav === 'nav_mine' ? <Mine componentId={componentId} />
           : nav === 'nav_auralis_settings' ? <Settings />
             : nav === 'nav_all_music' ? <AllMusic />
             : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}
-      </ContentWindowProvider>
+      </SceneTransition></ContentWindowProvider>
     </View>
     </View>
     </View>

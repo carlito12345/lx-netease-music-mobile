@@ -1,72 +1,60 @@
-/**
- * useAudioSpectrum - 实时音频频谱 Hook (原生模块 AudioSpectrum)
- * 监听 onSpectrum 事件, 返回 64 bins 归一化频谱 (0-1)
- * 自动请求 RECORD_AUDIO 权限 (Visualizer 采集必需)
- */
 import { useEffect, useRef, useState } from 'react'
-import { NativeModules, NativeEventEmitter, PermissionsAndroid, Platform } from 'react-native'
+import { AppState, NativeModules, NativeEventEmitter, PermissionsAndroid, Platform } from 'react-native'
 
-const module = NativeModules.AudioSpectrum as any
+const module = NativeModules.AudioSpectrum
 const emitter = module ? new NativeEventEmitter(module) : null
+export type SpectrumFrame = { bins: number[], waveform?: number[], silent?: boolean }
+type Consumer = { frame: (data: SpectrumFrame) => void, error: (message: string | null) => void }
+const consumers = new Set<Consumer>()
+let generation = 0
+let permissionPrompted = false
+let removeNativeListeners: (() => void) | undefined
+export const retryAudioPermission = () => { permissionPrompted = false }
 
-export const useAudioSpectrum = () => {
-  const [bins, setBins] = useState<number[] | null>(null)
-  const [available, setAvailable] = useState(!!module)
-  const [error, setError] = useState<string | null>(null)
-  const binsRef = useRef<number[] | null>(null)
-
-  // 启动: 先申请权限再 start
-  useEffect(() => {
-    if (!module) return
-    let stopped = false
+// One native capture session, even when a preview and player share the signal.
+export function subscribeAudioSpectrum(frame: Consumer['frame'], error: Consumer['error']) {
+  const consumer = { frame, error }
+  consumers.add(consumer)
+  if (consumers.size === 1) {
     const start = async () => {
+      const token = ++generation
+      if (AppState.currentState !== 'active') return
+      if (!module) { consumers.forEach(item => { item.error('此设备不支持音频可视化') }); return }
+      consumers.forEach(item => { item.error(null) })
       try {
-        let granted = true
-        if (Platform.OS === 'android') {
-          granted = await PermissionsAndroid.request(
-            'android.permission.RECORD_AUDIO',
-            {
-              title: '频谱采集权限',
-              message: '需要录音权限以分析当前播放音乐的频谱(仅分析不录音)',
-              buttonPositive: '允许',
-              buttonNegative: '拒绝',
-            },
-          ) === PermissionsAndroid.RESULTS.GRANTED
+        let permission = Platform.OS !== 'android' || await PermissionsAndroid.check('android.permission.RECORD_AUDIO')
+        if (!permission && !permissionPrompted) {
+          permissionPrompted = true
+          permission = await PermissionsAndroid.request('android.permission.RECORD_AUDIO', {
+            title: '启用音乐可视化', message: 'Android 需要录音权限来读取本播放器的音频波形与频谱。不会采集麦克风或保存录音。', buttonPositive: '允许', buttonNegative: '取消',
+          }) === PermissionsAndroid.RESULTS.GRANTED
         }
-        if (stopped) return
-        if (!granted) {
-          setError('RECORD_AUDIO 权限被拒绝, 频谱使用模拟数据')
-          return
-        }
-        await module.start() // Promise: 失败会 reject
-      } catch (e) {
-        if (!stopped) setError('频谱启动失败: ' + String(e))
+        if (token !== generation || !consumers.size) return
+        if (!permission) { consumers.forEach(item => { item.error('未获音频分析权限，视效已静止。可重新授权。') }); return }
+        await module.start()
+      } catch {
+        if (token === generation) consumers.forEach(item => { item.error('暂时无法读取播放信号，请在播放后重试。') })
       }
     }
+    const stop = () => { generation++; module?.stop() }
+    const data = emitter?.addListener('onSpectrum', (value: SpectrumFrame) => { consumers.forEach(item => { item.frame(value) }) })
+    const failure = emitter?.addListener('onSpectrumError', () => { consumers.forEach(item => { item.error('音频分析暂不可用，请重试。') }) })
+    const app = AppState.addEventListener('change', state => { if (state === 'active') void start(); else stop() })
+    removeNativeListeners = () => { data?.remove(); failure?.remove(); app.remove(); stop() }
     void start()
-    return () => {
-      stopped = true
-      try { module.stop() } catch {}
-    }
-  }, [])
-
-  // 监听频谱事件
-  useEffect(() => {
-    if (!emitter) return
-    const sub = emitter.addListener('onSpectrum', (data: { bins: number[] }) => {
-      binsRef.current = data.bins
-      setBins(data.bins)
-    })
-    const errSub = emitter.addListener('onSpectrumError', (data: { error?: string }) => {
-      setError(data.error || '频谱模块错误')
-    })
-    return () => {
-      sub.remove()
-      errSub.remove()
-    }
-  }, [])
-
-  return { bins, available, error, getBins: () => binsRef.current }
+  }
+  return () => {
+    consumers.delete(consumer)
+    if (!consumers.size) { removeNativeListeners?.(); removeNativeListeners = undefined }
+  }
 }
 
+// Kept for existing consumers; the new player forwards frames to UI shared values.
+export const useAudioSpectrum = () => {
+  const [bins, setBins] = useState<number[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const binsRef = useRef<number[] | null>(null)
+  useEffect(() => subscribeAudioSpectrum(data => { binsRef.current = data.bins; setBins(data.bins) }, setError), [])
+  return { bins, available: !!module, error, getBins: () => binsRef.current }
+}
 export default useAudioSpectrum

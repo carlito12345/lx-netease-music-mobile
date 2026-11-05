@@ -45,7 +45,6 @@ export default function Settings() {
   const quality = useSettingValue('player.playQuality')
   const automatic = useSettingValue('common.isAutoTheme')
   const cacheLimit = useSettingValue('player.cacheSize')
-  const playerLayout = useSettingValue('ui.playerLayout')
   const fullscreenMargin = useSettingValue('ui.fullscreenMargin')
   const immersiveDelay = immersiveDelaySeconds(useSettingValue('ui.immersiveEnterDelay'))
   const [sheet, setSheet] = useState<'quality' | 'appearance' | 'cache' | 'source' | 'margin' | 'immersiveDelay' | null>(null)
@@ -83,12 +82,12 @@ export default function Settings() {
       <Choice label="桌面歌词" detail="悬浮歌词、字号、颜色和位置" onPress={() => { advanced('lyric_desktop') }} />
       <Toggle setting="ui.immersive" title="沉浸式全屏" detail="隐藏状态栏和系统导航栏" />
       <Toggle setting="ui.playerFullscreen" title="播放页自动全屏" detail="只在打开播放器时隐藏系统栏" />
-      <Choice label="沉浸歌词样式" detail="流光、写真、律动、星空、景深双语、萌宠陪伴" onPress={() => { setLyricStyles(true) }} />
+      <Choice label="沉浸歌词样式" detail="流光、写真、律动、星空、景深双语、萌宠陪伴、涟漪" onPress={() => { setLyricStyles(true) }} />
       <Toggle setting="ui.immersiveAutoEnter" title="自动进入沉浸歌词" detail={`播放中无操作 ${immersiveDelay} 秒后进入；适用于全部主题`} />
       <Choice label="沉浸等待时间" detail={`${immersiveDelay} 秒 · 可选 1–30 秒`} onPress={() => { setSheet('immersiveDelay') }} />
       <Choice label="全屏边距" detail={fullscreenMargin ? `${fullscreenMargin} dp` : '无额外边距'} onPress={() => { setSheet('margin') }} />
       <Toggle setting="theme.dynamicBg" title="透明播放背景" detail="以当前歌曲封面渲染背景" />
-      <Choice label="播放器布局" detail={playerLayout === 'auralis' ? '标准播放器' : '经典特效播放器'} onPress={() => { updateSetting({ 'ui.playerLayout': playerLayout === 'auralis' ? 'classic' : 'auralis' }) }} />
+      <Text style={{ color: c.muted, fontSize: 14, lineHeight: 22, paddingVertical: 16 }}>新版播放器统一支持波形、频谱和点阵；在播放页打开「视效控制台」调整。</Text>
       </Group>
       <Group title="音乐来源" detail="管理在线音源与个人音乐服务器">
       <Toggle setting="player.autoSource" title="自动选源" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />

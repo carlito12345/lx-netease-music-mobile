@@ -44,9 +44,7 @@ export default forwardRef<PlayerPlaylistType, {}>((props, ref) => {
   const panelRef = useRef<AnimatedSlideUpPanelType>(null);
   const flatListRef = useRef<FlatList>(null);
   const colors = useAuralis();
-  const playerLayout = useSettingValue('ui.playerLayout');
-  const immersivePlayer = useSettingValue('ui.immersivePlayer');
-  const auralis = playerLayout === 'auralis' || immersivePlayer;
+  const auralis = true; // All playback routes now use the unified player.
   const theme = useTheme();
   const playerInfo = usePlayInfo();
   const playerMusicInfo = usePlayerMusicInfo();

@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, Text, View, type TextStyle } from 'react-native'
+import { FlatList, Pressable, ScrollView, Text, View, type TextStyle } from 'react-native'
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
 import { getLyricLineAtTime, getLyricOffset, useLrcPlay, useLrcSet, type Line } from '@/plugins/lyric'
 import { useIsPlay, usePlayerMusicInfo, useProgress } from '@/store/player/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { lyricTokens, parseTimedLyrics, type LyricToken, type LyricStyle, type LyricPalette } from './lyricStyles'
 import DepthText from './DepthText'
+import SceneTransition from '@/components/common/SceneTransition'
 
 const ease = Easing.bezier(0.23, 1, 0.32, 1)
 
@@ -65,7 +66,7 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
   const configuredFont = useSettingValue('playDetail.vertical.style.lrcFontSize') / 10
   const activeLine = playing ? playback.line : getLyricLineAtTime(progress.nowPlayTime * 1000)
   const active = Math.max(0, Math.min(lines.length - 1, activeLine))
-  const baseFont = style === 'depth' ? compact ? 28 : 38 : style === 'focus' || style === 'cosmos' ? compact ? 27 : 36 : compact ? 20 : 28
+  const baseFont = style === 'ripple' ? compact ? 26 : 34 : style === 'depth' ? compact ? 28 : 38 : style === 'focus' || style === 'cosmos' ? compact ? 27 : 36 : compact ? 20 : 28
   const font = baseFont * configuredFont / 20
   const [height, setHeight] = useState(300)
   const [browsing, setBrowsing] = useState(false)
@@ -98,6 +99,22 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
     clearTimeout(resume.current); setBrowsing(false); onReveal()
   }, [onReveal])
   const restartFollowing = () => { clearTimeout(resume.current); resume.current = setTimeout(() => { setBrowsing(false) }, 4000) }
+  if (style === 'ripple') {
+    const line = lines[active]
+    const echo = line?.text.match(/[A-Za-z]{3,16}|[\u2e80-\u9fff]{1,4}/g)?.sort((a, b) => b.length - a.length)[0] ?? ''
+    const textStyle: TextStyle = { color: palette.text, fontFamily: 'serif', fontSize: font, lineHeight: font * 1.55, fontWeight: '600' }
+    return <View style={{ flex: 1, justifyContent: 'center' }}>
+      <SceneTransition sceneKey={`${music.id}-${active}`} duration={180}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}>
+          <Text accessible={false} importantForAccessibility="no-hide-descendants" numberOfLines={1} style={{ position: 'absolute', left: 0, right: 0, top: '50%', transform: [{ translateY: -font * 1.6 }], color: palette.background, opacity: 0.30, fontSize: font * 2.5, fontFamily: 'serif', fontWeight: '700', textAlign: 'center', textShadowColor: palette.background, textShadowRadius: 5, textShadowOffset: { width: 0, height: 3 } }}>{echo}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={line?.text ?? (music.id ? '这首歌暂无歌词' : '选择一首歌')} accessibilityHint="显示播放控制" onPress={onReveal} style={{ minHeight: 64, justifyContent: 'center' }}>
+            <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>{line ? tokens[active].map((token, index) => <Word key={index} token={token} clock={clock} color={palette.gold} textStyle={textStyle} />) : <Text style={[textStyle, { textAlign: 'center' }]}>{music.id ? '此刻，静静听' : '选择一首歌'}</Text>}</View>
+            {line?.extendedLyrics?.map((text, index) => <Text key={index} style={{ color: palette.muted, fontSize: font * 0.6, lineHeight: font, textAlign: 'center', marginTop: 8 }}>{text}</Text>)}
+          </Pressable>
+        </ScrollView>
+      </SceneTransition>
+    </View>
+  }
   return <View style={{ flex: 1, minHeight: 0 }} onLayout={event => { setHeight(event.nativeEvent.layout.height) }}>
     <FlatList ref={list} data={lines} keyExtractor={(_, index) => String(index)} showsVerticalScrollIndicator={false}
       initialNumToRender={18} windowSize={7} removeClippedSubviews={false}

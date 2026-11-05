@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, AppState, Easing, FlatList, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import Slider from '@react-native-community/slider'
 import { useWindowSize } from '@/utils/hooks'
 import { useIsPlay, usePlayerMusicInfo, usePlayMusicInfo, useProgress, useStatusText } from '@/store/player/hook'
 import { useSettingValue } from '@/store/setting/hook'
@@ -27,6 +26,11 @@ import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import RecordArtwork from '../Home/Auralis/RecordArtwork'
 import { immersiveDelaySeconds } from './lyricStyles'
 import ImmersiveDelayControl from './ImmersiveDelayControl'
+import PlayerVisualEffects, { useVisualSignal, useVisualTouch } from './PlayerVisualEffects'
+import VisualControls, { usePlayerVisualSettings } from './VisualControls'
+import LyricStylePicker from './LyricStylePicker'
+import SceneTransition from '@/components/common/SceneTransition'
+import NativeSeekBar from './NativeSeekBar'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 
 const modes: Array<{ id: LX.AppSetting['player.togglePlayMethod'], name: string, icon: string }> = [
@@ -60,6 +64,10 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
   const c = useAuralis()
   const { width, height } = useWindowSize()
   const [layoutHeight, setLayoutHeight] = useState(height)
+  const [layoutWidth, setLayoutWidth] = useState(width)
+  const surface = useRef<View>(null)
+  const origin = useRef({ x: 0, y: 0 })
+  const down = useRef<{ x: number, y: number, time: number } | null>(null)
   const [headerHeight, setHeaderHeight] = useState(92)
   const [navigationInset, setNavigationInset] = useState(0)
   const music = usePlayerMusicInfo()
@@ -82,11 +90,18 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
   const [interaction, setInteraction] = useState(0)
   const lyricFontSize = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const [sheet, setSheet] = useState(false)
+  const [visualsOpen, setVisualsOpen] = useState(false)
+  const [lyricPicker, setLyricPicker] = useState(false)
   const [liked, setLiked] = useState(false)
   const [saving, setSaving] = useState(false)
   const [seek, setSeek] = useState<number | null>(null)
+  const seekDragging = useRef(false)
   const [reduceMotion, setReduceMotion] = useState(false)
   const [active, setActive] = useState(AppState.currentState === 'active')
+  const visual = usePlayerVisualSettings()
+  const signal = useVisualSignal(visual.mode !== 'off' && playing && active && !reduceMotion, visual.smoothing)
+  const visualTouch = useVisualTouch(reduceMotion)
+  const visualStatus = visual.mode === 'off' ? '可视化已关闭' : reduceMotion ? '已按系统设置减少动态效果' : !playing ? '播放音乐后显示实时视效' : signal.error ?? (signal.state === 'live' ? '实时音频 · 本机播放信号' : signal.state === 'quiet' ? '当前音频较安静' : '正在等待播放信号')
   const queue = useRef<PlayerPlaylistType>(null)
   const add = useRef<MusicAddModalType>(null)
   const timer = useRef<TimeoutExitEditModalType>(null)
@@ -127,10 +142,10 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
     return () => { animation.stop() }
   }, [immersed, spin, playing, active, reduceMotion, coverStyle, page, angle])
   useEffect(() => {
-    if (immersed || !autoImmersive || !playing || !active || sheet) return
+    if (immersed || !autoImmersive || !playing || !active || sheet || visualsOpen || lyricPicker) return
     const timeout = setTimeout(onEnterImmersive, immersiveDelay * 1000)
     return () => { clearTimeout(timeout) }
-  }, [immersed, autoImmersive, immersiveDelay, playing, active, sheet, interaction, onEnterImmersive])
+  }, [immersed, autoImmersive, immersiveDelay, playing, active, sheet, visualsOpen, lyricPicker, interaction, onEnterImmersive])
   useEffect(() => {
     let mounted = true
     const update = () => { void getListMusics(LIST_IDS.LOVE).then(list => { if (mounted) setLiked(list.some(item => item.id === track?.id)) }) }
@@ -167,7 +182,12 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
     <Text numberOfLines={1} style={{ color: c.muted, textAlign: 'center', fontSize: 13, minHeight: compact ? 26 : 35, paddingTop: compact ? 6 : 12 }}>{status || (track?.source === 'local' ? '本地音乐' : `默认音质 · ${quality.toUpperCase()}`)}</Text>
     <View style={s.progress}>
       <Text style={[s.time, { color: c.muted }]}>{seek == null ? progress.nowPlayTimeStr : `${Math.floor(seek / 60).toString().padStart(2, '0')}:${Math.floor(seek % 60).toString().padStart(2, '0')}`}</Text>
-      <Slider accessibilityLabel="播放进度" style={{ flex: 1, height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold} disabled={!progress.maxPlayTime} onSlidingStart={setSeek} onValueChange={setSeek} onSlidingComplete={value => { global.app_event.setProgress(value); setSeek(null) }} />
+      <NativeSeekBar accessibilityLabel="播放进度" accessibilityRole="adjustable" accessibilityValue={{ min: 0, max: Math.max(1, progress.maxPlayTime), now: seek ?? progress.nowPlayTime }} accessibilityState={{ disabled: !progress.maxPlayTime }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={event => { if (progress.maxPlayTime) global.app_event.setProgress(Math.max(0, Math.min(progress.maxPlayTime, progress.nowPlayTime + (event.nativeEvent.actionName === 'increment' ? 10 : -10)))) }}
+        style={{ flex: 1, height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold} disabled={!progress.maxPlayTime}
+        onRNCSliderSlidingStart={event => { seekDragging.current = true; setSeek(event.nativeEvent.value) }}
+        onChange={event => { if (event.nativeEvent.fromUser && !seekDragging.current) global.app_event.setProgress(event.nativeEvent.value) }}
+        onRNCSliderSlidingComplete={event => { seekDragging.current = false; global.app_event.setProgress(event.nativeEvent.value); setSeek(null) }} />
       <Text style={[s.time, { color: c.muted }]}>{progress.maxPlayTimeStr}</Text>
     </View>
     <View style={[s.transport, { gap: compact ? Math.max(3, Math.min(8, (bodyWidth - 256) / 4)) : 22, marginVertical: compact ? 10 : 18 }]}>
@@ -184,21 +204,36 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
     </View>
   </View>
 
-  return <View onTouchStart={() => { if (autoImmersive) setInteraction(value => value + 1) }} onLayout={({ nativeEvent }) => { setLayoutHeight(nativeEvent.layout.height) }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
+  return <View ref={surface} onTouchStart={event => {
+    if (autoImmersive) setInteraction(value => value + 1)
+    down.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, time: Date.now() }
+  }} onTouchEnd={event => {
+    const start = down.current; down.current = null
+    if (!start || !visual.touch || visual.mode === 'off' || Date.now() - start.time > 550) return
+    const { pageX, pageY } = event.nativeEvent
+    if (Math.hypot(pageX - start.x, pageY - start.y) < 12) visualTouch.tap(pageX - origin.current.x, pageY - origin.current.y)
+  }} onTouchCancel={() => { down.current = null }} onLayout={({ nativeEvent }) => {
+    setLayoutHeight(nativeEvent.layout.height); setLayoutWidth(nativeEvent.layout.width)
+    surface.current?.measureInWindow((x, y) => { origin.current = { x, y } })
+  }} style={{ flex: 1, padding: inset, backgroundColor: dark ? '#030709' : c.background }}>
     <PlayDetailBackground />
     {c.collection && <ThemeBackdrop />}
+    {!visualsOpen && <PlayerVisualEffects width={layoutWidth} height={layoutHeight} signal={signal} mode={visual.mode} colors={visual.colors} gain={visual.gain} glow={visual.glow} opacity={visual.opacity} touch={visual.touch ? visualTouch : undefined} />}
     {!music.pic && c.collection?.id === 'auralis' && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%"><Defs><RadialGradient id="ambient" cx="0" cy="0.8" rx="1" ry="0.8"><Stop offset="0" stopColor="#245759" stopOpacity="0.42" /><Stop offset="1" stopColor="#080d13" stopOpacity="0" /></RadialGradient></Defs><Rect width="100%" height="100%" fill="url(#ambient)" /></Svg></View>}
-    <View onLayout={({ nativeEvent }) => { setHeaderHeight(nativeEvent.layout.height) }} style={[s.header, { paddingTop: (immersive ? 0 : StatusBar.currentHeight) + 22 }]}>
+    <View onLayout={({ nativeEvent }) => { setHeaderHeight(nativeEvent.layout.height) }} style={[s.header, { gap: compact ? 8 : 14, paddingTop: (immersive ? 0 : StatusBar.currentHeight) + 22 }]}>
       <Action label="收起播放器" icon="expand-more" onPress={() => { void pop(componentId) }} style={circle} />
       <Action label={immersive ? '退出全屏' : '全屏播放'} icon={immersive ? 'fullscreen-exit' : 'fullscreen'} onPress={() => { updateSetting({ 'ui.playerFullscreen': !immersive, ...(globalImmersive ? { 'ui.immersive': false } : {}) }) }} style={circle} />
       <View style={{ flex: 1 }} />
+      <Action label="视效控制台" icon="graphic-eq" onPress={() => { setVisualsOpen(true) }} style={circle} />
       <Action label="进入沉浸歌词" icon="auto-awesome" onPress={onEnterImmersive} style={circle} />
       {page === 1 && <Action label="显示封面" icon="album" onPress={() => { setPage(0) }} style={circle} />}
     </View>
+    <SceneTransition sceneKey={`player-${page}`} duration={180}>
     {page === 1 ? <View style={{ height: Math.max(0, Math.min(layoutHeight, height) - headerHeight - inset * 2), paddingBottom: 22 + (immersive ? navigationInset : 0), alignItems: 'center' }}><View style={{ flex: 1, minHeight: 0, width: '92%', overflow: 'hidden' }}><Lyrics /></View>{controls}</View>
       : <ScrollView contentContainerStyle={[s.content, landscape && s.landscape, { minHeight: Math.max(0, height - 105 - inset * 2 - (immersive ? 0 : StatusBar.currentHeight)), paddingTop: landscape ? 0 : compact ? 12 : 36, paddingBottom: compact ? 16 : 42 }]}>
         {cover}{controls}
       </ScrollView>}
+    </SceneTransition>
     <Sheet visible={sheet} title="播放设置" onClose={() => { setSheet(false) }}>
       <Choice label="进入沉浸歌词" detail="打开独立歌词页面，退出返回播放器" onPress={() => { setSheet(false); onEnterImmersive() }} />
       <Choice label={`${immersiveDelay} 秒后自动沉浸`} detail={autoImmersive ? '已开启' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
@@ -207,9 +242,12 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
       <Choice label="封面样式" detail={coverStyle === 'vinyl' ? '黑胶唱片' : '方形圆角'} onPress={() => { updateSetting({ 'playDetail.cover.style': coverStyle === 'vinyl' ? 'rounded' : 'vinyl' }) }} />
       <Choice label="定时停止" detail={timeInfo.active ? '定时停止已开启' : '播放一段时间后自动停止'} onPress={() => { setSheet(false); timer.current?.show() }} />
       <Choice label="歌词字号" detail={`${lyricFontSize / 10}`} onPress={() => { updateSetting({ 'playDetail.vertical.style.lrcFontSize': lyricFontSize >= 320 ? 180 : lyricFontSize + 20 }) }} />
-      <Choice label="经典特效播放器" detail="星云、频谱、自定义布局与高级播放设置" onPress={() => { updateSetting({ 'ui.playerLayout': 'classic' }); setSheet(false) }} />
+      <Choice label="视效控制台" detail="波形、频谱、点阵、柔光和触摸反馈" onPress={() => { setSheet(false); setVisualsOpen(true) }} />
       <MoreActions componentId={componentId} />
     </Sheet>
+    <VisualControls visible={visualsOpen} onClose={() => { setVisualsOpen(false) }} settings={visual} signal={signal} status={visualStatus}
+      onEnterLyrics={() => { setVisualsOpen(false); onEnterImmersive() }} onChooseLyrics={() => { setVisualsOpen(false); setLyricPicker(true) }} />
+    <LyricStylePicker visible={lyricPicker} onClose={() => { setLyricPicker(false) }} />
     <PlayerPlaylist ref={queue} /><MusicAddModal ref={add} /><TimeoutExitEditModal ref={timer} timeInfo={timeInfo} />
   </View>
 }

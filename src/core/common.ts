@@ -26,6 +26,8 @@ const throttleSaveSetting = throttle(() => {
  */
 export const initSetting = async () => {
   const setting = (await initAppSetting()).setting
+  // The retired classic layouts migrate to the unified visual-effects player.
+  setting['ui.playerLayout'] = 'auralis'
   settingActions.updateSetting(setting)
   setStartOnBoot(setting['common.startOnBoot'])
   return setting
