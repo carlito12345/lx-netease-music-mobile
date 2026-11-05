@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { useSettingValue } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
@@ -21,7 +21,8 @@ export function usePlayerVisualSettings() {
   const smoothing = visualNumber(useSettingValue('player.visual.smoothing'), 90, 0, 240)
   const opacity = visualNumber(useSettingValue('player.visual.opacity'), 0.45, 0.1, 0.7)
   const glow = useSettingValue('player.visual.glow'), touch = useSettingValue('player.visual.touch')
-  return { mode, palette, colorA, colorB, gain, smoothing, opacity, glow, touch, colors: visualColors(palette, c.gold, colorA, colorB) }
+  const colors = useMemo(() => visualColors(palette, c.gold, colorA, colorB), [palette, c.gold, colorA, colorB])
+  return { mode, palette, colorA, colorB, gain, smoothing, opacity, glow, touch, colors }
 }
 export type PlayerVisualSettings = ReturnType<typeof usePlayerVisualSettings>
 

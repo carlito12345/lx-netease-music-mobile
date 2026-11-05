@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import Animated, { cancelAnimation, Easing, runOnUI, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated'
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg'
+import Animated, { cancelAnimation, Easing, runOnUI, useAnimatedProps, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
+import { Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Skia, vec } from '@shopify/react-native-skia'
+import Svg, { Circle as SvgCircle } from 'react-native-svg'
 import { retryAudioPermission, subscribeAudioSpectrum } from '@/components/echo/useAudioSpectrum'
-import { emptyVisualFrame, visualFrame, visualPath, type VisualMode } from './visualEffects'
+import { drawVisualPath, emptyVisualFrame, visualFrame, type VisualMode } from './visualEffects'
 
-const AnimatedPath = Animated.createAnimatedComponent(Path)
-const AnimatedCircle = Animated.createAnimatedComponent(Circle)
-const AnimatedGroup = Animated.createAnimatedComponent(G)
+const AnimatedCircle = Animated.createAnimatedComponent(SvgCircle)
 const LINEAR = Easing.linear
 
 export function useVisualSignal(enabled: boolean, smoothing: number) {
@@ -50,7 +49,8 @@ export function useVisualSignal(enabled: boolean, smoothing: number) {
     }, 500)
     return () => { stop(); clearInterval(timer); cancelAnimation(blend) }
   }, [enabled, smoothing, attempt, move, blend])
-  return { previous, current, blend, state, error, retry: () => { retryAudioPermission(); setAttempt(value => value + 1) } }
+  const retry = useCallback(() => { retryAudioPermission(); setAttempt(value => value + 1) }, [])
+  return useMemo(() => ({ previous, current, blend, state, error, retry }), [previous, current, blend, state, error, retry])
 }
 export type VisualSignal = ReturnType<typeof useVisualSignal>
 
@@ -63,42 +63,54 @@ export function useVisualTouch(reduced: boolean) {
   }, [x, y, progress, reduced])
   useEffect(() => { if (reduced) { cancelAnimation(progress); progress.set(1) } }, [reduced, progress])
   useEffect(() => () => { cancelAnimation(progress) }, [progress])
-  return { x, y, progress, tap }
+  return useMemo(() => ({ x, y, progress, tap }), [x, y, progress, tap])
 }
 export type VisualTouch = ReturnType<typeof useVisualTouch>
 
-export default function PlayerVisualEffects({ signal, mode, colors, gain, glow, opacity, touch, width, height, preview = false }: {
+export default memo(function PlayerVisualEffects({ signal, mode, colors, gain, glow, opacity, touch, width, height, preview = false }: {
   signal: VisualSignal, mode: VisualMode, colors: [string, string], gain: number, glow: boolean, opacity: number,
   touch?: VisualTouch, width: number, height: number, preview?: boolean,
 }) {
-  const id = useId().replace(/:/g, '')
   const { previous, current, blend } = signal
   const touchX = touch?.x, touchY = touch?.y, touchProgress = touch?.progress
   const sceneWidth = !preview && width > height ? width * 0.50 : width
   const sceneHeight = preview ? height : Math.min(380, height * 0.42)
   const top = preview ? 0 : height * 0.16
-  const path = useAnimatedProps(() => {
-    const t = blend.get(), before = previous.get(), now = current.get()
-    const frame = { bins: now.bins.map((v, i) => before.bins[i] + (v - before.bins[i]) * t), waveform: now.waveform.map((v, i) => before.waveform[i] + (v - before.waveform[i]) * t) }
-    return { d: visualPath(mode, frame, sceneWidth, sceneHeight, gain) }
+  const canvasTop = glow ? Math.max(0, top - sceneHeight * 0.70) : top
+  const canvasBottom = Math.min(height, top + sceneHeight * (glow ? 1.90 : 1))
+  const canvasWidth = Math.min(width, sceneWidth * (glow ? 1.15 : 1))
+  const [startColor, endColor] = colors
+  const glowColors = useMemo(() => {
+    const inner = Skia.Color(startColor), middle = Skia.Color(endColor), outer = Skia.Color(endColor)
+    inner[3] *= 0.8; middle[3] *= 0.22; outer[3] = 0
+    return [inner, middle, outer]
+  }, [startColor, endColor])
+  const path = useDerivedValue(() => {
+    const geometry = Skia.Path.Make()
+    drawVisualPath(geometry, mode, previous.get(), current.get(), blend.get(), sceneWidth, sceneHeight, gain)
+    return geometry
   }, [mode, gain, sceneWidth, sceneHeight])
-  const halo = useAnimatedProps(() => {
+  const halo = useDerivedValue(() => {
     const values = current.get().bins
-    return { opacity: 0.10 + values.reduce((sum, value) => sum + value, 0) / 32 * 0.26 }
+    return 0.10 + values.reduce((sum, value) => sum + value, 0) / 32 * 0.26
   })
   const ripple = useAnimatedProps(() => ({ cx: touchX?.get() ?? 0, cy: touchY?.get() ?? 0, r: 16 + (touchProgress?.get() ?? 1) * 145, opacity: (1 - (touchProgress?.get() ?? 1)) * 0.55 }))
-  if (mode === 'off') return null
+  if (mode === 'off' || canvasWidth <= 0 || canvasBottom <= canvasTop) return null
+  const wave = mode === 'wave'
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-      <Defs>
-        <LinearGradient id={`ink-${id}`} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={colors[0]} /><Stop offset="1" stopColor={colors[1]} /></LinearGradient>
-        <RadialGradient id={`glow-${id}`}><Stop offset="0" stopColor={colors[0]} stopOpacity={0.8} /><Stop offset="0.55" stopColor={colors[1]} stopOpacity={0.22} /><Stop offset="1" stopColor={colors[1]} stopOpacity={0} /></RadialGradient>
-      </Defs>
-      <G opacity={preview ? 1 : opacity}>
-        {glow && <AnimatedGroup animatedProps={halo}><Ellipse cx={sceneWidth * 0.5} cy={top + sceneHeight * 0.6} rx={sceneWidth * 0.65} ry={sceneHeight * 1.3} fill={`url(#glow-${id})`} /></AnimatedGroup>}
-        <G y={top}><AnimatedPath animatedProps={path} fill={mode === 'wave' ? 'none' : `url(#ink-${id})`} stroke={mode === 'wave' ? `url(#ink-${id})` : 'none'} strokeWidth={mode === 'wave' ? preview ? 2.5 : 3 : 0} strokeLinejoin="round" strokeLinecap="round" /></G>
-      </G>
-      {touch && <AnimatedCircle animatedProps={ripple} fill="none" stroke={colors[0]} strokeWidth={2} />}
-    </Svg>
+    <Canvas style={{ position: 'absolute', left: 0, top: canvasTop, width: canvasWidth, height: canvasBottom - canvasTop }}>
+      <Group opacity={preview ? 1 : opacity}>
+        {glow && <Group opacity={halo} transform={[{ translateX: sceneWidth * 0.5 }, { translateY: top - canvasTop + sceneHeight * 0.6 },
+          { scaleX: sceneWidth * 0.65 }, { scaleY: sceneHeight * 1.3 }]}>
+          <Circle r={1} cx={0} cy={0}><RadialGradient c={vec(0, 0)} r={1} colors={glowColors} positions={[0, 0.55, 1]} /></Circle>
+        </Group>}
+        <Group transform={[{ translateY: top - canvasTop }]}>
+          <Path path={path} style={wave ? 'stroke' : 'fill'} strokeWidth={wave ? preview ? 2.5 : 3 : 0} strokeJoin="round" strokeCap="round">
+            <LinearGradient start={vec(12, 0)} end={vec(Math.max(13, sceneWidth - 12), 0)} colors={colors} />
+          </Path>
+        </Group>
+      </Group>
+    </Canvas>
+    {touch && <Svg width={width} height={height}><AnimatedCircle animatedProps={ripple} fill="none" stroke={startColor} strokeWidth={2} /></Svg>}
   </View>
-}
+})

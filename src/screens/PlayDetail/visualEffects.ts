@@ -1,3 +1,5 @@
+import type { SkPath } from '@shopify/react-native-skia'
+
 export const VISUAL_MODES = [
   { id: 'wave', name: '波形', icon: 'waves', detail: '真实时域波形' },
   { id: 'spectrum', name: '频谱', icon: 'equalizer', detail: '随频段起伏' },
@@ -36,31 +38,33 @@ export function visualFrame(data: { bins?: unknown, waveform?: unknown }): Visua
   return { bins, waveform: Array.from({ length: 64 }, (_, i) => visualNumber(raw[Math.floor(i * raw.length / 64)], 0, -1, 1)) }
 }
 
-export function visualPath(mode: VisualMode, frame: VisualFrame, width: number, height: number, gain: number) {
+export function drawVisualPath(path: Pick<SkPath, 'moveTo' | 'lineTo' | 'addRect' | 'addCircle'>,
+  mode: VisualMode, before: VisualFrame, frame: VisualFrame, blend: number, width: number, height: number, gain: number) {
   'worklet'
   const w = Math.max(1, width - 24), h = Math.max(1, height - 16), left = 12, top = 8
-  let path = ''
   if (mode === 'wave') {
     for (let i = 0; i < 64; i++) {
       const x = left + i * w / 63
-      const y = top + h / 2 - Math.max(-1, Math.min(1, frame.waveform[i] * gain)) * h * 0.43
-      path += `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`
+      const level = before.waveform[i] + (frame.waveform[i] - before.waveform[i]) * blend
+      const y = top + h / 2 - Math.max(-1, Math.min(1, level * gain)) * h * 0.43
+      if (i) path.lineTo(x, y)
+      else path.moveTo(x, y)
     }
   } else if (mode === 'spectrum') {
     const gap = w / 32, bar = gap * 0.62, base = top + h
     for (let i = 0; i < 32; i++) {
-      const x = left + i * gap, y = base - Math.max(0.015, Math.min(1, frame.bins[i] * gain)) * h
-      path += `M${x.toFixed(1)},${base}V${y.toFixed(1)}h${bar.toFixed(1)}V${base}Z`
+      const level = before.bins[i] + (frame.bins[i] - before.bins[i]) * blend
+      const barHeight = Math.max(0.015, Math.min(1, level * gain)) * h
+      path.addRect({ x: left + i * gap, y: base - barHeight, width: bar, height: barHeight })
     }
   } else if (mode === 'dots') {
     const step = w / 32, radius = Math.max(0.7, Math.min(step * 0.25, 3.5))
     for (let i = 0; i < 32; i++) {
-      const rows = Math.round(Math.max(0, Math.min(1, frame.bins[i] * gain)) * 8)
+      const level = before.bins[i] + (frame.bins[i] - before.bins[i]) * blend
+      const rows = Math.round(Math.max(0, Math.min(1, level * gain)) * 8)
       for (let row = 0; row < rows; row++) {
-        const x = left + (i + 0.5) * step, y = top + h - row * h / 8 - radius
-        path += `M${(x - radius).toFixed(1)},${y.toFixed(1)}a${radius},${radius} 0 1,0 ${radius * 2},0a${radius},${radius} 0 1,0 ${-radius * 2},0`
+        path.addCircle(left + (i + 0.5) * step, top + h - row * h / 8 - radius, radius)
       }
     }
   }
-  return path
 }

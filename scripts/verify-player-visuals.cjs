@@ -28,13 +28,26 @@ assert.equal(v.visualFrame({ bins: Array(64).fill(9) }).bins[0], 1)
 assert(v.visualFrame({ bins: input.bins }).waveform.every(value => value === 0), 'Missing waveform must stay empty, never invented')
 assert.deepEqual(Array.from(v.visualColors('theme', '#123456', '#ffffff', '#000000')), ['#123456', '#123456'])
 assert.deepEqual(Array.from(v.visualColors('custom', '#123456', 'bad', '#abcdef')), ['#123456', '#abcdef'])
-for (const mode of ['wave', 'spectrum', 'dots']) {
-  const geometry = v.visualPath(mode, frame, 320, 136, 1)
-  assert(geometry.startsWith('M'))
-  assert(!/NaN|Infinity|undefined/.test(geometry))
+function geometry(mode, before, after, blend) {
+  const commands = []
+  const record = (name, values) => {
+    assert(values.every(Number.isFinite))
+    commands.push([name, ...values])
+  }
+  v.drawVisualPath({
+    moveTo: (...args) => record('move', args), lineTo: (...args) => record('line', args),
+    addRect: rect => record('bar', [rect.x, rect.y, rect.width, rect.height]),
+    addCircle: (...args) => record('dot', args),
+  }, mode, before, after, blend, 320, 136, 1)
+  return commands
 }
-assert.equal(v.visualPath('off', frame, 320, 136, 1), '')
-assert.equal(v.visualPath('dots', v.emptyVisualFrame(), 320, 136, 1), '')
+const quiet = v.emptyVisualFrame()
+assert.deepEqual(geometry('wave', frame, frame, 1).map(command => command[0]), ['move', ...Array(63).fill('line')])
+assert.equal(geometry('spectrum', quiet, frame, 0.5).length, 32)
+assert.equal(geometry('spectrum', quiet, frame, 0.5)[0][4], 30, 'Interpolate bar height before drawing')
+assert.equal(geometry('dots', frame, frame, 1).length, 128)
+assert.equal(geometry('off', frame, frame, 1).length, 0)
+assert.equal(geometry('dots', quiet, frame, 0).length, 0)
 
 async function verifyCapture() {
   const listeners = new Map(), appListeners = new Set()
