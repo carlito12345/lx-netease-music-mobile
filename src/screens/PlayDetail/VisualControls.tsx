@@ -34,7 +34,7 @@ function VisualSlider({ label, value, min, max, step, text, onCommit }: {
     <NativeSeekBar accessibilityLabel={label} accessibilityRole="adjustable" accessibilityValue={{ min, max, now: value }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={event => { onCommit(Math.max(min, Math.min(max, value + (event.nativeEvent.actionName === 'increment' ? step : -step)))) }}
       style={{ width: '100%', height: 48 }} minimumValue={min} maximumValue={max} step={step} value={value} lowerLimit={min} upperLimit={max}
-      minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold}
+      minimumTrackTintColor={c.gold} maximumTrackTintColor={c.muted} thumbTintColor={c.gold}
       onRNCSliderSlidingStart={() => { dragging.current = true }}
       onChange={event => { if (event.nativeEvent.fromUser && !dragging.current) onCommit(event.nativeEvent.value) }}
       onRNCSliderSlidingComplete={event => { dragging.current = false; onCommit(event.nativeEvent.value) }} />

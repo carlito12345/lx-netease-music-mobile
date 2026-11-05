@@ -184,7 +184,7 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
       <Text style={[s.time, { color: c.muted }]}>{seek == null ? progress.nowPlayTimeStr : `${Math.floor(seek / 60).toString().padStart(2, '0')}:${Math.floor(seek % 60).toString().padStart(2, '0')}`}</Text>
       <NativeSeekBar accessibilityLabel="播放进度" accessibilityRole="adjustable" accessibilityValue={{ min: 0, max: Math.max(1, progress.maxPlayTime), now: seek ?? progress.nowPlayTime }} accessibilityState={{ disabled: !progress.maxPlayTime }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={event => { if (progress.maxPlayTime) global.app_event.setProgress(Math.max(0, Math.min(progress.maxPlayTime, progress.nowPlayTime + (event.nativeEvent.actionName === 'increment' ? 10 : -10)))) }}
-        style={{ flex: 1, height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.border} thumbTintColor={c.gold} disabled={!progress.maxPlayTime}
+        style={{ flex: 1, height: 48 }} minimumValue={0} maximumValue={Math.max(1, progress.maxPlayTime)} value={seek ?? progress.nowPlayTime} minimumTrackTintColor={c.gold} maximumTrackTintColor={c.muted} thumbTintColor={c.gold} disabled={!progress.maxPlayTime}
         onRNCSliderSlidingStart={event => { seekDragging.current = true; setSeek(event.nativeEvent.value) }}
         onChange={event => { if (event.nativeEvent.fromUser && !seekDragging.current) global.app_event.setProgress(event.nativeEvent.value) }}
         onRNCSliderSlidingComplete={event => { seekDragging.current = false; global.app_event.setProgress(event.nativeEvent.value); setSeek(null) }} />

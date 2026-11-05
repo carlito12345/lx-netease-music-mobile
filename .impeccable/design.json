@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T05:38:15.966Z",
+  "generatedAt": "2026-11-05T11:59:31.332Z",
   "title": "Design System: LX-N Music — Global Themes and Immersive Lyrics",
   "extensions": {
     "colorMeta": {
@@ -2639,7 +2639,7 @@
       {
         "name": "ripple-water",
         "value": "five static GLES material branches; continuous native time; max render width 720 physical px; amplitude dark 1 / light .30",
-        "purpose": "One Ripple layout and one native GL surface. Chrome uses cross-current height-field reflections; gradient uses layered waves, slices luminous strips, molten folded veins, grid deformed lines. Center material strength is .07 of edge strength, multiplied by appearance amplitude. Paused/background/Reduce Motion or open material/style/theme/settings dialogs freeze native time and use request-only drawing. No new raster."
+        "purpose": "One Ripple layout and one native GL surface. Chrome uses cross-current height-field reflections; gradient uses layered waves, slices luminous strips, molten folded veins, grid deformed lines. Center material strength is .07 of edge strength, multiplied by appearance amplitude. Paused/background/Reduce Motion or open material/style/theme/settings dialogs freeze native time and use request-only drawing. No new raster. B9 accepts four material branches; B10 resolves Gradient’s three overlapping lower satin folds at its scored scope. The separate B11 slider finding has its own scoped ship verdict, not a new shader or whole-product review."
       },
       {
         "name": "audio-visual-smoothing",
@@ -2654,7 +2654,7 @@
       {
         "name": "native-page-transition",
         "value": "enter 180ms; exit 140ms; fade plus 12dp vertical translation; startup 120ms fade",
-        "purpose": "Native stack pushes set waitForRender false. Content uses deceleration and system Reduce Motion; reduction disables transition. Shared-element player transition is removed; current final native route verification is pending."
+        "purpose": "Native stack pushes set waitForRender false. Content uses deceleration and system Reduce Motion; reduction disables transition. Shared-element player transition is removed; B9 verifies the tested edge/key return routes; hardware performance remains outside that proof."
       },
       {
         "name": "peer-content-transition",
@@ -2775,12 +2775,12 @@
       "css": ".ds-input{display:block;box-sizing:border-box;width:min(360px,85%);min-height:100px;padding:16px;border:0;border-radius:12px;background:#d9e8f6;color:#172d46;font:400 16px sans-serif;resize:vertical}.ds-input::placeholder{color:#4c6780}.ds-input:hover{background:#d9e8f6}.ds-input:active{background:#d9e8f6}.ds-input:focus-visible{outline:2px solid #216ca3;outline-offset:3px}"
     },
     {
-      "name": "Immersive Waiting Time — 曜金",
+      "name": "Native Seek Rail — 曜金",
       "kind": "input",
-      "refersTo": "immersive-delay-slider",
-      "description": "Static 1–30-second control, default 15 and automatic entry separately off. Historical ba2 API 30 endpoint/timer observations were retained through R2; they do not establish every integer, stopwatch precision, wrapper bounds or current-round native acceptance.",
-      "html": "<div class=\"ds-delay\"><p class=\"ds-delay-help\">播放中停止操作后的等待时间</p><div class=\"ds-delay-value\"><button class=\"ds-delay-action\" aria-label=\"减少等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><span aria-live=\"polite\">15 秒</span><button class=\"ds-delay-action\" aria-label=\"增加等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14M12 5v14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button></div><input class=\"ds-delay-range\" type=\"range\" min=\"1\" max=\"30\" step=\"1\" value=\"15\" aria-label=\"沉浸歌词等待时间，1 至 30 秒\"><div class=\"ds-delay-ends\"><span>1 秒</span><span>30 秒</span></div></div>",
-      "css": ".ds-delay{max-width:360px;padding:12px;background:#080d13;color:#f3f5f8;font-family:sans-serif}.ds-delay-help{margin:0 0 8px;color:#a0adbf;font-size:16px}.ds-delay-value{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:28px;font-weight:600}.ds-delay-action{display:flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:22px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-delay-range{display:block;width:100%;height:48px;margin:8px 0 0;accent-color:#e8b94f;cursor:pointer}.ds-delay-ends{display:flex;justify-content:space-between;color:#a0adbf;font-size:14px}.ds-delay-action:hover,.ds-delay-range:hover{opacity:.85}.ds-delay-action:active,.ds-delay-range:active{opacity:.7}.ds-delay-action:focus-visible,.ds-delay-range:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-delay-action:disabled{opacity:.4}"
+      "refersTo": "native-seek-inactive-rail",
+      "description": "B11: 2 dp muted rail at 80% (disabled 35%), 16 dp insets and 1 dp radius. Final reviewer samples: tablet dark 5.80/5.39 and Glacier 3.42/3.82:1; phone/font 1.3 3.43/3.82:1 (player/Advanced). Native controls are 48 dp and real seek/volume drags work. visuals-finish-verdict.md returns ship for the single contrast finding; this panel is a static illustration.",
+      "html": "<div class=\"ds-native-seek\"><span class=\"ds-native-seek-rail\" aria-hidden=\"true\"></span><span class=\"ds-native-seek-fill\" aria-hidden=\"true\"></span><input class=\"ds-native-seek-input\" type=\"range\" min=\"0\" max=\"100\" value=\"30\" aria-label=\"播放进度\"/></div>",
+      "css": ".ds-native-seek{position:relative;max-width:496px;height:48px;background:#080d13}.ds-native-seek-rail,.ds-native-seek-fill{position:absolute;left:16px;top:50%;height:2px;margin-top:-1px;border-radius:1px;pointer-events:none}.ds-native-seek-rail{right:16px;background:#a0adbf;opacity:.8}.ds-native-seek-fill{width:calc((100% - 32px)*.3);background:#e8b94f}.ds-native-seek-input{position:absolute;inset:0;width:100%;height:48px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}.ds-native-seek-input::-webkit-slider-runnable-track{height:2px;margin:0 16px;background:transparent}.ds-native-seek-input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;background:#e8b94f;border:0;border-radius:50%}.ds-native-seek-input::-moz-range-track{height:2px;background:transparent}.ds-native-seek-input::-moz-range-thumb{width:14px;height:14px;background:#e8b94f;border:0;border-radius:50%}.ds-native-seek-input:hover{filter:brightness(1.1)}.ds-native-seek-input:active{opacity:.85}.ds-native-seek-input:focus-visible{outline:2px solid #e8b94f;outline-offset:-2px}"
     },
     {
       "name": "Ripple Material Choices — 曜金",
@@ -2810,7 +2810,7 @@
       "name": "Real-audio Console — 曜金",
       "kind": "custom",
       "refersTo": "visual-mode",
-      "description": "Static translation of the current native console with Off selected: 48 dp tabs, 136 dp preview and minimum 116 dp mode cards. No simulated waveform or native acceptance is implied; real capture/permission and current final review remain pending.",
+      "description": "Static console with Off selected: 48 dp tabs, 136 dp preview and minimum 116 dp mode cards. Pre-rail review accepts topology, real signal and permission recovery; the B11 follow-up resolves slider contrast in tablet and phone captures. Scored ship does not imply whole-product certification.",
       "html": "<section class=\"ds-visual\" aria-label=\"视效控制台\"><div class=\"ds-visual-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">可视化</button><button type=\"button\" role=\"tab\" aria-selected=\"false\">歌词</button><button type=\"button\" role=\"tab\" aria-selected=\"false\">高级</button></div><div class=\"ds-visual-preview\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 17V4l11-2v13M9 6l11-2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"2\" fill=\"currentColor\"/><ellipse cx=\"17\" cy=\"16\" rx=\"3\" ry=\"2\" fill=\"currentColor\"/></svg><span>选择一种视效，开始聆听</span></div><p class=\"ds-visual-status\">可视化已关闭</p><div class=\"ds-visual-modes\" role=\"radiogroup\" aria-label=\"视效模式\"><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>波形</strong><span>真实时域波形</span></button><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>频谱</strong><span>随频段起伏</span></button><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>点阵</strong><span>音量点亮矩阵</span></button><button type=\"button\" role=\"radio\" aria-checked=\"true\"><strong>关闭</strong><span>安静听歌</span></button></div></section>",
       "css": ".ds-visual{max-width:556px;padding:22px;background:#101925;color:#f3f5f8;font-family:sans-serif;border-radius:22px}.ds-visual-tabs{display:flex;gap:8px;padding:4px;background:#162130;border-radius:18px}.ds-visual button{font-family:inherit;cursor:pointer}.ds-visual-tabs button{flex:1;min-height:48px;padding:0 8px;border:0;border-radius:14px;background:transparent;color:#f3f5f8;font-size:16px}.ds-visual-tabs [aria-selected=true]{background:#e8b94f;color:#17130a;font-weight:700}.ds-visual-preview{height:136px;margin-top:16px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:#080d13;color:#a0adbf;border-radius:18px;font-size:15px}.ds-visual-status{min-height:48px;margin:4px 0 0;display:flex;align-items:center;font-size:14px;line-height:21px;color:#a0adbf}.ds-visual-modes{display:flex;flex-wrap:wrap;gap:12px}.ds-visual-modes button{box-sizing:border-box;flex:1 1 47%;min-height:116px;padding:14px;border:1px solid #273242;border-radius:18px;background:#080d13;color:#f3f5f8;text-align:left}.ds-visual-modes strong{display:block;font-size:18px;font-weight:600;margin-top:10px}.ds-visual-modes span{display:block;font-size:14px;line-height:21px;color:#a0adbf;margin-top:6px}.ds-visual-modes [aria-checked=true]{background:#162130;border-color:#e8b94f}.ds-visual button:hover{filter:brightness(1.12)}.ds-visual button:active{opacity:.7}.ds-visual button:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     }
