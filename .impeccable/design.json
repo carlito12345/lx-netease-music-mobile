@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T04:52:44.207Z",
+  "generatedAt": "2026-11-05T05:38:15.966Z",
   "title": "Design System: LX-N Music — Global Themes and Immersive Lyrics",
   "extensions": {
     "colorMeta": {
@@ -1812,7 +1812,7 @@
       },
       "lyric-ripple-background": {
         "role": "neutral",
-        "displayName": "涟漪 · Local background",
+        "displayName": "涟漪 / 液态铬 · Local background",
         "tonalRamp": [
           "oklch(15.00% 0.04108 359.64)",
           "oklch(26.43% 0.04108 359.64)",
@@ -1826,7 +1826,7 @@
       },
       "lyric-ripple-surface": {
         "role": "neutral",
-        "displayName": "涟漪 · Local surface",
+        "displayName": "涟漪 / 液态铬 · Local surface",
         "tonalRamp": [
           "oklch(15.00% 0.12734 15.35)",
           "oklch(26.43% 0.12734 15.35)",
@@ -1840,7 +1840,7 @@
       },
       "lyric-ripple-raised": {
         "role": "neutral",
-        "displayName": "涟漪 · Local raised",
+        "displayName": "涟漪 / 液态铬 · Local raised",
         "tonalRamp": [
           "oklch(15.00% 0.20015 17.58)",
           "oklch(26.43% 0.20015 17.58)",
@@ -1854,7 +1854,7 @@
       },
       "lyric-ripple-border": {
         "role": "neutral",
-        "displayName": "涟漪 · Local border",
+        "displayName": "涟漪 / 液态铬 · Local border",
         "tonalRamp": [
           "oklch(15.00% 0.09915 9.55)",
           "oklch(26.43% 0.09915 9.55)",
@@ -1868,7 +1868,7 @@
       },
       "lyric-ripple-text": {
         "role": "neutral",
-        "displayName": "涟漪 · Local text",
+        "displayName": "涟漪 / 液态铬 · Local text",
         "tonalRamp": [
           "oklch(15.00% 0.02817 74.31)",
           "oklch(26.43% 0.02817 74.31)",
@@ -1882,7 +1882,7 @@
       },
       "lyric-ripple-muted": {
         "role": "neutral",
-        "displayName": "涟漪 · Local muted",
+        "displayName": "涟漪 / 液态铬 · Local muted",
         "tonalRamp": [
           "oklch(15.00% 0.04905 18.14)",
           "oklch(26.43% 0.04905 18.14)",
@@ -1896,7 +1896,7 @@
       },
       "lyric-ripple-gold": {
         "role": "primary",
-        "displayName": "涟漪 · Local gold",
+        "displayName": "涟漪 / 液态铬 · Local gold",
         "tonalRamp": [
           "oklch(15.00% 0.05487 71.50)",
           "oklch(26.43% 0.05487 71.50)",
@@ -1910,7 +1910,7 @@
       },
       "lyric-ripple-on-gold": {
         "role": "neutral",
-        "displayName": "涟漪 · Local on-gold",
+        "displayName": "涟漪 / 液态铬 · Local on-gold",
         "tonalRamp": [
           "oklch(15.00% 0.07225 9.39)",
           "oklch(26.43% 0.07225 9.39)",
@@ -2004,6 +2004,454 @@
           "oklch(72.14% 0.10909 276.70)",
           "oklch(83.57% 0.10909 276.70)",
           "oklch(95.00% 0.10909 276.70)"
+        ]
+      },
+      "lyric-ripple-gradient-background": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local background",
+        "tonalRamp": [
+          "oklch(15.00% 0.04816 271.24)",
+          "oklch(26.43% 0.04816 271.24)",
+          "oklch(37.86% 0.04816 271.24)",
+          "oklch(49.29% 0.04816 271.24)",
+          "oklch(60.71% 0.04816 271.24)",
+          "oklch(72.14% 0.04816 271.24)",
+          "oklch(83.57% 0.04816 271.24)",
+          "oklch(95.00% 0.04816 271.24)"
+        ]
+      },
+      "lyric-ripple-gradient-surface": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.07230 273.01)",
+          "oklch(26.43% 0.07230 273.01)",
+          "oklch(37.86% 0.07230 273.01)",
+          "oklch(49.29% 0.07230 273.01)",
+          "oklch(60.71% 0.07230 273.01)",
+          "oklch(72.14% 0.07230 273.01)",
+          "oklch(83.57% 0.07230 273.01)",
+          "oklch(95.00% 0.07230 273.01)"
+        ]
+      },
+      "lyric-ripple-gradient-raised": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local raised",
+        "tonalRamp": [
+          "oklch(15.00% 0.09947 271.70)",
+          "oklch(26.43% 0.09947 271.70)",
+          "oklch(37.86% 0.09947 271.70)",
+          "oklch(49.29% 0.09947 271.70)",
+          "oklch(60.71% 0.09947 271.70)",
+          "oklch(72.14% 0.09947 271.70)",
+          "oklch(83.57% 0.09947 271.70)",
+          "oklch(95.00% 0.09947 271.70)"
+        ]
+      },
+      "lyric-ripple-gradient-border": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local border",
+        "tonalRamp": [
+          "oklch(15.00% 0.08585 271.26)",
+          "oklch(26.43% 0.08585 271.26)",
+          "oklch(37.86% 0.08585 271.26)",
+          "oklch(49.29% 0.08585 271.26)",
+          "oklch(60.71% 0.08585 271.26)",
+          "oklch(72.14% 0.08585 271.26)",
+          "oklch(83.57% 0.08585 271.26)",
+          "oklch(95.00% 0.08585 271.26)"
+        ]
+      },
+      "lyric-ripple-gradient-text": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local text",
+        "tonalRamp": [
+          "oklch(15.00% 0.01739 293.14)",
+          "oklch(26.43% 0.01739 293.14)",
+          "oklch(37.86% 0.01739 293.14)",
+          "oklch(49.29% 0.01739 293.14)",
+          "oklch(60.71% 0.01739 293.14)",
+          "oklch(72.14% 0.01739 293.14)",
+          "oklch(83.57% 0.01739 293.14)",
+          "oklch(95.00% 0.01739 293.14)"
+        ]
+      },
+      "lyric-ripple-gradient-muted": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.03772 278.88)",
+          "oklch(26.43% 0.03772 278.88)",
+          "oklch(37.86% 0.03772 278.88)",
+          "oklch(49.29% 0.03772 278.88)",
+          "oklch(60.71% 0.03772 278.88)",
+          "oklch(72.14% 0.03772 278.88)",
+          "oklch(83.57% 0.03772 278.88)",
+          "oklch(95.00% 0.03772 278.88)"
+        ]
+      },
+      "lyric-ripple-gradient-gold": {
+        "role": "primary",
+        "displayName": "涟漪 / 渐变波 · Local gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.05242 279.37)",
+          "oklch(26.43% 0.05242 279.37)",
+          "oklch(37.86% 0.05242 279.37)",
+          "oklch(49.29% 0.05242 279.37)",
+          "oklch(60.71% 0.05242 279.37)",
+          "oklch(72.14% 0.05242 279.37)",
+          "oklch(83.57% 0.05242 279.37)",
+          "oklch(95.00% 0.05242 279.37)"
+        ]
+      },
+      "lyric-ripple-gradient-on-gold": {
+        "role": "neutral",
+        "displayName": "涟漪 / 渐变波 · Local on-gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.07507 271.80)",
+          "oklch(26.43% 0.07507 271.80)",
+          "oklch(37.86% 0.07507 271.80)",
+          "oklch(49.29% 0.07507 271.80)",
+          "oklch(60.71% 0.07507 271.80)",
+          "oklch(72.14% 0.07507 271.80)",
+          "oklch(83.57% 0.07507 271.80)",
+          "oklch(95.00% 0.07507 271.80)"
+        ]
+      },
+      "lyric-ripple-slices-background": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local background",
+        "tonalRamp": [
+          "oklch(15.00% 0.03374 235.25)",
+          "oklch(26.43% 0.03374 235.25)",
+          "oklch(37.86% 0.03374 235.25)",
+          "oklch(49.29% 0.03374 235.25)",
+          "oklch(60.71% 0.03374 235.25)",
+          "oklch(72.14% 0.03374 235.25)",
+          "oklch(83.57% 0.03374 235.25)",
+          "oklch(95.00% 0.03374 235.25)"
+        ]
+      },
+      "lyric-ripple-slices-surface": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.04284 220.22)",
+          "oklch(26.43% 0.04284 220.22)",
+          "oklch(37.86% 0.04284 220.22)",
+          "oklch(49.29% 0.04284 220.22)",
+          "oklch(60.71% 0.04284 220.22)",
+          "oklch(72.14% 0.04284 220.22)",
+          "oklch(83.57% 0.04284 220.22)",
+          "oklch(95.00% 0.04284 220.22)"
+        ]
+      },
+      "lyric-ripple-slices-raised": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local raised",
+        "tonalRamp": [
+          "oklch(15.00% 0.09662 189.77)",
+          "oklch(26.43% 0.09662 189.77)",
+          "oklch(37.86% 0.09662 189.77)",
+          "oklch(49.29% 0.09662 189.77)",
+          "oklch(60.71% 0.09662 189.77)",
+          "oklch(72.14% 0.09662 189.77)",
+          "oklch(83.57% 0.09662 189.77)",
+          "oklch(95.00% 0.09662 189.77)"
+        ]
+      },
+      "lyric-ripple-slices-border": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local border",
+        "tonalRamp": [
+          "oklch(15.00% 0.06004 197.09)",
+          "oklch(26.43% 0.06004 197.09)",
+          "oklch(37.86% 0.06004 197.09)",
+          "oklch(49.29% 0.06004 197.09)",
+          "oklch(60.71% 0.06004 197.09)",
+          "oklch(72.14% 0.06004 197.09)",
+          "oklch(83.57% 0.06004 197.09)",
+          "oklch(95.00% 0.06004 197.09)"
+        ]
+      },
+      "lyric-ripple-slices-text": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local text",
+        "tonalRamp": [
+          "oklch(15.00% 0.01421 180.72)",
+          "oklch(26.43% 0.01421 180.72)",
+          "oklch(37.86% 0.01421 180.72)",
+          "oklch(49.29% 0.01421 180.72)",
+          "oklch(60.71% 0.01421 180.72)",
+          "oklch(72.14% 0.01421 180.72)",
+          "oklch(83.57% 0.01421 180.72)",
+          "oklch(95.00% 0.01421 180.72)"
+        ]
+      },
+      "lyric-ripple-slices-muted": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.03496 196.51)",
+          "oklch(26.43% 0.03496 196.51)",
+          "oklch(37.86% 0.03496 196.51)",
+          "oklch(49.29% 0.03496 196.51)",
+          "oklch(60.71% 0.03496 196.51)",
+          "oklch(72.14% 0.03496 196.51)",
+          "oklch(83.57% 0.03496 196.51)",
+          "oklch(95.00% 0.03496 196.51)"
+        ]
+      },
+      "lyric-ripple-slices-gold": {
+        "role": "primary",
+        "displayName": "涟漪 / 切片波 · Local gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.08653 181.16)",
+          "oklch(26.43% 0.08653 181.16)",
+          "oklch(37.86% 0.08653 181.16)",
+          "oklch(49.29% 0.08653 181.16)",
+          "oklch(60.71% 0.08653 181.16)",
+          "oklch(72.14% 0.08653 181.16)",
+          "oklch(83.57% 0.08653 181.16)",
+          "oklch(95.00% 0.08653 181.16)"
+        ]
+      },
+      "lyric-ripple-slices-on-gold": {
+        "role": "neutral",
+        "displayName": "涟漪 / 切片波 · Local on-gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.03996 208.35)",
+          "oklch(26.43% 0.03996 208.35)",
+          "oklch(37.86% 0.03996 208.35)",
+          "oklch(49.29% 0.03996 208.35)",
+          "oklch(60.71% 0.03996 208.35)",
+          "oklch(72.14% 0.03996 208.35)",
+          "oklch(83.57% 0.03996 208.35)",
+          "oklch(95.00% 0.03996 208.35)"
+        ]
+      },
+      "lyric-ripple-molten-background": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local background",
+        "tonalRamp": [
+          "oklch(15.00% 0.03190 359.03)",
+          "oklch(26.43% 0.03190 359.03)",
+          "oklch(37.86% 0.03190 359.03)",
+          "oklch(49.29% 0.03190 359.03)",
+          "oklch(60.71% 0.03190 359.03)",
+          "oklch(72.14% 0.03190 359.03)",
+          "oklch(83.57% 0.03190 359.03)",
+          "oklch(95.00% 0.03190 359.03)"
+        ]
+      },
+      "lyric-ripple-molten-surface": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.05654 22.53)",
+          "oklch(26.43% 0.05654 22.53)",
+          "oklch(37.86% 0.05654 22.53)",
+          "oklch(49.29% 0.05654 22.53)",
+          "oklch(60.71% 0.05654 22.53)",
+          "oklch(72.14% 0.05654 22.53)",
+          "oklch(83.57% 0.05654 22.53)",
+          "oklch(95.00% 0.05654 22.53)"
+        ]
+      },
+      "lyric-ripple-molten-raised": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local raised",
+        "tonalRamp": [
+          "oklch(15.00% 0.12791 42.55)",
+          "oklch(26.43% 0.12791 42.55)",
+          "oklch(37.86% 0.12791 42.55)",
+          "oklch(49.29% 0.12791 42.55)",
+          "oklch(60.71% 0.12791 42.55)",
+          "oklch(72.14% 0.12791 42.55)",
+          "oklch(83.57% 0.12791 42.55)",
+          "oklch(95.00% 0.12791 42.55)"
+        ]
+      },
+      "lyric-ripple-molten-border": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local border",
+        "tonalRamp": [
+          "oklch(15.00% 0.08051 34.08)",
+          "oklch(26.43% 0.08051 34.08)",
+          "oklch(37.86% 0.08051 34.08)",
+          "oklch(49.29% 0.08051 34.08)",
+          "oklch(60.71% 0.08051 34.08)",
+          "oklch(72.14% 0.08051 34.08)",
+          "oklch(83.57% 0.08051 34.08)",
+          "oklch(95.00% 0.08051 34.08)"
+        ]
+      },
+      "lyric-ripple-molten-text": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local text",
+        "tonalRamp": [
+          "oklch(15.00% 0.02197 74.10)",
+          "oklch(26.43% 0.02197 74.10)",
+          "oklch(37.86% 0.02197 74.10)",
+          "oklch(49.29% 0.02197 74.10)",
+          "oklch(60.71% 0.02197 74.10)",
+          "oklch(72.14% 0.02197 74.10)",
+          "oklch(83.57% 0.02197 74.10)",
+          "oklch(95.00% 0.02197 74.10)"
+        ]
+      },
+      "lyric-ripple-molten-muted": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.04978 46.81)",
+          "oklch(26.43% 0.04978 46.81)",
+          "oklch(37.86% 0.04978 46.81)",
+          "oklch(49.29% 0.04978 46.81)",
+          "oklch(60.71% 0.04978 46.81)",
+          "oklch(72.14% 0.04978 46.81)",
+          "oklch(83.57% 0.04978 46.81)",
+          "oklch(95.00% 0.04978 46.81)"
+        ]
+      },
+      "lyric-ripple-molten-gold": {
+        "role": "primary",
+        "displayName": "涟漪 / 熔融金属 · Local gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.09198 61.34)",
+          "oklch(26.43% 0.09198 61.34)",
+          "oklch(37.86% 0.09198 61.34)",
+          "oklch(49.29% 0.09198 61.34)",
+          "oklch(60.71% 0.09198 61.34)",
+          "oklch(72.14% 0.09198 61.34)",
+          "oklch(83.57% 0.09198 61.34)",
+          "oklch(95.00% 0.09198 61.34)"
+        ]
+      },
+      "lyric-ripple-molten-on-gold": {
+        "role": "neutral",
+        "displayName": "涟漪 / 熔融金属 · Local on-gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.06251 39.36)",
+          "oklch(26.43% 0.06251 39.36)",
+          "oklch(37.86% 0.06251 39.36)",
+          "oklch(49.29% 0.06251 39.36)",
+          "oklch(60.71% 0.06251 39.36)",
+          "oklch(72.14% 0.06251 39.36)",
+          "oklch(83.57% 0.06251 39.36)",
+          "oklch(95.00% 0.06251 39.36)"
+        ]
+      },
+      "lyric-ripple-grid-background": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local background",
+        "tonalRamp": [
+          "oklch(15.00% 0.03704 269.04)",
+          "oklch(26.43% 0.03704 269.04)",
+          "oklch(37.86% 0.03704 269.04)",
+          "oklch(49.29% 0.03704 269.04)",
+          "oklch(60.71% 0.03704 269.04)",
+          "oklch(72.14% 0.03704 269.04)",
+          "oklch(83.57% 0.03704 269.04)",
+          "oklch(95.00% 0.03704 269.04)"
+        ]
+      },
+      "lyric-ripple-grid-surface": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.04463 272.68)",
+          "oklch(26.43% 0.04463 272.68)",
+          "oklch(37.86% 0.04463 272.68)",
+          "oklch(49.29% 0.04463 272.68)",
+          "oklch(60.71% 0.04463 272.68)",
+          "oklch(72.14% 0.04463 272.68)",
+          "oklch(83.57% 0.04463 272.68)",
+          "oklch(95.00% 0.04463 272.68)"
+        ]
+      },
+      "lyric-ripple-grid-raised": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local raised",
+        "tonalRamp": [
+          "oklch(15.00% 0.08082 265.59)",
+          "oklch(26.43% 0.08082 265.59)",
+          "oklch(37.86% 0.08082 265.59)",
+          "oklch(49.29% 0.08082 265.59)",
+          "oklch(60.71% 0.08082 265.59)",
+          "oklch(72.14% 0.08082 265.59)",
+          "oklch(83.57% 0.08082 265.59)",
+          "oklch(95.00% 0.08082 265.59)"
+        ]
+      },
+      "lyric-ripple-grid-border": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local border",
+        "tonalRamp": [
+          "oklch(15.00% 0.06731 265.98)",
+          "oklch(26.43% 0.06731 265.98)",
+          "oklch(37.86% 0.06731 265.98)",
+          "oklch(49.29% 0.06731 265.98)",
+          "oklch(60.71% 0.06731 265.98)",
+          "oklch(72.14% 0.06731 265.98)",
+          "oklch(83.57% 0.06731 265.98)",
+          "oklch(95.00% 0.06731 265.98)"
+        ]
+      },
+      "lyric-ripple-grid-text": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local text",
+        "tonalRamp": [
+          "oklch(15.00% 0.01441 264.50)",
+          "oklch(26.43% 0.01441 264.50)",
+          "oklch(37.86% 0.01441 264.50)",
+          "oklch(49.29% 0.01441 264.50)",
+          "oklch(60.71% 0.01441 264.50)",
+          "oklch(72.14% 0.01441 264.50)",
+          "oklch(83.57% 0.01441 264.50)",
+          "oklch(95.00% 0.01441 264.50)"
+        ]
+      },
+      "lyric-ripple-grid-muted": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.03807 262.13)",
+          "oklch(26.43% 0.03807 262.13)",
+          "oklch(37.86% 0.03807 262.13)",
+          "oklch(49.29% 0.03807 262.13)",
+          "oklch(60.71% 0.03807 262.13)",
+          "oklch(72.14% 0.03807 262.13)",
+          "oklch(83.57% 0.03807 262.13)",
+          "oklch(95.00% 0.03807 262.13)"
+        ]
+      },
+      "lyric-ripple-grid-gold": {
+        "role": "primary",
+        "displayName": "涟漪 / 涟漪网格 · Local gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.07026 244.80)",
+          "oklch(26.43% 0.07026 244.80)",
+          "oklch(37.86% 0.07026 244.80)",
+          "oklch(49.29% 0.07026 244.80)",
+          "oklch(60.71% 0.07026 244.80)",
+          "oklch(72.14% 0.07026 244.80)",
+          "oklch(83.57% 0.07026 244.80)",
+          "oklch(95.00% 0.07026 244.80)"
+        ]
+      },
+      "lyric-ripple-grid-on-gold": {
+        "role": "neutral",
+        "displayName": "涟漪 / 涟漪网格 · Local on-gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.05752 258.93)",
+          "oklch(26.43% 0.05752 258.93)",
+          "oklch(37.86% 0.05752 258.93)",
+          "oklch(49.29% 0.05752 258.93)",
+          "oklch(60.71% 0.05752 258.93)",
+          "oklch(72.14% 0.05752 258.93)",
+          "oklch(83.57% 0.05752 258.93)",
+          "oklch(95.00% 0.05752 258.93)"
         ]
       }
     },
@@ -2176,12 +2624,12 @@
       {
         "name": "lyric-stage-atmosphere",
         "value": "14000ms reversing sine; translateX -18..18dp; translateY 10..-10dp; scale 1.04..1.08; star opacity .60...95",
-        "purpose": "The six non-ripple styles use UI-thread repeat only while playing, foreground, Reduce Motion off, and style picker/theme center/settings closed. Otherwise drift resets to its static phase. Ripple uses a separate native continuous water shader; previews never animate."
+        "purpose": "Six non-ripple styles repeat on UI only while playing, foreground, Reduce Motion off and style/material/theme/settings sheets closed; otherwise reset to static phase. All five Ripple materials use the separate native GL clock; picker previews are static."
       },
       {
         "name": "lyric-stage-reveal",
         "value": "4500ms idle hide; opacity 180ms cubic-bezier(.23,1,.32,1), 0ms with Reduce Motion",
-        "purpose": "Tap reveals controls, including root observation of completed touches under 550ms and 12dp displacement without taking the responder. Seeking holds controls and screen-reader mode keeps them visible. All seven stages omit visible exit; system bars remain available, native Back/edge Back returns to the unified player, and modal Back closes the modal."
+        "purpose": "Tap reveals controls, including root observation of completed touches under 550ms and 12dp displacement without taking the responder. Seeking holds controls and screen-reader mode keeps them visible. All seven stages omit visible exit; system bars remain available, native Back/edge Back returns to the unified player, and modal Back closes the modal. Ripple adds a fourth 48 dp layers action for materials; compact top gaps are 4 dp, regular 8 dp. Saving a material closes its Sheet and reveals current controls without seeking or resetting the track."
       },
       {
         "name": "lyric-stage-row-fade",
@@ -2190,8 +2638,8 @@
       },
       {
         "name": "ripple-water",
-        "value": "continuous GLES height field; source speeds .93 and .71 rad/s; max render width 960 physical px",
-        "purpose": "Offscreen sources, analytical normals, diffuse/reflected light and .065 UV refraction. Native shader time freezes and drawing becomes request-only when paused, background, Reduce Motion enabled or stage settings/pickers open. No stroked circles or radius resets."
+        "value": "five static GLES material branches; continuous native time; max render width 720 physical px; amplitude dark 1 / light .30",
+        "purpose": "One Ripple layout and one native GL surface. Chrome uses cross-current height-field reflections; gradient uses layered waves, slices luminous strips, molten folded veins, grid deformed lines. Center material strength is .07 of edge strength, multiplied by appearance amplitude. Paused/background/Reduce Motion or open material/style/theme/settings dialogs freeze native time and use request-only drawing. No new raster."
       },
       {
         "name": "audio-visual-smoothing",
@@ -2211,7 +2659,7 @@
       {
         "name": "peer-content-transition",
         "value": "home 140ms; cover/lyrics 180ms; player/secondary lyrics 160ms; ripple line 180ms; exit min(120ms, duration)",
-        "purpose": "SceneTransition fades in place with cubic-bezier(.23,1,.32,1) and ReduceMotion.System. Persistent navigation/mini-player remain outside home content; initial mounted content skips entry animation."
+        "purpose": "SceneTransition uses cubic-bezier(.23,1,.32,1) and ReduceMotion.System; the active Ripple branch disables exit fade to avoid retaining a second GL surface during return. Persistent home navigation/mini-player remain outside content; initial content skips entry."
       }
     ],
     "breakpoints": [
@@ -2335,12 +2783,12 @@
       "css": ".ds-delay{max-width:360px;padding:12px;background:#080d13;color:#f3f5f8;font-family:sans-serif}.ds-delay-help{margin:0 0 8px;color:#a0adbf;font-size:16px}.ds-delay-value{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:28px;font-weight:600}.ds-delay-action{display:flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:22px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-delay-range{display:block;width:100%;height:48px;margin:8px 0 0;accent-color:#e8b94f;cursor:pointer}.ds-delay-ends{display:flex;justify-content:space-between;color:#a0adbf;font-size:14px}.ds-delay-action:hover,.ds-delay-range:hover{opacity:.85}.ds-delay-action:active,.ds-delay-range:active{opacity:.7}.ds-delay-action:focus-visible,.ds-delay-range:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-delay-action:disabled{opacity:.4}"
     },
     {
-      "name": "Immersive Seek — 冰川",
-      "kind": "input",
-      "refersTo": "immersive-seek",
-      "description": "Browser illustration of the direct-native 48 dp stage seek control. Historical ba2/R2 evidence recorded 90 seconds/line 22 forward and 43 seconds/line 10 backward. Current seven-style geometry and full TalkBack behavior await separate final evidence.",
-      "html": "<input class=\"ds-immersive-seek\" type=\"range\" min=\"0\" max=\"120\" value=\"37\" step=\"any\" aria-label=\"沉浸播放进度\" aria-valuetext=\"37 秒，共 120 秒\">",
-      "css": ".ds-immersive-seek{display:block;width:100%;max-width:760px;height:48px;margin:0;padding:0;background:transparent;accent-color:#80cfff;cursor:pointer}.ds-immersive-seek:hover{opacity:.9}.ds-immersive-seek:active{opacity:.85}.ds-immersive-seek:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-seek:disabled{opacity:.4}"
+      "name": "Ripple Material Choices — 曜金",
+      "kind": "custom",
+      "refersTo": "ripple-material-choice-selected",
+      "description": "Static panel translation of the native background-material Sheet: one Ripple style, five saved material choices, minimum 64 dp rows and selected accent/check. Uses the global Sheet palette, not each material palette. No shader rendering, live selection or native-review proof is implied.",
+      "html": "<section class=\"ds-materials\" aria-label=\"涟漪背景素材\"><h3 class=\"ds-material-title\">涟漪背景素材</h3><button type=\"button\" class=\"ds-material-choice\" aria-pressed=\"true\"><span class=\"ds-material-copy\"><span class=\"ds-material-name\">液态铬</span><span class=\"ds-material-detail\">柔光贴着弯曲的水面流动</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12l4 4L19 6\"/></svg></button><button type=\"button\" class=\"ds-material-choice\" aria-pressed=\"false\"><span class=\"ds-material-copy\"><span class=\"ds-material-name\">渐变波</span><span class=\"ds-material-detail\">层叠的绸缎波浪向远处淡去</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M9 5l7 7-7 7\"/></svg></button><button type=\"button\" class=\"ds-material-choice\" aria-pressed=\"false\"><span class=\"ds-material-copy\"><span class=\"ds-material-name\">切片波</span><span class=\"ds-material-detail\">细长光片沿着波形起伏</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M9 5l7 7-7 7\"/></svg></button><button type=\"button\" class=\"ds-material-choice\" aria-pressed=\"false\"><span class=\"ds-material-copy\"><span class=\"ds-material-name\">熔融金属</span><span class=\"ds-material-detail\">细亮熔纹缓缓卷入深色背景</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M9 5l7 7-7 7\"/></svg></button><button type=\"button\" class=\"ds-material-choice\" aria-pressed=\"false\"><span class=\"ds-material-copy\"><span class=\"ds-material-name\">涟漪网格</span><span class=\"ds-material-detail\">光线组成的网格随水波弯折</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M9 5l7 7-7 7\"/></svg></button></section>",
+      "css": ".ds-materials{max-width:556px;padding:0 22px 16px;background:#101925;color:#f3f5f8;border:1px solid #273242;border-radius:22px;font-family:sans-serif}.ds-material-title{margin:0;padding:18px 0;font-size:23px;font-weight:700;line-height:1.4}.ds-material-choice{display:flex;align-items:center;gap:18px;width:100%;min-height:64px;padding:16px 4px;background:transparent;border:0;border-bottom:1px solid #273242;color:#f3f5f8;font-family:inherit;text-align:left;cursor:pointer}.ds-material-copy{flex:1;min-width:0}.ds-material-name{display:block;font-size:18px;font-weight:400}.ds-material-detail{display:block;margin-top:6px;color:#a0adbf;font-size:14px}.ds-material-choice svg{flex-shrink:0;color:#a0adbf}.ds-material-choice[aria-pressed=true] .ds-material-name,.ds-material-choice[aria-pressed=true] svg{color:#e8b94f}.ds-material-choice:hover{background:#162130}.ds-material-choice:active{background:#162130}.ds-material-choice:focus-visible{outline:2px solid #e8b94f;outline-offset:-2px}"
     },
     {
       "name": "Mini-player — Metal Light",
@@ -2369,13 +2817,13 @@
   ],
   "narrative": {
     "northStar": "One library, global themes, independent immersion",
-    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.\n\nImmersive lyrics are an independent secondary page available with every theme. PlayDetail conditionally selects the unified Auralis player or the lyric stage; the retired classic layout is no longer selectable and saved classic preferences migrate to the unified player. Seven lyric styles inherit the global theme by default or use their own palettes. The stage has no visible return button: Android edge Back or native Back returns to the same player, with system bars available. Timed lyrics and tap-revealed controls remain central; Ripple shows only the current lyric over a continuous shaded water field, while the other styles retain their distinct identity/clock arrangements. The unified player adds a separate real-audio effects console. Theme, lyric style and audio-effect settings preserve the current track and queue.",
+    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.\n\nImmersive lyrics are an independent secondary page available with every theme. PlayDetail conditionally selects the unified Auralis player or the lyric stage; the retired classic layout is no longer selectable and saved classic preferences migrate to the unified player. Seven lyric styles inherit the global theme by default or use their own palettes. The stage has no visible return button: Android edge Back or native Back returns to the same player, with system bars available. Timed lyrics and tap-revealed controls remain central; Ripple shows only the current lyric over one of five native materials with a separately saved selection, while the other styles retain their distinct identity/clock arrangements. The unified player adds a separate real-audio effects console. Theme, lyric style, Ripple material and audio-effect settings preserve the current track and queue.",
     "keyCharacteristics": [
       "Native Android system typography with Chinese labels and Material icons.",
       "Five global collections, ten light/dark palettes and shared semantic roles.",
       "Theme-dependent navigation, action and sheet shapes with coordinated background materials.",
       "A retained artwork-led library and persistent mini-player.",
-      "Seven styles in the secondary lyric page, system Back exit and optional automatic entry disabled by default.",
+      "Seven styles in the secondary lyric page, including one Ripple layout with five material choices; system Back exit and optional automatic entry disabled by default.",
       "One unified player with real-audio Wave, Spectrum, Dots and default Off; effect controls stay independent of global themes.",
       "Real word timing where supplied, continuous line-timing fallback and actual translations only.",
       "App-local comfortable sizing, responsive portrait/landscape navigation and measured playback clearance.",
@@ -2384,18 +2832,18 @@
     "rules": [
       {
         "name": "The State Accent Rule",
-        "section": "colors",
-        "body": "Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color."
+        "body": "Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color.",
+        "section": "colors"
       },
       {
         "name": "The Floating Player Rule",
-        "section": "elevation",
-        "body": "Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content."
+        "body": "Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content.",
+        "section": "elevation"
       },
       {
         "name": "The Independent Immersion Rule",
-        "section": "components",
-        "body": "Every theme may use every lyric style; changing theme preserves audio and style, and system Back exits the secondary lyric page to the same unified player. Audio-effect settings do not replace either theme or lyric-style choices."
+        "body": "Every theme may use every lyric style; changing theme preserves audio and style, and system Back exits the secondary lyric page to the same unified player. Audio-effect settings do not replace either theme or lyric-style choices.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -2409,7 +2857,7 @@
       "**Do** preserve the user's system font scale and apply comfortable sizing only within this application's configuration.",
       "**Do** retain mini-player clearance, visible real states and native inset checks for changed layouts.",
       "**Do** use genuine player-session audio for Wave/Spectrum/Dots and keep signal errors honest.",
-      "**Do** keep Ripple’s continuous water relief distinct from the optional audio-effect touch ring."
+      "**Do** keep one Ripple lyric layout with five materials and a separately remembered selection, separate from global themes and audio-effect touch feedback."
     ],
     "donts": [
       "**Don't** enable or disable immersion as a side effect of applying a theme.",
@@ -2418,6 +2866,7 @@
       "**Don't** replace actual title, artist, lyrics or playback-list covers with theme-preview sample content.",
       "**Don't** treat historical four-layout, six-style or R2 SHIP records as acceptance of this seven-style/audio-console round.",
       "**Don't** restore a visible lyric-stage Back button or retired classic-player choice.",
+      "**Don't** turn the five Ripple materials into extra lyric styles or reset the track when selecting one.",
       "**Don't** replace the requested Ripple material with SVG stroked circles, repeated radius resets or fake audio geometry.",
       "**Don't** use physical screenshot pixels as native layout units or miniature preview text as production typography.",
       "**Don't** infer blur, texture, full accessibility coverage or a final native pass from material names or panel snippets.",

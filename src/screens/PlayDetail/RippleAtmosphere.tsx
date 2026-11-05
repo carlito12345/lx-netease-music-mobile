@@ -37,8 +37,13 @@ vec3 field(vec2 p, float halfHeight) {
   return vec3(wave.x, slope);
 }
 vec3 ground(vec2 uv) {
+#if defined(MATERIAL_GRADIENT)
+  float horizon = uv.y - 0.32;
+  return mix(uBgCol, uGreenCol, 0.17 + 0.37 * exp(-16.0 * horizon * horizon));
+#else
   vec3 lower = mix(uBgCol, uGreenCol, smoothstep(0.0, 0.58, uv.y));
   return mix(lower, uWarmCol, smoothstep(0.33, 0.99, uv.y));
+#endif
 }
 vec3 chrome(vec2 p, float halfHeight) {
   vec3 wave = field(p, halfHeight);
@@ -58,13 +63,15 @@ vec3 satin(vec2 p) {
   vec3 color = ground(vUv);
   for (int layer = 0; layer < 3; ++layer) {
     float n = float(layer);
-    float phase = p.x * (4.6 + n * 0.7) + n * 0.9 - uTime * (0.31 + n * 0.07);
-    float ridge = 0.39 - 0.078 * n + 0.067 * sin(phase) + 0.026 * sin(phase * 1.83 + 1.2);
-    float distance = ridge - vUv.y;
-    float face = smoothstep(-0.013, 0.035, distance);
-    float sheen = exp(-95.0 * (distance - 0.060) * (distance - 0.060)) * (0.58 + 0.35 * cos(phase));
-    vec3 satinColor = mix(uGreenCol, uWarmCol, clamp(0.16 + n * 0.15 + sheen * 0.55, 0.0, 1.0));
-    color = mix(color, satinColor, face * (0.49 + n * 0.15));
+    float phase = p.x * (4.8 + n * 0.48) + n * 0.33 - uTime * (0.31 + n * 0.07);
+    float ridge = 0.335 - 0.10 * n + 0.054 * sin(phase) + 0.018 * sin(phase * 1.65 + 1.2);
+    float depth = ridge - vUv.y;
+    float face = smoothstep(-0.008, 0.021, depth);
+    float lobe = depth - 0.037;
+    float sheen = exp(-440.0 * lobe * lobe) * (0.65 + 0.30 * cos(phase));
+    vec3 satinColor = mix(uGreenCol, uWarmCol, 0.24 + n * 0.15 + sheen * 0.37);
+    satinColor = mix(satinColor, uCoolCol, sheen * (0.07 + n * 0.026));
+    color = mix(color, satinColor, face * 0.94);
   }
   return color;
 }
@@ -115,7 +122,11 @@ void main() {
   vec3 color = chrome(p, halfHeight);
 #endif
   // Keep the lyric band readable through every phase and screen aspect ratio.
+#if defined(MATERIAL_GRADIENT)
+  float edge = smoothstep(0.10, 0.27, 0.5 - vUv.y);
+#else
   float edge = smoothstep(0.16, 0.43, abs(vUv.y - 0.5));
+#endif
   color = mix(ground(vUv), color, uAmplitude * mix(0.07, 1.0, edge));
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`
