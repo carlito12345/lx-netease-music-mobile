@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, ScrollView, Text, View, type TextStyle } from 'react-native'
+import { FlatList, Pressable, ScrollView, Text, View, useWindowDimensions, type TextStyle } from 'react-native'
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
 import { getLyricLineAtTime, getLyricOffset, useLrcPlay, useLrcSet, type Line } from '@/plugins/lyric'
 import { useIsPlay, usePlayerMusicInfo, useProgress } from '@/store/player/hook'
@@ -9,6 +9,15 @@ import DepthText from './DepthText'
 import SceneTransition from '@/components/common/SceneTransition'
 
 const ease = Easing.bezier(0.23, 1, 0.32, 1)
+
+function rippleShadowText(text: string) {
+  const phrases = text.split(/[\s，。！？、；：,.!?;:]+/).filter(Boolean)
+  const middle = phrases[Math.floor(phrases.length / 2)] ?? ''
+  const characters = Array.from(middle)
+  const length = /[\u2e80-\u9fff\uac00-\ud7af]/.test(middle) ? 2 : 9
+  const start = Math.max(0, Math.floor((characters.length - length) / 2))
+  return characters.slice(start, start + length).join('')
+}
 
 const Word = memo(({ token, clock, textStyle, color }: { token: LyricToken, clock: SharedValue<number>, textStyle: TextStyle, color: string }) => {
   const [width, setWidth] = useState(0)
@@ -62,6 +71,7 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
   const music = usePlayerMusicInfo()
   const progress = useProgress()
   const playback = useLrcPlay()
+  const { width, fontScale } = useWindowDimensions()
   const rate = useSettingValue('player.playbackRate')
   const configuredFont = useSettingValue('playDetail.vertical.style.lrcFontSize') / 10
   const activeLine = playing ? playback.line : getLyricLineAtTime(progress.nowPlayTime * 1000)
@@ -101,14 +111,22 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
   const restartFollowing = () => { clearTimeout(resume.current); resume.current = setTimeout(() => { setBrowsing(false) }, 4000) }
   if (style === 'ripple') {
     const line = lines[active]
-    const echo = line?.text.match(/[A-Za-z]{3,16}|[\u2e80-\u9fff]{1,4}/g)?.sort((a, b) => b.length - a.length)[0] ?? ''
+    const shadow = rippleShadowText(line?.text ?? '')
+    const shadowLength = Math.max(1, Array.from(shadow).length)
+    const shadowFont = Math.min(font * 2.45, font * 13 / shadowLength, width * 0.82 / (fontScale * shadowLength))
+    const shadowLineHeight = shadowFont * 1.5
+    const shadowHeight = shadowLineHeight * fontScale + 4
     const textStyle: TextStyle = { color: palette.text, fontFamily: 'serif', fontSize: font, lineHeight: font * 1.55, fontWeight: '600' }
     return <View style={{ flex: 1, justifyContent: 'center' }}>
       <SceneTransition sceneKey={`${music.id}-${active}`} duration={180}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}>
-          <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: '50%', transform: [{ translateY: -font * 1.15 }], opacity: 0.28 }}><DepthText text={echo} font={font * 1.8} lineHeight={font * 2.3} color={palette.background} radius={5} align="center" family="serif" /></View>
           <Pressable accessibilityRole="button" accessibilityLabel={line?.text ?? (music.id ? '这首歌暂无歌词' : '选择一首歌')} accessibilityHint="跳转到这句歌词并显示播放控制" onPress={() => { if (line) seek(line); else onReveal() }} style={{ minHeight: 64, justifyContent: 'center' }}>
-            <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>{line ? tokens[active].map((token, index) => <Word key={index} token={token} clock={clock} color={palette.gold} textStyle={textStyle} />) : <Text style={[textStyle, { textAlign: 'center' }]}>{music.id ? '此刻，静静听' : '选择一首歌'}</Text>}</View>
+            <View accessible={false} importantForAccessibility="no-hide-descendants">
+              {!!shadow && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: shadowHeight, justifyContent: 'center', transform: [{ translateY: -shadowHeight / 2 + font * fontScale * 0.1 }] }}>
+                <DepthText text={shadow} font={shadowFont} lineHeight={shadowLineHeight} color="rgba(0, 0, 0, 0.76)" radius={font * 0.17} align="center" family="serif" />
+              </View>}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>{line ? tokens[active].map((token, index) => <Word key={index} token={token} clock={clock} color={palette.gold} textStyle={textStyle} />) : <Text style={[textStyle, { textAlign: 'center' }]}>{music.id ? '此刻，静静听' : '选择一首歌'}</Text>}</View>
+            </View>
             {line?.extendedLyrics?.map((text, index) => <Text key={index} style={{ color: palette.muted, fontSize: font * 0.6, lineHeight: font, textAlign: 'center', marginTop: 8 }}>{text}</Text>)}
           </Pressable>
         </ScrollView>

@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { processColor, StyleSheet, View } from 'react-native'
-import GLShaderView from '@/components/common/GLShader/GLShaderView'
+import GLShaderView, { type GLShaderViewHandle } from '@/components/common/GLShader/GLShaderView'
+import { subscribeAudioSpectrum, type SpectrumFrame } from '@/components/echo/useAudioSpectrum'
 import { type LyricPalette, type RippleMaterial } from './lyricStyles'
+import { visualNumber } from './visualEffects'
 
 // A continuous height field supplies normals, refraction and reflected light.
 // Wave sources stay beyond the live viewport; no stroked circles or radius resets.
@@ -14,15 +16,16 @@ uniform vec3 uGreenCol;
 uniform vec3 uCoolCol;
 uniform vec3 uBgCol;
 uniform float uAmplitude;
+uniform float uVolume;
 varying vec2 vUv;
 
 vec3 waterWave(vec2 p, vec2 source, float speed, float phase) {
   vec2 delta = p - source;
   float r = max(length(delta), 0.0001);
-  float angle = 15.0 * r + 1.7 * r * r - uTime * speed + phase;
-  float envelope = 0.075 * exp(-2.3 * r);
+  float angle = 17.0 * r + 1.7 * r * r - uTime * speed + phase;
+  float envelope = 0.087 * (1.0 + uVolume * 0.52) * exp(-1.65 * r);
   float height = envelope * sin(angle);
-  float slope = envelope * ((15.0 + 3.4 * r) * cos(angle) - 2.3 * sin(angle));
+  float slope = envelope * ((17.0 + 3.4 * r) * cos(angle) - 1.65 * sin(angle));
   return vec3(height, slope * delta / r);
 }
 vec3 field(vec2 p, float halfHeight) {
@@ -48,29 +51,32 @@ vec3 ground(vec2 uv) {
 vec3 chrome(vec2 p, float halfHeight) {
   vec3 wave = field(p, halfHeight);
   vec3 normal = normalize(vec3(-wave.yz * 1.1, 1.0));
-  vec2 refracted = vUv + normal.xy * 0.045;
+  vec2 refracted = vUv + normal.xy * 0.060;
   vec3 color = ground(refracted);
   float relief = dot(wave.yz, vec2(-0.31, 0.83));
-  color *= clamp(1.0 + relief * 0.63, 0.74, 1.09);
+  float trough = smoothstep(0.02, 0.78, -relief);
+  float ridge = smoothstep(0.02, 0.78, relief);
+  color *= 1.0 - trough * 0.40;
+  color = mix(color, mix(uWarmCol, uCoolCol, 0.42), ridge * 0.22);
   float crest = smoothstep(0.008, 0.028, wave.x);
   // Reflect a long soft light in the moving surface, so the glint bends with it.
   vec3 reflected = reflect(vec3(0.0, 0.0, -1.0), normal);
   vec2 lightStrip = (reflected.xy - vec2(-0.25, 0.37)) * vec2(1.8, 7.5);
   float reflection = exp(-dot(lightStrip, lightStrip)) * crest;
-  return mix(color, uCoolCol, reflection * 0.16);
+  return mix(color, uCoolCol, reflection * (0.24 + uVolume * 0.18));
 }
 vec3 satin(vec2 p) {
   vec3 color = ground(vUv);
   for (int layer = 0; layer < 3; ++layer) {
     float n = float(layer);
     float phase = p.x * (4.8 + n * 0.48) + n * 0.33 - uTime * (0.31 + n * 0.07);
-    float ridge = 0.335 - 0.10 * n + 0.054 * sin(phase) + 0.018 * sin(phase * 1.65 + 1.2);
+    float ridge = 0.335 - 0.10 * n + (0.054 + uVolume * 0.027) * sin(phase) + 0.018 * sin(phase * 1.65 + 1.2);
     float depth = ridge - vUv.y;
     float face = smoothstep(-0.008, 0.021, depth);
     float lobe = depth - 0.037;
     float sheen = exp(-440.0 * lobe * lobe) * (0.65 + 0.30 * cos(phase));
     vec3 satinColor = mix(uGreenCol, uWarmCol, 0.24 + n * 0.15 + sheen * 0.37);
-    satinColor = mix(satinColor, uCoolCol, sheen * (0.07 + n * 0.026));
+    satinColor = mix(satinColor, uCoolCol, sheen * (0.07 + n * 0.026 + uVolume * 0.22));
     color = mix(color, satinColor, face * 0.94);
   }
   return color;
@@ -80,7 +86,7 @@ vec3 slices(vec2 p) {
   float sliceX = floor(stripe) / 23.0;
   float phase = sliceX * 6.8 - uTime * 0.64;
   float center = 0.18 + 0.085 * sin(phase) + 0.032 * sin(phase * 1.7);
-  float halfSpan = 0.062 + 0.073 * (0.5 + 0.5 * sin(phase + 1.15));
+  float halfSpan = (0.062 + 0.073 * (0.5 + 0.5 * sin(phase + 1.15))) * (1.0 + uVolume * 0.32);
   float taper = 1.0 - smoothstep(halfSpan * 0.72, halfSpan, abs(vUv.y - center));
   float cut = 1.0 - smoothstep(0.22, 0.40, abs(fract(stripe) - 0.5));
   float glow = cut * taper;
@@ -94,7 +100,7 @@ vec3 molten(vec2 p) {
   float fold = 8.6 * q.x + 3.7 * q.y + 1.7 * sin(q.y * 6.2 - uTime * 0.36);
   float vein = abs(sin(fold));
   float heat = smoothstep(0.29, 0.93, 0.5 + 0.5 * cos(q.x * 9.0 - q.y * 12.0 + uTime * 0.44));
-  float glow = exp(-8.0 * vein) * heat;
+  float glow = exp(-(8.0 - uVolume * 3.6) * vein) * heat;
   float core = exp(-38.0 * vein) * heat * heat;
   return mix(mix(ground(vUv), uWarmCol, glow * 0.77), uCoolCol, core * 0.83);
 }
@@ -123,9 +129,9 @@ void main() {
 #endif
   // Keep the lyric band readable through every phase and screen aspect ratio.
 #if defined(MATERIAL_GRADIENT)
-  float edge = smoothstep(0.10, 0.27, 0.5 - vUv.y);
+  float edge = smoothstep(0.10, 0.24, 0.5 - vUv.y);
 #else
-  float edge = smoothstep(0.16, 0.43, abs(vUv.y - 0.5));
+  float edge = smoothstep(0.13, 0.37, abs(vUv.y - 0.5));
 #endif
   color = mix(ground(vUv), color, uAmplitude * mix(0.07, 1.0, edge));
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
@@ -135,10 +141,43 @@ function rgb(color: string): [number, number, number] {
   const value = processColor(color)
   return typeof value === 'number' ? [((value >>> 16) & 255) / 255, ((value >>> 8) & 255) / 255, (value & 255) / 255] : [0.2, 0.04, 0.08]
 }
+
+function audioEnergy({ waveform = [], bins, silent }: SpectrumFrame) {
+  if (silent) return 0
+  const squares = waveform.reduce((total, value) => total + visualNumber(value, 0, -1, 1) ** 2, 0)
+  const rms = Math.sqrt(squares / Math.max(1, waveform.length))
+  // Bin zero is DC. The next few bands add weight to low percussion.
+  const low = (visualNumber(bins[1], 0, 0, 1) + visualNumber(bins[2], 0, 0, 1) + visualNumber(bins[3], 0, 0, 1)) / 3
+  return Math.min(1, rms * 1.8 + low * 0.34)
+}
+
 export default function RippleAtmosphere({ palette: c, animate, material }: { palette: LyricPalette, animate: boolean, material: RippleMaterial }) {
+  const view = useRef<GLShaderViewHandle>(null)
+  useEffect(() => {
+    if (!animate) return
+    let average = 0, pulse = 0
+    let expiry: ReturnType<typeof setTimeout> | undefined
+    const reset = () => {
+      clearTimeout(expiry)
+      average = 0; pulse = 0
+      view.current?.setVolume(0)
+    }
+    const unsubscribe = subscribeAudioSpectrum(frame => {
+      const energy = audioEnergy(frame)
+      // Follow the sustained level gently and give sudden attacks extra lift.
+      const accent = Math.max(0, energy - average)
+      average += (energy - average) * 0.11
+      const target = Math.min(1, energy * 0.52 + accent * 2.7)
+      pulse += (target - pulse) * (target > pulse ? 0.72 : 0.24)
+      view.current?.setVolume(pulse)
+      clearTimeout(expiry)
+      expiry = setTimeout(reset, 1200)
+    }, error => { if (error) reset() })
+    return () => { unsubscribe(); reset() }
+  }, [animate])
   const params = useMemo(() => ({ palette: [...rgb(c.raised), ...rgb(c.surface), ...rgb(c.text)] as [number, number, number, number, number, number, number, number, number], bgColor: rgb(c.background) }), [c.raised, c.surface, c.text, c.background])
   const shader = `#define MATERIAL_${material.toUpperCase()}\n${RIPPLE_WATER_SHADER}`
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]}>
-    <GLShaderView shaderSource={shader} animate={animate} amplitude={c.isDark ? 1 : 0.30} maxRenderWidth={720} interactive={false} params={params} style={StyleSheet.absoluteFill} />
+    <GLShaderView ref={view} shaderSource={shader} animate={animate} amplitude={c.isDark ? 1 : 0.48} maxRenderWidth={720} interactive={false} params={params} style={StyleSheet.absoluteFill} />
   </View>
 }
