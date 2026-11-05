@@ -28,4 +28,14 @@ public class MainActivity extends NavigationActivity {
         setIntent(normalized);
         super.onNewIntent(normalized);
     }
+
+    @Override protected void onStart() {
+        super.onStart();
+        ImmersiveLyricsService.setActivityVisible(true);
+    }
+
+    @Override protected void onStop() {
+        ImmersiveLyricsService.setActivityVisible(false);
+        super.onStop();
+    }
 }

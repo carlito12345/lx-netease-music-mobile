@@ -29,7 +29,7 @@ function Preview({ style, follow, material }: { style: LyricStyle, follow: boole
   </View>
 }
 
-export default function LyricStylePicker({ visible, onClose }: { visible: boolean, onClose: () => void }) {
+export default function LyricStylePicker({ visible, onClose, onSelectStyle }: { visible: boolean, onClose: () => void, onSelectStyle?: () => void }) {
   const theme = useAuralis()
   const selected = useSettingValue('ui.immersiveLyricStyle')
   const material = resolveRippleMaterial(useSettingValue('ui.immersiveRippleMaterial'))
@@ -51,7 +51,7 @@ export default function LyricStylePicker({ visible, onClose }: { visible: boolea
         {toggle('自动进入沉浸歌词', automatic, value => { updateSetting({ 'ui.immersiveAutoEnter': value }) }, '标准播放页播放时，无操作后进入；默认关闭')}
         {automatic && <ImmersiveDelayControl />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
-          {LYRIC_STYLES.map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`使用${item.name}沉浸歌词`} accessibilityState={{ selected: selected === item.id }} onPress={() => { updateSetting({ 'ui.immersiveLyricStyle': item.id, 'ui.immersiveExperience': 'lyrics' }); onClose() }} style={{ width: cardWidth, padding: 3, borderWidth: 2, borderRadius: 20, borderColor: selected === item.id ? theme.gold : 'transparent' }}>
+          {LYRIC_STYLES.map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`使用${item.name}沉浸歌词`} accessibilityState={{ selected: selected === item.id }} onPress={() => { updateSetting({ 'ui.immersiveLyricStyle': item.id, 'ui.immersiveExperience': 'lyrics' }); onSelectStyle?.(); onClose() }} style={{ width: cardWidth, padding: 3, borderWidth: 2, borderRadius: 20, borderColor: selected === item.id ? theme.gold : 'transparent' }}>
             <Preview style={item.id} follow={follow} material={material} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, paddingHorizontal: 3 }}><Text style={{ color: theme.text, fontSize: 18, fontWeight: '600', flex: 1 }}>{item.name}</Text>{selected === item.id && <Glyph name="check-circle" size={22} color={theme.gold} />}</View>
             <Text numberOfLines={3} style={{ width: cardWidth - 16, color: theme.muted, fontSize: 13, lineHeight: 19, paddingTop: 4, paddingBottom: 10, paddingHorizontal: 3 }}>{item.detail}</Text>

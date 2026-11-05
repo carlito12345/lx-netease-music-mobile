@@ -68,9 +68,12 @@ The user rejected the artificial circle prototype, then supplied React Bits
 Liquid Chrome, Gradient Waves, Sliced Waves, Molten Metal and Ripple Grid.
 Keep these as five switchable background materials inside one Ripple style.
 Remember the material independently of the lyric style, theme and playing track.
-Remove the visible immersive-lyric Back button; Android's system edge gesture and
-Back key must return to the normal player. Keep the 1–30 second automatic-entry
-settings and all theme choices independent.
+Reveal the immersive-lyric Back button with the menu. The clock opens the menu and
+transport. Android's system edge gesture and Back key return to the normal player.
+Keep the 1–30 second automatic-entry setting. While playing, a foreground service
+keeps the lyric entry available from the background and can wake it with overlay
+permission. The native lyric styles, Mineradio presets and Folia visualizers remain
+separately selectable. Ripple has independent beat and touch response strength.
 
 ## Evidence on Hand
 

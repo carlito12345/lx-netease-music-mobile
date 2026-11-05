@@ -155,8 +155,8 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
     int numBins = data.length / 2;
     if (numBins <= 0) return;
 
-    float sampleRateKHz = samplingRate / 1000f;
-    float binHz = sampleRateKHz / data.length;
+    float sampleRateHz = samplingRate / 1000f;
+    float binHz = sampleRateHz / data.length;
 
     // 幅度计算
     float[] mag = new float[numBins];
@@ -176,7 +176,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
     // MIUI 兼容: 全零数据静音
     if (allZero) {
       silentFrameCount++;
-      sendFrame(new float[OUTPUT_BINS], true);
+      sendFrame(new float[OUTPUT_BINS], true, 0);
       return;
     }
     silentFrameCount = 0;
@@ -201,10 +201,20 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
       bins[i] = smoothedBins[i];
     }
 
-    sendFrame(bins, false);
+    float kick = Math.min(1f, 0.86f * bandRms(mag, binHz, 52, 165) + 0.42f * bandRms(mag, binHz, 38, 74));
+    sendFrame(bins, false, kick);
   }
 
-  private void sendFrame(float[] bins, boolean silent) {
+  private static float bandRms(float[] magnitudes, float binHz, int lowHz, int highHz) {
+    if (binHz <= 0) return 0;
+    int first = Math.max(1, (int) Math.ceil(lowHz / binHz));
+    int last = Math.min(magnitudes.length - 1, Math.max(first, (int) Math.floor(highHz / binHz)));
+    float power = 0;
+    for (int i = first; i <= last; i++) power += magnitudes[i] * magnitudes[i];
+    return Math.min(1f, (float) Math.sqrt(power / Math.max(1, last - first + 1)) / 128f);
+  }
+
+  private void sendFrame(float[] bins, boolean silent, float kick) {
     WritableArray arr = Arguments.createArray();
     for (int i = 0; i < OUTPUT_BINS; i++) {
       arr.pushDouble(bins[i]);
@@ -216,8 +226,9 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule {
     for (float sample : waveform) { samples.pushDouble(sample); peak = Math.max(peak, Math.abs(sample)); }
     params.putArray("waveform", samples);
     params.putBoolean("silent", silent);
+    params.putDouble("kick", kick);
     if (++emittedFrames == 1 || emittedFrames % 100 == 0)
-      android.util.Log.d("AudioSpectrum", "Captured frames=" + emittedFrames + ", waveformPeak=" + peak + ", silent=" + silent);
+      android.util.Log.d("AudioSpectrum", "Captured frames=" + emittedFrames + ", waveformPeak=" + peak + ", kick=" + kick + ", silent=" + silent);
     sendEvent(EVENT_SPECTRUM, params);
   }
 

@@ -23,6 +23,10 @@ declare global {
       'ui.immersiveExperience': 'lyrics' | 'player'
       'ui.immersiveLyricStyle': 'flow' | 'sleeve' | 'focus' | 'cosmos' | 'depth' | 'pet' | 'ripple'
       'ui.immersiveRippleMaterial': 'chrome' | 'gradient' | 'slices' | 'molten' | 'grid'
+      'ui.immersiveRippleIntensity': number
+      'ui.immersiveExternalEffect': string
+      'ui.immersiveFoliaBackground': string
+      'ui.immersiveFoliaBackgroundUrl': string
       'ui.immersiveFollowTheme': boolean
       'player.visual.mode': 'wave' | 'spectrum' | 'dots' | 'off'
       'player.visual.palette': 'theme' | 'aurora' | 'sunset' | 'ice' | 'custom'

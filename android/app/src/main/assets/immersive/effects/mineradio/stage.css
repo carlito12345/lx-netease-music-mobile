@@ -1,0 +1,5 @@
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d13}
+#stage{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#sonic-workshop-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
+#sonic-workshop-layer iframe{display:block;width:100%;height:100%;border:0}
+#translation{position:absolute;left:8%;right:8%;bottom:20%;z-index:3;margin:0;text-align:center;color:#f4f5fa;font:400 clamp(14px,2.4vw,24px)/1.5 Roboto,sans-serif;text-shadow:0 1px 5px #000}

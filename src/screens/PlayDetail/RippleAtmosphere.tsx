@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { processColor, StyleSheet, View } from 'react-native'
 import GLShaderView, { type GLShaderViewHandle } from '@/components/common/GLShader/GLShaderView'
 import { subscribeAudioSpectrum, type SpectrumFrame } from '@/components/echo/useAudioSpectrum'
+import { useSettingValue } from '@/store/setting/hook'
 import { type LyricPalette, type RippleMaterial } from './lyricStyles'
 import { visualNumber } from './visualEffects'
 
@@ -17,6 +18,7 @@ uniform vec3 uCoolCol;
 uniform vec3 uBgCol;
 uniform float uAmplitude;
 uniform float uVolume;
+uniform vec4 uRipples[8];
 varying vec2 vUv;
 
 vec3 waterWave(vec2 p, vec2 source, float speed, float phase) {
@@ -39,6 +41,23 @@ vec3 field(vec2 p, float halfHeight) {
   vec2 slope = wave.yz + wave.y * 0.065 * cos(a) * across + wave.z * 0.034 * cos(b) * along;
   return vec3(wave.x, slope);
 }
+vec3 strikes(vec2 p) {
+  vec3 result = vec3(0.0);
+  vec2 ratio = uResolution.xy / max(1.0, min(uResolution.x, uResolution.y));
+  for (int i = 0; i < 8; i++) {
+    vec4 hit = uRipples[i];
+    if (hit.z < 0.0 || hit.z >= 1.65 || hit.w <= 0.0) continue;
+    vec2 delta = p - (hit.xy - 0.5) * ratio;
+    float distance = max(length(delta), 0.001);
+    float front = distance - hit.z * 0.79;
+    float envelope = hit.w * 0.040 * exp(-55.0 * front * front) * (1.0 - smoothstep(0.07, 1.65, hit.z));
+    float phase = front * 24.0;
+    float height = envelope * sin(phase);
+    float slope = envelope * (24.0 * cos(phase) - 110.0 * front * sin(phase));
+    result += vec3(height, slope * delta / distance);
+  }
+  return result;
+}
 vec3 ground(vec2 uv) {
 #if defined(MATERIAL_GRADIENT)
   float horizon = uv.y - 0.32;
@@ -49,7 +68,7 @@ vec3 ground(vec2 uv) {
 #endif
 }
 vec3 chrome(vec2 p, float halfHeight) {
-  vec3 wave = field(p, halfHeight);
+  vec3 wave = field(p, halfHeight) + strikes(p);
   vec3 normal = normalize(vec3(-wave.yz * 1.1, 1.0));
   vec2 refracted = vUv + normal.xy * 0.060;
   vec3 color = ground(refracted);
@@ -105,7 +124,7 @@ vec3 molten(vec2 p) {
   return mix(mix(ground(vUv), uWarmCol, glow * 0.77), uCoolCol, core * 0.83);
 }
 vec3 grid(vec2 p, float halfHeight) {
-  vec3 wave = field(p, halfHeight);
+  vec3 wave = field(p, halfHeight) + strikes(p);
   vec2 cells = (p + wave.yz * 0.039) * 15.0;
   vec2 line = 1.0 - smoothstep(vec2(0.012), vec2(0.068), abs(fract(cells + 0.5) - 0.5));
   float lit = smoothstep(0.015, 0.46, length(wave.yz));
@@ -133,6 +152,10 @@ void main() {
 #else
   float edge = smoothstep(0.13, 0.37, abs(vUv.y - 0.5));
 #endif
+#if !defined(MATERIAL_GRID) && !defined(MATERIAL_CHROME)
+  float strikeLight = clamp(strikes(p).z, -0.45, 0.45);
+  color += (uCoolCol - color) * strikeLight * 0.22;
+#endif
   color = mix(ground(vUv), color, uAmplitude * mix(0.07, 1.0, edge));
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`
@@ -151,33 +174,53 @@ function audioEnergy({ waveform = [], bins, silent }: SpectrumFrame) {
   return Math.min(1, rms * 1.8 + low * 0.34)
 }
 
-export default function RippleAtmosphere({ palette: c, animate, material }: { palette: LyricPalette, animate: boolean, material: RippleMaterial }) {
+export interface RippleAtmosphereHandle { strike: (x: number, y: number) => void }
+
+export default forwardRef<RippleAtmosphereHandle, { palette: LyricPalette, animate: boolean, material: RippleMaterial }>(function RippleAtmosphere({ palette: c, animate, material }, ref) {
   const view = useRef<GLShaderViewHandle>(null)
+  const intensity = visualNumber(useSettingValue('ui.immersiveRippleIntensity'), 1.35, 0, 2)
+  useImperativeHandle(ref, () => ({ strike: (x, y) => {
+    if (animate && intensity > 0) view.current?.addRipple(x, 1 - y, intensity * 0.8)
+  } }), [animate, intensity])
   useEffect(() => {
-    if (!animate) return
-    let average = 0, pulse = 0
+    if (!animate || intensity === 0) return
+    let previous = 0, fast = 0, slow = 0, peak = 0.06, pulse = 0, kick = 0, lastFrame = 0, lastStrike = 0
+    let upper = false
     let expiry: ReturnType<typeof setTimeout> | undefined
     const reset = () => {
       clearTimeout(expiry)
-      average = 0; pulse = 0
+      previous = 0; fast = 0; slow = 0; peak = 0.06; pulse = 0; kick = 0; lastFrame = 0; lastStrike = 0
       view.current?.setVolume(0)
     }
     const unsubscribe = subscribeAudioSpectrum(frame => {
       const energy = audioEnergy(frame)
-      // Follow the sustained level gently and give sudden attacks extra lift.
-      const accent = Math.max(0, energy - average)
-      average += (energy - average) * 0.11
-      const target = Math.min(1, energy * 0.52 + accent * 2.7)
+      const now = performance.now()
+      const elapsed = lastFrame ? (now - lastFrame) / 1000 : 0.05
+      lastFrame = now
+      // Adapt Mineradio's realtime kick bands, fast/slow envelopes and positive flux.
+      const low = frame.silent ? 0 : visualNumber(frame.kick, energy * 0.45, 0, 1)
+      fast += (low - fast) * (1 - Math.exp(-elapsed / (low > fast ? 0.016 : 0.07)))
+      slow += (low - slow) * (1 - Math.exp(-elapsed / (low > slow ? 0.30 : 0.54)))
+      peak = Math.max(0.06, low, peak * Math.pow(0.989, elapsed * 60))
+      const flux = Math.max(0, low - previous)
+      const onset = Math.min(1, (Math.max(0, fast - slow) * 1.62 + flux * 1.34) / peak)
+      previous = low
+      kick = Math.max(kick * Math.exp(-elapsed * 5.5), onset * Math.min(1, low / 0.06))
+      const target = Math.min(1.5, (energy * 0.32 + kick * 0.83) * intensity)
       pulse += (target - pulse) * (target > pulse ? 0.72 : 0.24)
       view.current?.setVolume(pulse)
+      if (flux > 0.008 && low > 0.018 && onset > 0.24 && now - lastStrike > 200) {
+        lastStrike = now; upper = !upper
+        view.current?.addRipple(upper ? 0.43 : 0.57, upper ? 0.97 : 0.03, Math.min(2, kick * intensity))
+      }
       clearTimeout(expiry)
       expiry = setTimeout(reset, 1200)
     }, error => { if (error) reset() })
     return () => { unsubscribe(); reset() }
-  }, [animate])
+  }, [animate, intensity])
   const params = useMemo(() => ({ palette: [...rgb(c.raised), ...rgb(c.surface), ...rgb(c.text)] as [number, number, number, number, number, number, number, number, number], bgColor: rgb(c.background) }), [c.raised, c.surface, c.text, c.background])
   const shader = `#define MATERIAL_${material.toUpperCase()}\n${RIPPLE_WATER_SHADER}`
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]}>
     <GLShaderView ref={view} shaderSource={shader} animate={animate} amplitude={c.isDark ? 1 : 0.48} maxRenderWidth={720} interactive={false} params={params} style={StyleSheet.absoluteFill} />
   </View>
-}
+})

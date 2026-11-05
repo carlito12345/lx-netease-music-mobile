@@ -25,6 +25,7 @@ import StatusBar from '@/components/common/StatusBar'
 import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import RecordArtwork from '../Home/Auralis/RecordArtwork'
 import { immersiveDelaySeconds } from './lyricStyles'
+import { openOverlaySettings } from '@/plugins/miniplayer'
 import ImmersiveDelayControl from './ImmersiveDelayControl'
 import PlayerVisualEffects, { useVisualSignal, useVisualTouch } from './PlayerVisualEffects'
 import VisualControls, { usePlayerVisualSettings } from './VisualControls'
@@ -238,6 +239,7 @@ export default function AuralisPlayer({ componentId, immersed = false, onEnterIm
       <Choice label="进入沉浸歌词" detail="打开独立歌词页面，退出返回播放器" onPress={() => { setSheet(false); onEnterImmersive() }} />
       <Choice label={`${immersiveDelay} 秒后自动沉浸`} detail={autoImmersive ? '已开启' : '已关闭'} onPress={() => { updateSetting({ 'ui.immersiveAutoEnter': !autoImmersive }) }} />
       <ImmersiveDelayControl />
+      {autoImmersive && <Choice label="后台唤起权限" detail="允许悬浮窗后可自动进入，或点击沉浸歌词通知" onPress={() => { void openOverlaySettings() }} />}
       <Choice label="封面 / 歌词" detail={page === 1 ? '正在显示歌词' : '正在显示封面'} onPress={() => { setPage(page === 1 ? 0 : 1); setSheet(false) }} />
       <Choice label="封面样式" detail={coverStyle === 'vinyl' ? '黑胶唱片' : '方形圆角'} onPress={() => { updateSetting({ 'playDetail.cover.style': coverStyle === 'vinyl' ? 'rounded' : 'vinyl' }) }} />
       <Choice label="定时停止" detail={timeInfo.active ? '定时停止已开启' : '播放一段时间后自动停止'} onPress={() => { setSheet(false); timer.current?.show() }} />

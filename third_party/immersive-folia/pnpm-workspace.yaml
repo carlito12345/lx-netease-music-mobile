@@ -1,0 +1,2 @@
+patchedDependencies:
+  '@formatjs/intl-segmenter@12.2.15': patches/@formatjs__intl-segmenter@12.2.15.patch

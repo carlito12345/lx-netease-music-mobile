@@ -41,9 +41,9 @@ export const Sheet = ({ visible, title, onClose, children }: { visible: boolean,
   </Modal>
 }
 
-export const Choice = ({ label, detail, selected, onPress }: { label: string, detail?: string, selected?: boolean, onPress: () => void }) => {
+export const Choice = ({ label, detail, selected, disabled, onPress }: { label: string, detail?: string, selected?: boolean, disabled?: boolean, onPress: () => void }) => {
   const c = useAuralis()
-  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [s.choice, { backgroundColor: pressed ? c.raised : 'transparent', borderBottomColor: c.border }]}>
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [s.choice, { backgroundColor: pressed ? c.raised : 'transparent', borderBottomColor: c.border, opacity: disabled ? 0.45 : 1 }]}>
     <View style={{ flex: 1 }}><Text style={{ color: selected ? c.gold : c.text, fontSize: 18 }}>{label}</Text>{detail && <Text style={{ color: c.muted, fontSize: 14, marginTop: 6 }}>{detail}</Text>}</View>
     <Glyph name={selected ? 'check' : 'chevron-right'} color={selected ? c.gold : c.muted} />
   </Pressable>

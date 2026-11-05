@@ -162,6 +162,11 @@
           android:resource="@xml/widget_music_info" />
       </receiver>
         <service
+        android:name=".ImmersiveLyricsService"
+        android:foregroundServiceType="mediaPlayback"
+        android:exported="false"
+        android:stopWithTask="true" />
+      <service
       android:name=".miniplayer.MiniPlayerService"
       android:foregroundServiceType="mediaPlayback"
       android:exported="false"

@@ -1,0 +1,153 @@
+import 'core-js/actual/array/at.js';
+import 'core-js/actual/array/find-last.js';
+import 'core-js/actual/array/to-sorted.js';
+import 'core-js/actual/structured-clone.js';
+import '@formatjs/intl-segmenter/polyfill.js';
+import './prelude.mjs';
+import React,{Component,useEffect,useMemo,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import VisualizerRenderer from '../upstream/src/components/visualizer/VisualizerRenderer';
+import {getVisualizerTuning} from '../upstream/src/components/visualizer/tuningRegistry';
+import {audioBands,audioPower,currentTime,lyricCurrentTime} from '../upstream/src/stores/motionSignals';
+import {useMotionSettingsStore,MOTION_SURFACE_IDS} from '../upstream/src/stores/useMotionSettingsStore';
+import {activeLine,budget,config,lyricLines,spectrum} from './protocol.mjs';
+import {probeRenderer} from './graphics.mjs';
+import './style.css';
+
+const origin='https://appassets.androidplatform.net';
+let port:MessagePort|null=null,stopped=false,painted=false,lastControl=-1,lastSpectrum=-1,lastSpectrumAt=0;
+let model:any={trackRevision:-1,playbackState:'idle',title:'',artist:'',lines:[],folia:config(),positionMs:0,lyricPositionMs:0};
+let layout:any=null,lifecycle:any={renderMode:'ambient',reducedMotion:true};
+let receivedAt=performance.now(),changed=()=>{},animation=0,lyricsKey='',viewKey='';
+document.documentElement.dataset.foliaState='loading';
+let faults=0;
+let rendererKind='none';
+function fault(error?:any,code='render_runtime_failed'){
+ if(stopped||faults>0)return;
+ document.documentElement.dataset.foliaState='fault';document.documentElement.dataset.foliaFaults=String(++faults);
+ const detail=error?.error||error?.reason||error;
+ document.documentElement.dataset.foliaError=String(detail?.stack||detail?.message||detail||'renderer failure').slice(0,1600);
+ console.error('GD Folia renderer: '+document.documentElement.dataset.foliaError);
+ send({type:'fault',code,stage:'renderer'});
+}
+const binPool=[new Uint8Array(256),new Uint8Array(256)];let binIndex=0;
+function nextBins(){binIndex^=1;return binPool[binIndex];}
+function send(value:object){port?.postMessage(JSON.stringify({schemaVersion:1,...value}));}
+function resetAudio(){audioPower.set(0);for(const key of ['bass','lowMid','mid','vocal','treble'])audioBands[key].set(0);const bins=nextBins();bins.fill(0);audioBands.spectrum.set(bins);}
+function receive(raw:string){
+ if(typeof raw!=='string'||raw.length>1048576)return;
+ let message:any;try{message=JSON.parse(raw);}catch{return;}
+ if(message.schemaVersion!==1||!Number.isSafeInteger(message.sequence)||!message.payload)return;
+ if(message.stream==='spectrum'){
+  if(message.sequence<=lastSpectrum||message.type!=='spectrum'||message.payload.trackRevision!==model.trackRevision)return;
+  lastSpectrum=message.sequence;const frame=spectrum(message.payload.levels);if(!frame)return;
+  lastSpectrumAt=performance.now();audioPower.set(frame.power);
+  for(const key of ['bass','lowMid','mid','vocal','treble'])audioBands[key].set(frame[key]);
+   const bins=nextBins();for(let i=0;i<bins.length;i++)bins[i]=Math.round(frame.levels[Math.min(23,Math.floor(i/bins.length*24))]*255);
+  audioBands.spectrum.set(bins);return;
+ }
+ if(message.stream!=='control'||message.sequence<=lastControl)return;lastControl=message.sequence;
+ if(message.type==='snapshot'){
+  const value=message.payload;if(!Number.isSafeInteger(value.trackRevision))return;
+  if(model.trackRevision!==value.trackRevision)resetAudio();
+   const cover=typeof value.artworkRef==='string'&&new RegExp('^'+origin.replace(/\./g,'\\.')+'/music-wallpaper-media/artwork/[0-9]+$').test(value.artworkRef)?value.artworkRef:null;
+  const nextLyricsKey=JSON.stringify(value.lyricLines);
+  const lines=nextLyricsKey===lyricsKey?model.lines:lyricLines(value.lyricLines);lyricsKey=nextLyricsKey;
+  model={...value,cover,lines,folia:config(value.folia)};receivedAt=performance.now();
+   document.documentElement.dataset.foliaMode=model.folia.mode;
+   if(!faults)document.documentElement.dataset.foliaState='active';
+  window.gdFoliaBudget?.(model.folia.quality,lifecycle.renderMode==='active');
+  const key=JSON.stringify([model.trackRevision,model.playbackState,model.title,model.artist,model.album,model.cover,model.palette,model.folia,nextLyricsKey]);
+  if(key!==viewKey){viewKey=key;changed();}
+ }else if(message.type==='layout'){
+  const width=message.payload.widthCssPx,height=message.payload.heightCssPx;
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
+  // Android's comfort display can use a different density from the WebView.
+  const cssWidth=window.innerWidth||width,cssHeight=window.innerHeight||height;
+  const sx=cssWidth/width,sy=cssHeight/height,area=message.payload.lyricSafeRect;
+  document.documentElement.style.setProperty('--gd-width',cssWidth+'px');
+  document.documentElement.style.setProperty('--gd-height',cssHeight+'px');
+  layout={...message.payload,lyricSafeRect:area&&{x:area.x*sx,y:area.y*sy,width:area.width*sx,height:area.height*sy}};changed();
+ }
+ else if(message.type==='lifecycle'){
+  lifecycle=message.payload;
+  window.gdFoliaBudget?.(model.folia.quality,lifecycle.renderMode==='active');
+  for(const surface of MOTION_SURFACE_IDS)useMotionSettingsStore.getState().handleToggleReducedMotionSurface(surface,!!lifecycle.reducedMotion);
+  changed();
+ }
+}
+class Boundary extends Component<any,{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(error:any){fault(error);}
+ render(){return this.state.failed?<div className="gd-empty"><strong>视效暂不可用</strong><span>请切换样式或降低画质</span></div>:this.props.children;}}
+function Stage(){
+ const[,redraw]=useState(0),index=useRef(-2);
+ useEffect(()=>{changed=()=>redraw(v=>v+1);return()=>{changed=()=>{};};},[]);
+ useEffect(()=>{
+  let last=0;
+  const tick=(now:number)=>{
+   if(stopped)return;animation=requestAnimationFrame(tick);
+   if(now-last<1000/budget(model.folia.quality,innerWidth,innerHeight).fps-1)return;last=now;
+   const advancing=model.playbackState==='playing'&&lifecycle.renderMode==='active';
+   const elapsed=advancing?Math.max(0,Math.min(2000,now-receivedAt))*(model.playbackRate||1):0;
+   currentTime.set((Number.isFinite(model.positionMs)?model.positionMs:0)/1000+elapsed/1000);
+   lyricCurrentTime.set((Number.isFinite(model.lyricPositionMs)?model.lyricPositionMs:0)/1000+elapsed/1000);
+   if(now-lastSpectrumAt>1000||!advancing)resetAudio();
+   const next=activeLine(model.lines,lyricCurrentTime.get());if(index.current!==next){index.current=next;changed();}
+   if(!painted&&!faults&&model.trackRevision>=0&&layout){painted=true;send({type:'painted'});}
+  };animation=requestAnimationFrame(tick);return()=>cancelAnimationFrame(animation);
+ },[]);
+ const colors=Array.isArray(model.palette)?model.palette:[];
+  const intensity=['calm','normal','chaotic'].includes(model.folia.tuning?.gdAnimationIntensity)?model.folia.tuning.gdAnimationIntensity:
+    model.folia.mode==='classic'?'normal':'calm';
+ const theme=useMemo(()=>({name:'GD',backgroundColor:colors[1]||'#101827',primaryColor:'#f4f5f7',accentColor:colors[0]||'#66e0e5',
+   secondaryColor:colors[2]||'#bc9cf4',fontStyle:'sans' as const,fontFamily:'Roboto',fontWeight:500,animationIntensity:intensity}),[colors.join('|'),intensity]);
+ const safe=layout?.safeInsets||{top:0,bottom:0,left:0,right:0};
+ const area=layout?.lyricSafeRect;
+ const staticMode=!!lifecycle.reducedMotion||lifecycle.renderMode!=='active';
+ const mode=model.folia.mode;
+  const background=rendererKind==='none'?'url':model.folia.background;
+   const tuningKey=JSON.stringify(model.folia.tuning);
+   const visualizerTunings=useMemo(()=>{
+    const adapter=getVisualizerTuning(mode);if(!adapter)return {};
+    try{return {[mode]:adapter.storage?.read({...adapter.defaults,...(mode==='hanabi'?{renderQuality:model.folia.quality==='high'?'full':model.folia.quality==='balanced'?'balanced':'low'}:{}),...model.folia.tuning})??adapter.defaults};}
+    catch{return {[mode]:adapter.defaults};}
+   },[mode,tuningKey]);
+  useEffect(()=>{document.documentElement.dataset.foliaActualMode=mode;document.documentElement.dataset.foliaBackend=rendererKind;},[mode,rendererKind]);
+  const contentStyle:React.CSSProperties={position:'absolute',top:area?.y??safe.top,left:area?.x??safe.left,
+   right:area?undefined:safe.right,bottom:area?undefined:safe.bottom,width:area?.width,height:area?.height};
+  const showLyrics=model.folia.showLyrics&&!!area&&model.lines.length>0;
+  return <div className="gd-stage">
+   {model.trackRevision>=0&&<Boundary key={mode}><VisualizerRenderer mode={mode} currentTime={lyricCurrentTime}
+   currentLineIndex={activeLine(model.lines,lyricCurrentTime.get())} lines={model.lines} theme={theme} subtitleTheme={theme}
+   audioPower={audioPower} audioBands={audioBands} duration={(model.durationMs||0)/1000} seed={model.trackRevision}
+   songTitle={model.title} songArtist={model.artist} songAlbum={model.album} coverUrl={model.cover}
+    // The host freezes song time and caps ambient updates to 1 Hz. Keep the renderer's
+    // ticker available so fonts and GPU textures can finish their first paused frame.
+    showText={showLyrics} paused={false} staticMode={staticMode} backgroundStaticMode={staticMode}
+   lyricsFontScale={model.folia.fontScale} subtitleFontScale={model.folia.fontScale}
+    background={{mode:background,common:{disableGeometricBackground:model.folia.quality==='low',disableVignette:true},
+      url:{items:model.folia.backgroundUrl?[{id:'lx',url:model.folia.backgroundUrl,note:'LX Music'}]:[],selectedId:'lx'}}}
+   showHarmonySubtitle={false} showSubtitleTranslation={true} isPlayerChromeHidden={true} isPreviewMode={false}
+     animateStyleSwitch={false} gdContentStyle={contentStyle} visualizerTunings={visualizerTunings}/></Boundary>}
+   {model.trackRevision>=0&&!model.lines.length&&model.folia.showLyrics&&!!area&&<div className="gd-empty" style={contentStyle}><strong>{model.title||'等待播放音乐'}</strong><span>{model.artist||'当前没有可用歌词'}</span></div>}
+ </div>;
+}
+window.addEventListener('message',event=>{
+ const nativeOrigin=event.origin===origin||((event.origin===''||event.origin==='null')&&event.source==null);
+ if(port||event.data!=='music-wallpaper-port'||event.ports?.length!==1||!nativeOrigin)return;
+ port=event.ports[0];port.onmessage=event=>receive(event.data);port.start();
+ const kind=probeRenderer(document.createElement('canvas'));
+  rendererKind=kind;changed();
+  if(kind==='none'){fault(new Error('WebGL is unavailable'),'webgl_unavailable');return;}
+  send({type:'ready',supportedSchemaVersions:[1],webgl:kind,sceneVersion:'folia-f093d04'});
+});
+const root=createRoot(document.getElementById('root')!);root.render(<Stage/>);
+window.addEventListener('error',event=>fault(event));
+window.addEventListener('unhandledrejection',event=>fault(event));
+window.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();fault(new Error('WebGL context lost'),'webgl_context_lost');
+},true);
+window.addEventListener('pagehide',()=>{
+ if(stopped)return;stopped=true;cancelAnimationFrame(animation);resetAudio();
+ try{root.unmount();}finally{port?.close();port=null;}
+},{once:true});

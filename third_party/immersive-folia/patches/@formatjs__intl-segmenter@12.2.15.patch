@@ -1,0 +1,39 @@
+diff --git a/index.js b/index.js
+index 3e85fff7888f5e898a579f3fd448e85f6730f7ff..ba71efb386769ab36af54b632e8789266f83153d 100644
+--- a/index.js
++++ b/index.js
+@@ -2596,7 +2596,7 @@ const SegmentationRules = {
+ //#endregion
+ //#region packages/intl-segmenter/segmentation-utils.ts
+ const replaceVariables = (variables, input) => {
+-	return input.replaceAll(/\$[A-Za-z0-9_]+/gm, (match) => {
++	return input.replace(/\$[A-Za-z0-9_]+/gm, (match) => {
+ 		if (!(match in variables)) throw new Error(`No such variable ${match}`);
+ 		return variables[match];
+ 	});
+diff --git a/polyfill-force.js b/polyfill-force.js
+index 50840cfaec4751d9b27492098ab293f7c574d3f5..92f15cf62bf391743819768dec51d5c190986bb1 100644
+--- a/polyfill-force.js
++++ b/polyfill-force.js
+@@ -2613,7 +2613,7 @@ const SegmentationRules = {
+ //#endregion
+ //#region packages/intl-segmenter/segmentation-utils.ts
+ const replaceVariables = (variables, input) => {
+-	return input.replaceAll(/\$[A-Za-z0-9_]+/gm, (match) => {
++	return input.replace(/\$[A-Za-z0-9_]+/gm, (match) => {
+ 		if (!(match in variables)) throw new Error(`No such variable ${match}`);
+ 		return variables[match];
+ 	});
+diff --git a/polyfill.js b/polyfill.js
+index 3787abfc6ec6a85a37048266ad74e6655ac384c8..6084a01439a3e1008156f838252a19999c099355 100644
+--- a/polyfill.js
++++ b/polyfill.js
+@@ -2613,7 +2613,7 @@ const SegmentationRules = {
+ //#endregion
+ //#region packages/intl-segmenter/segmentation-utils.ts
+ const replaceVariables = (variables, input) => {
+-	return input.replaceAll(/\$[A-Za-z0-9_]+/gm, (match) => {
++	return input.replace(/\$[A-Za-z0-9_]+/gm, (match) => {
+ 		if (!(match in variables)) throw new Error(`No such variable ${match}`);
+ 		return variables[match];
+ 	});

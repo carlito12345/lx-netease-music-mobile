@@ -1,0 +1,50 @@
+{
+  "name": "gd-folia-visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0",
+  "scripts": {
+    "build": "vite build",
+    "vendor": "node tools/vendor.mjs"
+  },
+  "dependencies": {
+    "@applemusic-like-lyrics/ttml": "1.0.1",
+    "@chenglou/pretext": "^0.0.9",
+    "@formatjs/intl-segmenter": "12.2.15",
+    "@paper-design/shaders-react": "^0.0.80",
+    "@react-three/drei": "^10.7.8",
+    "@react-three/fiber": "^9.8.1",
+    "@react-three/postprocessing": "^3.1.2",
+    "@xmldom/xmldom": "0.9.12",
+    "blueimp-md5": "^2.19.0",
+    "budoux": "^0.9.3",
+    "core-js": "^3.51.0",
+    "dexie": "^4.4.6",
+    "fflate": "^0.8.3",
+    "file-type": "21.3.4",
+    "framer-motion": "^13.4.3",
+    "i18next": "^26.4.2",
+    "i18next-browser-languagedetector": "^8.2.1",
+    "lucide-react": "^1.48.0",
+    "music-metadata": "11.16.1",
+    "opencc-js": "^1.4.2",
+    "pixi.js": "^8.21.0",
+    "react": "^19.3.0",
+    "react-colorful": "^5.8.1",
+    "react-dom": "^19.3.0",
+    "react-i18next": "^17.0.15",
+    "react-window": "2.3.3",
+    "three": "^0.185.1",
+    "twgl.js": "^7.0.0",
+    "wanakana": "^5.3.1",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.6.3",
+    "vite": "^8.3.1"
+  }
+}

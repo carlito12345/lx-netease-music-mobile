@@ -3,7 +3,7 @@ import { AppState, NativeModules, NativeEventEmitter, PermissionsAndroid, Platfo
 
 const module = NativeModules.AudioSpectrum
 const emitter = module ? new NativeEventEmitter(module) : null
-export type SpectrumFrame = { bins: number[], waveform?: number[], silent?: boolean }
+export type SpectrumFrame = { bins: number[], waveform?: number[], silent?: boolean, kick?: number }
 type Consumer = { frame: (data: SpectrumFrame) => void, error: (message: string | null) => void }
 const consumers = new Set<Consumer>()
 let generation = 0

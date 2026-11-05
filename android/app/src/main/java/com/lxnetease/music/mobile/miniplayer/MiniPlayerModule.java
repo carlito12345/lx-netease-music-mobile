@@ -29,6 +29,11 @@ public class MiniPlayerModule extends ReactContextBaseJavaModule {
   public String getName() { return "MiniPlayerModule"; }
 
   @ReactMethod
+  public void configureImmersiveLyrics(boolean enabled, int delayMs) {
+    com.lxnetease.music.mobile.ImmersiveLyricsService.configure(reactContext, enabled, delayMs);
+  }
+
+  @ReactMethod
   public void addListener(String eventName) {}
 
   @ReactMethod

@@ -9,8 +9,13 @@ import {
   togglePlay,
   uncollectMusic,
 } from '@/core/player/player'
+import { updateSetting } from '@/core/common'
+import commonState from '@/store/common/state'
+import { COMPONENT_IDS } from '@/config/constant'
+import { pushPlayDetailScreen } from '@/navigation/navigation'
 
 export type PlayerAction =
+  | 'immersive'
   | 'play'
   | 'pause'
   | 'stop'
@@ -27,6 +32,12 @@ export type PlayerAction =
 
 export const handlePlayerAction = async (action: PlayerAction) => {
   switch (action) {
+    case 'immersive': {
+      updateSetting({ 'ui.immersivePlayer': true, 'ui.immersiveExperience': 'lyrics' })
+      const home = commonState.componentIds.find(item => item.name === COMPONENT_IDS.home)
+      if (home && !commonState.componentIds.some(item => item.name === COMPONENT_IDS.playDetail)) pushPlayDetailScreen(home.id, true)
+      break
+    }
     case 'play':
       await play()
       break

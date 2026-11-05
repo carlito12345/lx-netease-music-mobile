@@ -1,12 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, type Ref } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
 import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg'
 import { type LyricPalette, type LyricStyle, type RippleMaterial } from './lyricStyles'
-import RippleAtmosphere from './RippleAtmosphere'
+import RippleAtmosphere, { type RippleAtmosphereHandle } from './RippleAtmosphere'
 
-export default function LyricAtmosphere({ palette: c, style, animate, pic, material = 'chrome' }: {
+export default function LyricAtmosphere({ palette: c, style, animate, pic, material = 'chrome', rippleRef }: {
   palette: LyricPalette, style: LyricStyle, animate: boolean, pic?: string | null, material?: RippleMaterial,
+  rippleRef?: Ref<RippleAtmosphereHandle>,
 }) {
   const drift = useSharedValue(0)
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function LyricAtmosphere({ palette: c, style, animate, pic, mater
   }, [animate, drift, style])
   const atmosphere = useAnimatedStyle(() => ({ transform: [{ translateX: -18 + drift.get() * 36 }, { translateY: 10 - drift.get() * 20 }, { scale: 1.04 + drift.get() * 0.04 }] }))
   const stars = useAnimatedStyle(() => ({ opacity: 0.6 + drift.get() * 0.35 }))
-  if (style === 'ripple') return <RippleAtmosphere palette={c} animate={animate} material={material} />
+  if (style === 'ripple') return <RippleAtmosphere ref={rippleRef} palette={c} animate={animate} material={material} />
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: c.background }]}>
     {(style === 'sleeve' || style === 'depth') && pic ? <Image source={{ uri: pic }} blurRadius={28} resizeMode="cover" style={[StyleSheet.absoluteFill, { opacity: style === 'depth' ? 0.10 : 0.17 }]} /> : null}
     <Animated.View style={[{ position: 'absolute', left: '-15%', right: '-15%', top: 0, bottom: '-22%' }, atmosphere]}>
