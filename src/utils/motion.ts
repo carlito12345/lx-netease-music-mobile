@@ -7,7 +7,7 @@ AccessibilityInfo.addEventListener('reduceMotionChanged', value => { reduced = v
 export function nativeSceneAnimations(startup = false) {
   const incoming = reduced ? 0 : startup ? 120 : 180, outgoing = reduced ? 0 : 140
   return {
-    push: { enabled: !reduced, waitForRender: true, content: {
+    push: { enabled: !reduced, waitForRender: false, content: {
       alpha: { from: 0, to: 1, duration: incoming },
       translationY: { from: startup ? 0 : 12, to: 0, duration: incoming, interpolation: { type: 'decelerate' as const } },
     } },

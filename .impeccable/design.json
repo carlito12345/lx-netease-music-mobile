@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T02:34:05.225Z",
+  "generatedAt": "2026-11-05T04:52:44.207Z",
   "title": "Design System: LX-N Music — Global Themes and Immersive Lyrics",
   "extensions": {
     "colorMeta": {
@@ -1809,6 +1809,202 @@
           "oklch(83.57% 0.04242 69.69)",
           "oklch(95% 0.04242 69.69)"
         ]
+      },
+      "lyric-ripple-background": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local background",
+        "tonalRamp": [
+          "oklch(15.00% 0.04108 359.64)",
+          "oklch(26.43% 0.04108 359.64)",
+          "oklch(37.86% 0.04108 359.64)",
+          "oklch(49.29% 0.04108 359.64)",
+          "oklch(60.71% 0.04108 359.64)",
+          "oklch(72.14% 0.04108 359.64)",
+          "oklch(83.57% 0.04108 359.64)",
+          "oklch(95.00% 0.04108 359.64)"
+        ]
+      },
+      "lyric-ripple-surface": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.12734 15.35)",
+          "oklch(26.43% 0.12734 15.35)",
+          "oklch(37.86% 0.12734 15.35)",
+          "oklch(49.29% 0.12734 15.35)",
+          "oklch(60.71% 0.12734 15.35)",
+          "oklch(72.14% 0.12734 15.35)",
+          "oklch(83.57% 0.12734 15.35)",
+          "oklch(95.00% 0.12734 15.35)"
+        ]
+      },
+      "lyric-ripple-raised": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local raised",
+        "tonalRamp": [
+          "oklch(15.00% 0.20015 17.58)",
+          "oklch(26.43% 0.20015 17.58)",
+          "oklch(37.86% 0.20015 17.58)",
+          "oklch(49.29% 0.20015 17.58)",
+          "oklch(60.71% 0.20015 17.58)",
+          "oklch(72.14% 0.20015 17.58)",
+          "oklch(83.57% 0.20015 17.58)",
+          "oklch(95.00% 0.20015 17.58)"
+        ]
+      },
+      "lyric-ripple-border": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local border",
+        "tonalRamp": [
+          "oklch(15.00% 0.09915 9.55)",
+          "oklch(26.43% 0.09915 9.55)",
+          "oklch(37.86% 0.09915 9.55)",
+          "oklch(49.29% 0.09915 9.55)",
+          "oklch(60.71% 0.09915 9.55)",
+          "oklch(72.14% 0.09915 9.55)",
+          "oklch(83.57% 0.09915 9.55)",
+          "oklch(95.00% 0.09915 9.55)"
+        ]
+      },
+      "lyric-ripple-text": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local text",
+        "tonalRamp": [
+          "oklch(15.00% 0.02817 74.31)",
+          "oklch(26.43% 0.02817 74.31)",
+          "oklch(37.86% 0.02817 74.31)",
+          "oklch(49.29% 0.02817 74.31)",
+          "oklch(60.71% 0.02817 74.31)",
+          "oklch(72.14% 0.02817 74.31)",
+          "oklch(83.57% 0.02817 74.31)",
+          "oklch(95.00% 0.02817 74.31)"
+        ]
+      },
+      "lyric-ripple-muted": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.04905 18.14)",
+          "oklch(26.43% 0.04905 18.14)",
+          "oklch(37.86% 0.04905 18.14)",
+          "oklch(49.29% 0.04905 18.14)",
+          "oklch(60.71% 0.04905 18.14)",
+          "oklch(72.14% 0.04905 18.14)",
+          "oklch(83.57% 0.04905 18.14)",
+          "oklch(95.00% 0.04905 18.14)"
+        ]
+      },
+      "lyric-ripple-gold": {
+        "role": "primary",
+        "displayName": "涟漪 · Local gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.05487 71.50)",
+          "oklch(26.43% 0.05487 71.50)",
+          "oklch(37.86% 0.05487 71.50)",
+          "oklch(49.29% 0.05487 71.50)",
+          "oklch(60.71% 0.05487 71.50)",
+          "oklch(72.14% 0.05487 71.50)",
+          "oklch(83.57% 0.05487 71.50)",
+          "oklch(95.00% 0.05487 71.50)"
+        ]
+      },
+      "lyric-ripple-on-gold": {
+        "role": "neutral",
+        "displayName": "涟漪 · Local on-gold",
+        "tonalRamp": [
+          "oklch(15.00% 0.07225 9.39)",
+          "oklch(26.43% 0.07225 9.39)",
+          "oklch(37.86% 0.07225 9.39)",
+          "oklch(49.29% 0.07225 9.39)",
+          "oklch(60.71% 0.07225 9.39)",
+          "oklch(72.14% 0.07225 9.39)",
+          "oklch(83.57% 0.07225 9.39)",
+          "oklch(95.00% 0.07225 9.39)"
+        ]
+      },
+      "visual-aurora-start": {
+        "role": "secondary",
+        "displayName": "visual aurora start",
+        "tonalRamp": [
+          "oklch(15.00% 0.12485 183.48)",
+          "oklch(26.43% 0.12485 183.48)",
+          "oklch(37.86% 0.12485 183.48)",
+          "oklch(49.29% 0.12485 183.48)",
+          "oklch(60.71% 0.12485 183.48)",
+          "oklch(72.14% 0.12485 183.48)",
+          "oklch(83.57% 0.12485 183.48)",
+          "oklch(95.00% 0.12485 183.48)"
+        ]
+      },
+      "visual-aurora-end": {
+        "role": "secondary",
+        "displayName": "visual aurora end",
+        "tonalRamp": [
+          "oklch(15.00% 0.17001 268.22)",
+          "oklch(26.43% 0.17001 268.22)",
+          "oklch(37.86% 0.17001 268.22)",
+          "oklch(49.29% 0.17001 268.22)",
+          "oklch(60.71% 0.17001 268.22)",
+          "oklch(72.14% 0.17001 268.22)",
+          "oklch(83.57% 0.17001 268.22)",
+          "oklch(95.00% 0.17001 268.22)"
+        ]
+      },
+      "visual-sunset-start": {
+        "role": "secondary",
+        "displayName": "visual sunset start",
+        "tonalRamp": [
+          "oklch(15.00% 0.13398 64.63)",
+          "oklch(26.43% 0.13398 64.63)",
+          "oklch(37.86% 0.13398 64.63)",
+          "oklch(49.29% 0.13398 64.63)",
+          "oklch(60.71% 0.13398 64.63)",
+          "oklch(72.14% 0.13398 64.63)",
+          "oklch(83.57% 0.13398 64.63)",
+          "oklch(95.00% 0.13398 64.63)"
+        ]
+      },
+      "visual-sunset-end": {
+        "role": "secondary",
+        "displayName": "visual sunset end",
+        "tonalRamp": [
+          "oklch(15.00% 0.16160 352.53)",
+          "oklch(26.43% 0.16160 352.53)",
+          "oklch(37.86% 0.16160 352.53)",
+          "oklch(49.29% 0.16160 352.53)",
+          "oklch(60.71% 0.16160 352.53)",
+          "oklch(72.14% 0.16160 352.53)",
+          "oklch(83.57% 0.16160 352.53)",
+          "oklch(95.00% 0.16160 352.53)"
+        ]
+      },
+      "visual-ice-start": {
+        "role": "secondary",
+        "displayName": "visual ice start",
+        "tonalRamp": [
+          "oklch(15.00% 0.09972 222.15)",
+          "oklch(26.43% 0.09972 222.15)",
+          "oklch(37.86% 0.09972 222.15)",
+          "oklch(49.29% 0.09972 222.15)",
+          "oklch(60.71% 0.09972 222.15)",
+          "oklch(72.14% 0.09972 222.15)",
+          "oklch(83.57% 0.09972 222.15)",
+          "oklch(95.00% 0.09972 222.15)"
+        ]
+      },
+      "visual-ice-end": {
+        "role": "secondary",
+        "displayName": "visual ice end",
+        "tonalRamp": [
+          "oklch(15.00% 0.10909 276.70)",
+          "oklch(26.43% 0.10909 276.70)",
+          "oklch(37.86% 0.10909 276.70)",
+          "oklch(49.29% 0.10909 276.70)",
+          "oklch(60.71% 0.10909 276.70)",
+          "oklch(72.14% 0.10909 276.70)",
+          "oklch(83.57% 0.10909 276.70)",
+          "oklch(95.00% 0.10909 276.70)"
+        ]
       }
     },
     "typographyMeta": {
@@ -1911,6 +2107,22 @@
       "identity-name": {
         "displayName": "Settings Identity",
         "purpose": "LX-N Music name above the 18 sp semibold carlito attribution."
+      },
+      "lyric-stage-ripple": {
+        "displayName": "Ripple Lyric",
+        "purpose": "System serif at 100% base; resolved size = 34 × configured lyric size / 20; weight 600, line height 1.55, native font scaling."
+      },
+      "lyric-stage-ripple-compact": {
+        "displayName": "Ripple Lyric Compact",
+        "purpose": "26 sp base for compact stage; same configured-size multiplier, serif and native font scaling."
+      },
+      "label-visual": {
+        "displayName": "Visual Control Label",
+        "purpose": "Native console toggle, slider and custom-color field label size."
+      },
+      "detail-visual": {
+        "displayName": "Visual Control Detail",
+        "purpose": "Console descriptions and signal status: 14 sp with 21 sp line height."
       }
     },
     "shadows": [
@@ -1929,7 +2141,7 @@
       {
         "name": "record-rotation",
         "value": "24000ms linear, native driver",
-        "purpose": "Normal standard-player vinyl uses its playing/foreground/spin/Reduce Motion guards. That composition is conditionally replaced by the secondary lyric page, not kept mounted below it; historical four-layout source remains inactive."
+        "purpose": "Unified Auralis player uses its playing/foreground/spin/Reduce Motion guards. Secondary lyric page replaces this composition; retired classic and four-layout sources are not selectable."
       },
       {
         "name": "standard-lyric-centering",
@@ -1949,12 +2161,12 @@
       {
         "name": "auto-immersion",
         "value": "1000–30000ms inactivity delay; integer seconds; default 15000ms; disabled by default",
-        "purpose": "While normal Auralis playback is playing/foreground with settings closed, the configured inactivity timer sets ui.immersivePlayer true to select the secondary lyric page. Exit/Back set it false. The existing PlayDetail screen is reused; other preferences are retained."
+        "purpose": "Unified playback, while playing/foreground and without settings, console or style picker, uses configured inactivity delay to select the secondary lyric page. System Back/edge Back clears ui.immersivePlayer; no visible stage exit button. Preferences remain separate."
       },
       {
         "name": "lyric-stage-centering",
         "value": "viewPosition: flow .30, depth .32, sleeve/pet .38, focus/cosmos .46; animated: !reduced; browse resume: 4000ms",
-        "purpose": "Measured lyric viewport anchors; active line follows live lyrics while playing and actual progress while paused."
+        "purpose": "Six scrolling compositions use measured viewport anchors. Ripple instead centers only the active line in a scrollable current-line region; playing follows live lyrics, paused selection derives from progress."
       },
       {
         "name": "lyric-stage-clock",
@@ -1964,17 +2176,42 @@
       {
         "name": "lyric-stage-atmosphere",
         "value": "14000ms reversing sine; translateX -18..18dp; translateY 10..-10dp; scale 1.04..1.08; star opacity .60...95",
-        "purpose": "UI-thread repeat only while playing, foreground, Reduce Motion off and neither style nor theme picker is open. Static previews do not animate; settings sheet is not included in the guard."
+        "purpose": "The six non-ripple styles use UI-thread repeat only while playing, foreground, Reduce Motion off, and style picker/theme center/settings closed. Otherwise drift resets to its static phase. Ripple uses a separate native continuous water shader; previews never animate."
       },
       {
         "name": "lyric-stage-reveal",
         "value": "4500ms idle hide; opacity 180ms cubic-bezier(.23,1,.32,1), 0ms with Reduce Motion",
-        "purpose": "Tap blank/identity to reveal transient controls. Seeking holds them; screen-reader mode keeps them visible. A separate permanent 48 dp exit remains outside the fade, with at least 72 dp stage-top clearance."
+        "purpose": "Tap reveals controls, including root observation of completed touches under 550ms and 12dp displacement without taking the responder. Seeking holds controls and screen-reader mode keeps them visible. All seven stages omit visible exit; system bars remain available, native Back/edge Back returns to the unified player, and modal Back closes the modal."
       },
       {
         "name": "lyric-stage-row-fade",
         "value": "180ms cubic-bezier(.23,1,.32,1)",
         "purpose": "Rows below the active line fade according to remaining viewport height below the style anchor, with opacity floor .04; earlier rows fade by distance. Current/browsed rows stay opaque. Reanimated default system reduction applies; factories are returned through .set callbacks."
+      },
+      {
+        "name": "ripple-water",
+        "value": "continuous GLES height field; source speeds .93 and .71 rad/s; max render width 960 physical px",
+        "purpose": "Offscreen sources, analytical normals, diffuse/reflected light and .065 UV refraction. Native shader time freezes and drawing becomes request-only when paused, background, Reduce Motion enabled or stage settings/pickers open. No stroked circles or radius resets."
+      },
+      {
+        "name": "audio-visual-smoothing",
+        "value": "default 90ms linear, 0–240ms in 10ms steps",
+        "purpose": "One shared positive-session native waveform/FFT signal; UI-thread interpolation of 64 waveform samples and 32 displayed bins. Off, pause, background or Reduce Motion releases capture and clears dynamic geometry. Waiting/quiet/error states are real."
+      },
+      {
+        "name": "audio-touch-response",
+        "value": "650ms cubic-bezier(.23,1,.32,1); radius 16–161dp; opacity .55–0",
+        "purpose": "Optional completed tap under 550ms and 12dp travel, observed without taking the responder. Separate from the ripple lyric material. Suppressed under Reduce Motion; source does not make this user-triggered tap depend on audio playing."
+      },
+      {
+        "name": "native-page-transition",
+        "value": "enter 180ms; exit 140ms; fade plus 12dp vertical translation; startup 120ms fade",
+        "purpose": "Native stack pushes set waitForRender false. Content uses deceleration and system Reduce Motion; reduction disables transition. Shared-element player transition is removed; current final native route verification is pending."
+      },
+      {
+        "name": "peer-content-transition",
+        "value": "home 140ms; cover/lyrics 180ms; player/secondary lyrics 160ms; ripple line 180ms; exit min(120ms, duration)",
+        "purpose": "SceneTransition fades in place with cubic-bezier(.23,1,.32,1) and ReduceMotion.System. Persistent navigation/mini-player remain outside home content; initial mounted content skips entry animation."
       }
     ],
     "breakpoints": [
@@ -2069,7 +2306,7 @@
       "name": "Top Navigation",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Four top tabs in 曜金 outside expanded landscape; compact uses contentWidth <700 × max(1,fontScale) app dp and two-line labels. Landscape >=840 app dp uses a 104 dp rail. These structural fixes are accepted within large-screen-review.md’s bounded five-comfort/three-legacy ship scope.",
+      "description": "Four top tabs in 曜金 outside expanded landscape. Compact threshold is contentWidth <700 × max(1,fontScale) app dp with two-line labels; landscape >=840 app dp uses a 104 dp rail. R2 comfort acceptance is historical and does not approve the current player round.",
       "html": "<nav class=\"ds-nav\" aria-label=\"音乐导航\"><button class=\"ds-nav-tab\" aria-current=\"page\">发现</button><button class=\"ds-nav-tab\">歌单</button><button class=\"ds-nav-tab\">排行榜</button><button class=\"ds-nav-tab\">我的</button></nav>",
       "css": ".ds-nav{display:flex;width:min(394px,100%);gap:0;padding:4.5px;border-radius:22px;background:#101925}.ds-nav-tab{flex:1;min-width:0;min-height:48px;padding:0 9px;border:0;border-radius:17px;background:transparent;color:#a0adbf;font:700 18px sans-serif;white-space:normal;text-align:center;cursor:pointer}.ds-nav-tab[aria-current]{background:#e8b94f;color:#17130a}.ds-nav-tab:hover{opacity:.85}.ds-nav-tab:active{opacity:.7}.ds-nav-tab:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     },
@@ -2093,7 +2330,7 @@
       "name": "Immersive Waiting Time — 曜金",
       "kind": "input",
       "refersTo": "immersive-delay-slider",
-      "description": "Static 1–30-second control, default 15 with auto entry separately off. Reviewed ba2 API 30 UI tests show disabled endpoint actions, entry at the 1-second setting, and normal player at 20 seconds then stage 12 seconds later for 30 seconds. R2 retains this code; stopwatch precision, every integer delay and wrapper hit bounds are not established.",
+      "description": "Static 1–30-second control, default 15 and automatic entry separately off. Historical ba2 API 30 endpoint/timer observations were retained through R2; they do not establish every integer, stopwatch precision, wrapper bounds or current-round native acceptance.",
       "html": "<div class=\"ds-delay\"><p class=\"ds-delay-help\">播放中停止操作后的等待时间</p><div class=\"ds-delay-value\"><button class=\"ds-delay-action\" aria-label=\"减少等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><span aria-live=\"polite\">15 秒</span><button class=\"ds-delay-action\" aria-label=\"增加等待时间 1 秒\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14M12 5v14\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button></div><input class=\"ds-delay-range\" type=\"range\" min=\"1\" max=\"30\" step=\"1\" value=\"15\" aria-label=\"沉浸歌词等待时间，1 至 30 秒\"><div class=\"ds-delay-ends\"><span>1 秒</span><span>30 秒</span></div></div>",
       "css": ".ds-delay{max-width:360px;padding:12px;background:#080d13;color:#f3f5f8;font-family:sans-serif}.ds-delay-help{margin:0 0 8px;color:#a0adbf;font-size:16px}.ds-delay-value{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:28px;font-weight:600}.ds-delay-action{display:flex;align-items:center;justify-content:center;width:54px;min-height:54px;border:1px solid #273242;border-radius:22px;background:#101925;color:#f3f5f8;cursor:pointer}.ds-delay-range{display:block;width:100%;height:48px;margin:8px 0 0;accent-color:#e8b94f;cursor:pointer}.ds-delay-ends{display:flex;justify-content:space-between;color:#a0adbf;font-size:14px}.ds-delay-action:hover,.ds-delay-range:hover{opacity:.85}.ds-delay-action:active,.ds-delay-range:active{opacity:.7}.ds-delay-action:focus-visible,.ds-delay-range:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}.ds-delay-action:disabled{opacity:.4}"
     },
@@ -2101,7 +2338,7 @@
       "name": "Immersive Seek — 冰川",
       "kind": "input",
       "refersTo": "immersive-seek",
-      "description": "Browser illustration of the lyric-stage direct-native 48 dp seek control. Final isolated captures confirm 90 seconds/line 22 forward and 43 seconds/line 10 backward. Accessibility actions and delay-slider wrapper bounds are not established by those observations.",
+      "description": "Browser illustration of the direct-native 48 dp stage seek control. Historical ba2/R2 evidence recorded 90 seconds/line 22 forward and 43 seconds/line 10 backward. Current seven-style geometry and full TalkBack behavior await separate final evidence.",
       "html": "<input class=\"ds-immersive-seek\" type=\"range\" min=\"0\" max=\"120\" value=\"37\" step=\"any\" aria-label=\"沉浸播放进度\" aria-valuetext=\"37 秒，共 120 秒\">",
       "css": ".ds-immersive-seek{display:block;width:100%;max-width:760px;height:48px;margin:0;padding:0;background:transparent;accent-color:#80cfff;cursor:pointer}.ds-immersive-seek:hover{opacity:.9}.ds-immersive-seek:active{opacity:.85}.ds-immersive-seek:focus-visible{outline:2px solid #80cfff;outline-offset:3px}.ds-immersive-seek:disabled{opacity:.4}"
     },
@@ -2122,23 +2359,24 @@
       "css": ".ds-lyric-card{display:block;width:240px;padding:3px;border:2px solid #ad3655;border-radius:20px;background:transparent;color:#16181d;font-family:sans-serif;text-align:left;cursor:pointer}.ds-lyric-scene{display:block;height:248px;overflow:hidden;border-radius:16px;padding:15px;background:radial-gradient(ellipse at 27% 110%,#ad365566,transparent 65%),radial-gradient(ellipse at 68% 95%,#e8d5e4e6,transparent 70%),#eceff3}.ds-lyric-identity{display:flex;gap:6px;align-items:center;margin:10px 0 18px;font-size:9px}.ds-lyric-identity>span:first-of-type{flex:1}.ds-lyric-clock{font-size:18px;font-variant-numeric:tabular-nums}.ds-lyric-scene>strong{display:block;color:#ad3655;font-size:14px;margin-bottom:12px}.ds-lyric-before,.ds-lyric-after{display:block;font-size:11px;margin-bottom:12px}.ds-lyric-before{opacity:.28}.ds-lyric-after{opacity:.5}.ds-lyric-name{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;font-size:18px;font-weight:600}.ds-lyric-card:hover{border-color:#565761}.ds-lyric-card:active{opacity:.75}.ds-lyric-card:focus-visible{outline:2px solid #ad3655;outline-offset:3px}"
     },
     {
-      "name": "Timed Lyric Row — 流光",
+      "name": "Real-audio Console — 曜金",
       "kind": "custom",
-      "refersTo": "lyric-line-flow",
-      "description": "Static timed-color illustration: shared clip plus independent completed-token Animated.Text color. Lyrics-verdict.md accepts the scored ba2 playback/pause/seek fixes. R2 changes only Download Header and preserves the verified lyric source; this is not whole-surface certification.",
-      "html": "<button class=\"ds-stage-line\" aria-label=\"跳转到这句歌词：这一刻，听见自己\"><span class=\"ds-stage-text\">这一刻，听见自己</span><span class=\"ds-stage-wipe\" aria-hidden=\"true\"><span>这一刻，听见自己</span></span></button>",
-      "css": ".ds-stage-line{position:relative;display:block;min-height:48px;padding:7px 0;border:0;background:#eceff3;color:#16181d;font:700 28px/1.5 sans-serif;text-align:left;cursor:pointer}.ds-stage-text{white-space:nowrap}.ds-stage-wipe{position:absolute;left:0;top:7px;width:48%;overflow:hidden;color:#ad3655;pointer-events:none}.ds-stage-wipe>span{white-space:nowrap}.ds-stage-line:hover{background:#f6f7fa}.ds-stage-line:active{opacity:.75}.ds-stage-line:focus-visible{outline:2px solid #ad3655;outline-offset:3px}"
+      "refersTo": "visual-mode",
+      "description": "Static translation of the current native console with Off selected: 48 dp tabs, 136 dp preview and minimum 116 dp mode cards. No simulated waveform or native acceptance is implied; real capture/permission and current final review remain pending.",
+      "html": "<section class=\"ds-visual\" aria-label=\"视效控制台\"><div class=\"ds-visual-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">可视化</button><button type=\"button\" role=\"tab\" aria-selected=\"false\">歌词</button><button type=\"button\" role=\"tab\" aria-selected=\"false\">高级</button></div><div class=\"ds-visual-preview\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 17V4l11-2v13M9 6l11-2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"2\" fill=\"currentColor\"/><ellipse cx=\"17\" cy=\"16\" rx=\"3\" ry=\"2\" fill=\"currentColor\"/></svg><span>选择一种视效，开始聆听</span></div><p class=\"ds-visual-status\">可视化已关闭</p><div class=\"ds-visual-modes\" role=\"radiogroup\" aria-label=\"视效模式\"><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>波形</strong><span>真实时域波形</span></button><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>频谱</strong><span>随频段起伏</span></button><button type=\"button\" role=\"radio\" aria-checked=\"false\"><strong>点阵</strong><span>音量点亮矩阵</span></button><button type=\"button\" role=\"radio\" aria-checked=\"true\"><strong>关闭</strong><span>安静听歌</span></button></div></section>",
+      "css": ".ds-visual{max-width:556px;padding:22px;background:#101925;color:#f3f5f8;font-family:sans-serif;border-radius:22px}.ds-visual-tabs{display:flex;gap:8px;padding:4px;background:#162130;border-radius:18px}.ds-visual button{font-family:inherit;cursor:pointer}.ds-visual-tabs button{flex:1;min-height:48px;padding:0 8px;border:0;border-radius:14px;background:transparent;color:#f3f5f8;font-size:16px}.ds-visual-tabs [aria-selected=true]{background:#e8b94f;color:#17130a;font-weight:700}.ds-visual-preview{height:136px;margin-top:16px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:#080d13;color:#a0adbf;border-radius:18px;font-size:15px}.ds-visual-status{min-height:48px;margin:4px 0 0;display:flex;align-items:center;font-size:14px;line-height:21px;color:#a0adbf}.ds-visual-modes{display:flex;flex-wrap:wrap;gap:12px}.ds-visual-modes button{box-sizing:border-box;flex:1 1 47%;min-height:116px;padding:14px;border:1px solid #273242;border-radius:18px;background:#080d13;color:#f3f5f8;text-align:left}.ds-visual-modes strong{display:block;font-size:18px;font-weight:600;margin-top:10px}.ds-visual-modes span{display:block;font-size:14px;line-height:21px;color:#a0adbf;margin-top:6px}.ds-visual-modes [aria-checked=true]{background:#162130;border-color:#e8b94f}.ds-visual button:hover{filter:brightness(1.12)}.ds-visual button:active{opacity:.7}.ds-visual button:focus-visible{outline:2px solid #e8b94f;outline-offset:3px}"
     }
   ],
   "narrative": {
     "northStar": "One library, global themes, independent immersion",
-    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.\n\nImmersive lyrics are an independent secondary page available with every theme. The user's latest amendment restores setting-controlled, whole-page selection in PlayDetail: the lyric stage replaces the normal player composition, and exit returns to the configured standard or classic player. The stage uses timed text, compact track identity, a live clock and controls that disappear after inactivity; its exit action remains visible. Six lyric styles inherit the global theme by default and can instead use their own palettes. Applying a theme or appearance preserves the current track, queue and style. The former four-layout immersive player remains historical source, not a current user-facing mode choice.",
+    "overview": "LX-N Music retains the user-assigned Auralis browsing structure and adds the approved global theme extension informed by QQ Music Car 3.16.0.2 and supplied screenshots. 曜金 remains available alongside 硬核金属, 青瓷, 冰川 and 暮紫. Each collection provides coordinated light and dark colors for browsing, library, settings, playback, floating controls and native chrome. Recognized collections also own the classic queue background; noncollection themes retain the older player-background path. Theme selection changes the visual world across the application.\n\nImmersive lyrics are an independent secondary page available with every theme. PlayDetail conditionally selects the unified Auralis player or the lyric stage; the retired classic layout is no longer selectable and saved classic preferences migrate to the unified player. Seven lyric styles inherit the global theme by default or use their own palettes. The stage has no visible return button: Android edge Back or native Back returns to the same player, with system bars available. Timed lyrics and tap-revealed controls remain central; Ripple shows only the current lyric over a continuous shaded water field, while the other styles retain their distinct identity/clock arrangements. The unified player adds a separate real-audio effects console. Theme, lyric style and audio-effect settings preserve the current track and queue.",
     "keyCharacteristics": [
       "Native Android system typography with Chinese labels and Material icons.",
       "Five global collections, ten light/dark palettes and shared semantic roles.",
       "Theme-dependent navigation, action and sheet shapes with coordinated background materials.",
       "A retained artwork-led library and persistent mini-player.",
-      "Six styles in the secondary lyric page, with direct return and optional automatic entry disabled by default.",
+      "Seven styles in the secondary lyric page, system Back exit and optional automatic entry disabled by default.",
+      "One unified player with real-audio Wave, Spectrum, Dots and default Off; effect controls stay independent of global themes.",
       "Real word timing where supplied, continuous line-timing fallback and actual translations only.",
       "App-local comfortable sizing, responsive portrait/landscape navigation and measured playback clearance.",
       "Explicit motion guards with native system font scaling preserved."
@@ -2146,37 +2384,41 @@
     "rules": [
       {
         "name": "The State Accent Rule",
-        "body": "Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color.",
-        "section": "colors"
+        "section": "colors",
+        "body": "Use the current theme's accent for selection and playback state; keep ordinary metadata muted and ordinary titles in its text color."
       },
       {
         "name": "The Floating Player Rule",
-        "body": "Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content.",
-        "section": "elevation"
+        "section": "elevation",
+        "body": "Preserve the mini-player's elevation and list clearance so it reads as persistent playback above scrolling content."
       },
       {
         "name": "The Independent Immersion Rule",
-        "body": "Every theme may use every lyric style in the secondary lyric page; changing theme preserves audio and style, and exiting lyrics returns to the configured normal player.",
-        "section": "components"
+        "section": "components",
+        "body": "Every theme may use every lyric style; changing theme preserves audio and style, and system Back exits the secondary lyric page to the same unified player. Audio-effect settings do not replace either theme or lyric-style choices."
       }
     ],
     "dos": [
       "**Do** retain LX-N Music identity and the approved reference-derived browsing structure.",
       "**Do** apply the selected collection globally through existing theme roles, including native chrome.",
-      "**Do** let every theme use every lyric style while preserving audio and returning to the configured normal player.",
+      "**Do** let every theme use all seven lyric styles while preserving audio and returning through system Back to the unified player.",
       "**Do** use each appearance's paired accent and on-accent values rather than treating the historical gold name literally.",
       "**Do** distinguish provider artwork, extracted reference photographs, native SVG and generated metal/ceramic/puppy assets with their provenance.",
       "**Do** use actual word timings when present, label line-timing behavior accurately and display only supplied translations.",
       "**Do** preserve scalable native content, labeled controls and measured-width adaptations.",
       "**Do** preserve the user's system font scale and apply comfortable sizing only within this application's configuration.",
-      "**Do** retain mini-player clearance, visible real states and native inset checks for changed layouts."
+      "**Do** retain mini-player clearance, visible real states and native inset checks for changed layouts.",
+      "**Do** use genuine player-session audio for Wave/Spectrum/Dots and keep signal errors honest.",
+      "**Do** keep Ripple’s continuous water relief distinct from the optional audio-effect touch ring."
     ],
     "donts": [
       "**Don't** enable or disable immersion as a side effect of applying a theme.",
       "**Don't** replace the requested secondary lyric page with a kept-mounted player overlay or make the waiting time fixed again.",
       "**Don't** describe the standard or immersive player as available only in 曜金.",
       "**Don't** replace actual title, artist, lyrics or playback-list covers with theme-preview sample content.",
-      "**Don't** treat the historical four-layout player review as acceptance of the corrected six-style lyric stage.",
+      "**Don't** treat historical four-layout, six-style or R2 SHIP records as acceptance of this seven-style/audio-console round.",
+      "**Don't** restore a visible lyric-stage Back button or retired classic-player choice.",
+      "**Don't** replace the requested Ripple material with SVG stroked circles, repeated radius resets or fake audio geometry.",
       "**Don't** use physical screenshot pixels as native layout units or miniature preview text as production typography.",
       "**Don't** infer blur, texture, full accessibility coverage or a final native pass from material names or panel snippets.",
       "**Don't** claim QQ account features, Quark synchronization or unverified reference-function parity."
