@@ -15,7 +15,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
 
 /** Keeps the immersive entry available during a live playback session. */
 public final class ImmersiveLyricsService extends Service {
@@ -57,7 +56,9 @@ public final class ImmersiveLyricsService extends Service {
                 if (changed) running.schedule();
             } else if (visible) {
                 try {
-                    ContextCompat.startForegroundService(context, service);
+                    // The activity is visible here. A regular start avoids a foreground-start
+                    // deadline if the view closes or the renderer stalls before onCreate runs.
+                    context.startService(service);
                 } catch (RuntimeException error) {
                     Log.w(CHANNEL, "Could not start lyrics service", error);
                 }
@@ -72,20 +73,29 @@ public final class ImmersiveLyricsService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
-        running = this;
+        if (!enabled) {
+            stopSelf();
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) manager.createNotificationChannel(new NotificationChannel(CHANNEL, "沉浸歌词", NotificationManager.IMPORTANCE_LOW));
         }
         PendingIntent open = PendingIntent.getActivity(this, NOTIFICATION_ID, lyricsIntent(), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        startForeground(NOTIFICATION_ID, new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("打开沉浸歌词").setContentText("返回当前歌曲和歌词")
-                .setSmallIcon(android.R.drawable.ic_media_play).setContentIntent(open)
-                .setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW).build());
+        try {
+            startForeground(NOTIFICATION_ID, new NotificationCompat.Builder(this, CHANNEL)
+                    .setContentTitle("打开沉浸歌词").setContentText("返回当前歌曲和歌词")
+                    .setSmallIcon(android.R.drawable.ic_media_play).setContentIntent(open)
+                    .setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW).build());
+            running = this;
+        } catch (RuntimeException error) {
+            Log.w(CHANNEL, "Could not promote lyrics service", error);
+            stopSelf();
+        }
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        if (enabled) schedule();
+        if (running == this && enabled) schedule();
         else stopSelf(startId);
         return START_NOT_STICKY;
     }

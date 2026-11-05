@@ -18,6 +18,7 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
   const translation = document.getElementById('translation');
   const zero = new Array(24).fill(0);
   let port, renderer, snapshot, lifecycle = { renderMode: 'ambient', reducedMotion: true };
+  let hostLayout, viewWidth = 0, viewHeight = 0;
   let lastFrame = 0, receivedAt = 0, spectrumAt = 0, levels = zero, raf = 0;
   let artworkRef, paletteKey, lyricsKey, lyricsRevision = 0, currentIndex = -2, failed = false, painted = false;
   const notify = (message) => port?.postMessage(JSON.stringify({ schemaVersion: 1, ...message }));
@@ -58,15 +59,34 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
   };
 
   function resize() {
-    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+    const w = innerWidth > 1 ? innerWidth : hostLayout?.widthCssPx;
+    const h = innerHeight > 1 ? innerHeight : hostLayout?.heightCssPx;
+    if (!(w > 1 && h > 1)) return;
+    if (w === viewWidth && h === viewHeight && !hostLayout) return;
+    viewWidth = w;
+    viewHeight = h;
+    document.documentElement.style.setProperty('--lx-stage-width', w + 'px');
+    document.documentElement.style.setProperty('--lx-stage-height', h + 'px');
+    const area = hostLayout?.lyricSafeRect;
+    if (area && hostLayout.widthCssPx > 1 && hostLayout.heightCssPx > 1) {
+      const xScale = w / hostLayout.widthCssPx, yScale = h / hostLayout.heightCssPx;
+      renderer.setLyricSafeRect({ x: area.x * xScale, y: area.y * yScale, width: area.width * xScale, height: area.height * yScale }, w, h);
+    }
     const scale = Math.min(devicePixelRatio, Math.sqrt(1152000 / (w * h)));
     renderer.resize(Math.round(w * scale), Math.round(h * scale));
+  }
+
+  function workshopReady() {
+    if (snapshot.effect !== 'sonic_workshop') return true;
+    const frame = document.querySelector('#sonic-workshop-layer iframe');
+    const surface = frame?.contentDocument?.querySelector('canvas')?.getBoundingClientRect();
+    return surface && surface.width >= viewWidth - 1 && surface.height >= viewHeight - 1;
   }
 
   function tick(now) {
     if (failed) return;
     raf = requestAnimationFrame(tick);
-    if (!snapshot) return;
+    if (!snapshot || viewWidth <= 1 || viewHeight <= 1) return;
     const advancing = lifecycle.renderMode === 'active' && !lifecycle.reducedMotion && snapshot.playbackState === 'playing';
     if (now - lastFrame < (advancing ? 1000 / 30 : 500)) return;
     lastFrame = now;
@@ -97,7 +117,10 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
         line ? clampRange((seconds - line.t) / Math.max(0.1, line.duration), 0, 1) : 0,
         advancing ? 'playing' : 'paused', true, { positionMs, lyricPositionMs, durationMs: snapshot.durationMs });
       document.documentElement.dataset.effectMode = snapshot.effect;
-      if (!painted) { painted = true; notify({ type: 'painted' }); }
+      if (!painted && canvas.clientWidth > 1 && canvas.clientHeight > 1 && workshopReady()) {
+        painted = true;
+        notify({ type: 'painted', viewport: `${canvas.clientWidth}x${canvas.clientHeight}`, buffer: `${canvas.width}x${canvas.height}` });
+      }
     } catch (error) {
       console.error(error);
       fault('render_runtime_failed');
@@ -135,7 +158,7 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
       }
       lastFrame = 0;
     } else if (packet.type === 'layout') {
-      renderer.setLyricSafeRect(value.lyricSafeRect, value.widthCssPx, value.heightCssPx);
+      hostLayout = value;
       resize();
     } else if (packet.type === 'lifecycle') {
       lifecycle = value;
@@ -150,14 +173,14 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
     if (port || event.data !== 'music-wallpaper-port' || event.ports?.length !== 1 || (event.origin && event.origin !== 'null' && event.origin !== origin)) return;
     port = event.ports[0];
     try {
-      renderer = new window.MineradioStage(canvas, { onContextLost: () => fault('webgl_context_lost') });
+      renderer = new window.MineradioStage(canvas, { preserveDrawingBuffer: true, onContextLost: () => fault('webgl_context_lost') });
       if (!renderer.available) { fault('webgl_unavailable'); return; }
       window.addEventListener('resize', resize);
       port.onmessage = receive;
       port.start();
       resize();
       raf = requestAnimationFrame(tick);
-      notify({ type: 'ready', webgl: 'webgl', sceneVersion: 'mineradio-e2b9ba4' });
+      notify({ type: 'ready', webgl: renderer.capability, sceneVersion: 'mineradio-e2b9ba4' });
     } catch (error) { console.error(error); fault('render_init_failed'); }
   });
 

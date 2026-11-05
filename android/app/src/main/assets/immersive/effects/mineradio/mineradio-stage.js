@@ -753,7 +753,7 @@ function buildEdgeAndDepth(srcCanvas) {
         depth: false,
         stencil: false,
         premultipliedAlpha: true,
-        preserveDrawingBuffer: false,
+        preserveDrawingBuffer: callbacks?.preserveDrawingBuffer === true,
         powerPreference: "high-performance"
       });
       this.renderer.setClearColor(0x02050a, 1);

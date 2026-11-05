@@ -145,6 +145,7 @@ final class ImmersiveEffectsView extends WebView {
                         if (snapshot != null) send("control", "snapshot", snapshot);
                     } else if ("painted".equals(type) && ready) {
                         removeCallbacks(readyTimeout);
+                        if (data.has("viewport")) Log.d("ImmersiveEffects", scene + " viewport " + data.optString("viewport") + " buffer " + data.optString("buffer"));
                         report("ready", rendererBackend);
                     } else if ("fault".equals(type)) {
                         removeCallbacks(readyTimeout);

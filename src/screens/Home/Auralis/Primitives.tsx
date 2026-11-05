@@ -28,12 +28,12 @@ export const Section = ({ title, action, onPress, style }: { title: string, acti
   </View>
 }
 
-export const Sheet = ({ visible, title, onClose, children }: { visible: boolean, title: string, onClose: () => void, children: ReactNode }) => {
+export const Sheet = ({ visible, title, onClose, children, wide }: { visible: boolean, title: string, onClose: () => void, children: ReactNode, wide?: boolean }) => {
   const c = useAuralis()
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.scrim}>
       <Pressable accessibilityLabel="关闭弹窗" accessibilityRole="button" onPress={onClose} style={StyleSheet.absoluteFill} />
-      <View accessibilityViewIsModal style={[s.sheet, { backgroundColor: c.surface, borderColor: c.border, borderRadius: c.radius }]}>
+      <View accessibilityViewIsModal style={[s.sheet, wide && s.wideSheet, { backgroundColor: c.surface, borderColor: c.border, borderRadius: c.radius }]}>
         <View style={s.sheetHeader}><Text accessibilityRole="header" style={[s.heading, { color: c.text, flex: 1 }]}>{title}</Text><Action label="关闭" icon="close" onPress={onClose} /></View>
         <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: 16 }}>{children}</ScrollView>
       </View>
@@ -57,6 +57,7 @@ const s = StyleSheet.create({
   sectionAction: { minHeight: 48, flexDirection: 'row', gap: 5, alignItems: 'center' },
   scrim: { flex: 1, backgroundColor: '#000000b8', justifyContent: 'center', alignItems: 'center', padding: 22 },
   sheet: { width: '100%', maxWidth: 600, maxHeight: '88%', borderWidth: 1, borderRadius: 24, paddingHorizontal: 22 },
+  wideSheet: { maxWidth: 760, maxHeight: '94%' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, gap: 12 },
   choice: { minHeight: 64, paddingVertical: 16, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 18, borderBottomWidth: StyleSheet.hairlineWidth },
 })
