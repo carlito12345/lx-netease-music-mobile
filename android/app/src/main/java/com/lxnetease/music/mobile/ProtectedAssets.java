@@ -18,7 +18,7 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-final class ProtectedAssets {
+public final class ProtectedAssets {
     private static final String BUNDLE = "index.android.bundle";
     private static final String MAGIC = "LXASSET1";
     private static final int TAG_BYTES = 16;
@@ -36,6 +36,15 @@ final class ProtectedAssets {
             return new ByteArrayInputStream(decrypt(context, name));
         }
         return context.getAssets().open(name);
+    }
+
+    public static String readScript(Context context, String name) throws IOException {
+        try (InputStream input = openEffect(context, name);
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            for (int count; (count = input.read(buffer)) != -1;) bytes.write(buffer, 0, count);
+            return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 
     static synchronized String bundleFile(Context context) {

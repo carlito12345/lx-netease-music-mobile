@@ -8,11 +8,11 @@ import android.util.Base64;
 import android.util.Log;
 import com.lxnetease.music.mobile.crypto.AES;
 import com.lxnetease.music.mobile.crypto.RSA;
+import com.lxnetease.music.mobile.ProtectedAssets;
 import com.facebook.react.bridge.ReactApplicationContext;
 
 import com.whl.quickjs.android.QuickJSLoader;
 import com.whl.quickjs.wrapper.QuickJSContext;
-import java.io.InputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -41,11 +41,7 @@ public class QuickJS {
 
   private String getPreloadScript() {
     try {
-      InputStream inputStream = this.reactContext.getAssets().open("script/user-api-preload.js");
-      byte[] buffer = new byte[inputStream.available()];
-      inputStream.read(buffer);
-      inputStream.close();
-      return new String(buffer, StandardCharsets.UTF_8);
+      return ProtectedAssets.readScript(this.reactContext, "script/user-api-preload.js");
     } catch (Exception e) {
       return null;
     }

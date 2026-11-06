@@ -36,7 +36,9 @@ abstract class ProtectPreviewAssets extends DefaultTask {
         def root = outputAssets.get().asFile
         def bundle = new File(root, 'index.android.bundle')
         def effects = new File(root, 'immersive/effects')
-        if (!bundle.isFile() || !new File(effects, 'folia/index.html').isFile()
+        def standalone = ['script/user-api-preload.js', 'wallpaper/index.html', 'slideshow/index.html']
+        if (!bundle.isFile() || standalone.any { !new File(root, it).isFile() }
+                || !new File(effects, 'folia/index.html').isFile()
                 || !new File(effects, 'mineradio/index.html').isFile()) {
             throw new GradleException('Missing preview code assets')
         }
@@ -60,6 +62,7 @@ abstract class ProtectPreviewAssets extends DefaultTask {
             Files.delete(file.toPath())
         }
         protect(bundle)
+        standalone.each { protect(new File(root, it)) }
         effects.eachFileRecurse(groovy.io.FileType.FILES) { file ->
             if (file.name ==~ /.*\.(html|js|mjs|css)/) protect(file)
         }
@@ -69,6 +72,7 @@ abstract class ProtectPreviewAssets extends DefaultTask {
 def previewKey = new byte[32]
 new SecureRandom().nextBytes(previewKey)
 def previewAssetKey = Base64.encoder.encodeToString(previewKey)
+def shieldPreviewDex = providers.gradleProperty('lxShieldPreviewDex').map { it.toBoolean() }.getOrElse(false)
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -177,7 +181,7 @@ android {
 
     defaultConfig {
         applicationId "com.lxnetease.music.mobile"
-        minSdkVersion rootProject.ext.minSdkVersion
+        minSdkVersion shieldPreviewDex ? 29 : rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode verCode
         versionName verName
@@ -252,6 +256,9 @@ android {
             signingConfig signingConfigs.debug
             applicationIdSuffix ".preview"
             versionNameSuffix "-visuals-preview"
+            minifyEnabled true
+            manifestPlaceholders.lxComponentFactory = shieldPreviewDex
+                ? 'com.lxnetease.music.mobile.protection.BootstrapFactory' : 'androidx.core.app.CoreComponentFactory'
             buildConfigField 'String', 'LX_ASSET_KEY', "\"${previewAssetKey}\""
         }
     }

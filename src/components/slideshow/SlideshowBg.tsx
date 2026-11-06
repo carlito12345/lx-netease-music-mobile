@@ -6,6 +6,7 @@ import React, { memo, useRef, useEffect, useCallback } from 'react'
 import { View, StyleSheet } from 'react-native'
 import { WebView, type WebViewMessageEvent } from 'react-native-webview'
 import { useSettingValue } from '@/store/setting/hook'
+import { useBundledVisual } from '@/utils/useBundledVisual'
 
 const IMAGES = [
   'file:///android_asset/slideshow/033F7996B538AE57CB08A30818E1EA83.jpg',
@@ -21,6 +22,7 @@ const IMAGES = [
 export const SlideshowBg = memo(() => {
   const webviewRef = useRef<WebView>(null)
   const enabled = useSettingValue('playDetail.effect.slideshow.enabled')
+  const source = useBundledVisual('slideshow', enabled)
   const isReadyRef = useRef(false)
   const currentIndexRef = useRef(0)
 
@@ -40,13 +42,13 @@ export const SlideshowBg = memo(() => {
     return () => clearInterval(timer)
   }, [enabled, switchImage])
 
-  if (!enabled) return null
+  if (!enabled || !source) return null
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <WebView
         ref={webviewRef}
-        source={{ uri: 'file:///android_asset/slideshow/index.html' }}
+        source={source}
         style={StyleSheet.absoluteFill}
         backgroundColor="transparent"
         javaScriptEnabled

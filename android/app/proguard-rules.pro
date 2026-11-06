@@ -10,6 +10,8 @@
 # Add any project specific keep options here:
 
 -keep class com.reactnativenavigation.views.element.animators.** { *; }
+# The protected preview bootstrap delegates component creation to this factory.
+-keep class androidx.core.app.CoreComponentFactory { *; }
 # -keepclassmembers class com.reactnativenavigation.views.element.animators.** { *; }
 
 

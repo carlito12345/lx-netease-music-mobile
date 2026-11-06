@@ -42,8 +42,10 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
 import com.facebook.react.uimanager.UIManagerModule;
 import com.facebook.react.views.modal.ReactModalHostView;
+import com.lxnetease.music.mobile.ProtectedAssets;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -72,6 +74,19 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   @Override
   public String getName() {
     return "UtilsModule";
+  }
+
+  @ReactMethod
+  public void readVisualHtml(String visual, Promise promise) {
+    if (!"wallpaper".equals(visual) && !"slideshow".equals(visual)) {
+      promise.reject("E_VISUAL", "Unknown bundled visual");
+      return;
+    }
+    try {
+      promise.resolve(ProtectedAssets.readScript(reactContext, visual + "/index.html"));
+    } catch (IOException error) {
+      promise.reject("E_VISUAL", error);
+    }
   }
 
   @ReactMethod

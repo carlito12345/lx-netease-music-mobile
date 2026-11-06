@@ -10,6 +10,7 @@ import { useIsPlay } from '@/store/player/hook'
 import { usePlayerMusicInfo } from '@/store/player/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
+import { useBundledVisual } from '@/utils/useBundledVisual'
 
 // 多彩渐变色组
 const GRADIENT_COLORS = {
@@ -25,6 +26,7 @@ export const WallpaperView = memo(() => {
   const mi = usePlayerMusicInfo()
   const theme = useTheme()
   const enabled = useSettingValue('playDetail.effect.wallpaper.enabled')
+  const source = useBundledVisual('wallpaper', enabled)
   const wallpaperColor = useSettingValue('playDetail.effect.wallpaper.color')
   const isReadyRef = useRef(false)
 
@@ -77,13 +79,13 @@ export const WallpaperView = memo(() => {
     } catch {}
   }, [sendState])
 
-  if (!enabled) return null
+  if (!enabled || !source) return null
 
   return (
     <View style={StyleSheet.absoluteFill}>
       <WebView
         ref={webviewRef}
-        source={{ uri: 'file:///android_asset/wallpaper/index.html' }}
+        source={source}
         style={StyleSheet.absoluteFill}
         backgroundColor="transparent"
         javaScriptEnabled

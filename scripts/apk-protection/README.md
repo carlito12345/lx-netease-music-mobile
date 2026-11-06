@@ -1,0 +1,15 @@
+# LX 车机测试包加固
+
+加固版预览包要求 Android 10（API 29）或更新版本。G636 的 Android 11 在此范围内。构建需使用既有 VIN Gradle 参数和预览签名，并将 Android SDK 和 JDK 路径设为 `ANDROID_HOME` 和 `JAVA_HOME`。Python 需要 `cryptography`。
+
+```sh
+cd android
+./gradlew :app:assemblePreview -PlxShieldPreviewDex=true -PreactNativeArchitectures=arm64-v8a,x86_64
+cd ..
+mkdir -p build
+python scripts/apk-protection/protect_preview.py android/app/build/outputs/apk/preview/lx-netease-music-mobile-v1.8.87-arm64-v8a.apk build/LX-N-G636-protected.apk
+```
+
+第一步的 APK 是打包输入，第二步生成可直接安装的签名 APK。R8 混淆后的业务 DEX 经过 gzip 压缩和 AES-256-GCM 认证加密。外层 DEX 只含启动工厂。启动时完整验证载荷后，将业务 DEX 加载到内存，再由 Android 创建原有应用组件。Hermes、视效与 QuickJS 脚本分别使用既有资源加密流程。
+
+Android 清单、资源表和原生库保留在外层。运行端包含解密材料，具备足够设备权限的人员仍可能提取运行中的代码。打包前的 APK 与 R8 映射文件留在构建目录。
