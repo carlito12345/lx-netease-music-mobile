@@ -37,6 +37,11 @@ public class MainApplication extends NavigationApplication {
         }
 
         @Override
+        protected String getJSBundleFile() {
+          return ProtectedAssets.enabled() ? ProtectedAssets.bundleFile(MainApplication.this) : super.getJSBundleFile();
+        }
+
+        @Override
         protected List<ReactPackage> getPackages() {
           @SuppressWarnings("UnnecessaryLocalVariable")
           List<ReactPackage> packages = new PackageList(this).getPackages();

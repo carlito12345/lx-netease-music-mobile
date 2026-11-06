@@ -210,7 +210,7 @@ final class ImmersiveEffectsView extends WebView {
         if (externalBackground && "https".equals(uri.getScheme()) && !HOST.equals(uri.getHost())) return null;
         if (!"https".equals(uri.getScheme()) || !HOST.equals(uri.getHost()) || path == null || path.contains("..")) return missing();
         if (path.startsWith("/music-wallpaper-media/artwork/")) return cover();
-        if (!path.startsWith("/effects/")) return missing();
+        if (!path.startsWith("/effects/") || path.endsWith(".lxenc")) return missing();
         try {
             String mime;
             if (path.endsWith(".js") || path.endsWith(".mjs")) mime = "text/javascript";
@@ -218,7 +218,7 @@ final class ImmersiveEffectsView extends WebView {
             else if (path.endsWith(".woff2")) mime = "font/woff2";
             else mime = URLConnection.guessContentTypeFromName(path);
             return new WebResourceResponse(mime == null ? "application/octet-stream" : mime,
-                    null, getContext().getAssets().open("immersive" + path));
+                    null, ProtectedAssets.openEffect(getContext(), "immersive" + path));
         } catch (Exception ignored) { return missing(); }
     }
 

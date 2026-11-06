@@ -1,0 +1,92 @@
+package com.lxnetease.music.mobile;
+
+import android.content.Context;
+import android.util.AtomicFile;
+import android.util.Base64;
+import android.util.Log;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Arrays;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+final class ProtectedAssets {
+    private static final String BUNDLE = "index.android.bundle";
+    private static final String MAGIC = "LXASSET1";
+    private static final int TAG_BYTES = 16;
+    private static final int MAX_CIPHERTEXT_BYTES = 32 * 1024 * 1024 + TAG_BYTES;
+
+    private ProtectedAssets() { }
+
+    static boolean enabled() {
+        return !BuildConfig.LX_ASSET_KEY.isEmpty();
+    }
+
+    static InputStream openEffect(Context context, String name) throws IOException {
+        if (enabled() && (name.endsWith(".html") || name.endsWith(".js")
+                || name.endsWith(".mjs") || name.endsWith(".css"))) {
+            return new ByteArrayInputStream(decrypt(context, name));
+        }
+        return context.getAssets().open(name);
+    }
+
+    static synchronized String bundleFile(Context context) {
+        File directory = new File(context.getCodeCacheDir(), "lx-protected-assets");
+        AtomicFile bundle = new AtomicFile(new File(directory, BUNDLE));
+        byte[] plaintext = null;
+        try {
+            plaintext = decrypt(context, BUNDLE);
+            FileOutputStream output = bundle.startWrite();
+            try {
+                output.write(plaintext);
+                bundle.finishWrite(output);
+            } catch (IOException | RuntimeException error) {
+                bundle.failWrite(output);
+                throw error;
+            }
+            Log.i("ProtectedAssets", "Authenticated preview bundle loaded");
+            return bundle.getBaseFile().getAbsolutePath();
+        } catch (IOException error) {
+            throw new IllegalStateException("Unable to load the protected LX Music bundle", error);
+        } finally {
+            if (plaintext != null) Arrays.fill(plaintext, (byte) 0);
+        }
+    }
+
+    private static byte[] decrypt(Context context, String name) throws IOException {
+        try (DataInputStream input = new DataInputStream(context.getAssets().open(name + ".lxenc"))) {
+            byte[] header = new byte[MAGIC.length()];
+            byte[] nonce = new byte[12];
+            input.readFully(header);
+            if (!MAGIC.equals(new String(header, StandardCharsets.US_ASCII))) {
+                throw new IOException("Invalid protected asset header");
+            }
+            input.readFully(nonce);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[16384];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                if (bytes.size() + count > MAX_CIPHERTEXT_BYTES) {
+                    throw new IOException("Protected asset exceeds size limit");
+                }
+                bytes.write(buffer, 0, count);
+            }
+            if (bytes.size() < TAG_BYTES) throw new IOException("Truncated protected asset");
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            SecretKeySpec key = new SecretKeySpec(Base64.decode(BuildConfig.LX_ASSET_KEY, Base64.NO_WRAP), "AES");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, nonce));
+            cipher.updateAAD((MAGIC + "\n" + name).getBytes(StandardCharsets.UTF_8));
+            return cipher.doFinal(bytes.toByteArray());
+        } catch (GeneralSecurityException error) {
+            throw new IOException("Protected asset authentication failed", error);
+        }
+    }
+}

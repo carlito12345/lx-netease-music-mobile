@@ -3,8 +3,72 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 import com.android.build.OutputFile
+import com.android.build.api.artifact.SingleArtifact
 import groovy.json.JsonSlurper
 import org.apache.tools.ant.taskdefs.condition.Os
+import org.gradle.api.file.FileSystemOperations
+import java.nio.file.Files
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+import javax.inject.Inject
+
+abstract class ProtectPreviewAssets extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getInputAssets()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputAssets()
+
+    @Input
+    abstract Property<String> getAssetKey()
+
+    @Inject
+    abstract FileSystemOperations getFileOperations()
+
+    @TaskAction
+    void encrypt() {
+        fileOperations.sync { spec ->
+            spec.from(inputAssets)
+            spec.into(outputAssets)
+        }
+        def root = outputAssets.get().asFile
+        def bundle = new File(root, 'index.android.bundle')
+        def effects = new File(root, 'immersive/effects')
+        if (!bundle.isFile() || !new File(effects, 'folia/index.html').isFile()
+                || !new File(effects, 'mineradio/index.html').isFile()) {
+            throw new GradleException('Missing preview code assets')
+        }
+        def key = new SecretKeySpec(Base64.decoder.decode(assetKey.get()), 'AES')
+        def random = new SecureRandom()
+        def protect = { File file ->
+            if (file.length() > 32 * 1024 * 1024) {
+                throw new GradleException("Protected asset exceeds size limit: ${file.name}")
+            }
+            def name = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def nonce = new byte[12]
+            random.nextBytes(nonce)
+            def cipher = Cipher.getInstance('AES/GCM/NoPadding')
+            cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, nonce))
+            cipher.updateAAD("LXASSET1\n${name}".getBytes('UTF-8'))
+            new File(file.path + '.lxenc').withOutputStream { output ->
+                output.write('LXASSET1'.getBytes('US-ASCII'))
+                output.write(nonce)
+                output.write(cipher.doFinal(file.bytes))
+            }
+            Files.delete(file.toPath())
+        }
+        protect(bundle)
+        effects.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (file.name ==~ /.*\.(html|js|mjs|css)/) protect(file)
+        }
+    }
+}
+
+def previewKey = new byte[32]
+new SecureRandom().nextBytes(previewKey)
+def previewAssetKey = Base64.encoder.encodeToString(previewKey)
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -117,6 +181,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode verCode
         versionName verName
+        buildConfigField 'String', 'LX_ASSET_KEY', '""'
     }
 
     splits {
@@ -176,6 +241,7 @@ android {
             signingConfig signingConfigs.debug
             applicationIdSuffix ".preview"
             versionNameSuffix "-visuals-preview"
+            buildConfigField 'String', 'LX_ASSET_KEY', "\"${previewAssetKey}\""
         }
     }
 
@@ -199,6 +265,15 @@ android {
 
         }
     }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType('preview')) { variant ->
+    def protection = tasks.register('protectPreviewAssets', ProtectPreviewAssets) { task ->
+        task.assetKey.set(previewAssetKey)
+    }
+    variant.artifacts.use(protection)
+        .wiredWithDirectories({ it.inputAssets }, { it.outputAssets })
+        .toTransform(SingleArtifact.ASSETS.INSTANCE)
 }
 
 dependencies {

@@ -39,3 +39,14 @@ if (typeof global.TextEncoder === 'undefined') {
 }
 
 global.Buffer = require('buffer').Buffer;
+
+// The preview bundle is decrypted into a private directory. Its images are
+// still Android resources, so resolve them just as for the bundled asset loader.
+if (require('react-native').Platform.OS === 'android') {
+  const resolveAssetSource = require('react-native/Libraries/Image/resolveAssetSource');
+  resolveAssetSource.setCustomSourceTransformer(resolver =>
+    resolver.jsbundleUrl?.endsWith('/lx-protected-assets/')
+      ? resolver.resourceIdentifierWithoutScale()
+      : resolver.defaultAsset()
+  );
+}
