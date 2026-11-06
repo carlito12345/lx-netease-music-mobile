@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #f3f5f8;
+  background: #080d13;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 38rem; padding: 1.5rem clamp(1rem, 5vw, 2.5rem) 2.5rem; margin-inline: auto; }
+header { display: flex; gap: 1rem; align-items: center; font-size: 1rem; font-weight: 700; }
+header span { border-inline-start: 1px solid #273242; padding-inline-start: 1rem; color: #a0adbf; font-weight: 500; }
+.offer { padding-block: clamp(1.4rem, 5vw, 2.75rem) 1.5rem; border-bottom: 1px solid #273242; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 2.75rem); }
+h2 { font-size: 1.25rem; }
+p { margin-top: .5rem; line-height: 1.6; color: #a0adbf; }
+strong { display: block; color: #e8b94f; font-size: 2.25rem; margin-top: .75rem; font-variant-numeric: tabular-nums; }
+#checkout { margin-top: 1.5rem; }
+.order {
+  margin-block: 1rem; padding: .75rem; border: 1px solid #273242;
+  border-radius: .75rem; background: #101925; display: flex; gap: .5rem;
+  justify-content: space-between; align-items: center; flex-wrap: wrap;
+}
+small { display: block; color: #a0adbf; font-size: .75rem; margin-bottom: .25rem; }
+b { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+img { display: block; width: min(100%, 17rem); height: auto; margin-inline: auto; border-radius: .75rem; }
+#status { margin-block: 1.25rem .75rem; }
+button {
+  min-height: 3rem; border: 1px solid transparent; border-radius: .65rem;
+  font: inherit; font-weight: 700; padding: .5rem 1rem; cursor: pointer;
+  color: #17130a; background: #e8b94f;
+}
+#action { width: 100%; }
+.secondary { background: #162130; color: #f3f5f8; border-color: #273242; }
+button:focus-visible { outline: 2px solid #f3f5f8; outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: wait; }

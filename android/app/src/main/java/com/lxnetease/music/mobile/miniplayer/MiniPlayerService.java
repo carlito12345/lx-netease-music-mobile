@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
+import com.lxnetease.music.mobile.VinActivationModule;
 import static com.lxnetease.music.mobile.logger.NativeLoggerModule.write;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -40,6 +41,10 @@ public class MiniPlayerService extends Service implements MiniPlayerView.MiniPla
 
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
+    if (!VinActivationModule.hasActiveLease()) {
+      stopSelf(startId);
+      return START_NOT_STICKY;
+    }
     if (intent != null) {
       String action = intent.getAction();
       if ("HIDE".equals(action)) { write("MiniSvc", "INFO", "Action: HIDE"); hideView(); stopForeground(true); stopSelf(); }
@@ -68,6 +73,10 @@ public class MiniPlayerService extends Service implements MiniPlayerView.MiniPla
   @Override
   public void onTaskRemoved(Intent rootIntent) {
     super.onTaskRemoved(rootIntent);
+    if (!VinActivationModule.hasActiveLease()) {
+      stopSelf();
+      return;
+    }
     Log.d(TAG, "Task removed, restarting service..."); write("MiniSvc", "INFO", "Task removed - restarting");
     // 重新启动前台服务(用户划掉任务时,服务继续运行)
     ensureView();

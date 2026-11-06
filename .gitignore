@@ -66,6 +66,7 @@ buck-out/
 
 # testing
 /coverage
+/server/activation/__pycache__/
 
 # Device review captures and UI automation trees stay local.
 .impeccable/review/

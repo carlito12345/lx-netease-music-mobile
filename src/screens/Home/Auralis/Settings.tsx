@@ -20,6 +20,8 @@ import { confirmDialog, toast } from '@/utils/tools'
 import { sizeFormate } from '@/utils'
 import { type SettingScreenIds } from '../Views/Setting/Main'
 import { version } from '../../../../package.json'
+import { activationEnabled } from '@/activation/client'
+import { ActivationContent } from '@/activation/ActivationScreen'
 
 type BooleanKey = { [K in keyof LX.AppSetting]: LX.AppSetting[K] extends boolean ? K : never }[keyof LX.AppSetting]
 function Group({ title, detail, children }: { title: string, detail: string, children: ReactNode }) {
@@ -53,6 +55,7 @@ export default function Settings() {
   const [sourceImport, setSourceImport] = useState(false)
   const [diagnostics, setDiagnostics] = useState(false)
   const [themesOpen, setThemesOpen] = useState(false)
+  const [activationOpen, setActivationOpen] = useState(false)
   const [lyricStyles, setLyricStyles] = useState(false)
   const advanced = (id: SettingScreenIds) => { global.lx.settingActiveId = id; setNavActiveId('nav_setting') }
   const refreshCache = () => { void Promise.all([getCacheSize(), getAppCacheSize()]).then(([a, b]) => { setCache(sizeFormate(a + b)) }).catch(() => { setCache('暂时无法读取') }) }
@@ -68,6 +71,7 @@ export default function Settings() {
   return <>
     <ScrollView contentContainerStyle={{ paddingHorizontal: AURALIS.gutter, paddingBottom: c.miniClearance }}>
       <View style={[s.identity, { borderColor: c.border, backgroundColor: c.surface }]}><Text style={{ color: c.gold, fontSize: 28, fontWeight: '700' }}>LX-N Music</Text><Text style={{ color: c.gold, fontSize: 18, fontWeight: '600', marginTop: 8 }}>carlito</Text><Text style={[s.detail, { color: c.muted }]}>网易版 · {version}</Text></View>
+      {activationEnabled && <Choice label="车机授权" detail="查看体验期限与永久解锁" onPress={() => { setActivationOpen(true) }} />}
       <Group title="播放与音质" detail="续播、默认音质与音频处理">
       <Toggle setting="common.startOnBoot" title="开机自动启动" detail="默认关闭；开启后系统启动时打开应用" />
       <Toggle setting="player.startupAutoPlay" title="启动后自动续播" detail="从上次停下的歌曲继续播放" />
@@ -123,6 +127,7 @@ export default function Settings() {
     <SourceImport visible={sourceImport} onClose={() => { setSourceImport(false) }} />
     <Diagnostics visible={diagnostics} onClose={() => { setDiagnostics(false) }} />
     <ThemeCenter visible={themesOpen} onClose={() => { setThemesOpen(false) }} />
+    {activationOpen && <Sheet visible title="车机授权" onClose={() => { setActivationOpen(false) }}><ActivationContent /></Sheet>}
     <LyricStylePicker visible={lyricStyles} onClose={() => { setLyricStyles(false) }} />
   </>
 }

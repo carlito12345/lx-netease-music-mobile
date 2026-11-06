@@ -61,6 +61,7 @@ public class MainApplication extends NavigationApplication {
           packages.add(new com.lxnetease.music.mobile.asr.AsrPackage());
           packages.add(new MiniPlayerPackage());
           packages.add(new USBPackage());
+          packages.add(new VinActivationPackage());
           return packages;
         }
 

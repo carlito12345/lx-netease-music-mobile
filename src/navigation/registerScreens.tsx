@@ -1,6 +1,7 @@
 // @flow
 
 import { Navigation } from 'react-native-navigation'
+import ActivationScreen from '@/activation/ActivationScreen'
 
 import {
   Home,
@@ -17,6 +18,7 @@ import { BackgroundColorProvider } from '@/store/backgroundColor'
 
 import {
   HOME_SCREEN,
+  ACTIVATION_SCREEN,
   PLAY_DETAIL_SCREEN,
   SONGLIST_DETAIL_SCREEN,
   COMMENT_SCREEN,
@@ -48,6 +50,7 @@ function WrappedComponent(Component: any) {
 }
 
 export default () => {
+  Navigation.registerComponent(ACTIVATION_SCREEN, () => ActivationScreen)
   Navigation.registerComponent(HOME_SCREEN, () => WrappedComponent(Home))
   Navigation.registerComponent(PLAY_DETAIL_SCREEN, () => WrappedComponent(PlayDetail))
   Navigation.registerComponent(SONGLIST_DETAIL_SCREEN, () => WrappedComponent(SonglistDetail))

@@ -13,6 +13,7 @@ import { exitApp } from './utils/nativeModules/utils'
 import { windowSizeTools } from './utils/windowSizeTools'
 import { listenLaunchEvent } from './navigation/regLaunchedEvent'
 import { tipDialog } from './utils/tools'
+import { gateLaunch } from './activation/client'
 
 // --- START: CONSOLE LOG PATCH (v2) ---
 if (__DEV__) {
@@ -120,7 +121,7 @@ void Promise.all([getFontSize(), windowSizeTools.init()])
     }
     const { init: initNavigation, navigations } = await import('@/navigation')
 
-    initNavigation(async () => {
+    initNavigation(() => gateLaunch(async () => {
       await handleInit()
       if (!isInited) return
 
@@ -139,7 +140,7 @@ void Promise.all([getFontSize(), windowSizeTools.init()])
             exitApp()
           })
         })
-    })
+    }))
   })
   .catch((err) => {
     void tipDialog({

@@ -25,6 +25,7 @@
     <!-- 开机自启动 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.car.permission.CAR_IDENTIFICATION" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- ASR 引擎访问权限 -->
     <uses-permission android:name="com.lxnetease.asr.ACCESS_ENGINE" />

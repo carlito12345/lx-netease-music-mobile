@@ -95,7 +95,7 @@ public final class ImmersiveLyricsService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        if (running == this && enabled) schedule();
+        if (running == this && enabled && VinActivationModule.hasActiveLease()) schedule();
         else stopSelf(startId);
         return START_NOT_STICKY;
     }
