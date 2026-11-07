@@ -142,8 +142,11 @@ public class UtilsModule extends ReactContextBaseJavaModule {
     try {
       Class.forName("com.guichaguri.trackplayer.service.LxLoudnessAudioProcessor")
           .getMethod("setEnabled", boolean.class).invoke(null, enabled);
-      promise.resolve(null);
-    } catch (Exception error) { promise.reject("LOUDNESS_INIT", error); }
+    } catch (ReflectiveOperationException | LinkageError | SecurityException error) {
+      // Optional processing must not prevent TrackPlayer from starting.
+      Log.w("Utils", "Loudness normalization unavailable; starting without it", error);
+    }
+    promise.resolve(null);
   }
 
   @ReactMethod

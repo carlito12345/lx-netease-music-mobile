@@ -124,14 +124,15 @@ def receive_envelope(envelope, wrap_key, now):
     if len(key) != 32 or len(iv) != 12:
         raise ValueError("Invalid encryption parameters")
     payload = json.loads(AESGCM(key).decrypt(iv, ciphertext, aad))
-    vin = payload["vin"]
+    vin = payload.get("vin")
     nonce = payload["nonce"]
     issued_at = payload["issuedAt"]
     op = payload["op"]
-    if (not VIN.fullmatch(vin) or len(set(vin)) < 2
-            or not re.fullmatch(r"[0-9a-f]{32}", nonce)
+    if (not re.fullmatch(r"[0-9a-f]{32}", nonce)
             or type(issued_at) is not int or abs(now - issued_at) > REQUEST_WINDOW
-            or op not in ("bind", "status", "checkout")):
+            or op not in ("bind", "bind_after_trial", "status", "checkout")
+            or (vin is None and op in ("bind", "bind_after_trial"))
+            or (vin is not None and (not VIN.fullmatch(vin) or len(set(vin)) < 2))):
         raise ValueError("Invalid activation request")
     return sha256(public_der), vin, nonce, issued_at, op
 
@@ -192,23 +193,28 @@ def create_app(env=None, clock=time.time):
             fingerprint, vin, nonce, issued_at, op = receive_envelope(request.get_json(), wrap_key, now)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError, binascii.Error, InvalidSignature, InvalidTag):
             abort(400)
-        vin_id = hmac.new(vin_key, b"LX-VIN-1\n" + vin.encode("ascii"), hashlib.sha256).hexdigest()
+        vin_id = hmac.new(vin_key, b"LX-VIN-1\n" + vin.encode("ascii"), hashlib.sha256).hexdigest() if vin else None
         result = {"device": fingerprint, "nonce": nonce, "now": now, "state": "unbound"}
         with transaction(db) as conn:
             conn.execute("DELETE FROM nonces WHERE expires < ?", (now,))
             if not conn.execute("INSERT OR IGNORE INTO nonces VALUES (?, ?)",
                                 (nonce, issued_at + REQUEST_WINDOW)).rowcount:
                 abort(409)
-            row = conn.execute("SELECT * FROM vehicles WHERE vin_id = ? OR device = ?",
-                               (vin_id, fingerprint)).fetchall()
-            vehicle = row[0] if len(row) == 1 and row[0]["device"] == fingerprint and row[0]["vin_id"] == vin_id else None
-            if row and vehicle is None:
-                result["state"] = "conflict"
-            elif vehicle is None and op == "bind":
-                conn.execute("INSERT INTO vehicles VALUES (?, ?, ?, ?, ?)",
-                             (vin_id, fingerprint, vin[-4:], now, now + TRIAL_SECONDS))
-                vehicle = conn.execute("SELECT * FROM vehicles WHERE vin_id = ?", (vin_id,)).fetchone()
+            if vin_id is None:
+                vehicle = conn.execute("SELECT * FROM vehicles WHERE device = ?", (fingerprint,)).fetchone()
+            else:
+                rows = conn.execute("SELECT * FROM vehicles WHERE vin_id = ? OR device = ?",
+                                    (vin_id, fingerprint)).fetchall()
+                vehicle = rows[0] if len(rows) == 1 and rows[0]["device"] == fingerprint and rows[0]["vin_id"] == vin_id else None
+                if rows and vehicle is None:
+                    result["state"] = "conflict"
+                elif vehicle is None and op in ("bind", "bind_after_trial"):
+                    trial_end = now + TRIAL_SECONDS if op == "bind" else now
+                    conn.execute("INSERT INTO vehicles VALUES (?, ?, ?, ?, ?)",
+                                 (vin_id, fingerprint, vin[-4:], now, trial_end))
+                    vehicle = conn.execute("SELECT * FROM vehicles WHERE vin_id = ?", (vin_id,)).fetchone()
             if vehicle is not None:
+                vin_id = vehicle["vin_id"]
                 order = conn.execute("SELECT paid_at, amount FROM orders WHERE vin_id = ?", (vin_id,)).fetchone()
                 paid = order is not None and order["paid_at"] is not None
                 trial_end = vehicle["trial_ends"]

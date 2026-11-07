@@ -25,14 +25,44 @@ public class NativeLoggerModule extends ReactContextBaseJavaModule {
   private static boolean initialized = false;
   private static File logFile = null;
   private static ReactApplicationContext appContext = null;
+  private final VisualRecovery visualRecovery;
 
   public NativeLoggerModule(ReactApplicationContext reactContext) {
     super(reactContext);
     appContext = reactContext;
+    visualRecovery = new VisualRecovery(reactContext);
   }
 
   @Override
   public String getName() { return "NativeLogger"; }
+
+  @ReactMethod
+  public void checkPreviousExit() { visualRecovery.checkPreviousProcess(); }
+
+  @ReactMethod
+  public void getRecoveryReport(Promise promise) { promise.resolve(visualRecovery.report()); }
+
+  @ReactMethod
+  public void clearRecoveryReport() { visualRecovery.clearReport(); }
+
+  @ReactMethod
+  public void beginVisualCheck(String screen, String effect, String token, Promise promise) {
+    promise.resolve(visualRecovery.begin(screen, effect, token));
+  }
+
+  @ReactMethod
+  public void finishVisualCheck(String screen, String token, boolean healthy) {
+    visualRecovery.finish(screen, token, healthy);
+  }
+
+  @ReactMethod
+  public void retryVisual(String screen, String effect, Promise promise) {
+    visualRecovery.retry(screen, effect);
+    promise.resolve(null);
+  }
+
+  @ReactMethod
+  public void recordVisualCrash() { visualRecovery.onReportedCrash(); }
 
   // JS 调用以确认路径
   @ReactMethod

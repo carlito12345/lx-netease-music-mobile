@@ -1,6 +1,10 @@
-# LX 车机测试包加固
+# LX 车机 APK 加固
 
-加固版预览包要求 Android 10（API 29）或更新版本。G636 的 Android 11 在此范围内。构建需使用既有 VIN Gradle 参数和预览签名，并将 Android SDK 和 JDK 路径设为 `ANDROID_HOME` 和 `JAVA_HOME`。Python 需要 `cryptography`。
+加固版要求 Android 10（API 29）或更新版本。G636 的 Android 11 在此范围内。构建需使用既有 VIN Gradle 参数，并将 Android SDK 和 JDK 路径设为 `ANDROID_HOME` 和 `JAVA_HOME`。Python 需要 `cryptography`。
+
+Release 构建开启 R8。加固时使用 `:app:assembleRelease -PlxShieldReleaseDex=true`，再把 `outputs/apk/release` 下的签名 APK 交给下方脚本。正式签名使用与 Gradle 构建相同的 `--keystore`、`--key-alias`，并通过环境变量 `MYAPP_UPLOAD_STORE_PASSWORD` 和 `MYAPP_UPLOAD_KEY_PASSWORD` 提供密码。只交付脚本生成的 APK。
+
+预览包用项目内的测试签名：
 
 ```sh
 cd android

@@ -11,6 +11,7 @@ import Badge, { type BadgeType } from '@/components/common/Badge'
 import Image from '@/components/common/Image'
 import PlayingIcon from '@/components/common/PlayingIcon'
 import { useI18n } from '@/lang'
+import { getQishuiSourceLabel } from '@/screens/Home/Auralis/sources'
 
 export const ITEM_HEIGHT = scaleSizeH(LIST_ITEM_HEIGHT)
 
@@ -142,7 +143,7 @@ export default memo(
             </Text>
             {/* </View> */}
             <View style={styles.listItemSingle}>
-              {showSource ? <Badge>{item.source.toUpperCase()}</Badge> : null}
+              {showSource ? <Badge>{getQishuiSourceLabel(item) ?? item.source.toUpperCase()}</Badge> : null}
               {tagInfo.type ? <Badge type={tagInfo.type}>{tagInfo.text}</Badge> : null}
               {item.source !== 'local' && (item as LX.Music.MusicInfoOnline).meta.fee === 1 ? <Badge type="vip">VIP</Badge> : null}
               {item.source === 'wy' && (item as LX.Music.MusicInfoOnline).meta.originCoverType === 2 ? <Badge type="normal">cover</Badge> : null}

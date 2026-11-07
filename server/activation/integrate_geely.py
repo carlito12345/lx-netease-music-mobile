@@ -66,6 +66,7 @@ def prepare(root):
         server_path: server,
         index_path: index,
         root / "geely_bridge.py": (HERE / "geely_bridge.py").read_text(encoding="utf-8"),
+        root / "playlist_share.py": (HERE / "playlist_share.py").read_text(encoding="utf-8"),
         root / "static/lx-orders.js": (HERE / "lx-orders.js").read_text(encoding="utf-8"),
     }
 

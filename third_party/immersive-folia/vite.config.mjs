@@ -36,6 +36,8 @@ export default defineConfig({
   }}],
  build:{target:'chrome80',outDir:'../../android/app/src/main/assets/immersive/effects/folia',emptyOutDir:true,
   sourcemap:false,assetsInlineLimit:4096,chunkSizeWarningLimit:1400,
-  rollupOptions:{input:path.join(root,'index.html'),output:{codeSplitting:false,entryFileNames:'assets/entry-[hash].js',
+  rollupOptions:{input:path.join(root,'index.html'),output:{
+   codeSplitting:{groups:[{name:'folia-icons',test:/[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/}]},
+   entryFileNames:'assets/entry-[hash].js',
    chunkFileNames:'assets/chunk-[hash].js',assetFileNames:'assets/asset-[hash][extname]'}}},
 });

@@ -1,9 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, ScrollView, Text, View, useWindowDimensions, type TextStyle } from 'react-native'
+import { AppState, FlatList, Pressable, ScrollView, Text, View, useWindowDimensions, type TextStyle } from 'react-native'
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
 import { getLyricLineAtTime, getLyricOffset, useLrcPlay, useLrcSet, type Line } from '@/plugins/lyric'
 import { useIsPlay, usePlayerMusicInfo, useProgress } from '@/store/player/hook'
+import playerState from '@/store/player/state'
 import { useSettingValue } from '@/store/setting/hook'
+import { play } from '@/core/player/player'
+import { useAuralis } from '@/theme/auralis'
+import { Glyph, Sheet } from '../Home/Auralis/Primitives'
 import { lyricTokens, parseTimedLyrics, type LyricToken, type LyricStyle, type LyricPalette } from './lyricStyles'
 import DepthText from './DepthText'
 import SceneTransition from '@/components/common/SceneTransition'
@@ -36,9 +40,9 @@ const Word = memo(({ token, clock, textStyle, color }: { token: LyricToken, cloc
   </View>
 })
 
-const Row = memo(({ item, index, active, browsing, tokens, clock, palette: c, style, font, anchorRows, onSeek }: {
+const Row = memo(({ item, index, active, browsing, tokens, clock, palette: c, style, font, anchorRows, onSelect }: {
   item: Line, index: number, active: number, browsing: boolean, tokens: LyricToken[], clock: SharedValue<number>, palette: LyricPalette,
-  style: LyricStyle, font: number, anchorRows: number, onSeek: (line: Line) => void,
+  style: LyricStyle, font: number, anchorRows: number, onSelect: (line: Line) => void,
 }) => {
   const selected = active === index
   const distance = index - active
@@ -52,8 +56,8 @@ const Row = memo(({ item, index, active, browsing, tokens, clock, palette: c, st
   const blurred = style === 'depth' && !browsing && Math.abs(distance) > 1
   const textStyle: TextStyle = { color: c.text, fontSize: font, lineHeight: font * 1.5, fontWeight: selected ? style === 'depth' ? '500' : '700' : '400' }
   return <Animated.View style={fading}>
-    <Pressable accessibilityRole="button" accessibilityLabel={item.text} accessibilityHint="跳转到这句歌词并显示播放控制" accessibilityState={{ selected }}
-      onPress={() => { onSeek(item) }}
+    <Pressable accessibilityRole="button" accessibilityLabel={item.text} accessibilityHint="选中这句歌词，确认后播放" accessibilityState={{ selected }}
+      onPress={() => { onSelect(item) }}
       style={{ minHeight: 48, paddingVertical: style === 'focus' || style === 'cosmos' || style === 'depth' ? 14 : 7, justifyContent: 'center' }}>
       {selected ? <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: centered ? 'center' : 'flex-start' }}>
         {tokens.map((token, tokenIndex) => <Word key={tokenIndex} token={token} clock={clock} color={c.gold} textStyle={textStyle} />)}
@@ -63,9 +67,10 @@ const Row = memo(({ item, index, active, browsing, tokens, clock, palette: c, st
   </Animated.View>
 })
 
-export default function StageLyrics({ palette, style, reduced, foreground, compact, onReveal }: {
-  palette: LyricPalette, style: LyricStyle, reduced: boolean, foreground: boolean, compact: boolean, onReveal: () => void,
+export default function StageLyrics({ palette, style, reduced, foreground, compact, dragEnabled, onReveal }: {
+  palette: LyricPalette, style: LyricStyle, reduced: boolean, foreground: boolean, compact: boolean, dragEnabled: boolean, onReveal: () => void,
 }) {
+  const theme = useAuralis()
   const lines = useLrcSet()
   const playing = useIsPlay()
   const music = usePlayerMusicInfo()
@@ -80,6 +85,7 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
   const font = baseFont * configuredFont / 20
   const [height, setHeight] = useState(300)
   const [browsing, setBrowsing] = useState(false)
+  const [selection, setSelection] = useState<{ musicId: typeof music.id, lines: Line[], line: Line } | null>(null)
   const list = useRef<FlatList<Line>>(null)
   const resume = useRef<ReturnType<typeof setTimeout>>()
   const retry = useRef<ReturnType<typeof setTimeout>>()
@@ -103,12 +109,31 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
     if (!browsing) follow()
   }, [follow, browsing, height])
   useEffect(() => () => { clearTimeout(resume.current); clearTimeout(retry.current) }, [])
-  useEffect(() => { setBrowsing(false); clearTimeout(resume.current) }, [music.id])
-  const seek = useCallback((line: Line) => {
-    global.app_event.setProgress(Math.max(0, (line.time - getLyricOffset()) / 1000))
-    clearTimeout(resume.current); setBrowsing(false); onReveal()
-  }, [onReveal])
-  const restartFollowing = () => { clearTimeout(resume.current); resume.current = setTimeout(() => { setBrowsing(false) }, 4000) }
+  useEffect(() => { setBrowsing(false); clearTimeout(resume.current) }, [music.id, dragEnabled])
+  useEffect(() => { setSelection(null) }, [music.id, lines, style, foreground])
+  const select = useCallback((line: Line) => {
+    if (music.id && foreground) setSelection({ musicId: music.id, lines, line })
+  }, [music.id, foreground, lines])
+  const pending = foreground && selection?.musicId === music.id && selection?.lines === lines ? selection.line : null
+  const confirm = <Sheet visible={!!pending} title="从这句播放" onClose={() => { setSelection(null) }}>
+    <Text numberOfLines={3} style={{ color: theme.text, fontSize: 19, lineHeight: 28, marginBottom: 16 }}>{pending?.text}</Text>
+    <Pressable accessibilityRole="button" onPress={() => {
+      setSelection(null)
+      if (!pending || AppState.currentState !== 'active' || playerState.musicInfo.id !== selection?.musicId) return
+      global.app_event.setProgress(Math.max(0, (pending.time - getLyricOffset()) / 1000))
+      if (!playerState.isPlay) play()
+      clearTimeout(resume.current)
+      setBrowsing(false)
+      onReveal()
+    }} style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: theme.gold, opacity: pressed ? 0.75 : 1 })}>
+      <Glyph name="play-arrow" color={theme.onGold} />
+      <Text style={{ color: theme.onGold, fontSize: 17, fontWeight: '700' }}>从这句播放</Text>
+    </Pressable>
+  </Sheet>
+  const restartFollowing = () => {
+    clearTimeout(resume.current)
+    if (dragEnabled) resume.current = setTimeout(() => { setBrowsing(false) }, 4000)
+  }
   if (style === 'ripple') {
     const line = lines[active]
     const shadow = rippleShadowText(line?.text ?? '')
@@ -119,8 +144,8 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
     const textStyle: TextStyle = { color: palette.text, fontFamily: 'serif', fontSize: font, lineHeight: font * 1.55, fontWeight: '600' }
     return <View style={{ flex: 1, justifyContent: 'center' }}>
       <SceneTransition sceneKey={`${music.id}-${active}`} duration={180}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={line?.text ?? (music.id ? '这首歌暂无歌词' : '选择一首歌')} accessibilityHint="跳转到这句歌词并显示播放控制" onPress={() => { if (line) seek(line); else onReveal() }} style={{ minHeight: 64, justifyContent: 'center' }}>
+        <ScrollView scrollEnabled={dragEnabled} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={line?.text ?? (music.id ? '这首歌暂无歌词' : '选择一首歌')} accessibilityHint={line ? '选中这句歌词，确认后播放' : '显示播放控制'} onPress={() => { if (line) select(line); else onReveal() }} style={{ minHeight: 64, justifyContent: 'center' }}>
             <View accessible={false} importantForAccessibility="no-hide-descendants">
               {!!shadow && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: shadowHeight, justifyContent: 'center', transform: [{ translateY: -shadowHeight / 2 + font * fontScale * 0.1 }] }}>
                 <DepthText text={shadow} font={shadowFont} lineHeight={shadowLineHeight} color="rgba(0, 0, 0, 0.76)" radius={font * 0.17} align="center" family="serif" />
@@ -131,20 +156,22 @@ export default function StageLyrics({ palette, style, reduced, foreground, compa
           </Pressable>
         </ScrollView>
       </SceneTransition>
+      {confirm}
     </View>
   }
   return <View style={{ flex: 1, minHeight: 0 }} onLayout={event => { setHeight(event.nativeEvent.layout.height) }}>
-    <FlatList ref={list} data={lines} keyExtractor={(_, index) => String(index)} showsVerticalScrollIndicator={false}
+    <FlatList ref={list} data={lines} keyExtractor={(_, index) => String(index)} scrollEnabled={dragEnabled} showsVerticalScrollIndicator={false}
       initialNumToRender={18} windowSize={7} removeClippedSubviews={false}
       contentContainerStyle={{ paddingTop: Math.max(0, height * anchor - font), paddingBottom: Math.max(0, height * (1 - anchor) - font) }}
-      onScrollBeginDrag={() => { clearTimeout(resume.current); setBrowsing(true) }} onScrollEndDrag={restartFollowing}
+      onScrollBeginDrag={() => { if (dragEnabled) { clearTimeout(resume.current); setSelection(null); setBrowsing(true) } }} onScrollEndDrag={restartFollowing}
       onMomentumScrollBegin={() => { clearTimeout(resume.current) }} onMomentumScrollEnd={restartFollowing}
       onScrollToIndexFailed={({ index, averageItemLength }) => {
         list.current?.scrollToOffset({ offset: Math.max(0, index * averageItemLength), animated: false })
         if (retries.current++ < 2) { clearTimeout(retry.current); retry.current = setTimeout(() => { follow(false) }, 100) }
       }}
       ListEmptyComponent={<View style={{ alignItems: style === 'flow' ? 'flex-start' : 'center', paddingVertical: 20 }}><Text style={{ color: palette.text, fontSize: font, fontWeight: '600' }}>{music.id ? '此刻，静静听' : '选择一首歌'}</Text><Text style={{ color: palette.muted, fontSize: 16, marginTop: 12 }}>{music.id ? '这首歌暂无歌词' : '开始你的音乐时光'}</Text></View>}
-      renderItem={({ item, index }) => <Row item={item} index={index} active={active} browsing={browsing} tokens={tokens[index]} clock={clock} palette={palette} style={style} font={font} anchorRows={height * (1 - anchor) / (font * 1.5 + 14)} onSeek={seek} />} />
+      renderItem={({ item, index }) => <Row item={item} index={index} active={active} browsing={browsing} tokens={tokens[index]} clock={clock} palette={palette} style={style} font={font} anchorRows={height * (1 - anchor) / (font * 1.5 + 14)} onSelect={select} />} />
+    {confirm}
     {browsing && <Pressable accessibilityRole="button" onPress={() => { clearTimeout(resume.current); setBrowsing(false) }} style={{ position: 'absolute', bottom: 8, alignSelf: 'center', minHeight: 48, paddingHorizontal: 20, justifyContent: 'center', borderRadius: 24, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1 }}><Text style={{ color: palette.text, fontSize: 15 }}>回到当前歌词</Text></Pressable>}
   </View>
 }

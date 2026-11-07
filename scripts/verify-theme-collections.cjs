@@ -80,4 +80,4 @@ for (const collection of collections) for (const mode of ['light', 'dark']) {
     'c-button-background-selected': palette.gold, 'c-button-font-selected': palette.onGold,
   })) assert.equal(active[role], expected, `${collection.id}/${mode}: legacy runtime role ${role}`)
 }
-console.log('PASS: runtime legacy text, surfaces, inputs, buttons and selected states match all 10 palettes')
+console.log(`PASS: runtime legacy text, surfaces, inputs, buttons and selected states match all ${collections.length * 2} palettes`)

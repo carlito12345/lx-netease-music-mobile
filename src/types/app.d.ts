@@ -70,10 +70,7 @@ declare global {
   var app_event: AppEventTypes & {
     showArtistSelector: (artists: Artist[], onSelect: (artist: Artist) => void) => void;
     triggerSearch: (text: string) => void;
-    'wy-cookie-set': (cookie: string) => void
     'yt-cookie-set': (cookie: string) => void
-    showWebLogin: () => void
-    showWyQrLogin: () => void
     showYouTubeLogin: () => void
     showVideoPlayer: (url: string) => void
   }

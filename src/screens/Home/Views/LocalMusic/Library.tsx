@@ -26,6 +26,7 @@ import { createStyle, toast } from '@/utils/tools'
 import { usePlayMusicInfo } from '@/store/player/hook'
 import { type BadgeType } from '@/components/common/Badge'
 import { useI18n } from '@/lang'
+import SubsonicLibrary from './SubsonicLibrary'
 
 // 复用其他歌单的行布局，音质仅根据本地格式和实际码率展示。
 const getQualityTag = (entry: LocalMusicEntry, t: ReturnType<typeof useI18n>): { type: BadgeType, text: string } | undefined => {
@@ -58,6 +59,7 @@ export default memo(() => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [managePaths, setManagePaths] = useState(false)
+  const [nasOpen, setNasOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [query, setQuery] = useState('')
   const [groupBy, setGroupBy] = useState<'songs' | 'folders' | 'albums' | 'artists'>('songs')
@@ -193,6 +195,7 @@ export default memo(() => {
       <Action label="播放全部本地音乐" icon="play-arrow" disabled={!visibleEntries.length || playing} onPress={() => { void play(0) }} />
       <Button disabled={loading} onPress={() => { void scan() }}>{loading ? '扫描中…' : '重新扫描'}</Button>
       <Button onPress={() => setManagePaths(!managePaths)}>{managePaths ? '收起目录' : `管理目录 (${paths.length})`}</Button>
+      <Button onPress={() => { setNasOpen(true) }}>NAS 曲库</Button>
     </View>
     {managePaths && <ScrollView style={styles.paths}>
       {paths.map(path => <View key={path} style={styles.pathRow}>
@@ -230,6 +233,7 @@ export default memo(() => {
     </Sheet>
     <MusicAddModal ref={addMusic} /><MetadataEditModal ref={metadata} onUpdate={() => { void scan() }} />
     <FileSelect ref={fileSelect} />
+    <SubsonicLibrary visible={nasOpen} onClose={() => { setNasOpen(false) }} />
   </View>
 })
 

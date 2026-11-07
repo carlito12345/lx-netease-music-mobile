@@ -55,6 +55,8 @@ declare namespace LX {
     interface MusicInfoMeta_local extends MusicInfoMetaBase {
       filePath: string
       ext: string
+      subsonic?: { accountId: string, coverId?: string }
+      qishui?: { accountId: string }
     }
 
     interface MusicInfoBase<S = LX.Source> {
@@ -117,6 +119,7 @@ declare namespace LX {
       rlyric?: string | null
       // 逐字歌词
       lxlyric?: string | null
+      provider?: 'qishui'
     }
 
     interface LyricInfoSave {

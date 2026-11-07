@@ -1,7 +1,7 @@
 import { memo, useRef, useState, useEffect } from 'react'
 import { View } from 'react-native'
 import { Share } from 'react-native'
-import { getLogs, clearLogs, getNativeLogPath } from '@/utils/log'
+import { getLogs, clearLogs, getNativeLogPath, getRecoveryReport } from '@/utils/log'
 // import { gzip, ungzip } from 'pako'
 
 import SubTitle from '../../components/SubTitle'
@@ -36,15 +36,15 @@ export default memo(() => {
   }
 
   const handleShareLog = () => {
-    void getNativeLogPath().then((path) => {
-      if (!path) {
+    void Promise.all([getNativeLogPath(), getRecoveryReport()]).then(([path, recovery]) => {
+      if (!path && !recovery) {
         toast(t('setting_other_log_tip_null'))
         return
       }
       void Share.share({
         title: 'LX-Netease Log',
-        message: `日志文件: ${path}\n(原生日志: 下载目录/LXMusic_Logs/ 下)`,
-        url: 'file://' + path,
+        message: [recovery, path ? `原生日志文件 ${path}` : ''].filter(Boolean).join('\n'),
+        url: path ? 'file://' + path : undefined,
       }).catch(() => {})
     })
   }

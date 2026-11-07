@@ -14,7 +14,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
 
-abstract class ProtectPreviewAssets extends DefaultTask {
+abstract class ProtectCodeAssets extends DefaultTask {
     @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
     abstract DirectoryProperty getInputAssets()
 
@@ -40,7 +40,7 @@ abstract class ProtectPreviewAssets extends DefaultTask {
         if (!bundle.isFile() || standalone.any { !new File(root, it).isFile() }
                 || !new File(effects, 'folia/index.html').isFile()
                 || !new File(effects, 'mineradio/index.html').isFile()) {
-            throw new GradleException('Missing preview code assets')
+            throw new GradleException('Missing assets required for code protection')
         }
         def key = new SecretKeySpec(Base64.decoder.decode(assetKey.get()), 'AES')
         def random = new SecureRandom()
@@ -69,10 +69,15 @@ abstract class ProtectPreviewAssets extends DefaultTask {
     }
 }
 
-def previewKey = new byte[32]
-new SecureRandom().nextBytes(previewKey)
-def previewAssetKey = Base64.encoder.encodeToString(previewKey)
+def assetKey = new byte[32]
+new SecureRandom().nextBytes(assetKey)
+def protectedAssetKey = Base64.encoder.encodeToString(assetKey)
 def shieldPreviewDex = providers.gradleProperty('lxShieldPreviewDex').map { it.toBoolean() }.getOrElse(false)
+def shieldReleaseDex = providers.gradleProperty('lxShieldReleaseDex').map { it.toBoolean() }.getOrElse(false)
+def specialPreview = providers.gradleProperty('lxSpecialPreview').map { it.toBoolean() }.getOrElse(false)
+def componentFactory = { boolean shield ->
+    shield ? 'com.lxnetease.music.mobile.protection.BootstrapFactory' : 'androidx.core.app.CoreComponentFactory'
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -132,11 +137,6 @@ react {
 def enableSeparateBuildPerCPUArchitecture = true
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
- */
-def enableProguardInReleaseBuilds = false
-
-/**
  * The preferred build flavor of JavaScriptCore (JSC)
  *
  * For example, to use the international variant, you can use:
@@ -181,15 +181,18 @@ android {
 
     defaultConfig {
         applicationId "com.lxnetease.music.mobile"
-        minSdkVersion shieldPreviewDex ? 29 : rootProject.ext.minSdkVersion
+        minSdkVersion((shieldPreviewDex || shieldReleaseDex) ? 29 : rootProject.ext.minSdkVersion)
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode verCode
         versionName verName
+        manifestPlaceholders.lxComponentFactory = componentFactory(false)
+        manifestPlaceholders.lxAppLabel = '@string/app_name'
         buildConfigField 'String', 'LX_ASSET_KEY', '""'
         def activationUrl = providers.gradleProperty('lxActivationUrl').getOrElse('')
         def activationWrapKey = providers.gradleProperty('lxActivationWrapKey').getOrElse('')
         def activationSignKey = providers.gradleProperty('lxActivationSignKey').getOrElse('')
-        if ([activationUrl, activationWrapKey, activationSignKey].any { it } &&
+        def requireActivation = providers.gradleProperty('lxRequireActivation').map { it.toBoolean() }.getOrElse(false)
+        if ((requireActivation || [activationUrl, activationWrapKey, activationSignKey].any { it }) &&
             (!(activationUrl ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9_-]+)*/) ||
              !(activationWrapKey ==~ /[A-Za-z0-9+\/=]+/) || !(activationSignKey ==~ /[A-Za-z0-9+\/=]+/))) {
             throw new GradleException('Set the HTTPS LX activation URL and both public keys together')
@@ -197,6 +200,7 @@ android {
         buildConfigField 'String', 'LX_ACTIVATION_URL', "\"$activationUrl\""
         buildConfigField 'String', 'LX_ACTIVATION_WRAP_KEY', "\"$activationWrapKey\""
         buildConfigField 'String', 'LX_ACTIVATION_SIGN_KEY', "\"$activationSignKey\""
+        buildConfigField 'boolean', 'LX_REQUIRE_ACTIVATION', (!activationUrl.isEmpty()).toString()
     }
 
     splits {
@@ -241,13 +245,11 @@ android {
             applicationIdSuffix ".dev"
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
+            minifyEnabled true
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-
             signingConfig signingConfigs.release
+            manifestPlaceholders.lxComponentFactory = componentFactory(shieldReleaseDex)
+            if (shieldReleaseDex) buildConfigField 'String', 'LX_ASSET_KEY', "\"${protectedAssetKey}\""
         }
         // Standalone, locally signed build for device review. Installs alongside production.
         preview {
@@ -257,9 +259,14 @@ android {
             applicationIdSuffix ".preview"
             versionNameSuffix "-visuals-preview"
             minifyEnabled true
-            manifestPlaceholders.lxComponentFactory = shieldPreviewDex
-                ? 'com.lxnetease.music.mobile.protection.BootstrapFactory' : 'androidx.core.app.CoreComponentFactory'
-            buildConfigField 'String', 'LX_ASSET_KEY', "\"${previewAssetKey}\""
+            manifestPlaceholders.lxComponentFactory = componentFactory(shieldPreviewDex)
+            buildConfigField 'String', 'LX_ASSET_KEY', "\"${protectedAssetKey}\""
+            if (specialPreview) {
+                applicationIdSuffix ".special"
+                versionNameSuffix "-special"
+                manifestPlaceholders.lxAppLabel = 'LX Music 网易版·特别版'
+                buildConfigField 'boolean', 'LX_REQUIRE_ACTIVATION', 'false'
+            }
         }
     }
 
@@ -285,9 +292,10 @@ android {
     }
 }
 
-androidComponents.onVariants(androidComponents.selector().withBuildType('preview')) { variant ->
-    def protection = tasks.register('protectPreviewAssets', ProtectPreviewAssets) { task ->
-        task.assetKey.set(previewAssetKey)
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    if (variant.buildType != 'preview' && !(variant.buildType == 'release' && shieldReleaseDex)) return
+    def protection = tasks.register("protect${variant.name.capitalize()}Assets", ProtectCodeAssets) { task ->
+        task.assetKey.set(protectedAssetKey)
     }
     variant.artifacts.use(protection)
         .wiredWithDirectories({ it.inputAssets }, { it.outputAssets })

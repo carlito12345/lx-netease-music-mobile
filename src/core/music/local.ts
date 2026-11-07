@@ -9,9 +9,19 @@ import { getLocalFilePath } from '@/utils/music'
 import { readLyric, readPic } from '@/utils/localMediaMetadata'
 import { stat } from '@/utils/fs'
 import { readSidecarLyric } from './localLyricFile'
+import { matchLrcLib } from './lrclib'
+import { applyLocalLyricOffset, getLocalLyricOptions } from './localLyricOptions'
+import { getQishuiCoverUrl, getQishuiLyricContent } from '@/core/qishui'
+import { parseKrcLyric } from '@/utils/musicSdk/kg/lyric'
+
+async function getQishuiLyric(trackId: string | number): Promise<LX.Music.LyricInfo | null> {
+  const content = await getQishuiLyricContent(trackId)
+  const lyric = /^\[\d+,\d+\]/m.test(content) ? parseKrcLyric(content) : { lyric: content }
+  return existTimeExp.test(lyric.lyric) ? { ...lyric, provider: 'qishui' } : null
+}
 
 const matchLocalLyric = async (musicInfo: LX.Music.MusicInfoLocal, isRefresh: boolean,
-  onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void) => {
+  onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void): Promise<LX.Music.LyricInfo | null> => {
   // Follow GD Lyrics Companion's metadata-first search, then clean filename queries.
   const artist = (musicInfo.singer ?? '').trim().replace(/^(?:未知歌手|unknown(?: artist)?|<unknown>)$/i, '')
   const seen = new Set<string>()
@@ -22,13 +32,14 @@ const matchLocalLyric = async (musicInfo: LX.Music.MusicInfoLocal, isRefresh: bo
     const musicInfos = await getOtherSource({ ...musicInfo, name, singer }, isRefresh, true).catch(() => [])
     if (!musicInfos.length) return null
     const hit = await getOnlineOtherSourceLyricInfo({ musicInfos: [...musicInfos], isRefresh, onToggleSource }).catch(() => null)
-    return hit?.lyricInfo ?? null
+    const info = hit?.lyricInfo
+    return info && 'rawlrcInfo' in info && existTimeExp.test(info.rawlrcInfo.lyric) ? info.rawlrcInfo : info ?? null
   }
   const tagged = await search(musicInfo.name.trim(), artist)
   if (tagged) return tagged
 
   const path = musicInfo.meta.filePath
-  const fileName = (await stat(path).catch(() => null))?.name ?? path.split(/[\\/]/).at(-1) ?? ''
+  const fileName: string = (path ? (await stat(path).catch(() => null))?.name : '') ?? path.split(/[\\/]/).at(-1) ?? ''
   for (const candidate of [musicInfo.name, fileName.replace(/\.[^.]+$/, '')]) {
     const cleaned = candidate.normalize('NFKC').replace(/^\s*(?:(?:cd|disc)\s*\d+[ ._-]+)?(?:track\s*)?\d{1,4}\s*[._、-]\s*/i, '')
       .replace(/\s*[[(【](?:hi[ -]?res|lossless|flac|wav|mp3|hq|sq|无损|\d+\s*(?:kbps|bit))[\])】]/gi, ' ').trim()
@@ -80,6 +91,11 @@ export const getPicUrl = async ({
   skipFilePic?: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<string> => {
+  if (musicInfo.meta.qishui) {
+    if (!isRefresh && musicInfo.meta.picUrl) return musicInfo.meta.picUrl
+    return getQishuiCoverUrl(musicInfo.meta.songId).catch(() => '')
+  }
+
   // 本地歌曲: 优先读文件内置封面, 无则返回空(不抛错)
   if (!isRefresh && !skipFilePic) {
     let pic = await readPic(musicInfo.meta.filePath).catch(() => null)
@@ -95,7 +111,7 @@ export const getPicUrl = async ({
   return ''
 }
 
-export const getLyricInfo = async ({
+const resolveLyricInfo = async ({
   musicInfo,
   isRefresh,
   skipFileLyric,
@@ -107,8 +123,9 @@ export const getLyricInfo = async ({
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<LX.Player.LyricInfo> => {
   let embedded: string | null = null
+  let cached: LX.Player.LyricInfo | null = null
   if (!isRefresh) {
-    const cached = await getPlayerLyric(musicInfo).catch(() => null)
+    cached = await getPlayerLyric(musicInfo).catch(() => null)
     if (cached?.lyric && cached.lyric !== cached.rawlrcInfo.lyric) return buildLyricInfo(cached)
     if (!skipFileLyric) {
       const file = musicInfo.meta.filePath
@@ -117,14 +134,27 @@ export const getLyricInfo = async ({
       embedded = await readLyric(file).catch(() => null)
       if (embedded && existTimeExp.test(embedded)) return buildLyricInfo({ lyric: embedded })
     }
-    if (cached?.lyric && existTimeExp.test(cached.lyric)) return buildLyricInfo(cached)
   }
 
-  const matched = await matchLocalLyric(musicInfo, isRefresh, onToggleSource)
+  if (musicInfo.meta.qishui && cached?.provider !== 'qishui') {
+    const original = await getQishuiLyric(musicInfo.meta.songId).catch(() => null)
+    if (original) {
+      await saveLyric(musicInfo, original).catch(() => {})
+      return buildLyricInfo(original)
+    }
+  }
+  if (cached?.lyric && existTimeExp.test(cached.lyric)) return buildLyricInfo(cached)
+
+  const matched = await matchLocalLyric(musicInfo, isRefresh, onToggleSource) ?? await matchLrcLib(musicInfo).catch(() => null)
   if (matched) {
-    const raw = 'rawlrcInfo' in matched && existTimeExp.test(matched.rawlrcInfo.lyric) ? matched.rawlrcInfo : matched
-    await saveLyric(musicInfo, raw).catch(() => {})
-    return buildLyricInfo(raw)
+    await saveLyric(musicInfo, matched).catch(() => {})
+    return buildLyricInfo(matched)
   }
   return buildLyricInfo({ lyric: embedded ?? '' })
+}
+
+export const getLyricInfo = async (params: Parameters<typeof resolveLyricInfo>[0]): Promise<LX.Player.LyricInfo> => {
+  const { selection, offset } = await getLocalLyricOptions(params.musicInfo.id)
+  const info = selection ? await buildLyricInfo({ lyric: selection.lyric }) : await resolveLyricInfo(params)
+  return offset ? { ...info, lyric: applyLocalLyricOffset(info.lyric, offset) } : info
 }

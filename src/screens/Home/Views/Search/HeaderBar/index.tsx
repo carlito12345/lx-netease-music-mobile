@@ -13,7 +13,7 @@ import { useTheme } from '@/store/theme/hook'
 import { type Source as MusicSource } from '@/store/search/music/state'
 import { type Source as SonglistSource } from '@/store/search/songlist/state'
 
-type Sources = Readonly<Array<MusicSource | SonglistSource>>
+type Sources = Readonly<Array<MusicSource | SonglistSource | 'qishui'>>
 type SourceSelectorProps = _SourceSelectorProps<Sources>
 type SourceSelectorType = _SourceSelectorType<Sources>
 
@@ -43,7 +43,7 @@ export default forwardRef<HeaderBarType, HeaderBarProps>(
       ref,
       () => ({
         setSourceList(list, source) {
-          sourceSelectorRef.current?.setSourceList(list, source)
+          sourceSelectorRef.current?.setSourceList([...list, 'qishui'], source)
         },
         setText(text) {
           searchInputRef.current?.setText(text)

@@ -51,10 +51,10 @@ export default function ExternalLyricEffect({ effect, palette, active, playing, 
     trackRevision, title: music.name, artist: music.singer, album: music.album,
     playbackState: playing ? 'playing' : 'paused', positionMs: progress.nowPlayTime * 1000, playbackRate,
     lyricPositionMs: progress.nowPlayTime * 1000 + getLyricOffset(), durationMs: progress.maxPlayTime * 1000,
-    palette: [palette.gold, palette.background, palette.muted],
+    palette: [palette.gold, palette.background, palette.muted, palette.text],
     artworkRef,
     lyricLines: timeline, effect: effect.mode,
-    folia: { mode: effect.mode, background: FOLIA_BACKGROUNDS.some(item => item === background) ? background : 'common', backgroundUrl,
+    folia: { mode: effect.mode, background: FOLIA_BACKGROUNDS.some(([id]) => id === background) ? background : 'common', backgroundUrl,
       fontScale: configuredFont / 200 * fontScale, quality: 'balanced', showLyrics: true },
   })
 

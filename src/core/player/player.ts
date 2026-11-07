@@ -14,6 +14,8 @@ import { getList, setPlayMusicInfo, setMusicInfo, setPlayListId } from '@/core/p
 import { clearPlayedList, addPlayedList, removePlayedList } from '@/core/player/playedList'
 import { clearTempPlayeList, removeTempPlayList } from '@/core/player/tempPlayList'
 import { getMusicUrl, getPicPath, getLyricInfo } from '@/core/music'
+import { SubsonicAccountError } from '@/core/subsonic'
+import { QishuiAuthError } from '@/core/qishui'
 import { requestMsg } from '@/utils/message'
 import { getRandom } from '@/utils/common'
 import { filterList } from './utils'
@@ -25,7 +27,8 @@ import {
 } from '@/utils/tools'
 import { LIST_IDS } from '@/config/constant'
 import { addListMusics, removeListMusics } from '@/core/list'
-import { addDislikeInfo } from '@/core/dislikeList'
+import { addDislikeInfo, hasDislike } from '@/core/dislikeList'
+import { activeQishuiRadio, nextQishuiRadioTrack, peekQishuiRadioTrack } from './qishuiRadio'
 
 // import { checkMusicFileAvailable } from '@renderer/utils/music'
 
@@ -152,6 +155,7 @@ const getMusicPlayUrl = async (
 
       if (err.message == requestMsg.tooManyRequests) return delayRetry(musicInfo, isRefresh)
 
+      if (err instanceof SubsonicAccountError || err instanceof QishuiAuthError) throw err
       if (!isRetryed) return getMusicPlayUrl(musicInfo, isRefresh, true)
 
       throw err
@@ -169,14 +173,21 @@ export const setMusicUrl = (
   void getMusicPlayUrl(musicInfo, isRefresh)
     .then((url) => {
       if (!url) return
+      const radio = activeQishuiRadio(playerState.playInfo.playerListId)
+      if (radio && !playerState.playMusicInfo.isTempPlay) radio.failures = 0
       setResource(musicInfo, url, playerState.progress.nowPlayTime)
     })
     .catch((err: any) => {
       console.log(err)
       setStatusText(err.message as string)
       global.app_event.error()
+      const radio = activeQishuiRadio(playerState.playInfo.playerListId)
+      if (radio && !playerState.playMusicInfo.isTempPlay && ++radio.failures >= 5) {
+        setStatusText('连续多首汽水推荐歌曲无法播放，已暂停')
+        return
+      }
       // 播放失败自动跳过下一首(断网/找不到源时不受影响)
-      if (!global.lx.isPlayedStop) {
+      if (!global.lx.isPlayedStop && !(err instanceof SubsonicAccountError || err instanceof QishuiAuthError)) {
         void playNext(true)
       }
     })
@@ -186,6 +197,27 @@ export const setMusicUrl = (
         clearLoadTimeout()
       }
     })
+}
+
+let lyricRequest = 0
+export async function loadTrackLyrics(musicInfo: LX.Player.PlayMusic) {
+  const request = ++lyricRequest
+  const isCurrent = () => request === lyricRequest && musicInfo.id === playerState.playMusicInfo.musicInfo?.id
+  try {
+    const lyricInfo = await getLyricInfo({ musicInfo })
+    if (!isCurrent()) return
+    setMusicInfo({
+      lrc: lyricInfo.lyric,
+      tlrc: lyricInfo.tlyric ?? null,
+      lxlrc: lyricInfo.lxlyric ?? null,
+      rlrc: lyricInfo.rlyric ?? null,
+      rawlrc: lyricInfo.rawlrcInfo.lyric,
+    })
+    global.app_event.lyricUpdated()
+  } catch (error) {
+    console.log(error)
+    if (isCurrent()) setStatusText(global.i18n.t('lyric__load_error'))
+  }
 }
 
 // 恢复上次播放的状态
@@ -215,23 +247,7 @@ const handleRestorePlay = async (restorePlayInfo: LX.Player.SavedPlayInfo) => {
     global.app_event.picUpdated()
   })
 
-  void getLyricInfo({ musicInfo })
-    .then((lyricInfo) => {
-      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
-      setMusicInfo({
-        lrc: lyricInfo.lyric,
-        tlrc: lyricInfo.tlyric,
-        lxlrc: lyricInfo.lxlyric,
-        rlrc: lyricInfo.rlyric,
-        rawlrc: lyricInfo.rawlrcInfo.lyric,
-      })
-      global.app_event.lyricUpdated()
-    })
-    .catch((err) => {
-      console.log(err)
-      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
-      setStatusText(global.i18n.t('lyric__load_error'))
-    })
+  void loadTrackLyrics(musicInfo)
 
   if (settingState.setting['player.togglePlayMethod'] == 'random' && !playMusicInfo.isTempPlay)
     addPlayedList(playMusicInfo as LX.Player.PlayMusicInfo)
@@ -251,23 +267,7 @@ const debouncePlay = debounceBackgroundTimer((musicInfo: LX.Player.PlayMusic) =>
     global.app_event.picUpdated()
   })
 
-  void getLyricInfo({ musicInfo })
-    .then((lyricInfo) => {
-      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
-      setMusicInfo({
-        lrc: lyricInfo.lyric,
-        tlrc: lyricInfo.tlyric,
-        lxlrc: lyricInfo.lxlyric,
-        rlrc: lyricInfo.rlyric,
-        rawlrc: lyricInfo.rawlrcInfo.lyric,
-      })
-      global.app_event.lyricUpdated()
-    })
-    .catch((err) => {
-      console.log(err)
-      if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
-      setStatusText(global.i18n.t('lyric__load_error'))
-    })
+  void loadTrackLyrics(musicInfo)
 }, 200)
 
 // 处理音乐播放
@@ -355,13 +355,17 @@ export const getNextPlayMusicInfo = async (): Promise<LX.Player.PlayMusicInfo | 
 
   if (playerState.playMusicInfo.musicInfo == null) return null
 
-  if (randomNextMusicInfo.info) return randomNextMusicInfo.info
-
   const playMusicInfo = playerState.playMusicInfo
   const playInfo = playerState.playInfo
   // console.log(playInfo.playerListId)
   const currentListId = playInfo.playerListId
   if (!currentListId) return null
+  const radio = activeQishuiRadio(currentListId)
+  if (radio) {
+    const track = peekQishuiRadioTrack(playInfo.playerPlayIndex)
+    return track ? { musicInfo: track, listId: currentListId, isTempPlay: false } : null
+  }
+  if (randomNextMusicInfo.info) return randomNextMusicInfo.info
   const currentList = getList(currentListId)
 
   const playedList = playerState.playedList
@@ -464,6 +468,21 @@ export const playNext = async (isAutoToggle = false): Promise<void> => {
   // console.log(playInfo.playerListId)
   const currentListId = playInfo.playerListId
   if (!currentListId) return handleToggleStop()
+  const radio = activeQishuiRadio(currentListId)
+  if (radio) {
+    if (!isAutoToggle) radio.failures = 0
+    try {
+      const track = await nextQishuiRadioTrack(radio, playInfo.playerPlayIndex)
+      if (activeQishuiRadio(playerState.playInfo.playerListId) !== radio || playerState.playMusicInfo !== playMusicInfo) return
+      if (track) await handlePlayNext({ musicInfo: track, listId: currentListId, isTempPlay: false })
+      else setStatusText('汽水暂时没有更多推荐')
+    } catch (error) {
+      if (activeQishuiRadio(playerState.playInfo.playerListId) === radio && playerState.playMusicInfo === playMusicInfo) {
+        setStatusText(error instanceof Error ? error.message : '汽水推荐加载失败，点击下一首重试')
+      }
+    }
+    return
+  }
   const currentList = getList(currentListId)
 
   const playedList = playerState.playedList
@@ -564,6 +583,11 @@ export const playPrev = async (isAutoToggle = false): Promise<void> => {
   const currentListId = playInfo.playerListId
   if (!currentListId) return handleToggleStop()
   const currentList = getList(currentListId)
+  if (activeQishuiRadio(currentListId)) {
+    const track = currentList.slice(0, Math.max(0, playInfo.playerPlayIndex)).reverse().find(item => !hasDislike(item))
+    if (track) await handlePlayNext({ musicInfo: track, listId: currentListId, isTempPlay: false })
+    return
+  }
 
   const playedList = playerState.playedList
   if (playedList.length) {

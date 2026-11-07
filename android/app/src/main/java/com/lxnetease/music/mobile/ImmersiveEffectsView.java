@@ -151,11 +151,16 @@ final class ImmersiveEffectsView extends WebView {
                         ready = true;
                         rendererBackend = data.optString("webgl");
                         Log.d("ImmersiveEffects", scene + " connected " + rendererBackend + " hardwareAccelerated=" + isHardwareAccelerated());
+                        if ("folia".equals(scene)) {
+                            removeCallbacks(readyTimeout);
+                            postDelayed(readyTimeout, 45000);
+                        }
                         sendLayout();
                         sendLifecycle();
                         if (snapshot != null) send("control", "snapshot", snapshot);
                     } else if ("painted".equals(type) && ready) {
                         removeCallbacks(readyTimeout);
+                        if (data.has("mode")) Log.d("ImmersiveEffects", scene + " painted " + data.optString("mode"));
                         if (data.has("viewport")) Log.d("ImmersiveEffects", scene + " viewport " + data.optString("viewport") + " buffer " + data.optString("buffer"));
                         report("ready", rendererBackend);
                     } else if ("fault".equals(type)) {

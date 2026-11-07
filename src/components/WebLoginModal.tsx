@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import Modal, { type ModalType } from '@/components/common/Modal';
 import WebView, { type WebViewNavigation } from 'react-native-webview';
 import { useTheme } from '@/store/theme/hook';
+import { saveWyAccountCookie } from '@/utils/musicSdk/wy/accountCookie';
 import { useStatusbarHeight } from '@/store/common/hook';
 import { Icon } from '@/components/common/Icon';
 import Text from '@/components/common/Text';
@@ -76,7 +77,6 @@ export default forwardRef<WebLoginModalType, {}>((props, ref) => {
     }
   };
   const handleMessage = async (event: any) => {
-    console.log('Web登录: 收到消息:', event.nativeEvent.data);
     if (loggedInRef.current || isCheckingRef.current) return;
 
     const cookie = event.nativeEvent.data;
@@ -90,7 +90,7 @@ export default forwardRef<WebLoginModalType, {}>((props, ref) => {
 
       // 验证成功
       loggedInRef.current = true;
-      global.app_event.emit('wy-cookie-set', cookie);
+      saveWyAccountCookie(cookie);
       toast('登录成功，已自动获取Cookie！');
       handleClose();
     } catch (error) {

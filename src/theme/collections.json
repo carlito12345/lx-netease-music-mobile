@@ -23,5 +23,15 @@
     "id": "violet", "name": "暮紫", "description": "暮色紫与柔和的玫瑰银", "material": "satin", "radius": 26,
     "dark": { "background": "#21192e", "surface": "#332840", "raised": "#493a59", "border": "#6c587e", "text": "#faf1ff", "muted": "#c9b6d9", "gold": "#ddb3ff", "onGold": "#36134f" },
     "light": { "background": "#f3edf7", "surface": "#fffbff", "raised": "#e7dced", "border": "#c3a9d2", "text": "#35233f", "muted": "#705580", "gold": "#794a97", "onGold": "#ffffff" }
+  },
+  {
+    "id": "ember", "name": "炽夜", "description": "墨黑底色，橙色暖光掠过紫色面板", "material": "ember", "radius": 22,
+    "dark": { "background": "#100b12", "surface": "#201620", "raised": "#302032", "border": "#694459", "text": "#fff2ee", "muted": "#d8b9c5", "gold": "#ff9b65", "onGold": "#251017", "glow": "#da633c", "haze": "#7f4ebb" },
+    "light": { "background": "#faf0eb", "surface": "#fff9f5", "raised": "#f1e0e8", "border": "#bd94a7", "text": "#342232", "muted": "#674b60", "gold": "#95371e", "onGold": "#ffffff", "glow": "#efb490", "haze": "#c9a7e1" }
+  },
+  {
+    "id": "nightwave", "name": "夜谱", "description": "深蓝紫光晕，播放器采用圆形封面", "material": "nightwave", "radius": 28,
+    "dark": { "background": "#0c0d29", "surface": "#17163d", "raised": "#262055", "border": "#584e8d", "text": "#f6f3ff", "muted": "#c3bceb", "gold": "#cea7ff", "onGold": "#281448", "glow": "#8754e6", "haze": "#345bea" },
+    "light": { "background": "#efeffb", "surface": "#f9f8ff", "raised": "#e4e3f8", "border": "#a39ad0", "text": "#26244c", "muted": "#534b7b", "gold": "#56349b", "onGold": "#ffffff", "glow": "#c3a4ed", "haze": "#a3b6f5" }
   }
 ]

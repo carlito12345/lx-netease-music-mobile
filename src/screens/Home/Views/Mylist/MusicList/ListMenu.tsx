@@ -89,7 +89,8 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       const menu: Menus[number][] = []
 
       if (menuSetting.playLater) menu.push({ action: 'playLater', label: t('play_later') })
-      menu.push({ action: 'download', label: t('download') })
+      const isRemoteLibrary = musicInfo.source === 'local' && (musicInfo.meta.subsonic || musicInfo.meta.qishui)
+      if (!isRemoteLibrary) menu.push({ action: 'download', label: t('download') })
       menu.push({ action: 'add', label: t('add_to') })
       menu.push({ action: 'move', label: t('move_to') })
       menu.push({ action: 'changePosition', label: t('change_position') })
@@ -115,7 +116,7 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       if (menuSetting.dislike) menu.push({ action: 'dislike', disabled: hasDislike(musicInfo), label: t('dislike') })
       menu.push({ action: 'remove', label: t('delete') })
 
-      if (musicInfo.source == 'local') {
+      if (musicInfo.source == 'local' && !isRemoteLibrary) {
         const canEdit = await hasEditMetadata(musicInfo)
         menu.splice(3, 0, {
           action: 'editMetadata',

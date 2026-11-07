@@ -15,6 +15,7 @@ import {COMPONENT_IDS} from "@/config/constant.ts"
 
 import useAsrSearch from '@/utils/asr/useAsrSearch'
 import { VoicePanel } from '@/components/VoiceAssistant'
+import QishuiBrowse from '../../Auralis/QishuiBrowse'
 
 interface SearchInfo {
   temp_source: LX.OnlineSource
@@ -30,6 +31,9 @@ export default () => {
   const searchInfo = useRef<SearchInfo>({ temp_source: 'kw', source: 'kw', searchType: 'music' })
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
   const [selectedList, setSelectedList] = useState<ListInfoItem | null>(null)
+  const [qishui, setQishui] = useState(false)
+  const [qishuiKeyword, setQishuiKeyword] = useState(searchState.searchText)
+  const qishuiRef = useRef(false)
   const selectedListRef = useRef(selectedList)
   const hasOpenedDetailRef = useRef(false)
   selectedListRef.current = selectedList
@@ -77,7 +81,8 @@ export default () => {
     handleHideTipList()
     setSelectedList(null)
     setSearchState(text) // 更新全局状态
-    searchTipListRef.current?.search(text, layoutHeightRef.current)
+    if (qishuiRef.current) setQishuiKeyword(text)
+    else searchTipListRef.current?.search(text, layoutHeightRef.current)
     headerBarRef.current?.setText(text)
     headerBarRef.current?.blur()
     void addHistoryWord(text)
@@ -93,10 +98,10 @@ export default () => {
         case 'music':
         case 'singer':
         case 'album':
-          headerBarRef.current?.setSourceList(searchMusicState.sources, info.source)
+          headerBarRef.current?.setSourceList(searchMusicState.sources, qishuiRef.current ? 'qishui' : info.source)
           break
         case 'songlist':
-          headerBarRef.current?.setSourceList(searchSonglistState.sources, info.source)
+          headerBarRef.current?.setSourceList(searchSonglistState.sources, qishuiRef.current ? 'qishui' : info.source)
           break
       }
       headerBarRef.current?.setText(searchState.searchText)
@@ -151,12 +156,27 @@ export default () => {
   }
   const handleSourceChange: HeaderBarProps['onSourceChange'] = (source) => {
     setSelectedList(null)
+    if (source === 'qishui') {
+      qishuiRef.current = true
+      setQishuiKeyword(searchState.searchText)
+      setQishui(true)
+      return
+    }
     searchInfo.current.source = source
     void saveSearchSetting({ source })
-    if (searchState.searchText) {
+    if (qishuiRef.current) {
+      qishuiRef.current = false
+      setQishui(false)
+    } else if (searchState.searchText) {
       listRef.current?.loadList(searchState.searchText, source, searchInfo.current.searchType)
     }
   }
+
+  useEffect(() => {
+    if (!qishui && searchState.searchText) {
+      listRef.current?.loadList(searchState.searchText, searchInfo.current.source, searchInfo.current.searchType)
+    }
+  }, [qishui])
 
   const handleTipSearch: HeaderBarProps['onTipSearch'] = (text) => {
     setTimeout(() => {
@@ -206,7 +226,7 @@ export default () => {
             componentId={commonState.componentIds.find(c => c.name === COMPONENT_IDS.home)?.id}
             info={selectedList} onBack={() => setSelectedList(null)}
           />
-          : (
+          : qishui ? <QishuiBrowse keyword={qishuiKeyword} /> : (
             <>
               <TipList ref={searchTipListRef} onSearch={handleSearch} />
               <List ref={listRef} onSearch={handleSearch} onOpenDetail={handleOpenDetail} />

@@ -30,8 +30,8 @@ export const requestLicense = async (operation: 'bind' | 'status' | 'checkout'):
 let launchApp: (() => Promise<void>) | undefined
 let entering = false
 export async function enterLicensedApp() {
-  if (entering || !launchApp || !nativeActivation || !await nativeActivation.isAllowed()) return
-  if (entering) return
+  if (entering || !launchApp || !nativeActivation || !await nativeActivation.isAllowed()) return false
+  if (entering) return false
   entering = true
   let checking = false
   let closing = false
@@ -52,18 +52,23 @@ export async function enterLicensedApp() {
       checking = false
     }
   }
-  new NativeEventEmitter(nativeActivation).addListener('lxVinLeaseExpired', () => { void enforce() })
+  new NativeEventEmitter(nativeActivation).addListener('lxVinLeaseExpired', () => {
+    if (AppState.currentState === 'active') void refresh()
+    else void enforce()
+  })
   AppState.addEventListener('change', value => {
     if (value === 'active') void refresh()
   })
   setInterval(() => { void refresh() }, 60000)
   await launchApp()
+  return true
 }
 
 export async function gateLaunch(launch: () => Promise<void>) {
   if (!activationEnabled) return launch()
   if (launchApp) return
   launchApp = launch
+  if (await enterLicensedApp()) return
   await Navigation.setRoot({
     root: {
       component: {

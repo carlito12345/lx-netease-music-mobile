@@ -129,6 +129,19 @@ class ActivationTest(unittest.TestCase):
         self.assertEqual(self.request("status")["state"], "paid")
         self.assertEqual(self.shop(token, "status")["state"], "invalid")
 
+    def test_grace_to_paid_without_another_trial(self):
+        self.assertEqual(self.request("status", vin=None)["state"], "unbound")
+        self.assertEqual(self.client.post("/v1/device", json=self.envelope("bind_after_trial", vin=None)).status_code, 400)
+        bound = self.request("bind_after_trial")
+        self.assertEqual((bound["state"], bound["trialEnds"]), ("expired", self.now))
+        self.assertEqual(self.request("bind")["state"], "expired")
+        order = self.shop(self.token(vin=None), "create")
+        self.assertTrue(self.confirm(order["order"], "10000000000000000002").get_json()["recorded"])
+        self.assertEqual(self.request("status", vin=None)["state"], "paid")
+        other = ec.generate_private_key(ec.SECP256R1())
+        self.assertEqual(self.request("status", vin=None, device=other)["state"], "unbound")
+        self.assertEqual(self.request("bind_after_trial", device=other)["state"], "conflict")
+
     def test_envelope_replay_stale_and_mutated(self):
         envelope = self.envelope()
         self.assertEqual(self.client.post("/v1/device", json=envelope).status_code, 200)

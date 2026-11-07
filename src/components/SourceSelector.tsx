@@ -9,9 +9,9 @@ import { useI18n } from '@/lang'
 
 import { useSettingValue } from '@/store/setting/hook'
 import { createStyle } from '@/utils/tools'
-import { SOURCE_NAMES } from '@/screens/Home/Auralis/sources'
+import { QISHUI_SOURCE_LABEL, SOURCE_NAMES } from '@/screens/Home/Auralis/sources'
 
-type Sources = Readonly<Array<LX.OnlineSource | 'all'>>
+type Sources = Readonly<Array<LX.OnlineSource | 'all' | 'qishui'>>
 
 export interface SourceSelectorProps<S extends Sources> {
   fontSize?: number
@@ -27,7 +27,7 @@ export const useSourceListI18n = (list: Sources) => {
   const sourceNameType = useSettingValue('common.sourceNameType')
   const t = useI18n()
   return useMemo(() => {
-    return list.map((s) => ({ label: s === 'all' ? '全平台' : SOURCE_NAMES[s] ?? t(`source_${sourceNameType}_${s}`), action: s }))
+    return list.map((s) => ({ label: s === 'qishui' ? QISHUI_SOURCE_LABEL : s === 'all' ? '全平台' : SOURCE_NAMES[s] ?? t(`source_${sourceNameType}_${s}`), action: s }))
   }, [list, sourceNameType, t])
 }
 
@@ -35,10 +35,8 @@ const Component = <S extends Sources>(
   { fontSize = 15, center, onSourceChange }: SourceSelectorProps<S>,
   ref: Ref<SourceSelectorType<S>>
 ) => {
-  const sourceNameType = useSettingValue('common.sourceNameType')
   const [list, setList] = useState([] as unknown as S)
   const [source, setSource] = useState<S[number]>('kw')
-  const t = useI18n()
 
   useImperativeHandle(
     ref,
@@ -70,7 +68,7 @@ const Component = <S extends Sources>(
     >
       <View style={styles.sourceMenu}>
         <Text style={{ textAlign: center ? 'center' : 'left' }} numberOfLines={1} size={fontSize}>
-          {source === 'all' ? '全平台' : SOURCE_NAMES[source] ?? t(`source_${sourceNameType}_${source}`)}
+          {sourceList_t.find(item => item.action === source)?.label ?? source}
         </Text>
       </View>
     </DorpDownMenu>

@@ -70,8 +70,9 @@ const buildTracks = (musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'
   const artwork = isShowNotificationImage && mInfo.pic && httpRxp.test(mInfo.pic) ? mInfo.pic : undefined
   const extra = typeof url === 'string' ? buildTrackExtra(musicInfo, url) : {}
   if (url) {
+    const trackRef = mInfo.id.startsWith('subsonic:') ? 'subsonic' : mInfo.id.startsWith('qishui:') ? 'qishui' : url
     track.push({
-      id: `${mInfo.id}__//${Math.random()}__//${url}`,
+      id: `${mInfo.id}__//${Math.random()}__//${trackRef}`,
       url,
       title: mInfo.name || 'Unknow',
       artist: mInfo.singer || 'Unknow',

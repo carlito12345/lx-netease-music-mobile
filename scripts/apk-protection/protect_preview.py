@@ -1,4 +1,4 @@
-"""Seal the DEX files of a signed, shield-enabled LX preview APK."""
+"""Seal the DEX files of a signed, shield-enabled LX APK."""
 
 import argparse
 import base64
@@ -59,7 +59,7 @@ def write_outer(original, raw, dex, payload):
         output.writestr(PAYLOAD, payload, compress_type=ZIP_STORED)
 
 
-def protect(source, output, sdk, java_home):
+def protect(source, output, sdk, java_home, keystore=None, key_alias=None):
     suffix = ".exe" if os.name == "nt" else ""
     java = java_home / "bin" / ("java" + suffix)
     javac = java_home / "bin" / ("javac" + suffix)
@@ -77,7 +77,7 @@ def protect(source, output, sdk, java_home):
     badging = run(aapt, "dump", "badging", source)
     if (FACTORY not in tree or not re.search(r"(?m)^(?:minSdkVersion|sdkVersion):'29'$", badging)
             or "application-debuggable" in badging):
-        raise ValueError("Build the non-debuggable preview with -PlxShieldPreviewDex=true first")
+        raise ValueError("Build a non-debuggable APK with -PlxShieldReleaseDex=true or -PlxShieldPreviewDex=true first")
     before_signers = signers(java, tools, source)
 
     with ZipFile(source) as original, tempfile.TemporaryDirectory(dir=output.parent) as work:
@@ -85,6 +85,8 @@ def protect(source, output, sdk, java_home):
         names = original.namelist()
         if PAYLOAD in names or len(names) != len(set(names)):
             raise ValueError("Already protected or ambiguous input APK")
+        if "assets/index.android.bundle" in names or "assets/index.android.bundle.lxenc" not in names:
+            raise ValueError("Expected the encrypted Hermes bundle")
         dex_entries = sorted((name for name in names if DEX.fullmatch(name)), key=dex_number)
         size = sum(original.getinfo(name).file_size + 4 for name in dex_entries)
         if not 0 < size <= LIMIT or [dex_number(name) for name in dex_entries] != list(range(1, len(dex_entries) + 1)):
@@ -132,8 +134,11 @@ def protect(source, output, sdk, java_home):
         raw, aligned, signed = (directory / f"{name}.apk" for name in ("raw", "aligned", "signed"))
         write_outer(original, raw, directory / "classes.dex", MAGIC + nonce + sealed)
         run(zipalign, "-P", "16", "-f", "4", raw, aligned)
-        run(java, "-jar", tools / "lib/apksigner.jar", "sign", "--ks", ROOT / "android/app/debug.keystore",
-            "--ks-key-alias", "androiddebugkey", "--ks-pass", "pass:android", "--key-pass", "pass:android",
+        credentials = (keystore, key_alias, "env:MYAPP_UPLOAD_STORE_PASSWORD", "env:MYAPP_UPLOAD_KEY_PASSWORD") if keystore else (
+            ROOT / "android/app/debug.keystore", "androiddebugkey", "pass:android", "pass:android")
+        store, alias, store_pass, key_pass = credentials
+        run(java, "-jar", tools / "lib/apksigner.jar", "sign", "--ks", store,
+            "--ks-key-alias", alias, "--ks-pass", store_pass, "--key-pass", key_pass,
             "--v4-signing-enabled", "false", "--out", signed, aligned)
         run(zipalign, "-c", "-P", "16", "4", signed)
         if signers(java, tools, signed) != before_signers:
@@ -161,10 +166,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--sdk", type=Path, default=os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT"))
     parser.add_argument("--java-home", type=Path, default=os.environ.get("JAVA_HOME"))
+    parser.add_argument("--keystore", type=Path, help="Release signing keystore. Passwords are read from MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD.")
+    parser.add_argument("--key-alias", help="Alias of the release signing key.")
     args = parser.parse_args()
     if not args.sdk or not args.java_home:
         parser.error("Set ANDROID_HOME and JAVA_HOME or pass their paths")
+    if bool(args.keystore) != bool(args.key_alias):
+        parser.error("Pass --keystore and --key-alias together")
     try:
-        protect(args.source.resolve(), args.output.resolve(), args.sdk.resolve(), args.java_home.resolve())
+        protect(args.source.resolve(), args.output.resolve(), args.sdk.resolve(), args.java_home.resolve(), args.keystore, args.key_alias)
     except subprocess.CalledProcessError as error:
         parser.exit(1, f"{Path(error.cmd[0]).name} failed: {error.stderr or error.stdout}")

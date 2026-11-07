@@ -13,6 +13,8 @@ import SourceImport from './SourceImport'
 import { navigations } from '@/navigation'
 import { Choice, Glyph, Section, Sheet } from './Primitives'
 import { browseIntent } from './intents'
+import PlaylistShare from './PlaylistShare'
+import { playlistShareEnabled } from '@/core/playlistShare'
 
 export default function Mine({ componentId }: { componentId: string }) {
   const c = useAuralis()
@@ -21,6 +23,7 @@ export default function Mine({ componentId }: { componentId: string }) {
   const [loveCount, setLoveCount] = useState(0)
   const [sourcesOpen, setSourcesOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const create = useRef<ListNameEditType>(null)
   const importer = useRef<ListImportExportType>(null)
   const [sourceImport, setSourceImport] = useState(false)
@@ -55,8 +58,10 @@ export default function Mine({ componentId }: { componentId: string }) {
       <Section title="我创建的" action="新建歌单" onPress={() => { create.current?.showCreate(0) }} />
       {created.length ? created.map(item => <Choice key={item.id} label={item.name} onPress={() => { openList(item.id) }} />) : <Text style={[s.empty, { color: c.muted }]}>新建歌单，把不同来源的好歌放在一起</Text>}
       <Section title="我收藏 / 导入的" action="导入歌单" onPress={() => { setImportOpen(true) }} />
+      {playlistShareEnabled && <Choice label="歌单分享码" detail="生成分享码或提取好友的歌单" onPress={() => { setShareOpen(true) }} />}
       {collected.length ? collected.map(item => <Choice key={item.id} label={item.name} onPress={() => { openList(item.id) }} />) : <Text style={[s.empty, { color: c.muted }]}>收藏发现里的歌单，或导入已有歌单</Text>}
-      <Section title="更多音乐" />
+      <Section title="平台账号" />
+      <Choice label="账号登录" detail="网易云音乐、汽水音乐、QQ 音乐扫码登录" onPress={() => { global.app_event.showAccountLogin() }} />
       <Choice label="网易云音乐" detail="账号歌单、每日推荐、关注歌手与收藏专辑" onPress={() => { setNavActiveId('nav_my_playlist') }} />
       <Choice label="下载管理" detail="查看进度和已下载的歌曲" onPress={() => { void navigations.pushDownloadManagerScreen(componentId) }} />
       <Choice label="每日推荐" onPress={() => { setNavActiveId('nav_daily_rec') }} />
@@ -70,10 +75,13 @@ export default function Mine({ componentId }: { componentId: string }) {
       <Choice label="WebDAV" detail="配置音乐下载目录和歌单同步" onPress={() => { setSourcesOpen(false); global.lx.settingActiveId = 'sync'; setNavActiveId('nav_setting') }} />
     </Sheet>
     <Sheet visible={importOpen} title="导入歌单" onClose={() => { setImportOpen(false) }}>
+      {playlistShareEnabled && <Choice label="用分享码导入" onPress={() => { setImportOpen(false); setShareOpen(true) }} />}
       <Choice label="从歌单链接导入" detail="打开平台歌单，再收藏到我的音乐" onPress={() => { setImportOpen(false); browseIntent.importPlaylist = true; setNavActiveId('nav_songlist') }} />
       <Choice label="从备份文件导入" detail="支持 LX Music 歌单备份" onPress={() => { setImportOpen(false); importer.current?.import() }} />
       <Choice label="网易云账号歌单" onPress={() => { setImportOpen(false); setNavActiveId('nav_my_playlist') }} />
+      <Choice label="汽水音乐账号歌单" onPress={() => { setImportOpen(false); requestAnimationFrame(() => { global.app_event.showAccountLogin('qishui') }) }} />
     </Sheet>
+    {shareOpen && <PlaylistShare onClose={() => { setShareOpen(false) }} onOpenList={openList} />}
     <ListNameEdit ref={create} /><ListImportExport ref={importer} /><SourceImport visible={sourceImport} onClose={() => { setSourceImport(false) }} />
   </>
 }

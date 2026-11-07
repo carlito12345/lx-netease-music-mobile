@@ -1,6 +1,6 @@
 # LX 车机授权与个人收款商城
 
-车机首次同意后读取 VIN，联网创建 72 小时全功能试用。SQLite 对 VIN 指纹和设备公钥分别设有唯一约束。到期后只显示激活页。用户可在激活页或设置中打开商城，付款时将 LX 订单号填入微信备注。
+新版车机首次启动即开始 72 小时全功能体验，体验可离线使用。授权查询用设备签名识别车机。体验到期且设备没有有效授权时，用户在激活页同意读取 VIN，绑定后可打开商城。SQLite 对 VIN 指纹和设备公钥分别设有唯一约束，绑定不会再开一轮体验。旧客户端的绑定和试用协议仍可使用。付款时将 LX 订单号填入微信备注。
 
 使用现有授权中心的「LX 车机订单」登记收款。先在微信核对到账金额、订单备注与交易单号，再确认。一个微信交易号只能用于一张订单，重复确认同一笔交易不会再次写入。个人二维码的订单以人工登记为准。
 
@@ -31,7 +31,9 @@
    ```
 
 4. 用授权中心的服务账户运行 `python3 integrate_geely.py ../geely-auth`（按实际路径替换）。检查通过后用 `--apply --backup <全新私有备份目录>` 写入，再由群晖管理员重启 `geely-auth`。验证 `/geely-auth/lx/v1/time` 返回 200、未登录访问 `/geely-auth/admin/api/lx/orders` 返回 401，以及授权中心其他功能可用。回退时恢复备份中的 `server.py`、`static/index.html` 并重启服务。
-5. 打包时把 `lxActivationUrl`、`lxActivationWrapKey`、`lxActivationSignKey` 写入构建机 Gradle 用户配置。两个公钥由步骤 1 输出。三项为空时生成普通版本。
+5. 打包时把 `lxActivationUrl`、`lxActivationWrapKey`、`lxActivationSignKey` 写入构建机 Gradle 用户配置。两个公钥由步骤 1 输出。授权包使用 `-PlxRequireActivation=true`，缺少任一项时构建失败。普通版本可以省略全部三项。
+
+授权中心同时提供 `/geely-auth/lx/playlist-share`，以 6 位字母数字分享码暂存在线歌单。旧版客户端仍生成 10 位码，新版可提取两种长度。分享码 24 小时内可重复提取。分享数据库默认使用 `lx-activation/private/playlist-share.sqlite3`，可通过 `LX_PLAYLIST_SHARE_DB` 指定路径。该数据库与授权和付款数据库分开。
 
 ## 身份与授权
 

@@ -1,15 +1,19 @@
 export const MINERADIO_MODES = [
-  ['emily_cover', 'Emily Cover'], ['tunnel', 'Tunnel'], ['planet', 'Orbit'], ['void', 'Void'],
-  ['vinyl', 'Vinyl'], ['star_river', 'Star River'], ['skull', 'Skull'],
-  ['sonic_topography', 'Sonic Topography'], ['sonic_workshop', 'Sonic Workshop'],
+  ['emily_cover', '艾米莉封面'], ['tunnel', '滚筒'], ['planet', '星球'], ['void', '虚空'],
+  ['vinyl', '唱片'], ['star_river', '星河'], ['skull', '安魂'],
+  ['sonic_topography', '音域回响·地形'], ['sonic_workshop', '音域回响·壁纸版'],
 ] as const
 
 export const FOLIA_MODES = [
-  'cadenza', 'cappella', 'claddagh', 'classic', 'diorama', 'nebbia', 'fume', 'hanabi', 'lumiere',
-  'machi', 'monet', 'partita', 'pendolo', 'sonnet', 'still', 'tempera', 'tilt',
+  ['cadenza', '心象'], ['cappella', '群唱'], ['claddagh', '回环'], ['classic', '流光'], ['diorama', '镜台'],
+  ['nebbia', '雾笺'], ['fume', '浮名'], ['hanabi', '花火'], ['lumiere', '绘光'], ['machi', '町景'],
+  ['monet', '莫奈'], ['partita', '云阶'], ['pendolo', '时计'], ['sonnet', '商籁'],
+  ['still', '静止'], ['tempera', '凝彩'], ['tilt', '倾诉'],
 ] as const
 
-export const FOLIA_BACKGROUNDS = ['common', 'latent', 'monet', 'nomand', 'sora', 'url'] as const
+export const FOLIA_BACKGROUNDS = [
+  ['common', '通用'], ['latent', '隐现'], ['monet', '莫奈'], ['nomand', '漫游'], ['sora', '留空'], ['url', '嵌入网页'],
+] as const
 
 export type ExternalEffect = { engine: 'folia' | 'mineradio', mode: string, label: string }
 export const effectTitle = (name: string) => name[0].toUpperCase() + name.slice(1)
@@ -23,7 +27,7 @@ export function foliaEmbedUrl(value: unknown) {
 export function resolveExternalEffect(value: unknown): ExternalEffect | null {
   if (typeof value !== 'string') return null
   const [engine, mode] = value.split(':')
-  if (engine === 'folia' && FOLIA_MODES.some(item => item === mode)) return { engine, mode, label: effectTitle(mode) }
-  const entry = engine === 'mineradio' ? MINERADIO_MODES.find(([id]) => id === mode) : undefined
-  return entry ? { engine: 'mineradio', mode: entry[0], label: entry[1] } : null
+  if (engine !== 'folia' && engine !== 'mineradio') return null
+  const entry = (engine === 'folia' ? FOLIA_MODES : MINERADIO_MODES).find(([id]) => id === mode)
+  return entry ? { engine, mode: entry[0], label: entry[1] } : null
 }

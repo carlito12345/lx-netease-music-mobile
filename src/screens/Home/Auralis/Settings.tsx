@@ -75,6 +75,7 @@ export default function Settings() {
       <Group title="播放与音质" detail="续播、默认音质与音频处理">
       <Toggle setting="common.startOnBoot" title="开机自动启动" detail="默认关闭；开启后系统启动时打开应用" />
       <Toggle setting="player.startupAutoPlay" title="启动后自动续播" detail="从上次停下的歌曲继续播放" />
+      <Choice label="账号登录" detail="网易云音乐、汽水音乐扫码登录" onPress={() => { global.app_event.showAccountLogin() }} />
       <Choice label="默认播放音质" detail={qualities.find(([id]) => id === quality)?.[1] ?? quality} onPress={() => { setSheet('quality') }} />
       <Toggle setting="player.preloadNext" title="预加载下一首" detail="提前解析并检查下一首的播放地址，会使用网络流量" />
       <Toggle setting="player.normalizeLoudness" title="响度均衡" detail="实时估算并平滑调整歌曲音量；使用软件处理，下次启动生效" />

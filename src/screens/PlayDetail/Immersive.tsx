@@ -16,6 +16,7 @@ import PlayerPlaylist, { type PlayerPlaylistType } from '@/components/player/Pla
 import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModal'
 import TimeoutExitEditModal, { type TimeoutExitEditModalType, useTimeInfo } from '@/components/TimeoutExitEditModal'
 import { Action, Choice, Sheet } from '../Home/Auralis/Primitives'
+import { getQishuiSourceLabel } from '../Home/Auralis/sources'
 import ThemeCenter from '../Home/Auralis/ThemeCenter'
 import ImmersiveArtwork from './ImmersiveArtwork'
 import ImmersiveLyrics from './ImmersiveLyrics'
@@ -46,6 +47,9 @@ function FullScreenPlayer({ componentId }: { componentId: string }) {
   const playing = useIsPlay()
   const progress = useProgress()
   const status = useStatusText()
+  const qishuiSource = getQishuiSourceLabel(track)
+  const sourceCaption = qishuiSource ? [qishuiSource, status].filter(Boolean).join(' · ')
+    : status || (track?.source === 'local' ? '本地音乐' : '')
   const mode = useSettingValue('player.togglePlayMethod')
   const layout = useSettingValue('ui.immersiveLayout')
   const margin = useSettingValue('ui.fullscreenMargin')
@@ -125,7 +129,7 @@ function FullScreenPlayer({ componentId }: { componentId: string }) {
     </View>
     {body}
     <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingTop: 6, flexShrink: 0 }}>
-      <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12, textAlign: 'center', minHeight: 18 }}>{status || (track?.source === 'local' ? '本地音乐' : '')}</Text>
+      <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12, textAlign: 'center', minHeight: 18 }}>{sourceCaption}</Text>
       <NativeSlider accessibilityRole="adjustable" accessibilityLabel="沉浸播放进度" accessibilityState={{ disabled: !progress.maxPlayTime }} accessibilityValue={{ min: 0, max: Math.max(1, progress.maxPlayTime), now: seek ?? progress.nowPlayTime }}
         accessibilityActions={[{ name: 'increment', label: '快进 10 秒' }, { name: 'decrement', label: '后退 10 秒' }]}
         onAccessibilityAction={event => { if (progress.maxPlayTime) global.app_event.setProgress(Math.max(0, Math.min(progress.maxPlayTime, progress.nowPlayTime + (event.nativeEvent.actionName === 'increment' ? 10 : -10)))) }}

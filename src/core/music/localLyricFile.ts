@@ -3,6 +3,7 @@ import { readFile, stat } from '@/utils/fs'
 import { parseKrcLyric } from '@/utils/musicSdk/kg/lyric'
 import { decodeLyric } from '@/utils/musicSdk/kg/util'
 import { existTimeExp } from './utils'
+import { parseTtmlLyric } from './ttmlLyric'
 
 const MAX_LYRIC_BYTES = 10 * 1024 * 1024
 
@@ -11,7 +12,7 @@ export const readSidecarLyric = async (filePath: string): Promise<LX.Music.Lyric
   const basePath = filePath.replace(/\.[^./\\%]+$/, '')
   if (filePath === basePath) return null
 
-  for (const extension of ['lrc', 'LRC', 'krc', 'KRC']) {
+  for (const extension of ['lrc', 'LRC', 'krc', 'KRC', 'ttml', 'TTML']) {
     const path = `${basePath}.${extension}`
     try {
       const info = await stat(path)
@@ -29,6 +30,11 @@ export const readSidecarLyric = async (filePath: string): Promise<LX.Music.Lyric
       const lyric = bytes[0] === 0xff && bytes[1] === 0xfe ? iconv.decode(bytes, 'utf16le')
         : bytes[0] === 0xfe && bytes[1] === 0xff ? iconv.decode(bytes, 'utf16be')
           : utf8.includes('\ufffd') ? iconv.decode(bytes, 'gb18030') : utf8.replace(/^\ufeff/, '')
+      if (extension.toLowerCase() === 'ttml') {
+        const result = parseTtmlLyric(lyric)
+        if (result) return result
+        continue
+      }
       if (existTimeExp.test(lyric)) return { lyric }
     } catch {
       // An unreadable sidecar still allows embedded or catalog lyrics.

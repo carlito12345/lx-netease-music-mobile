@@ -1,4 +1,4 @@
-import { Alert } from 'react-native'
+import { Alert, NativeModules } from 'react-native'
 // import { exitApp } from '@/utils/common'
 import { setJSExceptionHandler, setNativeExceptionHandler } from 'react-native-exception-handler'
 import { log } from '@/utils/log'
@@ -12,6 +12,7 @@ const errorHandler = (e: Error, isFatal: boolean) => {
   // 写入共享日志(MT2 可读)
   crashLog(`[JS ${isFatal ? 'FATAL' : 'ERROR'}] ${e.name}: ${e.message}\n${(e.stack ?? '').slice(0, 2000)}`)
   if (isFatal) {
+    NativeModules.NativeLogger?.recordVisualCrash?.()
     if (excludedErrors.some((excludedError) => e.message.includes(excludedError))) {
       toast('应用遇到了错误,如果你有固定的重现方式,请截图并在 GitHub 反馈(并附上刚才你进行了什么操作,以及“设置-错误日志”的内容)')
     } else {
@@ -43,6 +44,7 @@ setJSExceptionHandler(errorHandler, true)
 // 若传 true 会立即 System.exit(0),JS 回调(写 crash.log)根本没机会执行。
 // 传 false 让进程存活,错误 UI 弹出期间完成日志写入,用户点 QUIT/RELAUNCH 再退出。
 setNativeExceptionHandler((errorString) => {
+  NativeModules.NativeLogger?.recordVisualCrash?.()
   crashLog(`[NATIVE CRASH] ${errorString.slice(0, 6000)}`)
   log.error(errorString)
   console.log('+++++', errorString, '+++++')

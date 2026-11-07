@@ -11,6 +11,8 @@ import { toast } from '@/utils/tools'
 import { AURALIS, useAuralis } from '@/theme/auralis'
 import { Action, Choice, Glyph, Section, Sheet } from './Primitives'
 import { browseIntent } from './intents'
+import QishuiRadioSheet from './QishuiRadioSheet'
+import DiscoveryLead from './DiscoveryLead'
 
 import { SOURCE_NAMES } from './sources'
 const features = [
@@ -36,8 +38,11 @@ export default function Discover({ source, componentId, playlists = false }: { s
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState('')
+  const [radioOpen, setRadioOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(browseIntent.importPlaylist)
   const [link, setLink] = useState('')
+  const themedHome = !playlists && (c.material === 'ember' || c.material === 'nightwave')
+  const featured = themedHome ? list.slice(0, c.material === 'ember' ? 5 : 1) : []
   useEffect(() => { browseIntent.importPlaylist = false }, [])
   const request = useRef(0)
   const tagRequest = useRef(0)
@@ -101,8 +106,7 @@ export default function Discover({ source, componentId, playlists = false }: { s
   }
   const shortcut = (index: number) => {
     if (index === 0) {
-      if (list.length) void play(list[Math.floor(Math.random() * list.length)])
-      else toast('歌单还未加载完成，请稍后重试')
+      setRadioOpen(true)
     } else if (index === 1) setNavActiveId('nav_songlist')
     else if (index === 2) setNavActiveId('nav_top')
     else {
@@ -112,13 +116,17 @@ export default function Discover({ source, componentId, playlists = false }: { s
     }
   }
   return <>
-    <FlatList ref={listRef} key={columns} data={list} numColumns={columns} keyExtractor={item => `${item.source}:${item.id}`}
+    <FlatList ref={listRef} key={columns} data={themedHome ? list.slice(featured.length) : list} numColumns={columns} keyExtractor={item => `${item.source}:${item.id}`}
       style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: c.miniClearance }}
       columnWrapperStyle={{ gap }} showsVerticalScrollIndicator={false}
       refreshing={loading && page.current === 0} onRefresh={() => { void load(true) }}
       onEndReached={() => { if (!error) void load() }} onEndReachedThreshold={0.6}
       ListHeaderComponent={<>
-        {!playlists && <View style={[s.features, { gap: width < 560 ? 10 : 11.5 }]}>
+        {themedHome ? <DiscoveryLead cards={featured.map(item => ({ id: item.id, name: item.name, cover: item.img }))}
+          shortcuts={[{ label: category.name, onPress: () => { setTagsOpen(true) } }, ...features.map((item, index) => ({ label: item.title, onPress: () => { shortcut(index) } }))]}
+          onOpen={id => { const item = featured.find(item => item.id === id); if (item) navigations.pushSonglistDetailScreen(componentId, item) }}
+          onPlay={id => { const item = featured.find(item => item.id === id); if (item) void play(item) }} />
+          : !playlists && <View style={[s.features, { gap: width < 560 ? 10 : 11.5 }]}>
           {features.map((item, index) => <Pressable key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => { shortcut(index) }} style={({ pressed }) => [s.feature, { opacity: pressed ? 0.7 : 1 }]}>
             <ImageBackground source={item.image} style={[s.featureImage, { height: width < 560 ? 80 : (width - gutter * 2 - 34.5) / 4 * 0.535 }]} imageStyle={{ borderRadius: 14 }}>
               <View style={[s.featureShade, width < 560 && { paddingHorizontal: 6 }]}><Glyph name={item.icon} size={width < 560 ? 23 : 28} color="#ffffff" /><Text numberOfLines={width < 560 ? 2 : 1} style={[s.featureTitle, { fontSize: width < 560 ? 13 : 18 }]}>{item.title}</Text></View>
@@ -129,9 +137,9 @@ export default function Discover({ source, componentId, playlists = false }: { s
           <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, fontWeight: '700' }}>歌单</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="选择歌单分类" onPress={() => { setTagsOpen(true) }} style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text numberOfLines={1} style={{ color: c.muted, fontSize: 17, maxWidth: 130 }}>{category.name}</Text><Glyph name="expand-more" color={c.muted} /></Pressable>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, minWidth: width < 560 ? 200 : 80 }} contentContainerStyle={{ gap: 5 }}>{sorts.map(item => <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected: item.id === sortId }} onPress={() => { setSort(item.id) }} style={{ paddingHorizontal: 14, minHeight: 54, justifyContent: 'center', borderRadius: 8, backgroundColor: item.id === sortId ? c.raised : 'transparent' }}><Text style={{ color: item.id === sortId ? c.gold : c.muted, fontSize: 17 }}>{item.name}</Text>{item.id === sortId && <View style={{ position: 'absolute', bottom: 0, left: 13, right: 13, height: 3, borderRadius: 2, backgroundColor: c.gold }} />}</Pressable>)}</ScrollView>
-        </View> : <Section title="为你精选" action={category.name} onPress={() => { setTagsOpen(true) }} />}
+        </View> : <Section title={themedHome ? '更多歌单' : '为你精选'} action={themedHome ? undefined : category.name} onPress={() => { setTagsOpen(true) }} />}
       </>}
-      ListEmptyComponent={!loading && !error ? <Text style={[s.message, { color: c.muted }]}>这个分类暂时没有歌单，试试其他分类。</Text> : null}
+      ListEmptyComponent={!list.length && !loading && !error ? <Text style={[s.message, { color: c.muted }]}>这个分类暂时没有歌单，试试其他分类。</Text> : null}
       ListFooterComponent={<View style={{ paddingVertical: 24, alignItems: 'center', gap: 12 }}>{loading && <ActivityIndicator color={c.gold} />}{!!error && <><Text accessibilityRole="alert" style={{ color: c.muted, textAlign: 'center' }}>{error}</Text><Action label="重新加载歌单" icon="refresh" onPress={() => { void load(page.current === 0) }} /></>}</View>}
       renderItem={({ item }) => <View style={{ width: cardWidth, marginBottom: 22 }}>
         <View style={{ width: cardWidth, height: cardWidth }}>
@@ -148,6 +156,11 @@ export default function Discover({ source, componentId, playlists = false }: { s
           <Text numberOfLines={1} style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>{SOURCE_NAMES[item.source] ?? item.author}</Text>
         </Pressable>
       </View>} />
+    {radioOpen && <QishuiRadioSheet onClose={() => { setRadioOpen(false) }} onRandomPlaylist={() => {
+      setRadioOpen(false)
+      if (list.length) void play(list[Math.floor(Math.random() * list.length)])
+      else toast('歌单还未加载完成，请稍后重试')
+    }} />}
     <Sheet visible={tagsOpen} title="歌单分类" onClose={() => { setTagsOpen(false) }}>
       <Choice label="全部分类" selected={!category.id} onPress={() => { setCategory({ id: '', name: '全部分类' }); setTagsOpen(false) }} />
       {!tags && !tagsError && <ActivityIndicator color={c.gold} style={{ padding: 24 }} />}

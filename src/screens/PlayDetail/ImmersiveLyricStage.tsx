@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, AppState, BackHandler, Image, Pressable, StatusBar, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, AppState, BackHandler, Image, Pressable, StatusBar, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import Svg, { Defs, G, Image as SvgImage, LinearGradient, Mask, Rect, Stop } from 'react-native-svg'
 import { updateSetting } from '@/core/common'
@@ -21,6 +21,7 @@ import { type RippleAtmosphereHandle } from './RippleAtmosphere'
 import { LYRIC_STYLES, RIPPLE_MATERIALS, lyricPalette, resolveRippleMaterial } from './lyricStyles'
 import { visualNumber } from './visualEffects'
 import ExternalLyricEffect from './ExternalLyricEffect'
+import { useVisualRecovery } from './useVisualRecovery'
 import { effectTitle, FOLIA_BACKGROUNDS, FOLIA_MODES, foliaEmbedUrl, MINERADIO_MODES, resolveExternalEffect } from './immersiveEffects'
 import { EFFECT_PREVIEWS, FOLIA_BACKGROUND_PREVIEWS } from './immersivePreviews'
 
@@ -31,12 +32,14 @@ function Cover({ pic, size }: { pic: string | null | undefined, size: number }) 
 export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ 'ui.immersivePlayer': false }) } }: { componentId: string, onExit?: () => void }) {
   const theme = useAuralis()
   const style = useSettingValue('ui.immersiveLyricStyle')
+  const lyricDrag = useSettingValue('ui.immersiveLyricDrag')
   const material = resolveRippleMaterial(useSettingValue('ui.immersiveRippleMaterial'))
   const rippleIntensity = visualNumber(useSettingValue('ui.immersiveRippleIntensity'), 1.35, 0, 2)
   const selectedEffect = useSettingValue('ui.immersiveExternalEffect')
   const foliaBackground = useSettingValue('ui.immersiveFoliaBackground')
   const savedFoliaUrl = useSettingValue('ui.immersiveFoliaBackgroundUrl')
   const effect = resolveExternalEffect(selectedEffect)
+  const recovery = useVisualRecovery('immersive', effect ? selectedEffect : style === 'ripple' ? `ripple:${material}` : null)
   const follow = useSettingValue('ui.immersiveFollowTheme')
   const font = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const translation = useSettingValue('player.isShowLyricTranslation')
@@ -99,8 +102,8 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
   const visible = controls || screenReader
   const dialogOpen = stylesOpen || materialsOpen || themesOpen || settings || effectsOpen || backgroundsOpen
   const active = foreground && !dialogOpen
-  const effectReady = !!effect && effectState?.key === selectedEffect && effectState.state === 'ready'
-  const effectFailed = !!effect && effectState?.key === selectedEffect && effectState.state === 'fault'
+  const effectReady = !!effect && recovery.allowed && effectState?.key === selectedEffect && effectState.state === 'ready'
+  const effectFailed = !!effect && (recovery.blocked || effectState?.key === selectedEffect && effectState.state === 'fault')
   const rippleControls = style === 'ripple' && (!effect || effectFailed)
   const selectedStyle = LYRIC_STYLES.find(item => item.id === style)
   const materialName = RIPPLE_MATERIALS.find(item => item.id === material)?.name
@@ -133,7 +136,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
     <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={2} style={{ color: c.text, fontSize: compact ? 16 : 22, fontWeight: '600' }}>{music.name || '选择歌曲'}</Text><Text numberOfLines={1} style={{ color: c.muted, fontSize: compact ? 12 : 15, marginTop: 6 }}>{music.singer || '未知歌手'}</Text></View>
     <Text accessibilityLabel={`当前时间 ${clock}`} style={{ color: c.text, fontSize: largeClock ? compact ? 42 : 64 : compact ? 30 : 42, fontWeight: '300', fontVariant: ['tabular-nums'], flexShrink: 0 }}>{clock}</Text>
   </Pressable>
-  const lyrics = <StageLyrics palette={c} style={style} reduced={reduced} foreground={foreground} compact={compact} onReveal={show} />
+  const lyrics = <StageLyrics palette={c} style={style} reduced={reduced} foreground={foreground} compact={compact} dragEnabled={lyricDrag} onReveal={show} />
   const coverSize = Math.max(76, Math.min(landscape ? box.height * 0.43 : box.height * 0.25, box.width * 0.50, 270))
   const album = <Pressable accessibilityRole="button" accessibilityLabel="显示播放控制" onPress={show} style={{ alignItems: 'center', paddingBottom: 12 }}>
     {style === 'pet' ? <Image source={require('@/resources/themes/lyric-puppy.png')} resizeMode="contain" style={{ width: coverSize * 1.2, height: coverSize * 1.1 }} /> : <View style={{ width: coverSize * 1.2, height: coverSize, overflow: 'hidden' }}>
@@ -163,8 +166,8 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
         }
       }
     }} onLayout={event => { setBox(event.nativeEvent.layout) }} style={{ flex: 1, backgroundColor: c.background }}>
-    {(!effect || effectFailed) && <LyricAtmosphere palette={c} style={style} material={material} animate={playing && active && !reduced} pic={music.pic} rippleRef={ripple} />}
-    {effect && !effectFailed && <ExternalLyricEffect key={selectedEffect} effect={effect} palette={c} active={active} playing={playing} reduced={reduced}
+    {(!effect || effectFailed || !recovery.allowed) && <LyricAtmosphere palette={c} style={style === 'ripple' && (effect || !recovery.allowed) ? 'focus' : style} material={material} animate={playing && active && !reduced} pic={music.pic} rippleRef={ripple} />}
+    {effect && recovery.allowed && !effectFailed && <ExternalLyricEffect key={selectedEffect} effect={effect} palette={c} active={active} playing={playing} reduced={reduced}
       onState={({ nativeEvent }) => { setEffectState({ key: selectedEffect, state: nativeEvent.detail === 'none' ? 'fault' : nativeEvent.state }) }} />}
     <Pressable accessible={false} onPress={show} style={StyleSheet.absoluteFill} />
     <View pointerEvents="box-none" style={{ flex: 1, paddingHorizontal: gutter, paddingTop: stageTop, paddingBottom: Math.max(20, margin) + inset }}>
@@ -213,7 +216,10 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
         leading={<Cover pic={music.pic} size={58} />} onPress={() => { setSettings(false); setStylesOpen(true) }} />
       <Choice label="沉浸特效" detail={effectFailed ? '视效暂不可用，点按重试' : effect ? `${effectTitle(effect.engine)} · ${effect.label}` : '原样式 · Mineradio · Folia'}
         leading={effectImage(preview)} onPress={() => { setSettings(false); setEffectsOpen(true) }} />
-      {effect?.engine === 'folia' && <Choice label="Folia 背景" detail={foliaBackground === 'url' ? '嵌入网页' : effectTitle(foliaBackground || 'common')}
+      {recovery.blocked && <Choice label="重试已暂停的视效" detail="启动保护已保留歌词和播放控制" onPress={() => {
+        void recovery.retry().then(() => { setEffectState(null); setSettings(false) }).catch(() => {})
+      }} />}
+      {effect?.engine === 'folia' && <Choice label="Folia 背景" detail={FOLIA_BACKGROUNDS.find(([id]) => id === foliaBackground)?.[1] ?? '通用'}
         leading={foliaBackground === 'url' ? settingsIcon('link') : effectImage(FOLIA_BACKGROUND_PREVIEWS[foliaBackground] ?? FOLIA_BACKGROUND_PREVIEWS.common)}
         onPress={() => { setFoliaUrlDraft(savedFoliaUrl); setSettings(false); setBackgroundsOpen(true) }} />}
       <Choice label="跟随全局主题" detail={follow ? '已开启 · 使用全局配色' : '使用样式自身配色'} leading={settingsIcon('palette')} onPress={() => { updateSetting({ 'ui.immersiveFollowTheme': !follow }) }} />
@@ -243,12 +249,20 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
       </View>}
       <Choice label="歌词字号" detail={`${Math.round(font / 2)}% · 点按调整`} leading={settingsIcon('format-size')} onPress={() => { updateSetting({ 'playDetail.vertical.style.lrcFontSize': font >= 340 ? 180 : font + 20 }) }} />
       <Choice label="显示歌词翻译" detail={translation ? '已开启 · 有译文时显示' : '已关闭'} leading={settingsIcon('translate')} onPress={() => { updateSetting({ 'player.isShowLyricTranslation': !translation }); void toggleTranslation(!translation) }} />
-      <Text style={{ color: theme.muted, fontSize: 14, lineHeight: 22, paddingVertical: 16 }}>{effectReady ? '轻触时钟或留白显示播放控件。' : '轻触时钟或留白显示控制，点击歌词跳转。滚动后可返回当前歌词。'}</Text>
+      <View style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        {settingsIcon('swap-vert')}
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: theme.text, fontSize: 18 }}>拖动歌词</Text>
+          <Text style={{ color: theme.muted, fontSize: 14, marginTop: 6 }}>开启后可手动滚动歌词</Text>
+        </View>
+        <Switch accessibilityLabel="拖动歌词" value={lyricDrag} onValueChange={value => { updateSetting({ 'ui.immersiveLyricDrag': value }) }} thumbColor={lyricDrag ? theme.gold : theme.muted} trackColor={{ false: theme.border, true: theme.raised }} />
+      </View>
+      <Text style={{ color: theme.muted, fontSize: 14, lineHeight: 22, paddingVertical: 16 }}>{effectReady ? '轻触时钟或留白显示播放控件。' : '轻触时钟或留白显示控制。选中歌词后，点「从这句播放」确认。'}</Text>
     </Sheet>
     <Sheet visible={effectsOpen} title="沉浸特效" wide onClose={() => { setEffectsOpen(false); show() }}>
       <Choice label="使用原歌词样式" detail={selectedStyle?.name} leading={settingsIcon('lyrics')} selected={!effect} onPress={() => { updateSetting({ 'ui.immersiveExternalEffect': 'native' }); setEffectsOpen(false); show() }} />
       {(['mineradio', 'folia'] as const).map(engine => {
-        const modes = engine === 'mineradio' ? MINERADIO_MODES : FOLIA_MODES.map(mode => [mode, effectTitle(mode)] as const)
+        const modes = engine === 'mineradio' ? MINERADIO_MODES : FOLIA_MODES
         return <View key={engine}>
           <View style={panelStyles.galleryHeading}>
             <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>{effectTitle(engine)}</Text>
@@ -275,7 +289,7 @@ export default function ImmersiveLyricStage({ onExit = () => { updateSetting({ '
       })}
     </Sheet>
     <Sheet visible={backgroundsOpen} title="Folia 背景" onClose={() => { setBackgroundsOpen(false); show() }}>
-      {FOLIA_BACKGROUNDS.map(id => <Choice key={id} label={id === 'url' ? '嵌入网页' : effectTitle(id)}
+      {FOLIA_BACKGROUNDS.map(([id, name]) => <Choice key={id} label={name}
         leading={id === 'url' ? settingsIcon('link') : effectImage(FOLIA_BACKGROUND_PREVIEWS[id])} selected={foliaBackground === id} onPress={() => {
         updateSetting({ 'ui.immersiveFoliaBackground': id })
         if (id !== 'url') { setBackgroundsOpen(false); show() }

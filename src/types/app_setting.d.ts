@@ -22,6 +22,7 @@ declare global {
       'ui.immersiveLayout': 'album' | 'lyrics' | 'record' | 'gallery'
       'ui.immersiveExperience': 'lyrics' | 'player'
       'ui.immersiveLyricStyle': 'flow' | 'sleeve' | 'focus' | 'cosmos' | 'depth' | 'pet' | 'ripple'
+      'ui.immersiveLyricDrag': boolean
       'ui.immersiveRippleMaterial': 'chrome' | 'gradient' | 'slices' | 'molten' | 'grid'
       'ui.immersiveRippleIntensity': number
       'ui.immersiveExternalEffect': string

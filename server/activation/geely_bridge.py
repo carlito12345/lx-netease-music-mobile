@@ -7,6 +7,11 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 
+try:
+    from .playlist_share import handle_playlist_share
+except ImportError:
+    from playlist_share import handle_playlist_share
+
 
 PREFIX = "/geely-auth"
 BACKEND = "http://127.0.0.1:" + str(int(os.environ.get("LX_BACKEND_PORT", "18796")))
@@ -27,6 +32,8 @@ ADMIN = {
 
 
 def handle_lx(handler):
+    if handle_playlist_share(handler):
+        return True
     path = urlsplit(handler.path).path
     if not path.startswith(PREFIX + "/"):
         return False

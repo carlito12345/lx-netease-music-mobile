@@ -15,7 +15,7 @@ import { toast } from '@/utils/tools'
 import Image from '@/components/common/Image'
 import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModal'
 import { Action, Choice, Sheet } from './Primitives'
-import { SOURCE_NAMES } from './sources'
+import { getQishuiSourceLabel, SOURCE_NAMES } from './sources'
 
 export default function AllMusic() {
   const c = useAuralis()
@@ -82,7 +82,7 @@ export default function AllMusic() {
       renderItem={({ item, index }) => <View style={{ minHeight: 82, flexDirection: 'row', alignItems: 'center', paddingHorizontal: AURALIS.gutter, gap: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={`播放 ${item.name}`} onPress={() => { void play(index) }} onLongPress={() => { setSelected(item) }} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 }}>
           <Image url={item.meta.picUrl} style={{ width: 54, height: 54, borderRadius: 10 }} />
-          <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: playInfo.musicInfo?.id === item.id ? c.gold : c.text, fontSize: 19, fontWeight: '600' }}>{item.name}</Text><Text numberOfLines={1} style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>{item.singer || '未知歌手'} · {SOURCE_NAMES[item.source] ?? item.source}</Text></View>
+          <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: playInfo.musicInfo?.id === item.id ? c.gold : c.text, fontSize: 19, fontWeight: '600' }}>{item.name}</Text><Text numberOfLines={1} style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>{item.singer || '未知歌手'} · {getQishuiSourceLabel(item) ?? SOURCE_NAMES[item.source] ?? item.source}</Text></View>
         </Pressable>
         <Action label={`${item.name}的更多操作`} icon="more-vert" onPress={() => { setSelected(item) }} />
       </View>} />

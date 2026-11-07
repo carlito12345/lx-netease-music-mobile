@@ -9,6 +9,8 @@ import { toast } from '@/utils/tools'
 import { useAuralis } from '@/theme/auralis'
 import { Action, Choice, Glyph, Sheet } from '../Home/Auralis/Primitives'
 import NativeSeekBar from './NativeSeekBar'
+import LocalLyricControls from './LocalLyricControls'
+import type { useVisualRecovery } from './useVisualRecovery'
 import PlayerVisualEffects, { type VisualSignal } from './PlayerVisualEffects'
 import { VISUAL_MODES, VISUAL_PALETTES, visualColor, visualColors, visualMode, visualNumber } from './visualEffects'
 
@@ -50,9 +52,10 @@ function Toggle({ label, detail, value, onChange }: { label: string, detail: str
   </Pressable>
 }
 
-export default function VisualControls({ visible, onClose, settings: v, signal, status, onEnterLyrics, onChooseLyrics }: {
+export default function VisualControls({ visible, onClose, settings: v, signal, status, onEnterLyrics, onChooseLyrics, recovery }: {
   visible: boolean, onClose: () => void, settings: PlayerVisualSettings, signal: VisualSignal, status: string,
   onEnterLyrics: () => void, onChooseLyrics: () => void,
+  recovery: ReturnType<typeof useVisualRecovery>,
 }) {
   const c = useAuralis()
   const [tab, setTab] = useState('visual')
@@ -68,10 +71,13 @@ export default function VisualControls({ visible, onClose, settings: v, signal, 
     </View>
     {tab === 'visual' ? <>
       <View onLayout={event => { setWidth(event.nativeEvent.layout.width) }} style={{ height: 136, marginTop: 16, overflow: 'hidden', borderRadius: Math.min(18, c.radius), backgroundColor: c.background }}>
-        <PlayerVisualEffects width={width} height={136} signal={signal} mode={v.mode} colors={v.colors} gain={v.gain} glow={v.glow} opacity={1} preview />
+        {visible && recovery.allowed && <PlayerVisualEffects width={width} height={136} signal={signal} mode={v.mode} colors={v.colors} gain={v.gain} glow={v.glow} opacity={1} preview />}
+        {recovery.blocked && <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.text, fontSize: 16 }}>启动保护已暂停当前视效</Text></View>}
         {v.mode === 'off' && <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Glyph name="music-note" color={c.muted} size={30} /><Text style={{ color: c.muted, fontSize: 15, marginTop: 8 }}>选择一种视效，开始聆听</Text></View>}
       </View>
-      <View style={[s.row, { minHeight: 48, marginTop: 4 }]}><Text accessibilityLiveRegion="polite" style={{ color: c.muted, fontSize: 14, lineHeight: 21, flex: 1 }}>{status}</Text>{signal.error && v.mode !== 'off' && <Action label="重试音频分析" icon="refresh" onPress={signal.retry} />}</View>
+      {recovery.blocked
+        ? <Choice label="重试当前视效" detail="重新启用已暂停的效果" onPress={() => { void recovery.retry().catch(() => toast('视效重试失败')) }} />
+        : <View style={[s.row, { minHeight: 48, marginTop: 4 }]}><Text accessibilityLiveRegion="polite" style={{ color: c.muted, fontSize: 14, lineHeight: 21, flex: 1 }}>{status}</Text>{signal.error && v.mode !== 'off' && <Action label="重试音频分析" icon="refresh" onPress={signal.retry} />}</View>}
       {signal.error?.includes('权限') && <Choice label="打开权限设置" detail="在系统设置中允许音频分析，返回后自动重试" onPress={() => { void Linking.openSettings() }} />}
       <View style={s.modes}>{VISUAL_MODES.map(item => <Pressable key={item.id} accessibilityRole="radio" accessibilityLabel={`${item.name}视效`} accessibilityState={{ checked: v.mode === item.id }} onPress={() => { updateSetting({ 'player.visual.mode': item.id }) }} style={({ pressed }) => [s.mode, { borderRadius: Math.min(18, c.radius), backgroundColor: v.mode === item.id ? c.raised : c.background, borderColor: v.mode === item.id ? c.gold : c.border, opacity: pressed ? 0.7 : 1 }]}>
         <View style={[s.row, { justifyContent: 'space-between' }]}><Glyph name={item.icon} color={v.mode === item.id ? c.gold : c.muted} size={28} />{v.mode === item.id && <Glyph name="check-circle" color={c.gold} size={20} />}</View>
@@ -96,6 +102,7 @@ export default function VisualControls({ visible, onClose, settings: v, signal, 
       <Choice label="进入沉浸歌词" detail="打开二级歌词页面，返回后继续使用新版播放器" onPress={onEnterLyrics} />
       <Choice label="选择沉浸歌词样式" detail="流光、写真、律动、星空、景深双语、萌宠陪伴、涟漪" onPress={onChooseLyrics} />
       <VisualSlider label="播放器歌词字号" value={font / 10} min={18} max={34} step={1} text={`${font / 10}`} onCommit={value => { updateSetting({ 'playDetail.vertical.style.lrcFontSize': value * 10 }) }} />
+      {visible && <LocalLyricControls />}
       <Text style={[s.detail, { color: c.muted }]}>沉浸歌词保留自己的样式与等待时间，视效设置不会改变全局主题。</Text>
     </> : <>
       {title('播放控制')}

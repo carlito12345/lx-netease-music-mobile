@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
@@ -33,7 +34,7 @@ import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.MGF1ParameterSpec;
 import java.security.spec.X509EncodedKeySpec;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -49,11 +50,14 @@ import org.json.JSONObject;
 public final class VinActivationModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
     private static final String ALIAS = "lx-vin-activation-v1";
     private static final String API = BuildConfig.LX_ACTIVATION_URL;
+    private static final boolean REQUIRED = BuildConfig.LX_REQUIRE_ACTIVATION;
+    private static final long TRIAL_MS = 72 * 60 * 60 * 1000L;
     private static final byte[] REQUEST = utf8("LX-ACTIVATION-1\n");
     private static final byte[] LICENSE = utf8("LX-LICENSE-1\n");
     private static final SecureRandom RANDOM = new SecureRandom();
     private final ReactApplicationContext context;
     private final SharedPreferences settings;
+    private final long localTrialDeadline;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable expiry = this::checkExpiry;
@@ -63,12 +67,17 @@ public final class VinActivationModule extends ReactContextBaseJavaModule implem
         super(context);
         this.context = context;
         settings = context.getSharedPreferences("lx_vin_activation", Context.MODE_PRIVATE);
-        if (!API.isEmpty()) context.addLifecycleEventListener(this);
+        localTrialDeadline = REQUIRED ? restoreLocalTrial() : 0;
+        if (localTrialActive() && localTrialDeadline > DEADLINE.get()) setDeadline(localTrialDeadline);
+        if (REQUIRED) context.addLifecycleEventListener(this);
     }
 
     @Override public String getName() { return "VinActivation"; }
     @Override public Map<String, Object> getConstants() {
-        return Collections.singletonMap("enabled", !API.isEmpty());
+        Map<String, Object> constants = new HashMap<>();
+        constants.put("enabled", REQUIRED);
+        constants.put("playlistShareUrl", API.isEmpty() ? "" : API + "/playlist-share");
+        return constants;
     }
 
     @ReactMethod public void addListener(String event) {}
@@ -78,28 +87,59 @@ public final class VinActivationModule extends ReactContextBaseJavaModule implem
     }
 
     public static boolean hasActiveLease() {
-        return API.isEmpty() || SystemClock.elapsedRealtime() < DEADLINE.get();
+        return !REQUIRED || SystemClock.elapsedRealtime() < DEADLINE.get();
+    }
+
+    private long restoreLocalTrial() {
+        if (settings.getBoolean("bound", false) && !settings.contains("local_trial_wall_end")) return 0;
+        long wallNow = System.currentTimeMillis();
+        long elapsedNow = SystemClock.elapsedRealtime();
+        int boot = Settings.Global.getInt(context.getContentResolver(), "boot_count", -1);
+        long wallEnd = settings.getLong("local_trial_wall_end", wallNow + TRIAL_MS);
+        long end = boot >= 0 && settings.getInt("local_trial_boot", -1) == boot
+            ? settings.getLong("local_trial_elapsed_end", 0)
+            : elapsedNow + Math.max(0, Math.min(TRIAL_MS, wallEnd - wallNow));
+        if (end <= elapsedNow) {
+            end = 0;
+            wallEnd = 0;
+        }
+        return settings.edit().putLong("local_trial_wall_end", wallEnd)
+            .putLong("local_trial_elapsed_end", end).putInt("local_trial_boot", boot).commit() ? end : 0;
+    }
+
+    private boolean localTrialActive() {
+        return SystemClock.elapsedRealtime() < localTrialDeadline;
+    }
+
+    private WritableMap localTrial() {
+        WritableMap result = state("trial");
+        result.putDouble("trialEnds", (System.currentTimeMillis() + localTrialDeadline - SystemClock.elapsedRealtime()) / 1000.0);
+        return result;
     }
 
     @ReactMethod public void request(String operation, Promise promise) {
-        if (API.isEmpty() || !(operation.equals("bind") || operation.equals("status") || operation.equals("checkout"))) {
+        if (!REQUIRED || !(operation.equals("bind") || operation.equals("status") || operation.equals("checkout"))) {
             promise.resolve(state("unavailable"));
             return;
         }
         worker.execute(() -> {
             try {
-                if (!operation.equals("bind") && !settings.getBoolean("bound", false)) {
-                    promise.resolve(state("unbound"));
-                    return;
+                WritableMap result;
+                if (operation.equals("bind")) {
+                    if (localTrialActive()) {
+                        promise.resolve(localTrial());
+                        return;
+                    }
+                    String vin = VehicleVin.read(context);
+                    result = vin == null ? state("vin_unavailable") : activate("bind_after_trial", vin);
+                } else {
+                    result = activate(operation, null);
                 }
-                String vin = VehicleVin.read(context);
-                if (vin == null) {
-                    promise.resolve(state("vin_unavailable"));
-                    return;
-                }
-                promise.resolve(activate(operation, vin));
+                promise.resolve(localTrialActive() && !"paid".equals(result.getString("state")) ? localTrial() : result);
             } catch (Exception ignored) {
-                promise.resolve(state("network_error"));
+                if (localTrialActive()) promise.resolve(localTrial());
+                else if (operation.equals("status") && !settings.getBoolean("bound", false)) promise.resolve(state("unbound"));
+                else promise.resolve(state("network_error"));
             }
         });
     }
@@ -147,7 +187,7 @@ public final class VinActivationModule extends ReactContextBaseJavaModule implem
             settings.edit().putBoolean("bound", true).apply();
             long remaining = reply.getLong("leaseUntil") - reply.getLong("now");
             long newDeadline = status.equals("expired") ? 0 : sentAt + Math.max(0, Math.min(3600, remaining)) * 1000;
-            setDeadline(newDeadline);
+            setDeadline(Math.max(localTrialActive() ? localTrialDeadline : 0, newDeadline));
             result.putString("vinLastFour", reply.getString("vinLastFour"));
             result.putDouble("trialEnds", reply.getLong("trialEnds"));
             result.putInt("priceFen", reply.getInt("priceFen"));
@@ -156,7 +196,7 @@ public final class VinActivationModule extends ReactContextBaseJavaModule implem
             if (checkoutUrl.startsWith(API + "/shop#") && checkoutUrl.substring((API + "/shop#").length())
                     .matches("[-_A-Za-z0-9]{43}")) result.putString("checkoutUrl", checkoutUrl);
         } else {
-            setDeadline(0);
+            setDeadline(localTrialActive() ? localTrialDeadline : 0);
         }
         return result;
     }
@@ -177,6 +217,9 @@ public final class VinActivationModule extends ReactContextBaseJavaModule implem
         main.removeCallbacks(expiry);
         if (delay > 0) main.postDelayed(expiry, delay);
         else if (DEADLINE.compareAndSet(currentDeadline, 0)) {
+            if (currentDeadline == localTrialDeadline) {
+                settings.edit().putLong("local_trial_wall_end", 0).putLong("local_trial_elapsed_end", 0).apply();
+            }
             signalExpired();
         }
     }

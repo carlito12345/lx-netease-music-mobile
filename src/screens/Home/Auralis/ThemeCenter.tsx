@@ -6,7 +6,7 @@ import { THEME_COLLECTIONS, collectionFor, useAuralis, type ThemeCollection } fr
 import { applyCollection, type AppearanceMode } from '@/theme/appearance'
 import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import { setModalNavigationBarStyle } from '@/utils/nativeModules/utils'
-import { Action, Glyph } from './Primitives'
+import { Action, Glyph, GradientFill } from './Primitives'
 import RecordArtwork from './RecordArtwork'
 
 const covers = [require('@/resources/auralis/playlists.png'), require('@/resources/auralis/rankings.png'), require('@/resources/auralis/newest.png')]
@@ -14,21 +14,54 @@ const covers = [require('@/resources/auralis/playlists.png'), require('@/resourc
 function ThemePreview({ collection, dark, player = false }: { collection: ThemeCollection, dark: boolean, player?: boolean }) {
   const c = collection[dark ? 'dark' : 'light']
   const metal = collection.material === 'metal'
+  const ember = collection.material === 'ember'
+  const nightwave = collection.material === 'nightwave'
+  const distinct = ember || nightwave
   return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ height: 252, overflow: 'hidden', borderRadius: Math.min(18, collection.radius), borderWidth: 1, borderColor: c.border }}>
-    <ThemeBackdrop palette={c} material={collection.material} />
+    <ThemeBackdrop palette={c} material={collection.material} player={player} />
     <View style={{ padding: 12, flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 13 }}>
         <Glyph name={player ? 'expand-more' : 'album'} color={c.gold} size={16} />
-        {player ? <Text allowFontScaling={false} style={{ color: c.muted, fontSize: 10 }}>沉浸播放</Text> : ['发现', '歌单', '我的'].map((item, index) => <Text allowFontScaling={false} key={item} style={{ color: index === 0 ? c.gold : c.muted, fontSize: 10, fontWeight: '600' }}>{item}</Text>)}
+        {player ? <Text allowFontScaling={false} style={{ color: c.muted, fontSize: 10 }}>{ember ? '封面  ·  歌词' : '正在播放'}</Text>
+          : distinct ? <Text allowFontScaling={false} style={{ color: c.text, fontSize: 11, fontWeight: '700' }}>发现</Text>
+            : ['发现', '歌单', '我的'].map((item, index) => <Text allowFontScaling={false} key={item} style={{ color: index === 0 ? c.gold : c.muted, fontSize: 10, fontWeight: '600' }}>{item}</Text>)}
         <View style={{ flex: 1 }} /><Glyph name={player ? 'more-horiz' : 'search'} size={16} color={c.text} />
       </View>
       {player ? <View style={{ alignItems: 'center', flex: 1 }}>
-        {metal ? <Image source={require('@/resources/themes/metal-disc.png')} resizeMode="contain" style={{ width: 78, height: 78 }} /> : collection.material === 'ceramic' ? <View style={{ width: 78, height: 78 }}><View style={{ position: 'absolute', left: 78 * 0.064, top: 78 * 0.144 }}><RecordArtwork size={78 * 0.70} /></View><Image source={require('@/resources/themes/ceramic-plinth.png')} resizeMode="contain" style={{ width: 78, height: 78 }} /></View> : <View style={{ borderRadius: collection.radius / 2, backgroundColor: c.raised }}><RecordArtwork size={72} square /></View>}
+        {metal ? <Image source={require('@/resources/themes/metal-disc.png')} resizeMode="contain" style={{ width: 78, height: 78 }} /> : collection.material === 'ceramic' ? <View style={{ width: 78, height: 78 }}><View style={{ position: 'absolute', left: 78 * 0.064, top: 78 * 0.144 }}><RecordArtwork size={78 * 0.70} /></View><Image source={require('@/resources/themes/ceramic-plinth.png')} resizeMode="contain" style={{ width: 78, height: 78 }} /></View> : <View style={{ borderRadius: collection.material === 'nightwave' ? 36 : collection.radius / 2, backgroundColor: c.raised }}><RecordArtwork size={72} square={collection.material !== 'nightwave'} /></View>}
         <Text allowFontScaling={false} style={{ color: c.text, fontSize: 12, marginTop: 8, fontWeight: '600' }}>音乐，正在此刻</Text>
-        <Text allowFontScaling={false} style={{ color: c.gold, fontSize: 10, marginTop: 7 }}>让旋律留在眼前</Text>
-        <View style={{ height: 2, width: '88%', backgroundColor: c.border, marginTop: 12 }}><View style={{ width: '45%', height: 2, backgroundColor: c.gold }} /></View>
-        <View style={{ flexDirection: 'row', gap: 25, alignItems: 'center', marginTop: 8 }}><Glyph name="skip-previous" color={c.text} size={16} /><Glyph name="play-circle-filled" color={c.gold} size={23} /><Glyph name="skip-next" color={c.text} size={16} /></View>
-      </View> : <>
+        {ember ? <View style={{ flexDirection: 'row', gap: 5, marginTop: 7 }}>
+          {['playlist-add', 'queue-music', 'graphic-eq'].map(icon => <View key={icon} style={{ borderRadius: 5, backgroundColor: c.surface, paddingHorizontal: 8, paddingVertical: 3 }}><Glyph name={icon} size={12} color={c.gold} /></View>)}
+        </View> : <Text allowFontScaling={false} style={{ color: c.gold, fontSize: 10, marginTop: 7 }}>让旋律留在眼前</Text>}
+        <View style={{ height: 2, width: '88%', backgroundColor: c.border, marginTop: 10 }}>
+          <View style={{ width: '45%', height: 2, backgroundColor: c.gold }}>{ember && <GradientFill from={c.muted} to={c.gold} />}</View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: distinct ? 14 : 25, alignItems: 'center', marginTop: 8 }}>
+          {distinct && <Glyph name={ember ? 'shuffle' : 'repeat'} color={c.muted} size={14} />}
+          <Glyph name="skip-previous" color={c.text} size={16} /><Glyph name="play-circle-filled" color={ember ? c.text : c.gold} size={25} /><Glyph name="skip-next" color={c.text} size={16} />
+          {distinct && <Glyph name={ember ? 'repeat' : 'queue-music'} color={c.muted} size={14} />}
+        </View>
+      </View> : distinct ? <>
+        {ember && <>
+          <Text allowFontScaling={false} style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>听你想听的</Text>
+          <View style={{ height: 22, marginTop: 5, paddingHorizontal: 6, flexDirection: 'row', gap: 5, alignItems: 'center', borderRadius: 11, backgroundColor: c.surface }}>
+            <Glyph name="search" size={12} color={c.muted} /><Text allowFontScaling={false} style={{ color: c.muted, fontSize: 9 }}>搜索音乐</Text>
+          </View>
+        </>}
+        <View style={{ flexDirection: 'row', gap: 6, marginVertical: 7 }}>
+          {['全部', '随心听', '新歌'].map((label, index) => <Text key={label} allowFontScaling={false} style={{ color: index === 0 ? c.onGold : c.text, backgroundColor: index === 0 ? c.gold : c.raised, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 3, fontSize: 9 }}>{label}</Text>)}
+        </View>
+        {nightwave ? <View style={{ flexDirection: 'row', overflow: 'hidden', borderRadius: 11, backgroundColor: c.raised, height: 67 }}>
+          <View style={{ flex: 1, padding: 8, gap: 5 }}><Text allowFontScaling={false} style={{ color: c.text, fontSize: 11, fontWeight: '700' }}>为你推荐</Text><Glyph name="play-circle-filled" color={c.gold} size={19} /></View>
+          <Image source={covers[0]} style={{ width: '44%', height: '100%' }} />
+        </View> : <View style={{ flexDirection: 'row', gap: 6 }}>
+          {covers.map((image, index) => <Image key={index} source={image} style={{ flex: 1, height: 54, borderRadius: 6 }} />)}
+        </View>}
+        <View style={{ flex: 1 }} />
+        <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', borderRadius: 18, padding: 5, backgroundColor: c.surface }}>
+          {['explore', 'library-music', 'leaderboard', 'person-outline'].map((icon, index) => <Glyph key={icon} name={icon} size={14} color={index === 0 ? c.gold : c.muted} />)}
+        </View>
+      </> : <>
         <View style={{ flexDirection: 'row', gap: 7 }}>{covers.map((image, index) => <View key={index} style={{ flex: 1, minWidth: 0 }}><Image source={image} style={{ width: '100%', height: 72, borderRadius: collection.radius / 2 }} /><Text allowFontScaling={false} numberOfLines={1} style={{ color: c.text, fontSize: 10, marginTop: 5 }}>{['随心听', '排行榜', '新歌速递'][index]}</Text></View>)}</View>
         <Text allowFontScaling={false} style={{ color: c.text, fontSize: 11, fontWeight: '600', marginTop: 14 }}>为你发现</Text>
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>{[1, 2, 3].map(n => <View key={n} style={{ flex: 1, height: 22, borderRadius: collection.radius / 3, backgroundColor: c.raised, borderColor: c.border, borderWidth: 1 }} />)}</View>

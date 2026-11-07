@@ -18,6 +18,10 @@ import {
   getPicUrl as getOneDrivePicUrl,
   getLyricInfo as getOneDriveLyricInfo,
 } from '@/core/oneDrive/music'
+import { getSubsonicCover, getSubsonicStream } from '@/core/subsonic'
+import { getQishuiStream, QishuiAudioUnavailable } from '@/core/qishui'
+import settingState from '@/store/setting/state'
+import { getOnlineOtherSourceMusicUrl, getOtherSource } from './utils'
 
 export const getMusicUrl = async ({
   musicInfo,
@@ -35,6 +39,22 @@ export const getMusicUrl = async ({
   if ('progress' in musicInfo) {
     return getDownloadMusicUrl({ musicInfo, isRefresh, onToggleSource, allowToggleSource })
   } else if (musicInfo.source == 'local') {
+    if (musicInfo.meta.subsonic) return getSubsonicStream(musicInfo)
+    if (musicInfo.meta.qishui) {
+      try {
+        return await getQishuiStream(musicInfo)
+      } catch (error) {
+        if (!(error instanceof QishuiAudioUnavailable) || allowToggleSource === false
+          || !settingState.setting['player.autoSource'] || !musicInfo.singer.trim()) throw error
+        onToggleSource?.()
+        const matches = await getOtherSource(musicInfo, isRefresh, true)
+        if (!matches.length) throw error
+        const { url } = await getOnlineOtherSourceMusicUrl({
+          musicInfos: [...matches], quality, isRefresh, onToggleSource: onToggleSource ?? (() => {}),
+        })
+        return url
+      }
+    }
     if ('oneDrive' in musicInfo.meta) {
       return getOneDriveMusicUrl({ musicInfo: musicInfo as LX.OneDrive.MusicInfo, isRefresh })
     }
@@ -58,6 +78,7 @@ export const getPicPath = async ({
   if ('progress' in musicInfo) {
     return getDownloadPicUrl({ musicInfo, isRefresh, listId, onToggleSource })
   } else if (musicInfo.source == 'local') {
+    if (musicInfo.meta.subsonic) return getSubsonicCover(musicInfo)
     if ('oneDrive' in musicInfo.meta) {
       return getOneDrivePicUrl({ musicInfo: musicInfo as LX.OneDrive.MusicInfo, isRefresh, listId })
     }
@@ -82,7 +103,7 @@ export const getLyricInfo = async ({
     if ('oneDrive' in musicInfo.meta) {
       return getOneDriveLyricInfo({ musicInfo: musicInfo as LX.OneDrive.MusicInfo, isRefresh })
     }
-    return getLocalLyricInfo({ musicInfo, isRefresh, onToggleSource })
+    return getLocalLyricInfo({ musicInfo, isRefresh, onToggleSource, skipFileLyric: !!(musicInfo.meta.subsonic || musicInfo.meta.qishui) })
   } else {
     return getOnlineLyricInfo({ musicInfo, isRefresh, onToggleSource })
   }

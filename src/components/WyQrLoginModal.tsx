@@ -1,29 +1,26 @@
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import QRCode from 'react-native-qrcode-svg';
-import Modal, { type ModalType } from '@/components/common/Modal';
 import ButtonPrimary from '@/components/common/ButtonPrimary';
 import Text from '@/components/common/Text';
 import { useTheme } from '@/store/theme/hook';
 import { toast } from '@/utils/tools';
 import wyApi from '@/utils/musicSdk/wy/user';
 import { setWyUid, setWySubscribedPlaylists } from '@/store/user/action';
+import type { SubscribedPlaylistInfo } from '@/store/user/state';
+import settingState from '@/store/setting/state';
+import { saveWyAccountCookie } from '@/utils/musicSdk/wy/accountCookie';
 import { checkQrCode, clearQrWebSession, createQrCode, getQrKey, setQrWebSession } from '@/utils/musicSdk/wy/qrLogin';
 
 const POLL_INTERVAL = 2000;
 type LoginStatus = 'loading' | 'waiting' | 'scanned' | 'expired' | 'error';
 
-export interface WyQrLoginModalType {
-  show: () => void;
-}
-
-export default forwardRef<WyQrLoginModalType>((_, ref) => {
+export default function WyQrLogin({ onClose }: { onClose: () => void }) {
   const theme = useTheme();
-  const modalRef = useRef<ModalType>(null);
   const keyRef = useRef('');
-  const activeRef = useRef(false);
+  const generation = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<LoginStatus>('loading');
   const [qrValue, setQrValue] = useState('');
@@ -45,9 +42,12 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
   }, []);
 
   const handleHiddenWebMessage = useCallback(async (event: WebViewMessageEvent) => {
+    const attempt = generation.current;
+    if (!webReadyResolverRef.current) return;
     try {
       const payload = JSON.parse(event.nativeEvent.data) as { token?: string; sDeviceId?: string };
       const cookies = await CookieManager.get('https://music.163.com/', true);
+      if (attempt !== generation.current) return;
       const cookie = Object.values(cookies)
         .filter(item => item.value)
         .map(item => `${item.name}=${item.value}`)
@@ -60,6 +60,7 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
       webReadyResolverRef.current?.();
       webReadyResolverRef.current = null;
     } catch {
+      if (attempt !== generation.current) return;
       webReadyResolverRef.current?.();
       webReadyResolverRef.current = null;
     }
@@ -117,37 +118,38 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
   }, []);
 
   const stopPolling = useCallback(() => {
-    activeRef.current = false;
+    generation.current += 1;
+    keyRef.current = '';
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
   }, []);
 
   const close = useCallback(() => {
     stopPolling();
-    keyRef.current = '';
     clearQrWebSession();
-    modalRef.current?.setVisible(false);
-  }, [stopPolling]);
+    onClose();
+  }, [onClose, stopPolling]);
 
-  const poll = useCallback(async (): Promise<void> => {
-    if (!activeRef.current || !keyRef.current) return;
+  const poll = useCallback(async (attempt: number): Promise<void> => {
+    if (attempt !== generation.current || !keyRef.current) return;
     try {
       const result = await checkQrCode(keyRef.current);
-      if (!activeRef.current) return;
+      if (attempt !== generation.current) return;
       if (result.code === 803) {
         const nativeCookie = await getNativeMusicCookie();
-        const cookie = mergeCookies(result.cookie || '', nativeCookie);
+        const cookie = mergeCookies(nativeCookie, result.cookie || '');
         if (!cookie.includes('MUSIC_U=')) throw new Error('登录成功但未获取到 MUSIC_U Cookie');
         const uid = await wyApi.getUid(cookie);
-        if (!activeRef.current) return;
+        if (attempt !== generation.current) return;
         // 登录成功后必须写入 uid,否则“我的歌单”页面因 uid 为空而空白
         setWyUid(uid);
+        setWySubscribedPlaylists([]);
         // 后台刷新用户歌单,供“我的歌单”页面直接使用
         wyApi.getUserPlaylists(uid, cookie)
-          .then(playlists => { setWySubscribedPlaylists(playlists); })
+          .then((playlists: SubscribedPlaylistInfo[]) => { if (settingState.setting['common.wy_cookie'] === cookie) setWySubscribedPlaylists(playlists); })
           .catch(() => {});
-        (global.app_event as any).emit('wy-cookie-set', cookie);
-        toast('登录成功,已自动保存 Cookie!');
+        saveWyAccountCookie(cookie);
+        toast('网易云音乐已登录');
         close();
         return;
       }
@@ -157,10 +159,10 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
         return;
       }
       setStatus(result.code === 802 ? 'scanned' : 'waiting');
-      timerRef.current = setTimeout(() => { void poll(); }, POLL_INTERVAL);
-    } catch (err) {
-      if (!activeRef.current) return;
-      setError(err instanceof Error ? err.message : '二维码状态检查失败');
+      timerRef.current = setTimeout(() => { void poll(attempt); }, POLL_INTERVAL);
+    } catch {
+      if (attempt !== generation.current) return;
+      setError('无法确认网易云登录状态，请重新扫码');
       setStatus('error');
       stopPolling();
     }
@@ -168,33 +170,36 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
 
   const loadQrCode = useCallback(async (): Promise<void> => {
     stopPolling();
+    const attempt = generation.current;
     setStatus('loading');
     setError('');
     setQrValue('');
     try {
       await prepareHiddenWebSession();
+      if (attempt !== generation.current) return;
       const unikey = await getQrKey();
+      if (attempt !== generation.current) return;
       const qrCode = await createQrCode(unikey);
+      if (attempt !== generation.current) return;
       keyRef.current = unikey;
       setQrValue(qrCode.qrurl);
       setStatus('waiting');
-      activeRef.current = true;
-      void poll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '获取二维码失败');
+      void poll(attempt);
+    } catch {
+      if (attempt !== generation.current) return;
+      setError('无法获取网易云二维码，请重试');
       setStatus('error');
       stopPolling();
     }
-  }, [poll, stopPolling]);
+  }, [poll, prepareHiddenWebSession, stopPolling]);
 
-  useImperativeHandle(ref, () => ({
-    show() {
-      modalRef.current?.setVisible(true);
-      webReadyPromiseRef.current = null;
-      webReadyResolverRef.current = null;
-      requestAnimationFrame(() => { void loadQrCode(); });
-    },
-  }), [loadQrCode]);
+  useEffect(() => {
+    void loadQrCode();
+    return () => {
+      stopPolling();
+      clearQrWebSession();
+    };
+  }, [loadQrCode, stopPolling]);
 
   const message = status === 'loading' ? '正在获取二维码...'
     : status === 'waiting' ? '请使用网易云音乐 App 扫码登录'
@@ -204,8 +209,7 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
   const retryable = status === 'expired' || status === 'error';
 
   return (
-    <Modal ref={modalRef} onHide={stopPolling} bgColor="rgba(0,0,0,.35)">
-      <View style={styles.center}>
+      <View style={styles.content}>
         <WebView
           ref={webViewRef}
           source={{ uri: 'https://music.163.com/' }}
@@ -218,9 +222,6 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
           pointerEvents="none"
           style={styles.hiddenWebView}
         />
-        <View style={[styles.content, { backgroundColor: theme['c-content-background'] }]}
-          onStartShouldSetResponder={() => true}>
-          <Text size={18} style={styles.title}>网易云音乐扫码登录</Text>
           <View style={styles.qrBox}>
             {qrValue && !retryable
               ? <QRCode value={qrValue} size={210} color="#000" backgroundColor="#fff" />
@@ -233,17 +234,13 @@ export default forwardRef<WyQrLoginModalType>((_, ref) => {
             {retryable && <ButtonPrimary onPress={() => { void loadQrCode(); }}>重新获取</ButtonPrimary>}
             <ButtonPrimary onPress={close}>取消</ButtonPrimary>
           </View>
-        </View>
       </View>
-    </Modal>
   );
-});
+}
 
 const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   hiddenWebView: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  content: { width: 310, borderRadius: 8, alignItems: 'center', padding: 20 },
-  title: { marginBottom: 18 },
+  content: { alignItems: 'center', paddingVertical: 20 },
   qrBox: { width: 220, height: 220, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' },
   message: { marginTop: 16, marginBottom: 16, textAlign: 'center' },
   actions: { flexDirection: 'row' },

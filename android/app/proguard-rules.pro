@@ -10,8 +10,20 @@
 # Add any project specific keep options here:
 
 -keep class com.reactnativenavigation.views.element.animators.** { *; }
-# The protected preview bootstrap delegates component creation to this factory.
+# The protected APK bootstrap delegates component creation to this factory.
 -keep class androidx.core.app.CoreComponentFactory { *; }
+# These methods in the patched TrackPlayer library are called by reflection.
+-keepclassmembers class com.guichaguri.trackplayer.service.LxLoudnessAudioProcessor {
+    public static void setEnabled(boolean);
+}
+-keepclassmembers class com.guichaguri.trackplayer.service.MusicManager {
+    public static int getOrCreateAudioSessionId();
+}
+# Skia's fbjni bindings look up these members by their original names.
+-keepclassmembers class com.shopify.reactnative.skia.** {
+    @com.facebook.jni.annotations.DoNotStrip <fields>;
+    @com.facebook.jni.annotations.DoNotStrip <methods>;
+}
 # -keepclassmembers class com.reactnativenavigation.views.element.animators.** { *; }
 
 

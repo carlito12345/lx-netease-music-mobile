@@ -11,6 +11,7 @@
  */
 
 import { appendFile, writeFile, mkdir, existsFile, externalStorageDirectoryPath, privateStorageDirectoryPath } from '@/utils/fs'
+import { NativeModules } from 'react-native'
 
 const LOG_REL = 'MT2/mcp/LXMUSIC-test/crash.log'
 const FALLBACK_NAME = 'crash.log'
@@ -72,4 +73,5 @@ export const initCrashLog = () => {
   inited = true
   crashLog(`===== APP START ${nowStr()} =====`)
   crashLog(`platform=android dev=${__DEV__}`)
+  NativeModules.NativeLogger?.checkPreviousExit?.()
 }

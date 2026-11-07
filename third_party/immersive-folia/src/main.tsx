@@ -21,9 +21,13 @@ let layout:any=null,lifecycle:any={renderMode:'ambient',reducedMotion:true};
 let receivedAt=performance.now(),changed=()=>{},animation=0,lyricsKey='',viewKey='';
 document.documentElement.dataset.foliaState='loading';
 let faults=0;
+let faultCode='';
 let rendererKind='none';
+let drawnMode:string|null=null;
+function reportFirstFrame(mode:string){drawnMode=mode;}
 function fault(error?:any,code='render_runtime_failed'){
  if(stopped||faults>0)return;
+ faultCode=code;
  document.documentElement.dataset.foliaState='fault';document.documentElement.dataset.foliaFaults=String(++faults);
  const detail=error?.error||error?.reason||error;
  document.documentElement.dataset.foliaError=String(detail?.stack||detail?.message||detail||'renderer failure').slice(0,1600);
@@ -93,18 +97,20 @@ function Stage(){
    lyricCurrentTime.set((Number.isFinite(model.lyricPositionMs)?model.lyricPositionMs:0)/1000+elapsed/1000);
    if(now-lastSpectrumAt>1000||!advancing)resetAudio();
    const next=activeLine(model.lines,lyricCurrentTime.get());if(index.current!==next){index.current=next;changed();}
-   if(!painted&&!faults&&model.trackRevision>=0&&layout){painted=true;send({type:'painted'});}
+   if(!painted&&!faults&&model.trackRevision>=0&&layout&&drawnMode===model.folia.mode){
+    painted=true;send({type:'painted',mode:drawnMode});
+   }
   };animation=requestAnimationFrame(tick);return()=>cancelAnimationFrame(animation);
  },[]);
  const colors=Array.isArray(model.palette)?model.palette:[];
   const intensity=['calm','normal','chaotic'].includes(model.folia.tuning?.gdAnimationIntensity)?model.folia.tuning.gdAnimationIntensity:
     model.folia.mode==='classic'?'normal':'calm';
- const theme=useMemo(()=>({name:'GD',backgroundColor:colors[1]||'#101827',primaryColor:'#f4f5f7',accentColor:colors[0]||'#66e0e5',
-   secondaryColor:colors[2]||'#bc9cf4',fontStyle:'sans' as const,fontFamily:'Roboto',fontWeight:500,animationIntensity:intensity}),[colors.join('|'),intensity]);
+ const mode=model.folia.mode;
+ const theme=useMemo(()=>({name:'GD',backgroundColor:colors[1]||'#101827',primaryColor:mode==='lumiere'?'#f4f5f7':colors[3]||'#f4f5f7',accentColor:colors[0]||'#66e0e5',
+   secondaryColor:colors[2]||'#bc9cf4',fontStyle:'sans' as const,fontFamily:'Roboto',fontWeight:500,animationIntensity:intensity}),[colors.join('|'),intensity,mode]);
  const safe=layout?.safeInsets||{top:0,bottom:0,left:0,right:0};
  const area=layout?.lyricSafeRect;
  const staticMode=!!lifecycle.reducedMotion||lifecycle.renderMode!=='active';
- const mode=model.folia.mode;
   const background=rendererKind==='none'?'url':model.folia.background;
    const tuningKey=JSON.stringify(model.folia.tuning);
    const visualizerTunings=useMemo(()=>{
@@ -128,7 +134,7 @@ function Stage(){
     background={{mode:background,common:{disableGeometricBackground:model.folia.quality==='low',disableVignette:true},
       url:{items:model.folia.backgroundUrl?[{id:'lx',url:model.folia.backgroundUrl,note:'LX Music'}]:[],selectedId:'lx'}}}
    showHarmonySubtitle={false} showSubtitleTranslation={true} isPlayerChromeHidden={true} isPreviewMode={false}
-     animateStyleSwitch={false} gdContentStyle={contentStyle} visualizerTunings={visualizerTunings}/></Boundary>}
+     animateStyleSwitch={false} gdContentStyle={contentStyle} gdOnFirstFrame={reportFirstFrame} visualizerTunings={visualizerTunings}/></Boundary>}
    {model.trackRevision>=0&&!model.lines.length&&model.folia.showLyrics&&!!area&&<div className="gd-empty" style={contentStyle}><strong>{model.title||'等待播放音乐'}</strong><span>{model.artist||'当前没有可用歌词'}</span></div>}
  </div>;
 }
@@ -136,6 +142,7 @@ window.addEventListener('message',event=>{
  const nativeOrigin=event.origin===origin||((event.origin===''||event.origin==='null')&&event.source==null);
  if(port||event.data!=='music-wallpaper-port'||event.ports?.length!==1||!nativeOrigin)return;
  port=event.ports[0];port.onmessage=event=>receive(event.data);port.start();
+ if(faultCode){send({type:'fault',code:faultCode,stage:'renderer'});return;}
  const kind=probeRenderer(document.createElement('canvas'));
   rendererKind=kind;changed();
   if(kind==='none'){fault(new Error('WebGL is unavailable'),'webgl_unavailable');return;}
@@ -143,6 +150,7 @@ window.addEventListener('message',event=>{
 });
 const root=createRoot(document.getElementById('root')!);root.render(<Stage/>);
 window.addEventListener('error',event=>fault(event));
+window.addEventListener('lx-folia-render-failed',event=>fault(event));
 window.addEventListener('unhandledrejection',event=>fault(event));
 window.addEventListener('webglcontextlost',event=>{
  event.preventDefault();fault(new Error('WebGL context lost'),'webgl_context_lost');

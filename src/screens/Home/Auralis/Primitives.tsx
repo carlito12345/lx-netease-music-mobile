@@ -1,12 +1,22 @@
 import { type ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons'
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useAuralis } from '@/theme/auralis'
 
 export const Glyph = ({ name, size = 24, color }: { name: string, size?: number, color?: string }) => {
   const c = useAuralis()
   return <MaterialIcons name={name} size={size} color={color ?? c.text} accessible={false} />
 }
+
+export const GradientFill = ({ from, to }: { from: string, to: string }) => <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+  <Svg width="100%" height="100%">
+    <Defs><LinearGradient id="accent" x1="0%" x2="100%" y1="15%" y2="85%">
+      <Stop offset="0" stopColor={from} /><Stop offset="1" stopColor={to} />
+    </LinearGradient></Defs>
+    <Rect width="100%" height="100%" fill="url(#accent)" />
+  </Svg>
+</View>
 
 export const Action = ({ label, icon, onPress, disabled, style, accent = false, iconSize = 24 }: {
   label: string, icon: string, onPress: () => void, disabled?: boolean, style?: StyleProp<ViewStyle>, accent?: boolean, iconSize?: number,

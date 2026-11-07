@@ -3,7 +3,6 @@ import {
   temporaryDirectoryPath,
   existsFile,
   appendFile,
-  unlink,
   writeFile,
   readFile,
 } from '@/utils/fs'
@@ -56,11 +55,18 @@ export const init = async () => {
 }
 
 export const getLogs = async () => {
-  return readFile(logPath)
+  const text = await readFile(logPath).catch(() => '')
+  const report = await getRecoveryReport()
+  return [text, report].filter(Boolean).join('\n----lx log----\n')
+}
+
+export const getRecoveryReport = async (): Promise<string> => {
+  try { return await getNativeLogger()?.getRecoveryReport?.() ?? '' } catch { return '' }
 }
 
 export const clearLogs = async () => {
-  return unlink(logPath).then(async () => writeFile(logPath, ''))
+  await writeFile(logPath, '')
+  getNativeLogger()?.clearRecoveryReport?.()
 }
 
 export const log = {

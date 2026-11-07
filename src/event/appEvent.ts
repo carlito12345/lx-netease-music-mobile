@@ -296,6 +296,18 @@ export class AppEvent extends Event {
     this.emit('triggerSearch', text)
   }
 
+  showWebLogin() {
+    this.emit('showWebLogin')
+  }
+
+  showWyQrLogin() {
+    this.emit('showWyQrLogin')
+  }
+
+  showAccountLogin(provider?: 'wy' | 'qishui' | 'tx') {
+    this.emit('showAccountLogin', provider)
+  }
+
   download_list_changed() {
     this.emit('download_list_changed')
   }

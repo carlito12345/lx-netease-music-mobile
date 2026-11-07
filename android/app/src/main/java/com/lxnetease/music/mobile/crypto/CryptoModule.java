@@ -7,6 +7,7 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
 
 import java.security.Key;
@@ -14,12 +15,17 @@ import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class CryptoModule extends ReactContextBaseJavaModule {
   private final ReactApplicationContext reactContext;
+  private final ExecutorService qishuiNetwork = Executors.newFixedThreadPool(2);
 
   CryptoModule(ReactApplicationContext reactContext) {
     super(reactContext);
@@ -29,6 +35,126 @@ public class CryptoModule extends ReactContextBaseJavaModule {
   @Override
   public String getName() {
     return "CryptoModule";
+  }
+
+  @ReactMethod
+  public void readSubsonicAccount(Promise promise) {
+    try {
+      promise.resolve(SubsonicCredentials.read(reactContext));
+    } catch (Exception error) {
+      promise.reject("SUBSONIC_ACCOUNT", "无法读取 NAS 账号，请重新连接");
+    }
+  }
+
+  @ReactMethod
+  public void saveSubsonicAccount(String account, Promise promise) {
+    try {
+      SubsonicCredentials.write(reactContext, account);
+      promise.resolve(null);
+    } catch (Exception error) {
+      promise.reject("SUBSONIC_ACCOUNT", "无法安全保存 NAS 账号");
+    }
+  }
+
+  @ReactMethod
+  public void requestQishui(String url, String body, ReadableMap headers, Promise promise) {
+    qishuiNetwork.execute(() -> {
+      try {
+        promise.resolve(QishuiHttp.request(url, body, headers));
+      } catch (Exception error) {
+        promise.reject("QISHUI_NETWORK", "汽水音乐请求失败");
+      }
+    });
+  }
+
+  @Override
+  public void invalidate() {
+    qishuiNetwork.shutdownNow();
+    super.invalidate();
+  }
+
+  @ReactMethod
+  public void createQishuiTicket(Promise promise) {
+    String id = UUID.randomUUID().toString().replace("-", "");
+    try {
+      long device = 1000000000000000000L + ((new SecureRandom().nextLong() & Long.MAX_VALUE) % 8000000000000000000L);
+      WritableMap result = Arguments.createMap();
+      result.putString("key", id);
+      result.putString("device", Long.toString(device));
+      result.putString("csr", QishuiTicketKey.create(id));
+      promise.resolve(result);
+    } catch (Exception error) {
+      try { QishuiTicketKey.remove(id); } catch (Exception ignored) {}
+      promise.reject("QISHUI_KEY", "无法生成汽水音乐设备凭证");
+    }
+  }
+
+  @ReactMethod
+  public void signQishuiTicket(String id, String content, Promise promise) {
+    try {
+      promise.resolve(QishuiTicketKey.sign(id, content));
+    } catch (Exception error) {
+      promise.reject("QISHUI_KEY", "汽水音乐设备凭证不可用，请重新扫码");
+    }
+  }
+
+  @ReactMethod
+  public void removeQishuiTicket(String id, Promise promise) {
+    try {
+      QishuiTicketKey.remove(id);
+      promise.resolve(null);
+    } catch (Exception error) {
+      promise.reject("QISHUI_KEY", "无法清理汽水音乐设备凭证");
+    }
+  }
+
+  @ReactMethod
+  public void readQishuiAccount(Promise promise) {
+    try {
+      promise.resolve(SubsonicCredentials.read(reactContext, "qishui"));
+    } catch (Exception error) {
+      promise.reject("QISHUI_ACCOUNT", "无法读取汽水音乐账号，请重新扫码");
+    }
+  }
+
+  @ReactMethod
+  public void saveQishuiAccount(String account, Promise promise) {
+    try {
+      SubsonicCredentials.write(reactContext, "qishui", account);
+      promise.resolve(null);
+    } catch (Exception error) {
+      promise.reject("QISHUI_ACCOUNT", "无法安全保存汽水音乐账号");
+    }
+  }
+
+  @ReactMethod
+  public void readQQMusicAccount(Promise promise) {
+    try {
+      promise.resolve(SubsonicCredentials.read(reactContext, "qqmusic"));
+    } catch (Exception error) {
+      promise.reject("QQ_MUSIC_ACCOUNT", "无法读取 QQ 音乐账号，请重新扫码");
+    }
+  }
+
+  @ReactMethod
+  public void saveQQMusicAccount(String cookie, Promise promise) {
+    try {
+      SubsonicCredentials.write(reactContext, "qqmusic", cookie);
+      promise.resolve(null);
+    } catch (Exception error) {
+      promise.reject("QQ_MUSIC_ACCOUNT", "无法安全保存 QQ 音乐账号");
+    }
+  }
+
+  @ReactMethod
+  public void requestQQMusic(String address, String body, String cookie, Promise promise) {
+    qishuiNetwork.execute(() -> {
+      try {
+        promise.resolve(QishuiHttp.requestQQMusic(address, body, cookie));
+      } catch (Exception error) {
+        promise.reject("QQ_MUSIC_HTTP", "无法连接 QQ 音乐");
+      }
+    });
   }
 
   @ReactMethod

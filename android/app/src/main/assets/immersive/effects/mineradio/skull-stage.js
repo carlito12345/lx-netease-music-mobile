@@ -2,8 +2,8 @@
 var SKULL_PRESET_INDEX = 6;
 var SKULL_MODEL_BASE_ROTATION_X = -0.26;
 var SKULL_MODEL_BASE_ROTATION_Y = 0.00;
-var SKULL_MODEL_SCALE = 2.34;
-var SKULL_MODEL_BASE_POSITION = { x: 0, y: 0.22, z: 0.10 };
+var SKULL_MODEL_SCALE = 1.74;
+var SKULL_MODEL_BASE_POSITION = { x: 0, y: -0.18, z: 0.10 };
 var skullAmpPulse = 0;
 var skullBeatFlash = 0;
 var skullJawOpen = 0;

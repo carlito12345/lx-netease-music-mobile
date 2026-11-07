@@ -4,8 +4,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons'
 import { enterLicensedApp, requestLicense, type License } from './client'
 
 const details: Record<License['state'], [string, string]> = {
-  unbound: ['激活这台车机', '允许 LX-N 读取车辆 VIN 并提交加密校验。首次绑定成功后，全部功能免费开放 72 小时。'],
-  trial: ['全功能体验已开启', '体验结束后可购买永久授权，继续使用这台车机上的全部功能。'],
+  unbound: ['体验已结束，请激活车机', '同意后，LX-N 将读取车辆 VIN 并加密校验。绑定后可在商城购买永久授权。'],
+  trial: ['全功能体验已开启', '体验期间可使用全部功能。到期后，已获得后台授权的设备会自动解锁。'],
   paid: ['永久授权已生效', '此车机已解锁 LX-N Music 的全部功能。'],
   expired: ['72 小时体验已结束', '请在商城生成订单并使用微信付款。管理员登记到账后，车机会同步永久授权。'],
   conflict: ['车机无法绑定', '此 VIN 已绑定另一台设备，或当前设备已绑定其他车辆。请联系授权管理员。'],
@@ -51,12 +51,12 @@ export function ActivationContent({ locked = false }: { locked?: boolean }) {
   }, [refresh])
 
   useEffect(() => {
-    if (license?.state !== 'expired') return
+    if (!locked || !license || !['unbound', 'expired', 'network_error'].includes(license.state)) return
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') void refresh('status')
     }, 15000)
     return () => { clearInterval(timer) }
-  }, [license?.state, refresh])
+  }, [locked, license?.state, refresh])
 
   const state = license?.state
   const [title, subtitle] = state ? details[state] : ['正在检查车机授权', '正在读取已绑定设备的授权状态。']
@@ -75,12 +75,10 @@ export function ActivationContent({ locked = false }: { locked?: boolean }) {
       <Text style={s.detail}>体验截止</Text>
       <Text style={s.value}>{new Date(license.trialEnds * 1000).toLocaleString()}</Text>
     </View>}
-    {state === 'unbound' && <Button label="同意并开始体验" primary busy={busy} onPress={() => { void refresh('bind') }} />}
+    {(state === 'unbound' || state === 'vin_unavailable') && <Button label="同意读取 VIN 并绑定" primary busy={busy} onPress={() => { void refresh('bind') }} />}
     {locked && isTrial && <Button label="进入 LX-N Music" primary busy={busy} onPress={() => { void enterLicensedApp() }} />}
     {canBuy && <Button label={'打开商城' + price} primary={!isTrial || !locked} busy={busy} onPress={() => { void refresh('checkout') }} />}
-    {state && state !== 'unbound' && state !== 'paid' && <Button label="刷新授权" busy={busy} onPress={() => {
-      void refresh(state === 'vin_unavailable' || state === 'network_error' ? 'bind' : 'status')
-    }} />}
+    {state && state !== 'paid' && <Button label="刷新授权" busy={busy} onPress={() => { void refresh('status') }} />}
     {notice !== '' && <Text accessibilityLiveRegion="polite" style={s.detail}>{notice}</Text>}
   </View>
 }

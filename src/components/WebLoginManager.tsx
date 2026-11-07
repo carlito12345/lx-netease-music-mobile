@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import WebLoginModal, { type WebLoginModalType } from './WebLoginModal';
-import WyQrLoginModal, { type WyQrLoginModalType } from './WyQrLoginModal';
+import AccountLoginModal, { type LoginProvider } from './AccountLoginModal';
 
 export default () => {
   const modalRef = useRef<WebLoginModalType>(null);
   const [visible, setVisible] = useState(false);
-  const qrModalRef = useRef<WyQrLoginModalType>(null);
-  const [qrVisible, setQrVisible] = useState(false);
+  const [account, setAccount] = useState<LoginProvider | null>(null);
 
   useEffect(() => {
     const handleShow = () => {
@@ -20,29 +19,23 @@ export default () => {
       }
     };
 
-    const handleQrShow = () => {
-      if (qrVisible) {
-        qrModalRef.current?.show();
-      } else {
-        setQrVisible(true);
-        requestAnimationFrame(() => {
-          qrModalRef.current?.show();
-        });
-      }
-    };
+    const handleQrShow = () => { setAccount('wy'); };
+    const handleAccount = (provider: LoginProvider = 'wy') => { setAccount(provider); };
 
-    (global.app_event as any).on('showWebLogin', handleShow);
-    (global.app_event as any).on('showWyQrLogin', handleQrShow);
+    global.app_event.on('showWebLogin', handleShow);
+    global.app_event.on('showWyQrLogin', handleQrShow);
+    global.app_event.on('showAccountLogin', handleAccount);
     return () => {
-      (global.app_event as any).off('showWebLogin', handleShow);
-      (global.app_event as any).off('showWyQrLogin', handleQrShow);
+      global.app_event.off('showWebLogin', handleShow);
+      global.app_event.off('showWyQrLogin', handleQrShow);
+      global.app_event.off('showAccountLogin', handleAccount);
     };
-  }, [qrVisible, visible]);
+  }, [visible]);
 
   return (
     <>
       {visible ? <WebLoginModal ref={modalRef} /> : null}
-      {qrVisible ? <WyQrLoginModal ref={qrModalRef} /> : null}
+      {account && <AccountLoginModal key={account} initial={account} onClose={() => { setAccount(null); }} />}
     </>
   );
 };

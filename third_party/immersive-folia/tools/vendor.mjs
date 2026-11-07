@@ -70,10 +70,29 @@ while(pending.length){
    else if(relative==='src/components/visualizer/VisualizerRenderer.tsx'){
     const replace=(before,after)=>{if(!code.includes(before))throw new Error('Upstream viewport changed');code=code.replace(before,after);};
     replace('    mode: VisualizerMode;','    mode: VisualizerMode;\n    gdContentStyle?: React.CSSProperties;');
-    replace('({ mode, animateStyleSwitch = false, ...props })','({ mode, animateStyleSwitch = false, gdContentStyle, ...props })');
+    replace('    gdContentStyle?: React.CSSProperties;','    gdContentStyle?: React.CSSProperties;\n    gdOnFirstFrame?: (mode: VisualizerMode) => void;');
+    replace('({ mode, animateStyleSwitch = false, ...props })','({ mode, animateStyleSwitch = false, gdContentStyle, gdOnFirstFrame, ...props })');
     replace('<VisualizerStyleTransition styleSwitch={styleSwitch} transition={transition} renderStyle={renderStyle} />',
-     '<div style={gdContentStyle ?? {position:"absolute",inset:0}}><VisualizerStyleTransition styleSwitch={styleSwitch} transition={transition} renderStyle={renderStyle} /></div>');
-    changes.push({path:relative,reason:'GD native safe area constrains content only; backdrop remains full canvas'});
+     '<div style={gdContentStyle ?? {position:"absolute",inset:0}}><VisualizerStyleTransition styleSwitch={styleSwitch} transition={transition} renderStyle={renderStyle} onFirstFrame={gdOnFirstFrame} /></div>');
+    changes.push({path:relative,reason:'GD safe area and first-frame signal for the native host'});
+   }else if(relative==='src/components/visualizer/styleTransition/VisualizerStyleTransition.tsx'){
+    const replace=(before,after)=>{if(!code.includes(before))throw new Error('Upstream first-frame logic changed');code=code.replace(before,after);};
+    replace('    children: React.ReactNode;','    onFirstFrame?: (mode: VisualizerMode) => void;\n    children: React.ReactNode;');
+    replace('({ style, transition, onLeft, onStart, children })','({ style, transition, onLeft, onStart, onFirstFrame, children })');
+    replace('    const { key, leaving } = style;','    const { key, leaving, value } = style;');
+    replace('            if (startsRef.current) onStart(key);','            if (startsRef.current) onStart(key);\n            onFirstFrame?.(value);');
+    replace('    }), [onStart, key]);','    }), [onStart, key, onFirstFrame, value]);');
+    replace('        if (!claimed.current && startsRef.current) onStart(key);\n    }, [onStart, key]);',
+     '        if (!claimed.current) {\n            if (startsRef.current) onStart(key);\n            onFirstFrame?.(value);\n        }\n    }, [onStart, key, onFirstFrame, value]);');
+    replace('    renderStyle: (mode: VisualizerMode) => React.ReactNode;','    renderStyle: (mode: VisualizerMode) => React.ReactNode;\n    onFirstFrame?: (mode: VisualizerMode) => void;');
+    replace('({ styleSwitch, transition, renderStyle })','({ styleSwitch, transition, renderStyle, onFirstFrame })');
+    replace('onLeft={onLeft} onStart={onStart}>','onLeft={onLeft} onStart={onStart} onFirstFrame={onFirstFrame}>');
+    changes.push({path:relative,reason:'Report DOM commits or real asynchronous scene drawing to LX'});
+   }else if(relative==='src/components/visualizer/pixi/pixiRuntimeHost.ts'){
+    const marker='                onFailedRef.current?.(true);';
+    if(!code.includes(marker))throw new Error('Upstream runtime failure handling changed');
+    code=code.replace(marker,marker+"\n                window.dispatchEvent(new ErrorEvent('lx-folia-render-failed', { error }));");
+    changes.push({path:relative,reason:'Keep native lyrics visible if the WebGL scene fails to initialize'});
    }
    if(relative==='src/i18n/config.ts'){
     const before="function flattenLocale(obj: Record<string, any>, prefix = ''): Record<string, string> {\n  let result: Record<string, string> = {};";
