@@ -31,6 +31,7 @@ const modules = {
       return acceptsInstrumentLyric
     },
   },
+  '@/plugins/features': { installedPlugin() {}, subscribePlugins() {} },
 }
 const exportsUnderTest = {}
 vm.runInNewContext(source, {
