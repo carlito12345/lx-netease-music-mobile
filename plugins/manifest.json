@@ -1,0 +1,2003 @@
+{
+  "revision": 72084,
+  "catalogue_sha256": "32604277dc6b100c6486a287984b5af311f2bb43fe46ece0b6ce2a647d903c7a",
+  "attribution": {
+    "theme.metal": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.porcelain": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.glacier": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.violet": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.ember": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.nightwave": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.cobalt": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.record": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.collage": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.cinema": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.aurora": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.pure-black": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.blue": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.blue-plus": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.orange": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.brown": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.red": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.pink": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.purple": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.grey": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.ming": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.blue2": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.mid-autumn": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.naruto": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.china-ink": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "theme.color.happy-new-year": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "lyrics.flow": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.sleeve": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.focus": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.cosmos": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.depth": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.pet": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ripple.chrome": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ripple.gradient": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ripple.slices": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ripple.molten": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ripple.grid": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.rhythm": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ink-glow": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.ink-gradient": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.depth-alternate": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "lyrics.line-focus": {
+      "kind": "lyrics",
+      "license": null,
+      "source": null
+    },
+    "background.aurora": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "background.metal": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.wave": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.spectrum": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.dots": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.aero-shards": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.particle-lyrics": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.cover-ring": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.blinds": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.recommendation-wall": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "equalizer.graphic": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.parametric": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.diagnostics": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.presets": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.spatial": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.gain": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "equalizer.bass-dynamics": {
+      "kind": "equalizer",
+      "license": null,
+      "source": null
+    },
+    "background.fluid": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.lyric-prism": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.lyric-highlight": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.lyric-kinetic": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.mineradio.emily-cover": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.tunnel": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.planet": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.void": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.vinyl": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.star-river": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.skull": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.sonic-topography": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.mineradio.sonic-workshop": {
+      "kind": "visual",
+      "license": "GPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.cadenza": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.cappella": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.claddagh": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.classic": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.diorama": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.nebbia": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.fume": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.hanabi": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.lumiere": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.machi": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.monet": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.partita": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.pendolo": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.sonnet": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.still": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.tempera": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "visual.folia.tilt": {
+      "kind": "visual",
+      "license": "AGPL-3.0",
+      "source": "https://gitee.com/carlito12345/lx-music-plugins/blob/master/source/SOURCE-README-native-scenes-72072.md"
+    },
+    "theme.liquid": {
+      "kind": "theme",
+      "license": null,
+      "source": null
+    },
+    "visual.cover-world": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.cover-flow": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    },
+    "visual.lyric-cleanup": {
+      "kind": "visual",
+      "license": null,
+      "source": null
+    }
+  },
+  "files": [
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.metal-1.lxpack.001",
+      "sha256": "074f2a9fa9de5ac355a33876b8c553451bff06a477d5cac356bccb58ae2e7dd8",
+      "bytes": 365496,
+      "plugins": [
+        "theme.metal"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.porcelain-1.lxpack.001",
+      "sha256": "8fe370d177449c444a8fbc90cfd2f6744779e5786a21ccbbc3f392f7332570e4",
+      "bytes": 226403,
+      "plugins": [
+        "theme.porcelain"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.glacier-1.lxpack.001",
+      "sha256": "e1dbe049426abbdd553294b9566860b21d3909903be80957914071d097f4e8eb",
+      "bytes": 4509,
+      "plugins": [
+        "theme.glacier"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.violet-1.lxpack.001",
+      "sha256": "6ea18776d4ba16a106a0d37e3b1042d8b3c745d3e484600a36fcfc74fa2f279e",
+      "bytes": 4524,
+      "plugins": [
+        "theme.violet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.ember-1.lxpack.001",
+      "sha256": "3fccbe4a4616f27dcebad645c86d9c1451ee54153e88fe4e4dca8c7b353678af",
+      "bytes": 4530,
+      "plugins": [
+        "theme.ember"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.nightwave-1.lxpack.001",
+      "sha256": "c5fa42134bcc2ef6cd2a41b290aad7ea452759b523f0adbefff8c727baed98da",
+      "bytes": 4595,
+      "plugins": [
+        "theme.nightwave"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.cobalt-1.lxpack.001",
+      "sha256": "0aed19425b79e80938439accb767f7b81dde7a58f893fd111262a25d6b4d89dd",
+      "bytes": 4562,
+      "plugins": [
+        "theme.cobalt"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.record-1.lxpack.001",
+      "sha256": "890ddcd4828748a151c875aad18f01cd5da46e633d724452d84bd1b8897d34bf",
+      "bytes": 4483,
+      "plugins": [
+        "theme.record"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.collage-1.lxpack.001",
+      "sha256": "7416e6903325328c673e0d0668564ed003c0fdc223a264b60b67404812f63cf1",
+      "bytes": 4574,
+      "plugins": [
+        "theme.collage"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.cinema-1.lxpack.001",
+      "sha256": "eb813f28a2477c021047e60c2a8230c2e23c7880350eb9ff60ea36ac07f64bcd",
+      "bytes": 4510,
+      "plugins": [
+        "theme.cinema"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.aurora-1.lxpack.001",
+      "sha256": "3e86d7472e7859e197b3fbe6231ea370983dda10fa7866bcb688ed6e3a02cd11",
+      "bytes": 2913,
+      "plugins": [
+        "theme.color.aurora"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.pure-black-1.lxpack.001",
+      "sha256": "10a852c4ddbc5f444ccdf13094db29abcbed3ce28e181ca496eb9dcd6d03259e",
+      "bytes": 2655,
+      "plugins": [
+        "theme.color.pure-black"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.blue-1.lxpack.001",
+      "sha256": "505bd30abb7343e0e339d5e90d3eb02cd5db151d889bdc7fe10a55272665910c",
+      "bytes": 2862,
+      "plugins": [
+        "theme.color.blue"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.blue-plus-1.lxpack.001",
+      "sha256": "67ae767e6ac98d047e478f69b346f05f757fcb79d196a1a0778dd37826af984c",
+      "bytes": 2902,
+      "plugins": [
+        "theme.color.blue-plus"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.orange-1.lxpack.001",
+      "sha256": "ae5f600ae7dcbbe4dd0d519eac72839273bd80d4f7775bbaad208d1da1277a10",
+      "bytes": 2845,
+      "plugins": [
+        "theme.color.orange"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.brown-1.lxpack.001",
+      "sha256": "e63f4c9a628ae452d4d2a530bacde9ed2e529f7342bfd060a05bb73dc0451b99",
+      "bytes": 2856,
+      "plugins": [
+        "theme.color.brown"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.red-1.lxpack.001",
+      "sha256": "8d3cbf3c77fa3f8b20802ed0c1911352ecf526f3e7c2cb8ee2fb7afea2385d7f",
+      "bytes": 2842,
+      "plugins": [
+        "theme.color.red"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.pink-1.lxpack.001",
+      "sha256": "a36344e30c935220b22dcc664b9b950ac6fe36627f33efc0c1010f64eeddcdae",
+      "bytes": 2835,
+      "plugins": [
+        "theme.color.pink"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.purple-1.lxpack.001",
+      "sha256": "10adcfd633214012f35dd271c83e3913d3fa4fd4861e0e37b667c416776bdb1e",
+      "bytes": 2865,
+      "plugins": [
+        "theme.color.purple"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.grey-1.lxpack.001",
+      "sha256": "d9b9a7ed82a715b14312a89822e67f9f2257cdb79bcdeaead3b358d177c34ad9",
+      "bytes": 2844,
+      "plugins": [
+        "theme.color.grey"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.ming-1.lxpack.001",
+      "sha256": "295e6cde3bd394ae9b93e3b5ee4f1717a626773434fede2d2d0fb49f002c4285",
+      "bytes": 2839,
+      "plugins": [
+        "theme.color.ming"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.blue2-1.lxpack.001",
+      "sha256": "6f18e8f675e4c3b928e166dd7cb29b4d4f0f9a84bf6ff10b84a4379a7da8c0a5",
+      "bytes": 2858,
+      "plugins": [
+        "theme.color.blue2"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.mid-autumn-1.lxpack.001",
+      "sha256": "d40ae19e9ec019b1b2461a4f12731d550cf48b9a91e6ab8ef97985e20576eb66",
+      "bytes": 38950,
+      "plugins": [
+        "theme.color.mid-autumn"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.naruto-1.lxpack.001",
+      "sha256": "45c88ff0ae6ed023e7a22b515ad37f65d59c0ba608f26c360346a9c80a0b10fd",
+      "bytes": 136883,
+      "plugins": [
+        "theme.color.naruto"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.china-ink-1.lxpack.001",
+      "sha256": "9e93ad6ad6afc3308f2755cfc1c436d853318c19b2f5056a71b24bc93e3cadc3",
+      "bytes": 199960,
+      "plugins": [
+        "theme.color.china-ink"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.color.happy-new-year-1.lxpack.001",
+      "sha256": "faa66450e3812f6dc578e94b1d4331054a341f500590e8362df41a93a9cd7790",
+      "bytes": 109868,
+      "plugins": [
+        "theme.color.happy-new-year"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.flow-3.lxpack.001",
+      "sha256": "8bfb7199a3bd5c9a436d2bcd66608fdb076d7e179ebf8f571e2d6552325bae11",
+      "bytes": 1417,
+      "plugins": [
+        "lyrics.flow"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.sleeve-3.lxpack.001",
+      "sha256": "4666c5ad36693327620fa0011ae33c6bbf522c35d80fd0243f3330092a3d4648",
+      "bytes": 1438,
+      "plugins": [
+        "lyrics.sleeve"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.focus-3.lxpack.001",
+      "sha256": "f29bb405b6d2bc69bf9d582b5251e8e0a818ba5dd53b659c643265ecc6c9c3f8",
+      "bytes": 1426,
+      "plugins": [
+        "lyrics.focus"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.cosmos-3.lxpack.001",
+      "sha256": "7b79466bdcfef01afad1a6e17c28f5b699f8ef28189d86368036fbdd30b8fb85",
+      "bytes": 1434,
+      "plugins": [
+        "lyrics.cosmos"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.depth-3.lxpack.001",
+      "sha256": "2cecd244fdd8136fdd6a96c9957c8d9db95e44cedcc2e98f08348432dfb8ae3c",
+      "bytes": 1435,
+      "plugins": [
+        "lyrics.depth"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.pet-3.lxpack.001",
+      "sha256": "a4abec00cf7f4774b3a3621731a66d2ab57860ad00932462d470203ee2983c32",
+      "bytes": 345277,
+      "plugins": [
+        "lyrics.pet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ripple.chrome-3.lxpack.001",
+      "sha256": "c0ce7b9d46dd0cff524c8b2ae04a94077a54b11bb1bd8b82a4b50894a2ab7e05",
+      "bytes": 3864,
+      "plugins": [
+        "lyrics.ripple.chrome"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ripple.gradient-3.lxpack.001",
+      "sha256": "4ea16c99f74300301f723af8c6453f7bf68472a9775529f5095b8f2f45f3bedf",
+      "bytes": 3927,
+      "plugins": [
+        "lyrics.ripple.gradient"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ripple.slices-3.lxpack.001",
+      "sha256": "d54393185391088c2e6b175483e64fe095b5983b737a14a918f770eabec2d9cf",
+      "bytes": 3918,
+      "plugins": [
+        "lyrics.ripple.slices"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ripple.molten-3.lxpack.001",
+      "sha256": "2f97c65a47f0e3623ee87190cce90bad0719c104fc9f10226880c5d994bab016",
+      "bytes": 3928,
+      "plugins": [
+        "lyrics.ripple.molten"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ripple.grid-3.lxpack.001",
+      "sha256": "6342b1abca6564d99e146d0a56fef4bac1ffc51a8289a811d82aa69bb3aaa1f8",
+      "bytes": 3919,
+      "plugins": [
+        "lyrics.ripple.grid"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.rhythm-3.lxpack.001",
+      "sha256": "af9e41889890535847878af1fc11d6490a1c10f81413cf635e2c1d8b5aed7abc",
+      "bytes": 2683,
+      "plugins": [
+        "lyrics.rhythm"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ink-glow-2.lxpack.001",
+      "sha256": "d8ae5ab67144e8f4148aebe3470e5757cf7f5d159ddd07e40be0387650fb54ee",
+      "bytes": 1302,
+      "plugins": [
+        "lyrics.ink-glow"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.ink-gradient-2.lxpack.001",
+      "sha256": "3cd61717af741f8f65a917aaaf17ae4adb60495a2d45d38e0946b43fa431fabc",
+      "bytes": 1316,
+      "plugins": [
+        "lyrics.ink-gradient"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.depth-alternate-2.lxpack.001",
+      "sha256": "d375ed0a5ac91ba8845d23cbed50f38b23c89c6b29628b02819c808abdc3372a",
+      "bytes": 1322,
+      "plugins": [
+        "lyrics.depth-alternate"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/lyrics.line-focus-2.lxpack.001",
+      "sha256": "df64e1808ba8b4354ddb02daf61907caa491b436f15a970c12b4935f28356f33",
+      "bytes": 1309,
+      "plugins": [
+        "lyrics.line-focus"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/background.aurora-2.lxpack.001",
+      "sha256": "6b2066ef4bfc6b9fde8bff8b55cd1a0c211cfdc4216f87c4f850ff13a783a823",
+      "bytes": 2334,
+      "plugins": [
+        "background.aurora"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/background.metal-2.lxpack.001",
+      "sha256": "cf9060faae077e742b537cb55ac94beea641fbc5d469bb10c5ec28f8e3eecb38",
+      "bytes": 2334,
+      "plugins": [
+        "background.metal"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.wave-2.lxpack.001",
+      "sha256": "f3c51eb87da8535b01fe7780776490b6c94bcb5c9d7f83cab0ca86dfeece7cd4",
+      "bytes": 1262,
+      "plugins": [
+        "visual.wave"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.spectrum-2.lxpack.001",
+      "sha256": "ff8c4991159a68493b2575fdf7e5020a2d165d7a4af14d73e3fd34e51323c0c8",
+      "bytes": 1270,
+      "plugins": [
+        "visual.spectrum"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.dots-2.lxpack.001",
+      "sha256": "1b30284cf298ba34d9cdf3cc3790026698d205a231050576401e12de4cc6c135",
+      "bytes": 1264,
+      "plugins": [
+        "visual.dots"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.aero-shards-2.lxpack.001",
+      "sha256": "6181b3afb4acca0da591abcb857c8420ca191d2774779988a81973bb9d13a834",
+      "bytes": 1293,
+      "plugins": [
+        "visual.aero-shards"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.particle-lyrics-2.lxpack.001",
+      "sha256": "fa99837f89215d15d6d84ebe1db33682da69edb91df9a730fdb1250509353e4c",
+      "bytes": 239961,
+      "plugins": [
+        "visual.particle-lyrics"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.cover-ring-2.lxpack.001",
+      "sha256": "d6ed34f62da95662b59af810c0536fbc110ff1bb783eb4b15ba37e96b6158673",
+      "bytes": 239913,
+      "plugins": [
+        "visual.cover-ring"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.blinds-2.lxpack.001",
+      "sha256": "e72fc98f367e17b0305ad8e6dfa48703d9649f122af615dde0f51b3e754162bb",
+      "bytes": 1280,
+      "plugins": [
+        "visual.blinds"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.recommendation-wall-2.lxpack.001",
+      "sha256": "d034495c527e9bbba9cbb8472b299409f8e4df1f343204dfdce7d734e2ce5a43",
+      "bytes": 239946,
+      "plugins": [
+        "visual.recommendation-wall"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.graphic-1.lxpack.001",
+      "sha256": "c79763d1503c52eaeef6f33b0bafd0dc9e447616148c5416fe13ec827a232466",
+      "bytes": 7751,
+      "plugins": [
+        "equalizer.graphic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.parametric-1.lxpack.001",
+      "sha256": "62690ddbaa2b9bee95da8592313150d2aedd6d5d7ef31de2fe1d57d7658df17f",
+      "bytes": 9269,
+      "plugins": [
+        "equalizer.parametric"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.diagnostics-1.lxpack.001",
+      "sha256": "3b298792d7599eeb267af07bb7ab9a64336c561a93622aa75be37b25d938faf3",
+      "bytes": 5648,
+      "plugins": [
+        "equalizer.diagnostics"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.presets-1.lxpack.001",
+      "sha256": "0088ebb035595bcf48d53ff66750880c9f97e71953d271a84c2db98e5451435c",
+      "bytes": 3878,
+      "plugins": [
+        "equalizer.presets"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.spatial-1.lxpack.001",
+      "sha256": "c46ee85bd751252a7e5092e754c8ebe6a1e51728d73a8b80f7274dcf8f8e3ac2",
+      "bytes": 4426,
+      "plugins": [
+        "equalizer.spatial"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.gain-1.lxpack.001",
+      "sha256": "4c8adb792661d05f2c1f7712a12cd27c4cc0ef175a8f43176a397badc8a68070",
+      "bytes": 3138,
+      "plugins": [
+        "equalizer.gain"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/equalizer.bass-dynamics-1.lxpack.001",
+      "sha256": "7cf7499f9715e468096fd4eb56c4b469e5afd96d788bb28affda75d83629174b",
+      "bytes": 2891,
+      "plugins": [
+        "equalizer.bass-dynamics"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/background.fluid-2.lxpack.001",
+      "sha256": "ff76834f48e5d7dac3d9a78b0d2e5b491bfc8632c1011e7c57e11acd433df2e8",
+      "bytes": 1892,
+      "plugins": [
+        "background.fluid"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.lyric-prism-2.lxpack.001",
+      "sha256": "0fd518fefbd86e03e80f9894b382b9432e3bfa9b2c255929b4506f5d63023b50",
+      "bytes": 1594,
+      "plugins": [
+        "visual.lyric-prism"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.lyric-highlight-6.lxpack.001",
+      "sha256": "392bcfa7fedb6b44590b6658bf57f6cd2184a67e572f061b78201a2d07f11eb6",
+      "bytes": 1279,
+      "plugins": [
+        "visual.lyric-highlight"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.lyric-kinetic-6.lxpack.001",
+      "sha256": "7a53d63571eac255964028a06646aa9aa9f856bc323dc7d3dff30eef98d7bf45",
+      "bytes": 1276,
+      "plugins": [
+        "visual.lyric-kinetic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.emily-cover-5.lxpack.001",
+      "sha256": "9c5cece48001696ded2b9fbe7c7db883d8ce86479784e297ac9a01d3cd569b7a",
+      "bytes": 13865,
+      "plugins": [
+        "visual.mineradio.emily-cover"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.emily-cover-5.lxpack.002",
+      "sha256": "212bd52febb7c8219582b3b123f9689df10cb6c79c979b9ab0c65d7ab970bd40",
+      "bytes": 1559510,
+      "plugins": [
+        "visual.mineradio.emily-cover"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.tunnel-5.lxpack.001",
+      "sha256": "32d224aa025a4c20787766a911c01fcfa0d44bc879b04ef540486efa5536eaff",
+      "bytes": 17797,
+      "plugins": [
+        "visual.mineradio.tunnel"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.tunnel-5.lxpack.002",
+      "sha256": "8f1db89c95a026255fbc53ddeafe8f21f3cafe4db82a910dfb3b3761e9c0914a",
+      "bytes": 1559487,
+      "plugins": [
+        "visual.mineradio.tunnel"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.planet-5.lxpack.001",
+      "sha256": "8018b7b94995c10ecefe79f61707e509ccb28423ebdaaaf2d98aad99735a3031",
+      "bytes": 14681,
+      "plugins": [
+        "visual.mineradio.planet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.planet-5.lxpack.002",
+      "sha256": "f98baa3699366f93f42dbb8a6bd0b544969b739eae4c3e6112323436ed3dc515",
+      "bytes": 1559487,
+      "plugins": [
+        "visual.mineradio.planet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.void-5.lxpack.001",
+      "sha256": "19790dd76aa3ed3b8dbba7d6969d64d769db87319225fef5e937deae5cb0841b",
+      "bytes": 10459,
+      "plugins": [
+        "visual.mineradio.void"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.void-5.lxpack.002",
+      "sha256": "f55bbb32721b62b3a2114864bf4c4247aad3f2b1463ace477444225773c1ff01",
+      "bytes": 1559486,
+      "plugins": [
+        "visual.mineradio.void"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.vinyl-5.lxpack.001",
+      "sha256": "a0ded9541d057f71ef4f4dad646550ea10c6947e4c6ec81fec38e13628b91f9d",
+      "bytes": 13120,
+      "plugins": [
+        "visual.mineradio.vinyl"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.vinyl-5.lxpack.002",
+      "sha256": "b5c46e4c9ddf0b1b2c3b594cc8b8e9ae84d279c53f0c8c21529d20edf49f3b87",
+      "bytes": 1559485,
+      "plugins": [
+        "visual.mineradio.vinyl"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.star-river-5.lxpack.001",
+      "sha256": "771bc5a0d7374f642e3e469f061b8500c371730491f8bf92c1ba7dd76c36cb60",
+      "bytes": 32732,
+      "plugins": [
+        "visual.mineradio.star-river"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.star-river-5.lxpack.002",
+      "sha256": "e06f47bd241d7c66cc6cfe1e8d18823e254ff012debd19b8d24f1c493654c5da",
+      "bytes": 1559492,
+      "plugins": [
+        "visual.mineradio.star-river"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.skull-5.lxpack.001",
+      "sha256": "42c2862ecf6fea1f1706b4fe378f9873aa330429d6caf47f4d514f05fac7e1d9",
+      "bytes": 53810,
+      "plugins": [
+        "visual.mineradio.skull"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.skull-5.lxpack.002",
+      "sha256": "738f7a0fa5d74c53c5859f7df47babe57abee329aad7847836c23548196950f2",
+      "bytes": 1559484,
+      "plugins": [
+        "visual.mineradio.skull"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.sonic-topography-5.lxpack.001",
+      "sha256": "a87200dd7ccf1d839c79f170d947f53c1fe67f5df9388f5491984eca62df2c6e",
+      "bytes": 23050,
+      "plugins": [
+        "visual.mineradio.sonic-topography"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.sonic-topography-5.lxpack.002",
+      "sha256": "ff53bc765560c22feda39f052754525c7bd3d3cb4346f789e1c3e895776d3b3e",
+      "bytes": 1559519,
+      "plugins": [
+        "visual.mineradio.sonic-topography"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.sonic-workshop-5.lxpack.001",
+      "sha256": "a3dcd6eddb20fa3e34aad47ca93b079329d03a5b5c29f18e3de349afe9f24282",
+      "bytes": 33205,
+      "plugins": [
+        "visual.mineradio.sonic-workshop"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.mineradio.sonic-workshop-5.lxpack.002",
+      "sha256": "780415b74abc62e7847b8a77fe92134731cdc3b3212e1d6c834f66e83bb6216e",
+      "bytes": 1559522,
+      "plugins": [
+        "visual.mineradio.sonic-workshop"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cadenza-7.lxpack.001",
+      "sha256": "06d967ddfae77e6060e5a606a90a63b0fd08587d7a3944f0621d8e03bbadfc2b",
+      "bytes": 39278,
+      "plugins": [
+        "visual.folia.cadenza"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cadenza-7.lxpack.002",
+      "sha256": "40aa3b8e92f26fa4fb959181df6c046268e127821ed5c1a6dc6cf8799c5d8b7b",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.cadenza"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cadenza-7.lxpack.003",
+      "sha256": "57618290f352d348f09464d0853750f82f529a29b235f8676f7fe4c72904bd18",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.cadenza"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cadenza-7.lxpack.004",
+      "sha256": "e3bb67bfa89301a084a9b8e655dac140f6947dd57877138e1ccbf4a9d52d0f87",
+      "bytes": 1970721,
+      "plugins": [
+        "visual.folia.cadenza"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cappella-7.lxpack.001",
+      "sha256": "cc39c271592abb6fdabb88313a5bbfe98a2a0f90af9134076c0d9d4e1d278f10",
+      "bytes": 38166,
+      "plugins": [
+        "visual.folia.cappella"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cappella-7.lxpack.002",
+      "sha256": "99c5f6c7fb860bdfef355c44b17889a5ebf11b7f9f3a432662fc550964765fe2",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.cappella"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cappella-7.lxpack.003",
+      "sha256": "845114ee5067319096e779c80bcdb9bdc8a38f8643342390ceeef856b60a2eeb",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.cappella"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.cappella-7.lxpack.004",
+      "sha256": "a08630b168c6a351d87e00856ab9c021862da31d8ef00736bafd77de53b3d10a",
+      "bytes": 1970722,
+      "plugins": [
+        "visual.folia.cappella"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.claddagh-7.lxpack.001",
+      "sha256": "168b22c16536fe41c91eaff1148cdbb63193d4bc5719f33ee65f82bb27165f6c",
+      "bytes": 36546,
+      "plugins": [
+        "visual.folia.claddagh"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.claddagh-7.lxpack.002",
+      "sha256": "be530e56c8d9f813bd610ee760fb088c48885f979a09fc96a7dc784969ecdeec",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.claddagh"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.claddagh-7.lxpack.003",
+      "sha256": "44d21db3ef2c14348b55cd30bcb4b35774358793164d388fcb804a7da2387f2c",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.claddagh"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.claddagh-7.lxpack.004",
+      "sha256": "09831d32b8de96b2aaff164ee6c587000edc355612cf5b825122c25cce8c2dee",
+      "bytes": 1970722,
+      "plugins": [
+        "visual.folia.claddagh"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.classic-7.lxpack.001",
+      "sha256": "2fb418aa9bf96f142b8c0647ee50c07be38f05932dfc1e506608354c1cd11ec1",
+      "bytes": 37326,
+      "plugins": [
+        "visual.folia.classic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.classic-7.lxpack.002",
+      "sha256": "b35a78797b4611f7a405bb76a5ff20a94aed3c4a5ad684fb1be3a341f360d782",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.classic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.classic-7.lxpack.003",
+      "sha256": "16102a48dc3718c0248d6fd9c55c0501cf054c4735a3f97b7d48ec00e098e82f",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.classic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.classic-7.lxpack.004",
+      "sha256": "f42bdc87c9177dd0f2562e4cb7e8224fb66b2224f1bb788538939b58cb66a649",
+      "bytes": 1970719,
+      "plugins": [
+        "visual.folia.classic"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.diorama-7.lxpack.001",
+      "sha256": "a39ff51f52efa8eea97fbb4dc20a3daf987f01f2a761bcd9d743a5c1e9277eb2",
+      "bytes": 37006,
+      "plugins": [
+        "visual.folia.diorama"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.diorama-7.lxpack.002",
+      "sha256": "98c093d8046f7f7a60f00b7a648203aeb1525a91f52e2155646fe763ece8a856",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.diorama"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.diorama-7.lxpack.003",
+      "sha256": "d0e2457ff766d6000cb2e3e1382b27b59ac13bf7c4487f026f5881ad08653d01",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.diorama"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.diorama-7.lxpack.004",
+      "sha256": "49fb61551051bfee8eb9d15f522246637f3c910690efb9593f3956d331172abc",
+      "bytes": 1970721,
+      "plugins": [
+        "visual.folia.diorama"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.nebbia-7.lxpack.001",
+      "sha256": "f1a837aea36bdc856a1e421b27b814189e68af60e97afd452decc1ffca82c6ea",
+      "bytes": 38602,
+      "plugins": [
+        "visual.folia.nebbia"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.nebbia-7.lxpack.002",
+      "sha256": "76241e2e2d3496d3550f43f304c2de1c43f2384874ee2f5fd0e0774c927331d0",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.nebbia"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.nebbia-7.lxpack.003",
+      "sha256": "df7a1a50cca397793bf239859cca203ff642fbf6bf5be2999c712e75370840ce",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.nebbia"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.nebbia-7.lxpack.004",
+      "sha256": "0d1e157cb67f4b51e1f0866a26931a16ddfb822ff382b5dd08f3d91857438c70",
+      "bytes": 1970720,
+      "plugins": [
+        "visual.folia.nebbia"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.fume-7.lxpack.001",
+      "sha256": "f7389e657388b3b1db8c4cee7853b8d2c6a216a3c4510535e45e0e71d7cfa54d",
+      "bytes": 34505,
+      "plugins": [
+        "visual.folia.fume"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.fume-7.lxpack.002",
+      "sha256": "1491da4290c12f95e937048e453b7a41f9d2be1fae4d4d760e2868f00ae8583c",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.fume"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.fume-7.lxpack.003",
+      "sha256": "22af522cb24ebbbf495508d94988b9d6c0b4e83a54e11c0af8469db9431e93cf",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.fume"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.fume-7.lxpack.004",
+      "sha256": "751c2458a7b7177bc6d932b085ae162d6eb94ba5c6b3408f40833ecd543ca84d",
+      "bytes": 1970715,
+      "plugins": [
+        "visual.folia.fume"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.hanabi-7.lxpack.001",
+      "sha256": "a396d9d423c45d3b823e63d680f80c7d84bc8c4a76359b0ba9eaf72de01cb815",
+      "bytes": 53253,
+      "plugins": [
+        "visual.folia.hanabi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.hanabi-7.lxpack.002",
+      "sha256": "a164d01f940cbbaf5e5a67465d76b2f80f839935a3cddc5fe2721c85d76fbe98",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.hanabi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.hanabi-7.lxpack.003",
+      "sha256": "71e57c655fcfb14bad8aed263d45d2120cf5d50695dac1eedf676ec3a36cdf80",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.hanabi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.hanabi-7.lxpack.004",
+      "sha256": "21d2ff31a35dbfead6598fb20298f26516eb8f590794404736b9a30c2bbbdc69",
+      "bytes": 1970719,
+      "plugins": [
+        "visual.folia.hanabi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.lumiere-7.lxpack.001",
+      "sha256": "74811b6d498338a40dc8bf3e3c59944db70d7decc3e6cbf9881490df9dc2b89b",
+      "bytes": 40080,
+      "plugins": [
+        "visual.folia.lumiere"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.lumiere-7.lxpack.002",
+      "sha256": "7902ee37cb83915e5a7f85dc2b179ceccec8655ff833c8a8dbed9a43412da68e",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.lumiere"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.lumiere-7.lxpack.003",
+      "sha256": "15127ea708c307df1e10fae5769a875c61d8c304a3d856d790d5e5d943d1f04c",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.lumiere"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.lumiere-7.lxpack.004",
+      "sha256": "73c0e28706926d3baf294c1c78696b5d879e3e549c75c6e1b46149e3df4329cb",
+      "bytes": 1970719,
+      "plugins": [
+        "visual.folia.lumiere"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.machi-7.lxpack.001",
+      "sha256": "bc7ab2016e1893ac5393bf6a4a17e46da4f9dabb4b1f88ab25702e518c6b15be",
+      "bytes": 46712,
+      "plugins": [
+        "visual.folia.machi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.machi-7.lxpack.002",
+      "sha256": "9d37babb18cb8627606ebbf762d9b870e448af95e01e851b08dfbf11a54ee5dc",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.machi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.machi-7.lxpack.003",
+      "sha256": "556c76d940a6f2faeefa61eb9da0450435c11ec0010a8016ae6f6b6955062c4b",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.machi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.machi-7.lxpack.004",
+      "sha256": "86b2f4f996590b8d5ace29c30c05f6c4daa3735749ed9cf6a749a3b149c4c2ef",
+      "bytes": 1970718,
+      "plugins": [
+        "visual.folia.machi"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.monet-7.lxpack.001",
+      "sha256": "c04a792c785fd130b062d2907880f65762099c35979705da89174278ec91c896",
+      "bytes": 40036,
+      "plugins": [
+        "visual.folia.monet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.monet-7.lxpack.002",
+      "sha256": "8af727213fd307f6daabf6b4f79a8ac955ffd1c010a6f1d80624a792be6e6c85",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.monet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.monet-7.lxpack.003",
+      "sha256": "677cc434e6c5f92d0ad21afd83cf6ae58037d5e6cc3dd47c524c022388113522",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.monet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.monet-7.lxpack.004",
+      "sha256": "845cf34fa3287fce0a50d44618561a8441c79677e0c7d4bc81879644c8e91ecf",
+      "bytes": 1970719,
+      "plugins": [
+        "visual.folia.monet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.partita-7.lxpack.001",
+      "sha256": "0b4b3619282f16f2583ab33e03de5cbdb19c316bd9866d91243f988cd9747c80",
+      "bytes": 37534,
+      "plugins": [
+        "visual.folia.partita"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.partita-7.lxpack.002",
+      "sha256": "f7e95424a6dc5b7b26c89f82bf6cfca3ee4c1a23acf30d0409f6e2d22f78dbb9",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.partita"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.partita-7.lxpack.003",
+      "sha256": "afbb32246c9855e07fdd3d4fbc4bbcdca15f29f49513b78152fb3af0dcffd46a",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.partita"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.partita-7.lxpack.004",
+      "sha256": "dca0f17d69fc30476a60efffa454a5918248465de4094fa24587de11dafdf09d",
+      "bytes": 1970720,
+      "plugins": [
+        "visual.folia.partita"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.pendolo-7.lxpack.001",
+      "sha256": "04f66fd3ba9eb8614583d5f6103f9d7563bd1da2a076c46a669db7679ec7ef63",
+      "bytes": 44544,
+      "plugins": [
+        "visual.folia.pendolo"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.pendolo-7.lxpack.002",
+      "sha256": "96ec70581b0911cf0d3cfaa35e0aad5b111d722b17d682371729a9a5a40fdd43",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.pendolo"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.pendolo-7.lxpack.003",
+      "sha256": "a3b800736aef0b22c578614b821385e0b3dc4656ccbf776bcc43512123b53365",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.pendolo"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.pendolo-7.lxpack.004",
+      "sha256": "7722178a274b719f4c4ce769c7e89111d784c9917bedab34409929d98cfa8f88",
+      "bytes": 1970720,
+      "plugins": [
+        "visual.folia.pendolo"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.sonnet-7.lxpack.001",
+      "sha256": "5240bcdf43325785d46cb5df1696333a465acd34f5774020d43e0644eff5bb95",
+      "bytes": 41670,
+      "plugins": [
+        "visual.folia.sonnet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.sonnet-7.lxpack.002",
+      "sha256": "46b31073baa01434c4c6a5629963d89b22b40144e30c241a86953c11a29a4389",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.sonnet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.sonnet-7.lxpack.003",
+      "sha256": "a53cd70994bdb32faa223ca2e131bb9ab246b2ce376e59a88e3c4b95c2397648",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.sonnet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.sonnet-7.lxpack.004",
+      "sha256": "fcdd34bcff71fd3a52a78ace209e2df9e95afee7c9ea2cc50b862bf25d7c196e",
+      "bytes": 1970720,
+      "plugins": [
+        "visual.folia.sonnet"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.still-7.lxpack.001",
+      "sha256": "e5205605cc2aa460b38038869d38eaaa0f6a2ed8590af53971ca2ceb4101a897",
+      "bytes": 37531,
+      "plugins": [
+        "visual.folia.still"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.still-7.lxpack.002",
+      "sha256": "42b67a78f234f155fc63838ad16437bc6d540e901163e1ef6f82311111f21bbf",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.still"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.still-7.lxpack.003",
+      "sha256": "a181b057f7a8935e086ef359404d65c3e9105dcc454335cc1c7c91a47b7ffa43",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.still"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.still-7.lxpack.004",
+      "sha256": "0dc2bf87baef2304b5134a4c0475d58280c48460e5ba4d1de99ddc214e9cc4d7",
+      "bytes": 1970718,
+      "plugins": [
+        "visual.folia.still"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tempera-7.lxpack.001",
+      "sha256": "7c70ece4e9c2cf8838bd52ee8756dd5d1c43cfc5502487c3fe3808f83464a26c",
+      "bytes": 39440,
+      "plugins": [
+        "visual.folia.tempera"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tempera-7.lxpack.002",
+      "sha256": "6dabd270e04bf1be7187926cdad01102f9ed41cc388b095cb9a07555deeda0aa",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.tempera"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tempera-7.lxpack.003",
+      "sha256": "ee9413e3e418eea6880c6f77e331386cc6e25cc11bc2c938b4a155cfa9668a09",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.tempera"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tempera-7.lxpack.004",
+      "sha256": "387d5b45f6dbb95005398bbc978f3f39d055d1578715c798fd832aee2f1d8025",
+      "bytes": 1970720,
+      "plugins": [
+        "visual.folia.tempera"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tilt-7.lxpack.001",
+      "sha256": "6a949de4bd45daaee070c36d559f44157c32a3a72400d6de2b726ba0a57d255e",
+      "bytes": 38452,
+      "plugins": [
+        "visual.folia.tilt"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tilt-7.lxpack.002",
+      "sha256": "1963bf120337feb2f3edd545df00c874abe9fc10fdf6d2a2ad88aa11490f3ab9",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.tilt"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tilt-7.lxpack.003",
+      "sha256": "745aeca218115cf205f0809083120b61950a378eda716daed25b96cbce1b3023",
+      "bytes": 2097152,
+      "plugins": [
+        "visual.folia.tilt"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.folia.tilt-7.lxpack.004",
+      "sha256": "6cdda5bba24c2c72cb15d1efcdb26087c70351d13180a2ae6a2e20027ea197a0",
+      "bytes": 1970718,
+      "plugins": [
+        "visual.folia.tilt"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/theme.liquid-2.lxpack.000",
+      "sha256": "025b32912eec96335a7a88b4d6c31de91b746666114821bbb6b751541f352c3f",
+      "bytes": 4714,
+      "plugins": [
+        "theme.liquid"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.cover-world-1.lxpack.000",
+      "sha256": "f8c1457278a11259ff5f2537fb59b9e7cee9b839b5d095ec7c93d7dd9fb0f41c",
+      "bytes": 2441,
+      "plugins": [
+        "visual.cover-world"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.cover-flow-1.lxpack.000",
+      "sha256": "ba596f61d9c6655e4496162b50ada5e85609f2d567319198926e7855177b633c",
+      "bytes": 2439,
+      "plugins": [
+        "visual.cover-flow"
+      ]
+    },
+    {
+      "repository": "lx-music-plugins",
+      "ref": "master",
+      "path": "packs/visual.lyric-cleanup-1.lxpack.000",
+      "sha256": "d451d23f4b887463a8dbdd2b1074edf4ba874871624e96becf3c62d01d26128d",
+      "bytes": 2839,
+      "plugins": [
+        "visual.lyric-cleanup"
+      ]
+    }
+  ]
+}
