@@ -54,6 +54,8 @@ for arch in "${target_archs[@]}"; do
   grep -E "^native-code:[[:space:]]+'$arch'[[:space:]]*$" <<< "$badging"
   min_sdk=$(sed -n "s/^sdkVersion:'\([0-9][0-9]*\)'$/\1/p" <<< "$badging")
   [[ "$min_sdk" =~ ^[0-9]+$ && "$min_sdk" -le 28 ]] || { echo "APK metadata excludes Android 9 for $arch" >&2; exit 1; }
+  printf 'APK ABI %s declares minimum Android API %s\n' "$arch" "$min_sdk"
+  grep -E '^targetSdkVersion:' <<< "$badging"
   "$tools/zipalign" -c -P 16 4 "$apk"
   actual=$("$tools/apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/{print $NF}')
   [[ "$actual" == "$fingerprint" ]] || { echo "APK signer mismatch" >&2; exit 1; }
