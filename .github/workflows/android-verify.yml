@@ -43,6 +43,7 @@ jobs:
           node scripts/verify-web-login-completion.cjs
           python3 -B -m unittest discover -s server/playlist-share -p 'test_playlist_share.py' -v
           bash -n scripts/android/build-open-release.sh
+          bash -n scripts/android/upload-release-draft-assets.sh
 
       - name: Install the Android SDK packages
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned

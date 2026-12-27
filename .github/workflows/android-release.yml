@@ -7,6 +7,10 @@ on:
         description: Existing release tag to build and stage, such as v1.8.87-72081
         type: string
         required: true
+      draft_id:
+        description: Release ID of the existing draft, if known
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -45,7 +49,36 @@ jobs:
           printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
 
       - name: Load the current signing and APK verification checks
-        run: git restore --source="$GITHUB_SHA" --worktree -- scripts/android/build-open-release.sh
+        run: |
+          git restore --source="$GITHUB_SHA" --worktree -- scripts/android/build-open-release.sh
+          git show "$GITHUB_SHA:scripts/android/upload-release-draft-assets.sh" > "$RUNNER_TEMP/lx-upload-release-draft-assets.sh"
+
+      - name: Resolve the Release draft and verify upload access
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EXISTING_DRAFT_ID: ${{ inputs.draft_id }}
+        run: |
+          release_api="repos/$GITHUB_REPOSITORY/releases"
+          release_id=$EXISTING_DRAFT_ID
+          if [[ -z "$release_id" ]]; then
+            release_id=$(gh api --paginate "$release_api" |
+              jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .id')
+          fi
+          if [[ -z "$release_id" ]]; then
+            version=$(node -p "require('./package.json').version")
+            code=$(node -p "require('./package.json').versionCode")
+            release_id=$(gh api --method POST "$release_api" -f tag_name="$RELEASE_TAG" -F draft=true \
+              -f name="LX Music $version ($code)" \
+              -f body='正式签名 Android APK，提供 ARM64 与 x86_64 两种架构、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。' \
+              --jq '.id')
+          fi
+          [[ "$release_id" =~ ^[0-9]+$ ]] || { echo 'Expected exactly one Release draft ID' >&2; exit 1; }
+          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" "$RELEASE_TAG" "$release_id" \
+            docs/signing/LX-Music-signing-certificate.pem
+          printf 'id=%s\n' "$release_id" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -107,6 +140,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_COMMIT: ${{ steps.source.outputs.commit }}
+          RELEASE_ID: ${{ steps.release.outputs.id }}
         run: |
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
@@ -128,27 +162,5 @@ jobs:
             "$folder/LX-Music-signing-certificate.pem"
             "$folder/SHA256SUMS.txt"
           )
-          release_api="repos/$GITHUB_REPOSITORY/releases"
-          releases=$(gh api --paginate "$release_api" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | [.id, .draft] | @tsv")
-          if [[ -z "$releases" ]]; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-              --title "LX Music $version ($code)" \
-              --notes '正式签名 Android APK，提供 ARM64 与 x86_64 两种架构、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。'
-            releases=$(gh api --paginate "$release_api" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | [.id, .draft] | @tsv")
-          fi
-          [[ "$releases" != *$'\n'* ]]
-          read -r release_id draft <<< "$releases"
-          [[ "$release_id" =~ ^[0-9]+$ && "$draft" == true ]]
-          for file in "${assets[@]}"; do
-            name=${file##*/}
-            expected=$(sha256sum -- "$file" | cut -d' ' -f1)
-            digest=$(gh api "$release_api/$release_id/assets" --jq ".[] | select(.name == \"$name\") | .digest")
-            if [[ -z "$digest" ]]; then
-              [[ $(gh api "$release_api/$release_id" --jq '.draft') == true ]]
-              gh release upload "$RELEASE_TAG" "$file" --repo "$GITHUB_REPOSITORY"
-              digest=$(gh api "$release_api/$release_id/assets" --jq ".[] | select(.name == \"$name\") | .digest")
-            fi
-            [[ "$digest" == "sha256:$expected" ]]
-            printf 'Verified Release asset %s (%s)\n' "$name" "$digest"
-          done
-          gh api "$release_api/$release_id" --jq 'select(.draft) | .html_url'
+          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" "$RELEASE_TAG" "$RELEASE_ID" "${assets[@]}"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq 'select(.draft) | .html_url'
