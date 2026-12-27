@@ -4,13 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to build and stage, such as v1.8.87-72081
+        description: Existing release tag to build, such as v1.8.87-72081
         type: string
         required: true
       draft_id:
-        description: Release ID of the existing draft, if known
+        description: Release ID of the existing Release or draft, if known
         type: string
         required: false
+      publish:
+        description: Publish or update the Release after verifying the signed ARM64 APK
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,13 +57,14 @@ jobs:
           git restore --source="$GITHUB_SHA" --worktree -- scripts/android/build-open-release.sh
           git show "$GITHUB_SHA:scripts/android/upload-release-draft-assets.sh" > "$RUNNER_TEMP/lx-upload-release-draft-assets.sh"
 
-      - name: Resolve the Release draft and verify upload access
+      - name: Resolve the Release and verify upload access
         id: release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           EXISTING_DRAFT_ID: ${{ inputs.draft_id }}
+          PUBLISH_RELEASE: ${{ inputs.publish }}
         run: |
           release_api="repos/$GITHUB_REPOSITORY/releases"
           release_id=$EXISTING_DRAFT_ID
@@ -72,11 +77,11 @@ jobs:
             code=$(node -p "require('./package.json').versionCode")
             release_id=$(gh api --method POST "$release_api" -f tag_name="$RELEASE_TAG" -F draft=true \
               -f name="LX Music $version ($code)" \
-              -f body='正式签名 Android APK，提供 ARM64 与 x86_64 两种架构、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。' \
+              -f body='正式签名 Android APK，提供 ARM64 安装包、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。' \
               --jq '.id')
           fi
-          [[ "$release_id" =~ ^[0-9]+$ ]] || { echo 'Expected exactly one Release draft ID' >&2; exit 1; }
-          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" "$RELEASE_TAG" "$release_id" \
+          [[ "$release_id" =~ ^[0-9]+$ ]] || { echo 'Expected exactly one Release ID' >&2; exit 1; }
+          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" "$RELEASE_TAG" "$release_id" "$PUBLISH_RELEASE" \
             docs/signing/LX-Music-signing-certificate.pem
           printf 'id=%s\n' "$release_id" >> "$GITHUB_OUTPUT"
 
@@ -115,10 +120,10 @@ jobs:
           GIT_CONFIG_VALUE_1: 'git@github.com:'
         run: npm ci
 
-      - name: Build and verify officially signed APKs
+      - name: Build and verify the officially signed ARM64 APK
         shell: bash
         env:
-          LX_ARCHITECTURES: arm64-v8a,x86_64
+          LX_ARCHITECTURES: arm64-v8a
           LX_SIGNING_KEYSTORE_BASE64: ${{ secrets.LX_SIGNING_KEYSTORE_BASE64 }}
           MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.LX_SIGNING_KEY_ALIAS }}
           MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.LX_SIGNING_STORE_PASSWORD }}
@@ -134,13 +139,14 @@ jobs:
           unset LX_SIGNING_KEYSTORE_BASE64
           bash scripts/android/build-open-release.sh
 
-      - name: Stage the verified APKs in the release draft
+      - name: Stage the ARM64 APK and publish the Release when requested
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_COMMIT: ${{ steps.source.outputs.commit }}
           RELEASE_ID: ${{ steps.release.outputs.id }}
+          PUBLISH_RELEASE: ${{ inputs.publish }}
         run: |
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
@@ -156,11 +162,30 @@ jobs:
           fi
           folder=dist/lx-open-release
           (cd "$folder" && sha256sum --check --strict SHA256SUMS.txt)
-          assets=(
-            "$folder/LX-Music-$version-$code-arm64-v8a-release.apk"
-            "$folder/LX-Music-$version-$code-x86_64-release.apk"
-            "$folder/LX-Music-signing-certificate.pem"
-            "$folder/SHA256SUMS.txt"
-          )
-          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" "$RELEASE_TAG" "$RELEASE_ID" "${assets[@]}"
-          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq 'select(.draft) | .html_url'
+          apk="LX-Music-$version-$code-arm64-v8a-release.apk"
+          bash "$RUNNER_TEMP/lx-upload-release-draft-assets.sh" --replace "$RELEASE_TAG" "$RELEASE_ID" "$PUBLISH_RELEASE" \
+            "$folder/$apk" "$folder/SHA256SUMS.txt"
+
+          release_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          release=$(gh api "$release_api")
+          jq -e --arg tag "$RELEASE_TAG" --argjson publish "$PUBLISH_RELEASE" \
+            '.tag_name == $tag and .immutable != true and (.draft == true or $publish)' <<< "$release" >/dev/null
+          legacy="LX-Music-$version-$code-x86_64-release.apk"
+          legacy_id=$(gh api --paginate "$release_api/assets?per_page=100" |
+            jq -r --arg name "$legacy" '.[] | select(.name == $name) | .id')
+          if [[ -n "$legacy_id" ]]; then
+            [[ "$legacy_id" =~ ^[0-9]+$ ]]
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$legacy_id"
+            echo "Removed the superseded $legacy from Release $RELEASE_ID"
+          fi
+          gh api --paginate "$release_api/assets?per_page=100" |
+            jq -se --arg apk "$apk" 'add | map(select(.name | ascii_downcase | endswith(".apk"))) | map(.name) == [$apk]' >/dev/null
+          if [[ "$PUBLISH_RELEASE" == true ]]; then
+            notes=$(jq -r '.body // ""' <<< "$release" |
+              sed -e 's/ARM64 与 x86_64 两种架构/ARM64 安装包/g' \
+                -e 's/下载时请按设备选择对应架构。车机通常为 ARM64，x86_64 用于相应模拟器。/安装前请确认设备为 ARM64。/g')
+            gh api --method PATCH "$release_api" -F draft=false -f body="$notes" |
+              jq -er --arg tag "$RELEASE_TAG" 'select(.draft == false and .tag_name == $tag) | .html_url'
+          else
+            jq -r '.html_url' <<< "$release"
+          fi
