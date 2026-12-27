@@ -1,0 +1,1 @@
+var e=0,t=-1/0,n=(n,r=performance.now())=>{e=Math.max(0,e+(n?1:-1)),n||(t=r)},r=(n=performance.now(),r=1e3)=>e>0||n-t<r;export{n,r as t};

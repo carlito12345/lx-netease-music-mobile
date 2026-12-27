@@ -1,0 +1,1 @@
+import{r as e}from"./chunk-XKyaHtl9.js";import{CF as t}from"./chunk-BxmNYmx_.js";import{d as n}from"./chunk-MuCcCtwi.js";import{n as r,t as i}from"./chunk-DhvJso8O.js";var a=e(t(),1),o=e=>{let t=r(),o=i(),s=t||e==null?void 0:e.scale,c=t||e==null?void 0:e.antialias;return(0,a.useMemo)(()=>n(o,s&&c?{scale:s,antialias:c}:null),[o,s,c])};export{o as t};

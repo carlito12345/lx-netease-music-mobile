@@ -1,0 +1,10 @@
+gradle.projectsEvaluated {
+    allprojects { candidate ->
+        if (candidate.name == 'react-native-gradle-plugin' && candidate.file('src/main/kotlin/com/facebook/react/ReactPlugin.kt').isFile()) {
+            candidate.tasks.named('compileKotlin').configure {
+                kotlinOptions.allWarningsAsErrors = false
+            }
+            candidate.logger.lifecycle('React Native 构建插件已配置。')
+        }
+    }
+}

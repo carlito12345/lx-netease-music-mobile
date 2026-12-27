@@ -1,0 +1,358 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+import com.android.build.OutputFile
+import com.android.build.api.artifact.SingleArtifact
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.apache.tools.ant.taskdefs.condition.Os
+import org.gradle.api.file.FileSystemOperations
+import java.nio.file.Files
+import java.security.SecureRandom
+import java.util.zip.GZIPOutputStream
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+import javax.inject.Inject
+
+abstract class ProtectCodeAssets extends DefaultTask {
+    private static final String ASSET_MAGIC = 'LXASSET2'
+
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getInputAssets()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputAssets()
+
+    @Input
+    abstract Property<String> getAssetKey()
+
+    @Input
+    abstract Property<Boolean> getEncryptCode()
+
+    @Inject
+    abstract FileSystemOperations getFileOperations()
+
+    @TaskAction
+    void encrypt() {
+        fileOperations.sync { spec ->
+            spec.from(inputAssets)
+            spec.into(outputAssets)
+            // AssetMerger does not honor SourceDirectorySet exclusions reliably.
+            // Filter the merged artifact in every variant, including debug.
+            spec.exclude 'immersive/effects/**', 'wallpaper/**', 'slideshow/**', 'fonts/NotoSansCJKtc-Medium.otf', 'fonts/NotoSansCJK-OFL.txt', 'fonts/OFL-*', 'fonts/LXGWWenKaiScreen.ttf', 'fonts/NotoSerifCJKsc-Regular.otf', 'fonts/MaShanZheng-Regular.ttf', 'fonts/LongCang-Regular.ttf'
+        }
+        if (!encryptCode.get()) return
+        def root = outputAssets.get().asFile
+        def bundle = new File(root, 'index.android.bundle')
+        def standalone = ['script/user-api-preload.js']
+        if (!bundle.isFile() || standalone.any { !new File(root, it).isFile() }) {
+            throw new GradleException('Missing assets required for code protection')
+        }
+        def key = new SecretKeySpec(Base64.decoder.decode(assetKey.get()), 'AES')
+        def random = new SecureRandom()
+        def protect = { File file ->
+            if (file.length() > 32 * 1024 * 1024) {
+                throw new GradleException("Protected asset exceeds size limit: ${file.name}")
+            }
+            def name = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def nonce = new byte[12]
+            random.nextBytes(nonce)
+            def cipher = Cipher.getInstance('AES/GCM/NoPadding')
+            cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, nonce))
+            cipher.updateAAD("${ASSET_MAGIC}\n${name}".getBytes('UTF-8'))
+            def compressed = new ByteArrayOutputStream()
+            new GZIPOutputStream(compressed).withCloseable { gzip ->
+                file.withInputStream { input -> input.transferTo(gzip) }
+            }
+            new File(file.path + '.lxenc').withOutputStream { output ->
+                output.write(ASSET_MAGIC.getBytes('US-ASCII'))
+                output.write(nonce)
+                output.write(cipher.doFinal(compressed.toByteArray()))
+            }
+            Files.delete(file.toPath())
+        }
+        protect(bundle)
+        standalone.each { protect(new File(root, it)) }
+    }
+}
+
+def assetKey = new byte[32]
+new SecureRandom().nextBytes(assetKey)
+def protectedAssetKey = Base64.encoder.encodeToString(assetKey)
+def encryptDebugAssets = providers.gradleProperty('lxEncryptDebug').map { it.toBoolean() }.getOrElse(true)
+def shieldPreviewDex = providers.gradleProperty('lxShieldPreviewDex').map { it.toBoolean() }.getOrElse(false)
+def shieldReleaseDex = providers.gradleProperty('lxShieldReleaseDex').map { it.toBoolean() }.getOrElse(false)
+def android9Compatibility = providers.gradleProperty('lxAndroid9').map { it.toBoolean() }.getOrElse(false)
+if (android9Compatibility && (shieldPreviewDex || shieldReleaseDex)) {
+    throw new GradleException('The DEX bootstrap requires Android 10. For Android 9 use -PlxAndroid9=true with the standard loader.')
+}
+def encryptReleaseAssets = shieldReleaseDex || android9Compatibility
+def componentFactory = { boolean shield ->
+    shield ? 'com.lxnetease.music.mobile.protection.BootstrapFactory' : 'androidx.core.app.CoreComponentFactory'
+}
+
+/**
+ * This is the configuration block to customize your React Native Android app.
+ * By default you don't need to apply any configuration, just uncomment the lines you need.
+ */
+react {
+    debuggableVariants = encryptDebugAssets ? [] : ['debug']
+    /* Folders */
+    //   The root of your project, i.e. where "package.json" lives. Default is '..'
+    // root = file("../")
+    //   The folder where the react-native NPM package is. Default is ../node_modules/react-native
+    // reactNativeDir = file("../node_modules/react-native")
+    //   The folder where the react-native Codegen package is. Default is ../node_modules/@react-native/codegen
+    // codegenDir = file("../node_modules/@react-native/codegen")
+    //   The cli.js file which is the React Native CLI entrypoint. Default is ../node_modules/react-native/cli.js
+    // cliFile = file("../node_modules/react-native/cli.js")
+
+    /* Variants */
+    //   The list of variants to that are debuggable. For those we're going to
+    //   skip the bundling of the JS bundle and the assets. By default is just 'debug'.
+    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
+    // debuggableVariants = ["liteDebug", "prodDebug"]
+
+    /* Bundling */
+    //   A list containing the node command and its flags. Default is just 'node'.
+    // nodeExecutableAndArgs = ["node"]
+    //
+    //   The command to run when bundling. By default is 'bundle'
+    // bundleCommand = "ram-bundle"
+    //
+    //   The path to the CLI configuration file. Default is empty.
+    // bundleConfig = file(../rn-cli.config.js)
+    //
+    //   The name of the generated asset file containing your JS bundle
+    // bundleAssetName = "MyApplication.android.bundle"
+    //
+    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
+    // entryFile = file("../js/MyApplication.android.js")
+    //
+    //   A list of extra flags to pass to the 'bundle' commands.
+    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
+    // extraPackagerArgs = []
+
+    /* Hermes Commands */
+    //   The hermes compiler command to run. By default it is 'hermesc'
+    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
+    //
+    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
+    // hermesFlags = ["-O", "-output-source-map"]
+}
+
+/**
+ * Set this to true to create four separate APKs instead of one,
+ * one for each native architecture. This is useful if you don't
+ * use App Bundles (https://developer.android.com/guide/app-bundle/)
+ * and want to have separate APKs to upload to the Play Store.
+ */
+def enableSeparateBuildPerCPUArchitecture = true
+
+/**
+ * The preferred build flavor of JavaScriptCore (JSC)
+ *
+ * For example, to use the international variant, you can use:
+ * `def jscFlavor = 'org.webkit:android-jsc-intl:+'`
+ *
+ * The international variant includes ICU i18n library and necessary data
+ * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
+ * give correct results when using with locales other than en-US. Note that
+ * this variant is about 6MiB larger per architecture than default.
+ */
+def jscFlavor = 'org.webkit:android-jsc:+'
+
+/**
+ * Private function to get the list of Native Architectures you want to build.
+ * This reads the value from reactNativeArchitectures in your gradle.properties
+ * file and works together with the --active-arch-only flag of react-native run-android.
+ */
+def reactNativeArchitectures() {
+    def value = project.getProperties().get("reactNativeArchitectures")
+    return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+// Get version number
+def getNpmPackageJson() {
+    // 用 rootProject 定位项目根目录,避免工作目录导致的路径错误
+    def inputFile = new File(rootProject.projectDir.parentFile, "package.json")
+    def packageJson = new JsonSlurper().parseText(inputFile.text)
+    return packageJson
+}
+def npmPackageJson = getNpmPackageJson()
+
+// Publisher private key never enters the app. Supply the wrap key from private build storage.
+def pluginSecrets = [:]
+def pluginSecretsFile = providers.gradleProperty('lxPluginSecretsFile').orElse(providers.environmentVariable('LX_PLUGIN_SECRETS_FILE')).orNull
+if (pluginSecretsFile) pluginSecrets = new JsonSlurper().parse(file(pluginSecretsFile))
+def pluginWrapKey = pluginSecrets.wrapKey ?: providers.environmentVariable('LX_PLUGIN_WRAP_KEY').getOrElse('')
+def pluginPublicKey = pluginSecrets.publicKey ?: providers.environmentVariable('LX_PLUGIN_PUBLIC_KEY').getOrElse('')
+if ((pluginWrapKey || pluginPublicKey) && (!(pluginWrapKey ==~ /[A-Za-z0-9+\/]{43}=/) || !(pluginPublicKey ==~ /[A-Za-z0-9+\/=]{100,2048}/))) {
+    throw new GradleException('Plugin trust keys are required. Set LX_PLUGIN_SECRETS_FILE or LX_PLUGIN_WRAP_KEY and LX_PLUGIN_PUBLIC_KEY; never commit private keys.')
+}
+def pluginCatalogUrl = providers.gradleProperty('lxPluginCatalogUrl').getOrElse('')
+if (pluginCatalogUrl && (!(pluginCatalogUrl ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?(\/[a-zA-Z0-9._\/-]+)*/) || !pluginWrapKey || !pluginPublicKey)) {
+    throw new GradleException('An explicit HTTPS plugin catalogue requires its corresponding trust keys')
+}
+def verCode = npmPackageJson["versionCode"]
+def verName = npmPackageJson["version"]
+def applicationName = npmPackageJson["name"]
+def youtubeClient = [:]
+def youtubeClientFile = providers.gradleProperty('lxYouTubeClientFile').orNull
+if (youtubeClientFile) {
+    try {
+        def credentials = new JsonSlurper().parse(file(youtubeClientFile))
+        youtubeClient = credentials.installed ?: credentials
+    } catch (Exception ignored) {
+        throw new GradleException('Unable to read the LX YouTube OAuth client JSON')
+    }
+    if (!(youtubeClient.client_id ==~ /[A-Za-z0-9.-]+\.apps\.googleusercontent\.com/) ||
+        !(youtubeClient.client_secret ==~ /[A-Za-z0-9_-]{1,256}/)) {
+        throw new GradleException('Use a Google OAuth client JSON for TVs and Limited Input devices')
+    }
+}
+
+android {
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    ndkVersion rootProject.ext.ndkVersion
+
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.lxnetease.music.mobile"
+
+    defaultConfig {
+        applicationId "com.lxmusic.car"
+        minSdkVersion((shieldPreviewDex || shieldReleaseDex) ? 29 : android9Compatibility ? 28 : rootProject.ext.minSdkVersion)
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode verCode
+        versionName verName
+        manifestPlaceholders.lxComponentFactory = componentFactory(false)
+        manifestPlaceholders.lxAppLabel = '@string/app_name'
+        buildConfigField 'String', 'LX_ASSET_KEY', '""'
+        buildConfigField 'String', 'LX_PLUGIN_WRAP_KEY', JsonOutput.toJson(pluginWrapKey)
+        buildConfigField 'String', 'LX_PLUGIN_PUBLIC_KEY', JsonOutput.toJson(pluginPublicKey)
+        buildConfigField 'String', 'LX_PLUGIN_CATALOG_URL', JsonOutput.toJson(pluginCatalogUrl)
+        buildConfigField 'String', 'LX_YOUTUBE_CLIENT_ID', JsonOutput.toJson(youtubeClient.client_id ?: '')
+        buildConfigField 'String', 'LX_YOUTUBE_CLIENT_SECRET', JsonOutput.toJson(youtubeClient.client_secret ?: '')
+    }
+
+    splits {
+        abi {
+            reset()
+            enable enableSeparateBuildPerCPUArchitecture
+            universalApk true  // If true, also generate a universal APK
+            include (*reactNativeArchitectures())
+        }
+    }
+    signingConfigs {
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            } else {
+                def keystorePropertiesFile = rootProject.file("keystore.properties")
+                def keystoreProperties = new Properties()
+                if (keystorePropertiesFile.exists()) {
+                    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+                }
+                    if (keystoreProperties.containsKey('MYAPP_UPLOAD_STORE_FILE')) {
+                                storeFile file(keystoreProperties['MYAPP_UPLOAD_STORE_FILE'])
+                                storePassword keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
+                                keyAlias keystoreProperties['MYAPP_UPLOAD_KEY_ALIAS']
+                                keyPassword keystoreProperties['MYAPP_UPLOAD_KEY_PASSWORD']
+                  }
+            }
+        }
+    }
+    packaging {
+        // Sideloaded APKs: extract native code once at install, rather than shipping it uncompressed.
+        jniLibs.useLegacyPackaging = true
+        dex.useLegacyPackaging = true
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+            manifestPlaceholders.lxComponentFactory = componentFactory(shieldPreviewDex)
+            if (encryptDebugAssets) buildConfigField 'String', 'LX_ASSET_KEY', "\"${protectedAssetKey}\""
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.release
+            manifestPlaceholders.lxComponentFactory = componentFactory(shieldReleaseDex)
+            if (encryptReleaseAssets) buildConfigField 'String', 'LX_ASSET_KEY', "\"${protectedAssetKey}\""
+        }
+        // Locally signed R8 build for device review.
+        preview {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            manifestPlaceholders.lxComponentFactory = componentFactory(shieldPreviewDex)
+            buildConfigField 'String', 'LX_ASSET_KEY', "\"${protectedAssetKey}\""
+        }
+    }
+
+    // Each APK in a build uses the same sequential Android version code.
+    applicationVariants.all { variant ->
+        variant.outputs.each { output ->
+            def abi = output.getFilter(OutputFile.ABI) ?: 'universal'
+            output.outputFileName = "${applicationName}-v${defaultConfig.versionName}-${abi}.apk"
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith('createBundle') && it.name.endsWith('JsAndAssets') }.configureEach {
+    // The Settings version is read from package.json by the JavaScript bundle.
+    inputs.file(rootProject.file('../package.json'))
+}
+
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def protection = tasks.register("protect${variant.name.capitalize()}Assets", ProtectCodeAssets) { task ->
+        task.assetKey.set(protectedAssetKey)
+        task.encryptCode.set(variant.buildType == 'debug' && encryptDebugAssets || variant.buildType == 'preview' || variant.buildType == 'release' && encryptReleaseAssets)
+    }
+    variant.artifacts.use(protection)
+        .wiredWithDirectories({ it.inputAssets }, { it.outputAssets })
+        .toTransform(SingleArtifact.ASSETS.INSTANCE)
+}
+
+repositories { maven { url 'https://jitpack.io' } }
+
+dependencies {
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+    def musicKitAuthAar = project.findProperty("lxMusicKitAuthAar")
+    if (musicKitAuthAar) {
+        def authSdk = file(musicKitAuthAar)
+        if (!authSdk.isFile()) throw new GradleException("lxMusicKitAuthAar does not point to the Apple MusicKit authentication AAR")
+        implementation files(authSdk)
+    }
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation("com.facebook.react:react-android")
+    implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
+    implementation("androidx.media:media:1.7.0")
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("com.github.bumptech.glide:glide:4.15.1")
+    // implementation "androidx.javascriptengine:javascriptengine:1.0.0-alpha07"
+    // implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+    implementation 'wang.harlon.quickjs:wrapper-android:2.4.0'
+
+  if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)

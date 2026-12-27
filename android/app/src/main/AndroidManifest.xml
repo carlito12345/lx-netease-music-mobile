@@ -1,0 +1,202 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.GEELY_MEDIACENTER_SERVICE" />
+        </intent>
+        <package android:name="com.apple.android.music" />
+        <package android:name="com.geely.mediacenterservice" />
+        <package android:name="com.geely.service.oneosapi" />
+        <package android:name="com.geely.desktop" />
+        <package android:name="com.geely.desktop.vehicle.bridge" />
+        <package android:name="com.geely.mediawidget" />
+        <package android:name="com.geely.radio.service" />
+        <package android:name="com.geely.yunting" />
+        <package android:name="com.edog.car" />
+        <package android:name="com.tencent.wecarflow" />
+        <package android:name="com.geely.dimservice" />
+        <package android:name="com.autolink.diminteraction" />
+        <package android:name="com.autolink.audioextservice" />
+        <package android:name="com.autolink.hardkeyservice" />
+    </queries>
+
+    <uses-permission android:name="android.permission.CAR_CONTROL" />
+
+    <!-- 获取读写外置存储权限 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- 所有文件访问权限 (Android 11+,设置>权限管理 中申请) -->
+    <uses-permission
+      android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+      tools:ignore="ScopedStorage" />
+    <!-- 通知权限 (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 触觉反馈(进度条拖动震动) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 开机自启动 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.car.permission.CAR_IDENTIFICATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+      android:name=".MainApplication"
+      android:appComponentFactory="${lxComponentFactory}"
+      tools:replace="android:appComponentFactory,android:label"
+      android:label="${lxAppLabel}"
+      android:networkSecurityConfig="@xml/network_security_config"
+      android:requestLegacyExternalStorage="true"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      tools:targetApi="n">
+      <uses-library android:name="android.car" android:required="false" />
+      <service android:name="com.guichaguri.trackplayer.service.MusicService" android:exported="true">
+        <intent-filter>
+          <action android:name="android.media.browse.MediaBrowserService" />
+        </intent-filter>
+      </service>
+      <activity
+        android:name=".NativeImmersiveActivity"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|fontScale"
+        android:exported="false" />
+      <activity
+        android:name=".MainActivity"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <intent-filter>
+          <action android:name="android.intent.action.VIEW" />
+          <category android:name="android.intent.category.DEFAULT" />
+          <category android:name="android.intent.category.BROWSABLE" />
+          <data android:scheme="lxmusic" android:host="*" />
+        </intent-filter>
+        <intent-filter android:priority="80">
+          <action android:name="android.intent.action.VIEW" />
+          <category android:name="android.intent.category.DEFAULT"/>
+          <category android:name="android.intent.category.OPENABLE"/>
+
+          <data android:scheme="file"/>
+          <data android:scheme="content" />
+          <data android:mimeType="audio/*" />
+          <data android:mimeType="vnd.android.cursor.dir/audio"/>
+          <data android:mimeType="application/ogg"/>
+          <data android:mimeType="application/x-ogg"/>
+        </intent-filter>
+        <intent-filter>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.APP_MUSIC" />
+          <category android:name="android.intent.category.DEFAULT" />
+        </intent-filter>
+        <intent-filter>
+          <action android:name="com.cyanogenmod.eleven.AUDIO_PLAYER"/>
+          <category android:name="android.intent.category.DEFAULT"/>
+        </intent-filter>
+        <intent-filter>
+          <action android:name="com.lxnetease.music.mobile.action.PLAYER_CONTROL" />
+          <category android:name="android.intent.category.DEFAULT" />
+        </intent-filter>
+
+        <intent-filter android:priority="80">
+          <!-- <action android:name="android.intent.action.PICK"/> -->
+          <action android:name="android.intent.action.VIEW" />
+          <category android:name="android.intent.category.DEFAULT"/>
+          <category android:name="android.intent.category.OPENABLE"/>
+
+          <data android:scheme="file"/>
+          <data android:scheme="content" />
+          <data android:host="*"/>
+          <data android:mimeType="application/octet-stream"/>
+
+          <data android:mimeType="text/javascript"/>
+          <data android:mimeType="application/x-javascript"/>
+          <data android:mimeType="application/javascript"/>
+          <!-- https://stackoverflow.com/a/66402243 -->
+          <data android:pathPattern=".*\\.js" />
+          <data android:pathPattern=".*\\..*\\.js" />
+          <data android:pathPattern=".*\\..*\\..*\\.js" />
+          <data android:pathSuffix=".js" tools:targetApi="s" />
+
+          <data android:mimeType="application/json"/>
+          <data android:pathPattern=".*\\.json" />
+          <data android:pathPattern=".*\\..*\\.json" />
+          <data android:pathPattern=".*\\..*\\..*\\.json" />
+          <data android:pathSuffix=".json" tools:targetApi="s" />
+
+          <data android:pathPattern=".*\\.lxmc" />
+          <data android:pathPattern=".*\\..*\\.lxmc" />
+          <data android:pathPattern=".*\\..*\\..*\\.lxmc" />
+          <data android:pathSuffix=".lxmc" tools:targetApi="s" />
+        </intent-filter>
+      </activity>
+
+      <!-- Define a FileProvider for API24+ -->
+      <!-- note this is the authority name used by other modules like rn-fetch-blob, easy to have conflicts -->
+      <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.provider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <!-- you might need the tools:replace thing to workaround rn-fetch-blob or other definitions of provider -->
+        <!-- just make sure if you "replace" here that you include all the paths you are replacing *plus* the cache path we use -->
+        <meta-data tools:replace="android:resource"
+          android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@xml/file_paths" />
+      </provider>
+
+      <!-- 开机自启动 Receiver -->
+      <receiver
+        android:name=".BootReceiver"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.BOOT_COMPLETED" />
+          <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+          <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+        </intent-filter>
+      </receiver>
+
+      <!-- Music Widget -->
+      <receiver
+        android:name=".widget.MusicWidgetProvider"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <intent-filter>
+          <action android:name="com.lxnetease.music.mobile.widget.PLAY_PAUSE" />
+          <action android:name="com.lxnetease.music.mobile.widget.PREV" />
+          <action android:name="com.lxnetease.music.mobile.widget.NEXT" />
+          <action android:name="com.lxnetease.music.mobile.widget.UPDATE" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_music_info" />
+      </receiver>
+        <service
+        android:name=".ImmersiveLyricsService"
+        android:foregroundServiceType="mediaPlayback"
+        android:exported="false"
+        android:stopWithTask="true" />
+      <service
+      android:name=".miniplayer.MiniPlayerService"
+      android:foregroundServiceType="mediaPlayback"
+      android:exported="false"
+      android:stopWithTask="false" />
+  </application>
+</manifest>

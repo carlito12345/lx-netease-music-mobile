@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Metro resolves these images by resource name after the JS bundle has been encrypted. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/src_resources_*,@drawable/node_modules_*" />

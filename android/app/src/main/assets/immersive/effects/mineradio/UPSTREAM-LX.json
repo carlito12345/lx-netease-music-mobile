@@ -1,0 +1,49 @@
+{
+  "repository": "https://github.com/Timingyyds/Mineradio-Android",
+  "commit": "f2b4beea96abd3ead96f24066394980f19b6fb84",
+  "license": "GPL-3.0",
+  "originalFiles": [
+    {
+      "file": "sonic-topography-preset.js",
+      "originalBytes": 43484,
+      "sha256": "c4b48ae186e5893b87e512e0eb644f97695f3d1f4778505e3ffec652fd31944d",
+      "sameText": false
+    },
+    {
+      "file": "sonic-workshop-preset.js",
+      "originalBytes": 32932,
+      "sha256": "cb442982b1a0089ebbdb4a52fbb04d769a8402733ac73d1a561aee99f2913aa9",
+      "sameText": false
+    },
+    {
+      "file": "vendor/three.r128.min.js",
+      "originalBytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+      "sameText": true
+    },
+    {
+      "file": "vendor/sonic-workshop/assets/index-Z-j1MQ-r.js",
+      "originalBytes": 1262837,
+      "sha256": "fb1c809d1c14a9d3858ee52aa1e5fdf1a0921721dbaaac56d28e93afefb79448",
+      "sameText": true
+    },
+    {
+      "file": "vendor/sonic-workshop/assets/index-Bhwp8mwk.css",
+      "originalBytes": 9754,
+      "sha256": "6a860014b6a849a1705ce146f6fbbfca92b97a8d4f9df30cedebbca1993ccbbc",
+      "sameText": true
+    },
+    {
+      "file": "vendor/sonic-workshop/mineradio-bridge.html",
+      "originalBytes": 13909,
+      "sha256": "fe567c4dbb596d83ae2c03ba0e2ef9791ce9616ae2f419ecb1fbb80e7b44b6a5",
+      "sameText": false
+    },
+    {
+      "file": "assets/skull-decimation-points.bin",
+      "originalBytes": 1048320,
+      "sha256": "4dfc716a5b8d51c250e39fd9e26d975deb0e1492e18f225691e3d516f822d8f0",
+      "sameText": true
+    }
+  ]
+}

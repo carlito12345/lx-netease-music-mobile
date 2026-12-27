@@ -1,0 +1,7 @@
+# Public edition migration and verification
+
+- Normal startup is independent of any developer-hosted activation or licensing service. Third-party platform access is unchanged.
+- The legacy managed fusion script and update channel are excluded. Existing source records remain stored; when the prior managed ID is selected on first launch after upgrading, it is deselected. Choose a lawful public source via the existing local-file or online URL import dialog. No music fetch or remote provider validation was performed during cleanup. The public integrated source script must have verified provenance before being bundled.
+- Private signer materials, original private server, release workflows, signed encrypted plugin catalogue and opaque plugin packages are not included. Their generic plugin import and verification remain; builder may configure their own matching trust and explicit HTTPS catalogue. No fake grants.
+- Optional services can be configured in src/config/publicServices.js. Original service data and servers were not modified. Use a separate test device or existing signing identity as appropriate; changing application ID or signing identity is still a release-owner choice.
+- Existing source-only tests and app code remain, but the candidate needs an actual clean Android build, direct-launch test offline, local-file playback test, user-imported public source test using authorized content, and upgrade/signing verification before release.

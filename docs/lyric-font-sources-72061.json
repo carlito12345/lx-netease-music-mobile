@@ -1,0 +1,41 @@
+[
+  {
+    "family": "LXGW WenKai Screen",
+    "repository": "https://github.com/lxgw/LxgwWenKai-Screen",
+    "release": "v1.530",
+    "licenseCommit": "3d9dd27798a46f964f4571d87cd2bfca8011846d",
+    "url": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiScreen.ttf",
+    "bytes": 26095590,
+    "sha256": "abd13364163e3cd84372b333f2fdcee9efb848634668f1c0ce5788dcd059ee61",
+    "license": "SIL OFL 1.1",
+    "upstreamDigestVerified": true
+  },
+  {
+    "family": "NotoSerifCJKsc-Regular",
+    "assetFile": "NotoSerifCJKsc-Regular.otf",
+    "repository": "https://github.com/notofonts/noto-cjk",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf",
+    "bytes": 24543080,
+    "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+    "license": "SIL OFL 1.1"
+  },
+  {
+    "family": "MaShanZheng-Regular",
+    "repository": "https://github.com/google/fonts",
+    "commit": "6ebe737e44fd64ee736bbc6feed6136a6dbfd222",
+    "url": "https://raw.githubusercontent.com/google/fonts/6ebe737e44fd64ee736bbc6feed6136a6dbfd222/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "bytes": 5857936,
+    "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+    "license": "SIL OFL 1.1"
+  },
+  {
+    "family": "LongCang-Regular",
+    "repository": "https://github.com/google/fonts",
+    "commit": "6ebe737e44fd64ee736bbc6feed6136a6dbfd222",
+    "url": "https://raw.githubusercontent.com/google/fonts/6ebe737e44fd64ee736bbc6feed6136a6dbfd222/ofl/longcang/LongCang-Regular.ttf",
+    "bytes": 5162508,
+    "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+    "license": "SIL OFL 1.1"
+  }
+]

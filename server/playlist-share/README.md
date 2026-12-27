@@ -1,0 +1,2 @@
+# Optional playlist metadata sharing
+Only playlist metadata, not media or account credentials, is accepted. This service is NOT needed for startup or playback. Local testing: `python app.py`. Public operators must configure HTTPS, access/rate limits and a private storage path via LX_PLAYLIST_SHARE_DB, and communicate retention/privacy terms. Set the HTTPS endpoint ending in /playlist-share in src/config/publicServices.js before building. No server is configured by default. The simple localhost HTTP server must not be exposed directly online.

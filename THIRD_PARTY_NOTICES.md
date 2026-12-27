@@ -1,0 +1,18 @@
+# Third-party sources and license notices
+
+This inventory records the provenance actually documented in the existing repository. Original notices remain in their original locations. Additional verification may be required before distribution.
+
+| Component / reference | Source | Recorded license / notice |
+| --- | --- | --- |
+| LX Music Mobile | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | Apache-2.0; the original [LICENSE](LICENSE) is preserved |
+| LX-N Music | [souvenp/lx-netease-music-mobile](https://github.com/souvenp/lx-netease-music-mobile) | Upstream named in original README; verify exact component license and notices |
+| ikun-music-mobile | [ikunshare/ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile) | Upstream named in original README; verify exact component license and notices |
+| Mineradio Android | [carlito12345/Mineradio-Android](https://github.com/carlito12345/Mineradio-Android) | Renderer provenance in original README; dependency notices in corresponding assets |
+| Folia Android | [carlito12345/folia-android](https://github.com/carlito12345/folia-android), [Timingyyds/folia-android pinned source](https://github.com/Timingyyds/folia-android/tree/df760673b5cd35f402f38ca44b8c36c82e330098) | Existing AGPL-3.0 package metadata and [Folia LICENSE](third_party/immersive-folia/LICENSE), vendored source, separate dependency notices |
+| NewPipeExtractor v0.27.1 | [TeamNewPipe/NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor/tree/v0.27.1) | [GPL-3.0](android/app/src/main/assets/licenses/NewPipeExtractor-GPL-3.0.txt), [NOTICE](android/app/src/main/assets/licenses/NewPipeExtractor-NOTICE.txt) |
+| PureTone plugin reference | [xhd2005/puretone](https://github.com/xhd2005/puretone), original docs also reference [xhd2005/melune-plugins](https://github.com/xhd2005/melune-plugins) | [Existing MIT notice for Hayden Xue](docs/licenses/puretone-plugin-MIT.txt); do not assume other components share this license |
+| YeMotion Glass | Author attribution and license text retained; precise repository not yet confirmed | [Existing MIT notice](docs/licenses/yemotion-glass-MIT.txt) |
+| Three.js and Folia transitive dependencies | Original asset notices and [Folia dependency inventory](third_party/immersive-folia/dependency-licenses/sources.json) | Preserve existing notices; check exact dependency versions against lockfile |
+| Other npm, Maven, native, fonts, image and media assets | Lockfiles, Gradle dependencies, original asset directories | Retain all applicable notices and verify redistribution rights before publishing |
+
+No source license permits redistribution of third-party music or other copyrighted content by itself. The MIT additional license applies solely to independently owned original maintainer contributions; GPL/AGPL and other upstream components are not relicensed. Assess corresponding source, notices and compatibility before any actual repository or binary release.

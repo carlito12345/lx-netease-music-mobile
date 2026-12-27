@@ -1,0 +1,585 @@
+import { Navigation } from 'react-native-navigation'
+import { nativeSceneAnimations } from '@/utils/motion'
+// import { InteractionManager } from 'react-native'
+
+import {
+  HOME_SCREEN,
+  PLAY_DETAIL_SCREEN,
+  SONGLIST_DETAIL_SCREEN,
+  SIMILAR_SONGS_SCREEN,
+  COMMENT_SCREEN, ARTIST_DETAIL_SCREEN, ALBUM_DETAIL_SCREEN, DOWNLOAD_MANAGER_SCREEN, PLAY_QUEUE_SCREEN,
+} from './screenNames'
+
+import themeState from '@/store/theme/state'
+import commonActions from '@/store/common/action'
+import { getStatusBarStyle } from './utils'
+import { type ListInfoItem } from '@/store/songlist/state'
+
+// const store = getStore()
+// const getTheme = () => getter('common', 'theme')(store.getState())
+
+export async function pushHomeScreen() {
+  /*
+    Navigation.setDefaultOptions({
+      topBar: {
+        background: {
+          color: '#039893',
+        },
+        title: {
+          color: 'white',
+        },
+        backButton: {
+          title: '', // Remove previous screen name from back button
+          color: 'white',
+        },
+        buttonColor: 'white',
+      },
+      statusBar: {
+        style: 'light',
+      },
+      layout: {
+        orientation: ['portrait'],
+      },
+      bottomTabs: {
+        titleDisplayMode: 'alwaysShow',
+      },
+      bottomTab: {
+        textColor: 'gray',
+        selectedTextColor: 'black',
+        iconColor: 'gray',
+        selectedIconColor: 'black',
+      },
+    })
+  */
+
+  const theme = themeState.theme
+  commonActions.clearComponentIds()
+  return Navigation.setRoot({
+    root: {
+      stack: {
+        children: [
+          {
+            component: {
+              name: HOME_SCREEN,
+              options: {
+                topBar: {
+                  visible: false,
+                  height: 0,
+                  drawBehind: false,
+                },
+                statusBar: {
+                  drawBehind: true,
+                  visible: true,
+                  style: getStatusBarStyle(theme.isDark),
+                  backgroundColor: 'transparent',
+                },
+                navigationBar: {
+                  // visible: false,
+                  backgroundColor: theme['c-content-background'],
+                },
+                layout: {
+                  componentBackgroundColor: theme['c-content-background'],
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+  })
+}
+export function pushPlayDetailScreen(componentId: string, skipAnimation = false) {
+  /*
+    Navigation.setDefaultOptions({
+      topBar: {
+        background: {
+          color: '#039893',
+        },
+        title: {
+          color: 'white',
+        },
+        backButton: {
+          title: '', // Remove previous screen name from back button
+          color: 'white',
+        },
+        buttonColor: 'white',
+      },
+      statusBar: {
+        style: 'light',
+      },
+      layout: {
+        orientation: ['portrait'],
+      },
+      bottomTabs: {
+        titleDisplayMode: 'alwaysShow',
+      },
+      bottomTab: {
+        textColor: 'gray',
+        selectedTextColor: 'black',
+        iconColor: 'gray',
+        selectedIconColor: 'black',
+      },
+    })
+  */
+  requestAnimationFrame(() => {
+    const theme = themeState.theme
+
+    void Navigation.push(componentId, {
+      component: {
+        name: PLAY_DETAIL_SCREEN,
+        options: {
+          topBar: {
+            visible: false,
+            height: 0,
+            drawBehind: false,
+          },
+          statusBar: {
+            drawBehind: true,
+            visible: true,
+            style: getStatusBarStyle(theme.isDark),
+            backgroundColor: 'transparent',
+          },
+          navigationBar: {
+            // visible: false,
+            backgroundColor: theme['c-content-background'],
+          },
+          layout: {
+            componentBackgroundColor: theme['c-content-background'],
+          },
+          animations: nativeSceneAnimations(skipAnimation),
+        },
+      },
+    })
+  })
+}
+export function pushSonglistDetailScreen(componentId: string, info: ListInfoItem) {
+  const theme = themeState.theme
+
+  requestAnimationFrame(() => {
+    void Navigation.push(componentId, {
+      component: {
+        name: SONGLIST_DETAIL_SCREEN,
+        passProps: {
+          info,
+        },
+        options: {
+          topBar: {
+            visible: false,
+            height: 0,
+            drawBehind: false,
+          },
+          statusBar: {
+            drawBehind: true,
+            visible: true,
+            style: getStatusBarStyle(theme.isDark),
+            backgroundColor: 'transparent',
+          },
+          navigationBar: {
+            // visible: false,
+            backgroundColor: theme['c-content-background'],
+          },
+          layout: {
+            componentBackgroundColor: theme['c-content-background'],
+          },
+          animations: nativeSceneAnimations(),
+        },
+      },
+    })
+  })
+}
+export function pushCommentScreen(componentId: string) {
+  /*
+    Navigation.setDefaultOptions({
+      topBar: {
+        background: {
+          color: '#039893',
+        },
+        title: {
+          color: 'white',
+        },
+        backButton: {
+          title: '', // Remove previous screen name from back button
+          color: 'white',
+        },
+        buttonColor: 'white',
+      },
+      statusBar: {
+        style: 'light',
+      },
+      layout: {
+        orientation: ['portrait'],
+      },
+      bottomTabs: {
+        titleDisplayMode: 'alwaysShow',
+      },
+      bottomTab: {
+        textColor: 'gray',
+        selectedTextColor: 'black',
+        iconColor: 'gray',
+        selectedIconColor: 'black',
+      },
+    })
+  */
+  requestAnimationFrame(() => {
+    const theme = themeState.theme
+
+    void Navigation.push(componentId, {
+      component: {
+        name: COMMENT_SCREEN,
+        options: {
+          topBar: {
+            visible: false,
+            height: 0,
+            drawBehind: false,
+          },
+          statusBar: {
+            drawBehind: true,
+            visible: true,
+            style: getStatusBarStyle(theme.isDark),
+            backgroundColor: 'transparent',
+          },
+          navigationBar: {
+            // visible: false,
+            backgroundColor: theme['c-content-background'],
+          },
+          layout: {
+            componentBackgroundColor: theme['c-content-background'],
+          },
+          animations: nativeSceneAnimations(),
+        },
+      },
+    })
+  })
+}
+
+// export function pushSettingScreen(componentId: string) {
+//   /*
+//     Navigation.setDefaultOptions({
+//       topBar: {
+//         background: {
+//           color: '#039893',
+//         },
+//         title: {
+//           color: 'white',
+//         },
+//         backButton: {
+//           title: '', // Remove previous screen name from back button
+//           color: 'white',
+//         },
+//         buttonColor: 'white',
+//       },
+//       statusBar: {
+//         style: 'light',
+//       },
+//       layout: {
+//         orientation: ['portrait'],
+//       },
+//       bottomTabs: {
+//         titleDisplayMode: 'alwaysShow',
+//       },
+//       bottomTab: {
+//         textColor: 'gray',
+//         selectedTextColor: 'black',
+//         iconColor: 'gray',
+//         selectedIconColor: 'black',
+//       },
+//     })
+//   */
+//     const theme = themeState.theme
+
+//     void Navigation.push(componentId, {
+//       component: {
+//         name: SETTING_SCREEN,
+//         options: {
+//           topBar: {
+//             visible: false,
+//             height: 0,
+//             drawBehind: false,
+//           },
+//           statusBar: {
+//             drawBehind: true,
+//             visible: true,
+//             style: getStatusBarStyle(theme.isDark),
+//             backgroundColor: 'transparent',
+//           },
+//           navigationBar: {
+//             // visible: false,
+//             backgroundColor: theme['c-content-background'],
+//           },
+//           layout: {
+//             componentBackgroundColor: theme['c-content-background'],
+//           },
+//           animations: {
+//             push: {
+//               content: {
+//                 translationX: {
+//                   from: windowSizeTools.getSize().width,
+//                   to: 0,
+//                   duration: 300,
+//                 },
+//               },
+//             },
+//             pop: {
+//               content: {
+//                 translationX: {
+//                   from: 0,
+//                   to: windowSizeTools.getSize().width,
+//                   duration: 300,
+//                 },
+//               },
+//             },
+//           },
+//         },
+//       },
+//   })
+// }
+
+/*
+export function pushSingleScreenApp() {
+  Navigation.setRoot({
+    root: {
+      stack: {
+        children: [{
+          component: {
+            name: SINGLE_APP_SCREEN,
+            options: {
+              topBar: {
+                title: {
+                  text: 'SINGLE SCREEN APP',
+                },
+                leftButtons: [
+                  {
+                    id: 'nav_user_btn',
+                    icon: require('assets/icons/ic_nav_user.png'),
+                    color: 'white',
+                  },
+                ],
+                rightButtons: [
+                  {
+                    id: 'nav_logout_btn',
+                    icon: require('assets/icons/ic_nav_logout.png'),
+                    color: 'white',
+                  },
+                ],
+              },
+            },
+          },
+        }],
+      },
+    },
+  })
+}
+
+export function pushTabBasedApp() {
+  Navigation.setRoot({
+    root: {
+      bottomTabs: {
+        children: [{
+          stack: {
+            children: [{
+              component: {
+                name: TAB1_SCREEN,
+                options: {
+                  topBar: {
+                    title: {
+                      text: 'TAB 1',
+                    },
+                    leftButtons: [
+                      {
+                        id: 'nav_user_btn',
+                        icon: require('assets/icons/ic_nav_user.png'),
+                        color: 'white',
+                      },
+                    ],
+                    rightButtons: [
+                      {
+                        id: 'nav_logout_btn',
+                        icon: require('assets/icons/ic_nav_logout.png'),
+                        color: 'white',
+                      },
+                    ],
+                  },
+                },
+              },
+            }],
+            options: {
+              bottomTab: {
+                icon: require('assets/icons/ic_tab_home.png'),
+                testID: 'FIRST_TAB_BAR_BUTTON',
+                text: 'Tab1',
+              },
+            },
+          },
+        },
+        {
+          stack: {
+            children: [{
+              component: {
+                name: TAB2_SCREEN,
+                options: {
+                  topBar: {
+                    title: {
+                      text: 'TAB 2',
+                    },
+                    leftButtons: [
+                      {
+                        id: 'nav_user_btn',
+                        icon: require('assets/icons/ic_nav_user.png'),
+                        color: 'white',
+                      },
+                    ],
+                    rightButtons: [
+                      {
+                        id: 'nav_logout_btn',
+                        icon: require('assets/icons/ic_nav_logout.png'),
+                        color: 'white',
+                      },
+                    ],
+                  },
+                },
+              },
+            }],
+            options: {
+              bottomTab: {
+                icon: require('assets/icons/ic_tab_menu.png'),
+                testID: 'SECOND_TAB_BAR_BUTTON',
+                text: 'Tab2',
+              },
+            },
+          },
+        }],
+      },
+    },
+  })
+}
+ */
+export function pushArtistDetailScreen(componentId: string, artistInfo: { id: string, name: string }) {
+  const theme = themeState.theme
+  return Navigation.push(componentId, {
+    component: {
+      name: ARTIST_DETAIL_SCREEN,
+      passProps: {
+        artistInfo,
+      },
+      options: {
+        topBar: {
+          visible: false,
+          height: 0,
+        },
+        statusBar: {
+          drawBehind: true,
+          visible: true,
+          style: getStatusBarStyle(theme.isDark),
+          backgroundColor: 'transparent',
+        },
+        layout: {
+          componentBackgroundColor: theme['c-content-background'],
+        },
+        animations: nativeSceneAnimations(),
+      },
+    },
+  })
+}
+
+export function pushAlbumDetailScreen(componentId: string, albumInfo: any) {
+  const theme = themeState.theme
+  return Navigation.push(componentId, {
+    component: {
+      name: ALBUM_DETAIL_SCREEN,
+      passProps: {
+        albumInfo,
+      },
+      options: {
+        topBar: {
+          visible: false,
+          height: 0,
+        },
+        statusBar: {
+          drawBehind: true,
+          visible: true,
+          style: getStatusBarStyle(theme.isDark),
+          backgroundColor: 'transparent',
+        },
+        layout: {
+          componentBackgroundColor: theme['c-content-background'],
+        },
+        animations: nativeSceneAnimations(),
+      },
+    },
+  })
+}
+
+
+export function pushPlayQueueScreen(componentId: string) {
+  import('@/utils/listManage').then(mod => {
+    const playerState = require('@/store/player/state').default
+    const listId = playerState.playInfo.playerListId || '__temp__'
+    const queueData = mod.getListMusicSync(listId) || []
+
+    Navigation.push(componentId, {
+      component: {
+        name: PLAY_QUEUE_SCREEN,
+        passProps: { initialQueue: queueData, listId },
+        options: {
+          topBar: { visible: false, drawBehind: true, animate: false },
+          layout: { backgroundColor: 'transparent', componentBackgroundColor: 'transparent' },
+        },
+      },
+    })
+  })
+}
+
+export function pushDownloadManagerScreen(componentId: string) {
+  const theme = themeState.theme;
+  return Navigation.push(componentId, {
+    component: {
+      name: DOWNLOAD_MANAGER_SCREEN,
+      options: {
+        topBar: {
+          visible: false,
+          height: 0,
+        },
+        statusBar: {
+          drawBehind: true,
+          visible: true,
+          style: getStatusBarStyle(theme.isDark),
+          backgroundColor: 'transparent',
+        },
+        layout: {
+          componentBackgroundColor: theme['c-content-background'],
+        },
+        animations: nativeSceneAnimations(),
+      },
+    },
+  });
+}
+
+
+
+export function pushSimilarSongsScreen(componentId: string, similarSongs: LX.Music.MusicInfoOnline[]) {
+  const theme = themeState.theme
+  return Navigation.push(componentId, {
+    component: {
+      name: SIMILAR_SONGS_SCREEN,
+      passProps: {
+        similarSongs,
+      },
+      options: {
+        topBar: {
+          visible: false,
+          height: 0,
+        },
+        statusBar: {
+          drawBehind: true,
+          visible: true,
+          style: getStatusBarStyle(theme.isDark),
+          backgroundColor: 'transparent',
+        },
+        layout: {
+          componentBackgroundColor: theme['c-content-background'],
+        },
+        animations: nativeSceneAnimations(),
+      },
+    },
+  })
+}

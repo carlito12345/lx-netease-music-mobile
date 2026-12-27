@@ -1,0 +1,690 @@
+{
+  "tool": "fast-anything",
+  "version": "0.8.8",
+  "date": "2026-11-27",
+  "scope": "Node production-source compute replay; native/UI/network/GPU excluded. These figures do not describe Android FPS or whole-app speed.",
+  "skeleton": {
+    "comparison": {
+      "method": "Seven independent process pairs; alternating order; exact source and identical outputs. Real twenty-plugin metadata, 120 distinct duplicate native snapshots, synthetic 500-song feed, 192-point EQ. Node compute only, no whole-app or Android FPS inference.",
+      "sections": {
+        "pluginSnapshots": {
+          "beforeMs": 1039.9877999999999,
+          "afterMs": 497.0819,
+          "reductionPercent": 52.20310276716707
+        },
+        "viewThemeAndSlots": {
+          "beforeMs": 118.2206000000001,
+          "afterMs": 114.33180000000016,
+          "reductionPercent": 3.2894436333430366
+        },
+        "themeSwitch": {
+          "beforeMs": 267.3289,
+          "afterMs": 284.9224999999999,
+          "reductionPercent": -6.581256272703739
+        },
+        "equalizerDrag": {
+          "beforeMs": 1327.1677,
+          "afterMs": 549.0233000000001,
+          "reductionPercent": 58.63195736303708
+        },
+        "recommendationRefresh": {
+          "beforeMs": 4474.084000000001,
+          "afterMs": 2894.0749,
+          "reductionPercent": 35.31469458329348
+        }
+      },
+      "rounds": [
+        {
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 8150.710800000001,
+            "sections": {
+              "pluginSnapshots": 1379.6109000000001,
+              "viewThemeAndSlots": 185.94839999999976,
+              "themeSwitch": 280.2356,
+              "equalizerDrag": 1358.7042999999999,
+              "recommendationRefresh": 4379.685600000001
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4665.322,
+            "sections": {
+              "pluginSnapshots": 541.5821000000001,
+              "viewThemeAndSlots": 110.72739999999999,
+              "themeSwitch": 264.10850000000005,
+              "equalizerDrag": 549.0233000000001,
+              "recommendationRefresh": 2768.0457999999994
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4954.2571,
+            "sections": {
+              "pluginSnapshots": 495.29089999999997,
+              "viewThemeAndSlots": 228.28679999999986,
+              "themeSwitch": 301.0697,
+              "equalizerDrag": 499.26120000000014,
+              "recommendationRefresh": 2997.2068
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7701.2056,
+            "sections": {
+              "pluginSnapshots": 935.1107,
+              "viewThemeAndSlots": 140.1378000000002,
+              "themeSwitch": 314.7908,
+              "equalizerDrag": 1318.1025,
+              "recommendationRefresh": 4514.332
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7835.1896,
+            "sections": {
+              "pluginSnapshots": 1058.2485,
+              "viewThemeAndSlots": 118.2206000000001,
+              "themeSwitch": 369.60040000000026,
+              "equalizerDrag": 1316.4923,
+              "recommendationRefresh": 4579.8799
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4797.2507,
+            "sections": {
+              "pluginSnapshots": 554.4809000000001,
+              "viewThemeAndSlots": 114.39509999999996,
+              "themeSwitch": 277.12429999999995,
+              "equalizerDrag": 587.8597,
+              "recommendationRefresh": 2884.6130999999996
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4919.4289,
+            "sections": {
+              "pluginSnapshots": 497.0819,
+              "viewThemeAndSlots": 117.0929000000001,
+              "themeSwitch": 381.2175,
+              "equalizerDrag": 514.6503,
+              "recommendationRefresh": 2908.2465
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7603.1499,
+            "sections": {
+              "pluginSnapshots": 1039.9877999999999,
+              "viewThemeAndSlots": 108.0277000000001,
+              "themeSwitch": 265.27189999999996,
+              "equalizerDrag": 1326.9796999999999,
+              "recommendationRefresh": 4474.084000000001
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7730.5866,
+            "sections": {
+              "pluginSnapshots": 1060.157,
+              "viewThemeAndSlots": 122.29690000000005,
+              "themeSwitch": 263.2711999999999,
+              "equalizerDrag": 1327.1677,
+              "recommendationRefresh": 4523.4967
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 5774.2569,
+            "sections": {
+              "pluginSnapshots": 516.6189,
+              "viewThemeAndSlots": 114.33180000000016,
+              "themeSwitch": 381.73530000000005,
+              "equalizerDrag": 505.9685999999999,
+              "recommendationRefresh": 3692.8775
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4864.9982,
+            "sections": {
+              "pluginSnapshots": 481.43960000000004,
+              "viewThemeAndSlots": 102.52369999999996,
+              "themeSwitch": 266.5794000000001,
+              "equalizerDrag": 578.3271000000002,
+              "recommendationRefresh": 2894.0749
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7627.9847,
+            "sections": {
+              "pluginSnapshots": 1039.0859999999998,
+              "viewThemeAndSlots": 104.93450000000007,
+              "themeSwitch": 265.4067,
+              "equalizerDrag": 1330.3253999999997,
+              "recommendationRefresh": 4464.1049
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        },
+        {
+          "baseline": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 7595.6858,
+            "sections": {
+              "pluginSnapshots": 1021.4952000000001,
+              "viewThemeAndSlots": 106.12020000000007,
+              "themeSwitch": 267.3289,
+              "equalizerDrag": 1334.6717999999996,
+              "recommendationRefresh": 4383.512500000001
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          },
+          "updated": {
+            "method": "Exact production source; real twenty-plugin metadata; synthetic 500-track input; Node compute only; excludes native/UI/network/GPU timings.",
+            "ms": 4788.8328,
+            "sections": {
+              "pluginSnapshots": 481.24209999999994,
+              "viewThemeAndSlots": 111.99540000000002,
+              "themeSwitch": 284.9224999999999,
+              "equalizerDrag": 581.2062000000001,
+              "recommendationRefresh": 2800.0769
+            },
+            "checks": {
+              "pluginSnapshots": 4800,
+              "viewThemeAndSlots": 3492460,
+              "themeSwitch": 19600,
+              "equalizerDrag": -670777.5673020656,
+              "recommendationRefresh": 1834045
+            },
+            "checksum": 4675327.432697935
+          }
+        }
+      ]
+    },
+    "parity": {
+      "rankCases": 100,
+      "exactTrackAndReasonOrder": true,
+      "responseValues": 13824,
+      "maxDifference": 0,
+      "mutableGrid": true,
+      "sampleRates": [
+        44100,
+        48000,
+        96000
+      ]
+    },
+    "sources": {
+      "baseline": {
+        "src/plugins/features/index.ts": "794f329fb95760f99417ea1a842ead358e0b21ea16b7507fff8ab87f6bffec9d",
+        "src/theme/pluginThemes.ts": "6e239aa179c70233cb9b761c943ce866eeac8fd384c2956288db1b2db575dc0a",
+        "src/theme/auralis.ts": "80f2e8a19b714cb053ecd3fc474a06dfafd06d21fbcafc0f108bb9f9d9dd6aa1",
+        "src/theme/coreCollections.json": "3d67433d46fc17046edc189be59613a7f6a67d8c3aa1e5ecdf0c4c1848432769",
+        "src/theme/themes/index.ts": "560cf94dbd91a0d8d74c719cf0255f6b067c431532a7cf448214697c3fa32685",
+        "src/theme/themes/coreThemes.ts": "3e1433ec8082e255a422872574ed74f6e1be68401ce14bfcc5849b9ae7cf0f49",
+        "src/plugins/player/equalizerResponse.ts": "f677fdd20cffc8ce7fe66361223311a2d1972a3b8e36fca2aa32fdae9325eb68",
+        "src/core/recommendations.ts": "1cc7884d002bfb0573536408a4e9f03f0e7ffb27f0ccb37ced4c69c6d15a305c",
+        "src/utils/musicSdk/platformMatch.js": "0c363e64b243db49c9a5a06c79e9a02ee0698a7fae5d865a091c7a357fd77254",
+        "src/utils/simplify-chinese-main/chinese.js": "580e01babb33af669163a1e1c5fd31ece24f56920ec84fd6bf9c8d08c824a6f2"
+      },
+      "updated": {
+        "src/plugins/features/index.ts": "f7ac91e5fcbb175054100617904dd2927455fa3db8757bf3d582a5554bad0cf8",
+        "src/theme/pluginThemes.ts": "6e239aa179c70233cb9b761c943ce866eeac8fd384c2956288db1b2db575dc0a",
+        "src/theme/auralis.ts": "80f2e8a19b714cb053ecd3fc474a06dfafd06d21fbcafc0f108bb9f9d9dd6aa1",
+        "src/theme/coreCollections.json": "3d67433d46fc17046edc189be59613a7f6a67d8c3aa1e5ecdf0c4c1848432769",
+        "src/theme/themes/index.ts": "560cf94dbd91a0d8d74c719cf0255f6b067c431532a7cf448214697c3fa32685",
+        "src/theme/themes/coreThemes.ts": "3e1433ec8082e255a422872574ed74f6e1be68401ce14bfcc5849b9ae7cf0f49",
+        "src/plugins/player/equalizerResponse.ts": "150fb4d108b1a9ffbb3b1fd3d8ca7ea05677dcf7e8168eecdf5b8bce1c3ea862",
+        "src/core/recommendations.ts": "1151c30ed13cf50fa539cf436df8b2ed11d09cdb65c54085a4a46226dad88ba8",
+        "src/utils/musicSdk/platformMatch.js": "0c363e64b243db49c9a5a06c79e9a02ee0698a7fae5d865a091c7a357fd77254",
+        "src/utils/simplify-chinese-main/chinese.js": "580e01babb33af669163a1e1c5fd31ece24f56920ec84fd6bf9c8d08c824a6f2"
+      }
+    },
+    "baselineScan": [
+      {
+        "id": "src.core.recommendations.rankRecommendations",
+        "share": 0.5778562252287488,
+        "tottime": 0.456706,
+        "cumtime": 6.499242
+      },
+      {
+        "id": "src.utils.musicSdk.platformMatch.platformSongTitle",
+        "share": 0.18681158738636355,
+        "tottime": 1.058916,
+        "cumtime": 2.1011
+      },
+      {
+        "id": "src.plugins.features.index.decode",
+        "share": 0.11395168967528783,
+        "tottime": 1.280498,
+        "cumtime": 1.281633
+      },
+      {
+        "id": "src.plugins.player.equalizerResponse.equalizerResponse",
+        "share": 0.09845720177740853,
+        "tottime": 0.026476,
+        "cumtime": 1.107364
+      },
+      {
+        "id": "src.theme.themes.index.buildActiveThemeColors",
+        "share": 0.03229081543333469,
+        "tottime": 0.356735,
+        "cumtime": 0.36318
+      },
+      {
+        "id": "src.theme.pluginThemes.installedThemes",
+        "share": 0.003401391693423789,
+        "tottime": 0.029196,
+        "cumtime": 0.038256
+      },
+      {
+        "id": "src.theme.themes.index.getThemeById",
+        "share": 0.002219226700853664,
+        "tottime": 0.001787,
+        "cumtime": 0.02496
+      },
+      {
+        "id": "src.theme.pluginThemes.collectionFor",
+        "share": 0.002335167070161083,
+        "tottime": 0.006246,
+        "cumtime": 0.026264
+      },
+      {
+        "id": "src.theme.auralis.useAuralis",
+        "share": 0.002243677315546563,
+        "tottime": 0.005418,
+        "cumtime": 0.025235
+      },
+      {
+        "id": "src.plugins.features.index.pluginFile",
+        "share": 0.0015235844850091502,
+        "tottime": 0.012624,
+        "cumtime": 0.017136
+      },
+      {
+        "id": "src.plugins.features.index.change",
+        "share": 0.0015869782605583756,
+        "tottime": 0.000559,
+        "cumtime": 0.017849
+      },
+      {
+        "id": "src.theme.pluginThemes.refresh",
+        "share": 0.0015360320706709898,
+        "tottime": 0.002894,
+        "cumtime": 0.017276
+      },
+      {
+        "id": "src.core.recommendations.recommendationTaste",
+        "share": 0.00044455663077998085,
+        "tottime": 0.0,
+        "cumtime": 0.005
+      },
+      {
+        "id": "src.plugins.features.index.useInstalledPlugins",
+        "share": 5.1124012539697796e-05,
+        "tottime": 0.000575,
+        "cumtime": 0.000575
+      },
+      {
+        "id": "workload.mjs:measured",
+        "share": 0.9093274293841797,
+        "tottime": 0.022082,
+        "cumtime": 10.227352
+      },
+      {
+        "id": "src.core.recommendations.recommendationIdentity",
+        "share": 0.37224007018304445,
+        "tottime": 0.142414,
+        "cumtime": 4.186644
+      },
+      {
+        "id": "src.core.recommendations.normalize",
+        "share": 0.23645531525689015,
+        "tottime": 2.581209,
+        "cumtime": 2.659451
+      },
+      {
+        "id": "src.theme.themes.index.themes",
+        "share": 0.002010373995713229,
+        "tottime": 0.000573,
+        "cumtime": 0.022611
+      },
+      {
+        "id": "src.plugins.player.equalizerResponse.coefficients",
+        "share": 0.0011205494435440196,
+        "tottime": 0.012603,
+        "cumtime": 0.012603
+      },
+      {
+        "id": "loader.resolve",
+        "share": 0.0008753320060057822,
+        "tottime": 0.000659,
+        "cumtime": 0.009845
+      },
+      {
+        "id": "loader.load",
+        "share": 0.0006287808985752049,
+        "tottime": 0.000595,
+        "cumtime": 0.007072
+      },
+      {
+        "id": "src.plugins.features.index.installedPlugin",
+        "share": 0.000347020905986853,
+        "tottime": 0.002744,
+        "cumtime": 0.003903
+      },
+      {
+        "id": "src.core.recommendations.add",
+        "share": 0.00029669709538255923,
+        "tottime": 0.002232,
+        "cumtime": 0.003337
+      },
+      {
+        "id": "src.plugins.player.equalizerResponse.power",
+        "share": 0.0002457509054951734,
+        "tottime": 0.002764,
+        "cumtime": 0.002764
+      },
+      {
+        "id": "src.core.recommendations.recommendationSource",
+        "share": 5.183530314894576e-05,
+        "tottime": 0.000583,
+        "cumtime": 0.000583
+      }
+    ],
+    "updatedScan": [
+      {
+        "id": "src.core.recommendations.rankRecommendations",
+        "share": 0.5757164405531505,
+        "tottime": 1.174803,
+        "cumtime": 3.982416
+      },
+      {
+        "id": "src.utils.musicSdk.platformMatch.platformSongTitle",
+        "share": 0.15538426576065129,
+        "tottime": 0.532964,
+        "cumtime": 1.074843
+      },
+      {
+        "id": "src.plugins.features.index.decode",
+        "share": 0.09581294610833499,
+        "tottime": 0.662769,
+        "cumtime": 0.662769
+      },
+      {
+        "id": "src.plugins.player.equalizerResponse.equalizerResponse",
+        "share": 0.08904544273058272,
+        "tottime": 0.604428,
+        "cumtime": 0.615956
+      },
+      {
+        "id": "src.theme.themes.index.buildActiveThemeColors",
+        "share": 0.05778189883310333,
+        "tottime": 0.392405,
+        "cumtime": 0.399696
+      },
+      {
+        "id": "src.theme.pluginThemes.collectionFor",
+        "share": 0.004440013057076134,
+        "tottime": 0.01122,
+        "cumtime": 0.030713
+      },
+      {
+        "id": "src.theme.auralis.useAuralis",
+        "share": 0.004035954954822112,
+        "tottime": 0.004496,
+        "cumtime": 0.027918
+      },
+      {
+        "id": "src.plugins.features.index.pluginFile",
+        "share": 0.003553109136743959,
+        "tottime": 0.01814,
+        "cumtime": 0.024578
+      },
+      {
+        "id": "src.theme.pluginThemes.installedThemes",
+        "share": 0.003512775608826653,
+        "tottime": 0.023122,
+        "cumtime": 0.024299
+      },
+      {
+        "id": "src.theme.themes.index.getThemeById",
+        "share": 0.0020262176605339464,
+        "tottime": 0.000611,
+        "cumtime": 0.014016
+      },
+      {
+        "id": "src.plugins.features.index.change",
+        "share": 0.0014742699559164658,
+        "tottime": 0.0,
+        "cumtime": 0.010198
+      },
+      {
+        "id": "src.theme.pluginThemes.refresh",
+        "share": 0.001314959748873914,
+        "tottime": 0.003462,
+        "cumtime": 0.009096
+      },
+      {
+        "id": "src.core.recommendations.recommendationTaste",
+        "share": 0.0006969460146571173,
+        "tottime": 0.000606,
+        "cumtime": 0.004821
+      },
+      {
+        "id": "workload.mjs:measured",
+        "share": 0.8597236040190119,
+        "tottime": 0.017447,
+        "cumtime": 5.946985
+      },
+      {
+        "id": "src.core.recommendations.recommendationIdentity",
+        "share": 0.3018773739317036,
+        "tottime": 0.057634,
+        "cumtime": 2.088183
+      },
+      {
+        "id": "src.core.recommendations.normalize",
+        "share": 0.23511179615463904,
+        "tottime": 1.587244,
+        "cumtime": 1.626344
+      },
+      {
+        "id": "src.theme.themes.index.themes",
+        "share": 0.0019378886800412065,
+        "tottime": 0.000588,
+        "cumtime": 0.013405
+      },
+      {
+        "id": "src.plugins.features.index.installedPlugin",
+        "share": 0.0016675528477639178,
+        "tottime": 0.008036,
+        "cumtime": 0.011535
+      },
+      {
+        "id": "loader.resolve",
+        "share": 0.0016619148277324661,
+        "tottime": 0.000569,
+        "cumtime": 0.011496
+      },
+      {
+        "id": "src.plugins.player.equalizerResponse.coefficients",
+        "share": 0.0013405476859397322,
+        "tottime": 0.009273,
+        "cumtime": 0.009273
+      },
+      {
+        "id": "loader.load",
+        "share": 0.0008504736370520267,
+        "tottime": 0.0,
+        "cumtime": 0.005883
+      },
+      {
+        "id": "src.core.recommendations.add",
+        "share": 0.0003421844465242474,
+        "tottime": 0.001764,
+        "cumtime": 0.002367
+      }
+    ],
+    "harnessSha256": "34ef720cac0b877345e58b17f9e889cf9c4c4c16876efd138bc2c238afaf2656"
+  },
+  "effects": {
+    "comparison": {
+      "methodology": "Seven independent process pairs; alternating order; identical replay/output; computation only, no GPU/Hermes/FPS inference.",
+      "baselineMs": 2343.2442,
+      "updatedMs": 672.9762,
+      "reductionPercent": 71.28015082678962,
+      "rounds": [
+        {
+          "baselineMs": 2529.4175,
+          "updatedMs": 610.8229
+        },
+        {
+          "baselineMs": 2394.7635,
+          "updatedMs": 672.9762
+        },
+        {
+          "baselineMs": 2343.2442,
+          "updatedMs": 719.852
+        },
+        {
+          "baselineMs": 2171.2244,
+          "updatedMs": 588.4521
+        },
+        {
+          "baselineMs": 2206.1362,
+          "updatedMs": 591.7451
+        },
+        {
+          "baselineMs": 2283.9972000000002,
+          "updatedMs": 719.4181
+        },
+        {
+          "baselineMs": 2429.3765,
+          "updatedMs": 675.532
+        }
+      ]
+    },
+    "parity": {
+      "positions": 72000,
+      "vertices": 110880,
+      "spectrumShapes": 35,
+      "tolerance": 1e-09
+    }
+  },
+  "implementation": "Keep Android/Hermes TypeScript; no Node NAPI or Java FFM native port was deployed."
+}

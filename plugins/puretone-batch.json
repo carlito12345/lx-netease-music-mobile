@@ -1,0 +1,41 @@
+[
+  {
+    "id": "visual.cover-world",
+    "name": "封面视界",
+    "descriptor": {
+      "native": {
+        "api": 1,
+        "renderer": "canvas-scene-v1",
+        "mode": "cover-world",
+        "gapDp": 8,
+        "tileMaxDp": 190,
+        "cardMaxDp": 420
+      }
+    }
+  },
+  {
+    "id": "visual.cover-flow",
+    "name": "3D 封面墙",
+    "descriptor": {
+      "native": {
+        "api": 1,
+        "renderer": "canvas-scene-v1",
+        "mode": "cover-flow",
+        "gapDp": 8,
+        "tileMaxDp": 190,
+        "cardMaxDp": 420
+      }
+    }
+  },
+  {
+    "id": "visual.lyric-cleanup",
+    "name": "歌词净化",
+    "descriptor": {
+      "cleanup": {
+        "standard": "^(?:作词|填词|词|作曲|谱曲|曲|编曲|制作人?|监制|出品人?|联合出品|发行|策划|统筹|录音师?|混音师?|母带(?:后期|工程|处理)?|和声(?:编写)?|吉他|贝斯|鼓|弦乐|钢琴|键盘|笛子|古筝|版权|OP|SP|Lyrics?\\s*by|Composed?\\s*by|Arranged?\\s*by|Produced?\\s*by|Mixed?\\s*by|Mastered?\\s*by)\\s*[:：\\-]",
+        "watermark": "(?:酷狗音乐|QQ音乐|网易云音乐|汽水音乐|腾讯音乐人|未经著作权人许可|不得翻唱|翻录或使用|商业用途)",
+        "aggressive": "^(?:演唱|歌手|原唱|翻唱|专辑|LRC|KRC|鸣谢|特别鸣谢)\\s*[:：]"
+      }
+    }
+  }
+]

@@ -1,0 +1,1 @@
+import{r as e}from"./chunk-XKyaHtl9.js";import{CF as t}from"./chunk-BxmNYmx_.js";import{tt as n}from"./entry-C_UQvffL.js";var r=e(t(),1),i=(0,r.createContext)(null),a=()=>(0,r.useContext)(i),o=(0,r.createContext)(null),s=()=>{let e=a(),t=(0,r.useContext)(o),i=n(e=>e.lyricRenderQuality);return e??t??i};export{a as n,s as t};

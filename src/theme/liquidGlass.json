@@ -1,0 +1,15 @@
+{
+  "id": "liquid",
+  "name": "液态玻璃",
+  "description": "透底材质、柔和边缘光与悬浮胶囊",
+  "material": "liquid-glass",
+  "radius": 28,
+  "dark": {
+    "background": "#151416", "surface": "#242224", "raised": "#353034", "border": "#62565b",
+    "text": "#fbf7f4", "muted": "#ccc1bc", "gold": "#ffb389", "onGold": "#2c1714", "accentEnd": "#ff7f82", "glow": "#663d2f", "haze": "#50303e"
+  },
+  "light": {
+    "background": "#f4f1ee", "surface": "#fffdfa", "raised": "#eee4dd", "border": "#cbb9ad",
+    "text": "#292020", "muted": "#6f5850", "gold": "#a74622", "onGold": "#fff9f5", "accentEnd": "#a93646", "glow": "#e4bc9f", "haze": "#e5b3b6"
+  }
+}

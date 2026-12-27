@@ -1,0 +1,20 @@
+LX Folia visual-effects plugin
+
+Folia renderer source: https://github.com/Timingyyds/folia-android
+Pinned commit: df760673b5cd35f402f38ca44b8c36c82e330098
+Upstream license: GNU Affero General Public License, version 3.
+Original authors and copyright notices are retained in the corresponding source.
+Adaptation: LX Android asset-only plugin and origin-bound music-wallpaper host, 2026.
+
+LX-N Music retains all 17 built-in renderer styles and 6 backgrounds. The host
+provides track metadata, artwork, timed lyrics, translations and real spectrum.
+The renderer graph is isolated from the original player, AI stem analysis and
+Folium mod loading. The embed background uses the original sandboxed iframe for
+an HTTPS address selected by the listener. The scheduler caps rendering cost.
+
+UPSTREAM.json identifies the pinned upstream commit and records adapted source checksums.
+The LX-N repository contains the host, build recipe and dependency lockfile.
+package.json and pnpm-lock.yaml record the reproducible dependency graph. The
+corresponding source accompanies the test delivery. It does not include node_modules,
+signing keys, private build credentials or minifier mapping files. Preserve this
+notice, LICENSE and the corresponding-source availability when redistributing.

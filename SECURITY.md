@@ -1,0 +1,2 @@
+# Security
+Do not open public issues containing credentials, private addresses, identifiers, account data or exploit payloads; contact maintainers privately using their repository profile. Public builds require no owner activation or signing secret. Do not commit private keys. Plugins remain cryptographically verified against an explicitly configured trust source. Report affected versions and reproduction steps using synthetic data.

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "auralis",
+    "name": "曜金",
+    "description": "深蓝与暖金，熟悉的唱片时光",
+    "material": "classic",
+    "radius": 22,
+    "dark": {
+      "background": "#080d13",
+      "surface": "#101925",
+      "raised": "#162130",
+      "border": "#273242",
+      "text": "#f3f5f8",
+      "muted": "#a0adbf",
+      "gold": "#e8b94f",
+      "onGold": "#17130a"
+    },
+    "light": {
+      "background": "#f5f6f8",
+      "surface": "#ffffff",
+      "raised": "#e9edf3",
+      "border": "#cdd5e0",
+      "text": "#19202b",
+      "muted": "#566479",
+      "gold": "#8b5f11",
+      "onGold": "#ffffff"
+    }
+  }
+]

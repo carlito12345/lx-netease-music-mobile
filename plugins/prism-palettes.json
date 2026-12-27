@@ -1,0 +1,9 @@
+[
+  { "id": "prism-pop", "name": "蓝紫粉橙", "colors": ["#398FFE", "#7F50F3", "#E6529F", "#F66941"] },
+  { "id": "prism-siri", "name": "柔彩流光", "colors": ["#FD9F59", "#F487A3", "#C488C8", "#81C4FD"] },
+  { "id": "prism-energy", "name": "橙金映蓝", "colors": ["#F06620", "#EEB355", "#164BC5", "#7BAED1"] },
+  { "id": "prism-magic", "name": "紫绿幻彩", "colors": ["#A07AC7", "#8580C7", "#7189BC", "#659955"] },
+  { "id": "prism-blue", "name": "深海蓝", "colors": ["#024F97", "#1D6EB6"] },
+  { "id": "prism-metal", "name": "轻雾银灰", "colors": ["#4E5D68", "#647582", "#929FAB"] },
+  { "id": "prism-photo", "name": "紫粉光影", "colors": ["#8846AA", "#B93886"] }
+]
