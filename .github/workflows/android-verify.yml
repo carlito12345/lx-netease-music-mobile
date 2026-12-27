@@ -64,22 +64,19 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned
         shell: bash
         run: |
-          shopt -s nullglob
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
+          name=$(node -p "require('./package.json').name")
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          apks=(android/app/build/outputs/apk/release/*.apk)
-          [[ ${#apks[@]} -eq 2 ]]
           mkdir -p dist/lx-unsigned
-          for apk in "${apks[@]}"; do
+          for abi in arm64-v8a x86_64; do
+            apk="android/app/build/outputs/apk/release/$name-v$version-$abi.apk"
             metadata=$("$tools/aapt2" dump badging "$apk")
             grep -F "package: name='com.lxmusic.car' versionCode='$code' versionName='$version'" <<< "$metadata"
-            abi=$(sed -nE "s/^native-code:[[:space:]]+'(arm64-v8a|x86_64)'[[:space:]]*$/\1/p" <<< "$metadata")
-            [[ "$abi" == 'arm64-v8a' || "$abi" == 'x86_64' ]]
+            grep -E "^native-code:[[:space:]]+'$abi'[[:space:]]*$" <<< "$metadata"
             min_sdk=$(sed -nE "s/^[[:space:]]*(minSdkVersion|sdkVersion):'([0-9]+)'[[:space:]]*$/\2/p" <<< "$metadata")
             [[ "$min_sdk" =~ ^[0-9]+$ && "$min_sdk" -le 28 ]]
             output="dist/lx-unsigned/LX-Music-$version-$code-$abi-unsigned.apk"
-            [[ ! -e "$output" ]]
             if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
               echo 'Verification produced an unexpectedly signed APK' >&2
               exit 1
