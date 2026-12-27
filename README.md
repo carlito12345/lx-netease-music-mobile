@@ -1,35 +1,61 @@
-# LX Music 网易版 · 开源候选
-基于 [LX Music Mobile](https://github.com/lyswhut/lx-music-mobile) 的车机大屏定制客户端。安装后正常进入应用，不依赖作者的设备校验、私有服务或音乐代理。第三方平台的登录、授权及其服务规则仍然适用。
+# LX Music 网易版
 
-支持本地音乐、自建曲库、自行导入有权使用的公开 LX 音源，以及适配的播放/歌词/车机界面。现有 NAS 托管音源及自动更新不随本项目提供；公开融合脚本尚需核对各上游组件来源、许可与访问授权，候选版不预装混合脚本。请勿将受保护内容、账号凭据或签名私钥提交到仓库。
+面向 Android 手机与车机大屏的音乐播放器，基于洛雪音乐移动版进行界面与播放体验定制。项目将本地曲库、歌单管理、音乐播放、歌词展示和车机交互整合在一起，让日常听歌更直观、舒适。
 
-### 本地构建
-- Node.js（与 `.nvmrc` 一致）、JDK 17、Android SDK Platform 35、Build Tools 35.0.0、NDK 26.3.11579264，以及仓库自带的 Gradle wrapper。正式签名校验还使用 Build Tools 36.0.0。
-- 安装依赖：`npm ci`，然后进入 android 运行 `gradlew assembleDebug`（Windows）或 `./gradlew assembleDebug`（Linux）。
-- Debug 使用 Android 工具链自动生成的开发签名，不是原发行签名。同包名旧版本无法被不同签名覆盖。如需官方升级必须由维护者在独立安全环境签名。
-- 可选服务见 src/config/publicServices.js；默认均不接入。第三方插件包的信任配置需由发布者自行设置，签名校验不会被关闭；原有私有签名的插件包不随此候选导出。
+[下载与发行](https://github.com/carlito12345/lx-netease-music-mobile/releases) · [功能介绍](docs/SHOWCASE.md) · [问题反馈](https://github.com/carlito12345/lx-netease-music-mobile/issues) · [支持项目](SUPPORT.md)
 
-### 正式签名
-公开证书见 [签名说明](docs/signing/README.md)。正式 Release 仅在维护者既有受限签名环境运行 `bash scripts/android/build-open-release.sh`，不会自动部署、上传或公开发布。
+## 项目特点
 
-首装和旧版覆盖升级的步骤见 [公开版安装与迁移](docs/PUBLIC-EDITION.md#android-installs-and-upgrades)。
+| 功能 | 简介 |
+| --- | --- |
+| 车机大屏适配 | 面向横屏与大屏场景优化播放界面、导航和文字显示，兼顾手机使用。 |
+| 本地音乐 | 浏览设备中的歌曲和已授权的 USB 存储目录，管理自己的音乐曲库。 |
+| 歌单管理 | 按个人喜好组织、浏览和播放歌单，让常听音乐更容易找到。 |
+| 沉浸式歌词 | 支持常规和沉浸式歌词布局，可调整显示与背景。 |
+| 界面个性化 | 支持主题、字体、显示比例和播放界面设置，适应不同设备。 |
+| 车机媒体联动 | 基于 Android MediaSession 向兼容的车机及系统媒体控件提供播放状态与控制。 |
+| 音源扩展 | 支持自行导入适配的 LX 音源，并使用有权访问的音乐资源。 |
 
-应用设置中的「在线升级」打开 [本仓库的 GitHub Releases](https://github.com/carlito12345/lx-netease-music-mobile/releases)，可按设备架构选择 APK 手动安装。
+## 安装与使用
 
-GitHub Actions 的校验、正式签名与草稿发布见 [发行流水线](docs/RELEASE-AUTOMATION.md)。
+1. 在 [GitHub Releases](https://github.com/carlito12345/lx-netease-music-mobile/releases) 查找可用版本，选择适合设备 Android 版本及 CPU 架构的 APK。
+2. 安装后，在本地曲库或歌单中选择音乐，也可按应用内设置导入兼容音源。
+3. 在设置中自定义显示、歌词与播放体验。
 
-### 项目来源与许可
-原 [Apache-2.0 LICENSE](LICENSE) 及上游声明保留，carlito 独立拥有权利的原创改动另采用 [MIT](LICENSE-MIT)。MIT 不覆盖或重许可任何上游或第三方代码、媒体及依赖。原始项目来源：[LX-N Music](https://github.com/souvenp/lx-netease-music-mobile)、[洛雪音乐移动版](https://github.com/lyswhut/lx-music-mobile)、[ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile)。其他实际引用仓库、许可证及待核验项目见 [NOTICE](NOTICE) 与 [第三方来源](THIRD_PARTY_NOTICES.md)。
+应用内「在线升级」可打开本仓库的 Releases 页面。覆盖安装旧版前，请先核对签名与设备兼容性，并备份个人歌单。详细步骤参见 [安装与升级指南](docs/PUBLIC-EDITION.md#android-installs-and-upgrades)；签名指纹参见 [公开证书](docs/signing/README.md)。
 
-不同组件适用不同许可，包括 GPL/AGPL/MIT 等，发布前须确认相应源码与通知义务。候选未经完整构建和实机验证，不是正式发布版本。
+请尊重音乐版权及第三方服务协议，使用自己有权访问的内容。
 
-### 自愿赞助
-赞助完全自愿，不影响应用的安装、功能或使用，不提供任何功能门槛。
+## 开发
+
+本项目使用 React Native，主要面向 Android。
+
+开发环境：Node.js（版本见 `.nvmrc`）、JDK 17、Android SDK Platform 35、Build Tools 35.0.0、NDK 26.3.11579264，以及仓库自带 Gradle Wrapper。正式签名校验另使用 Build Tools 36.0.0。
+
+```bash
+npm ci
+cd android
+./gradlew assembleDebug
+```
+
+Windows 可使用 `gradlew.bat assembleDebug`。正式发行与签名流程见 [发行流水线](docs/RELEASE-AUTOMATION.md)。欢迎根据 [贡献指南](CONTRIBUTING.md) 提交问题和改进建议；安全问题请参见 [SECURITY.md](SECURITY.md)。
+
+## 项目来源与许可
+
+感谢下列开源项目及其贡献者：
+
+- [洛雪音乐移动版（LX Music Mobile）](https://github.com/lyswhut/lx-music-mobile)
+- [LX-N Music](https://github.com/souvenp/lx-netease-music-mobile)
+- [ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile)
+
+本项目保留上游 [Apache-2.0 许可](LICENSE) 及适用的第三方许可。carlito 独立拥有权利的原创改动采用 [MIT 许可](LICENSE-MIT)。MIT 不覆盖上游或第三方组件。完整来源声明见 [NOTICE](NOTICE) 和 [第三方来源与许可](THIRD_PARTY_NOTICES.md)。
+
+## 自愿赞助
+
+如果你喜欢这个项目，欢迎自愿支持开发与维护。赞助不影响软件功能或开源许可赋予的权利。
 
 | 支付宝 | 微信 |
-| --- | --- |
-| ![支付宝自愿赞助](docs/sponsor/alipay.jpg) | ![微信自愿赞助](docs/sponsor/wechat.png) |
+| :---: | :---: |
+| <img src="docs/sponsor/alipay.jpg" alt="支付宝赞助二维码" width="240"> | <img src="docs/sponsor/wechat.png" alt="微信赞助二维码" width="240"> |
 
-更多说明见 [SUPPORT.md](SUPPORT.md)。
-
-参见 [车机版功能](docs/SHOWCASE.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md)。
+[更多支持说明](SUPPORT.md)
