@@ -33,7 +33,7 @@ public final class PluginStore {
   private final File root;
   private final AtomicFile registryFile, catalogFile;
   private volatile JSONObject registry;
-  private JSONObject cachedCatalog;
+  private JSONObject cachedCatalog, originalFontCatalog;
   private long sequence;
   private final Set<String> bundledIds = new HashSet<>();
   private final PluginMirror mirrors = new PluginMirror();
@@ -220,9 +220,28 @@ public final class PluginStore {
     } catch (Exception ignored) { /* A damaged or obsolete cache must not hide the bundled catalogue. */ }
     return cachedCatalog;
   }
+  private synchronized JSONObject originalFontCatalog() throws Exception {
+    if (originalFontCatalog == null) {
+      try (InputStream input = context.getAssets().open("plugins/wordshub-fonts.json")) {
+        originalFontCatalog = new JSONObject(new String(read(input, MAX_JSON), StandardCharsets.UTF_8));
+      } catch (IOException | org.json.JSONException ignored) {
+        originalFontCatalog = new JSONObject().put("fonts", new JSONObject());
+      }
+    }
+    return originalFontCatalog;
+  }
+  private JSONObject originalFonts() throws Exception { return originalFontCatalog().getJSONObject("fonts"); }
   private JSONObject find(String pluginId) throws Exception {
+    if (pluginId.startsWith("font.")) {
+      JSONObject font = originalFonts().optJSONObject(pluginId);
+      if (font != null) return font;
+      throw invalid("此字体可在原仓库查看来源和授权");
+    }
     JSONArray plugins = catalog().getJSONArray("plugins");
-    for (int i = 0; i < plugins.length(); i++) if (plugins.getJSONObject(i).getString("id").equals(pluginId)) return plugins.getJSONObject(i);
+    for (int i = 0; i < plugins.length(); i++) {
+      JSONObject plugin = plugins.getJSONObject(i);
+      if (pluginId.equals(plugin.getString("id")) && !"font".equals(plugin.getString("kind"))) return plugin;
+    }
     throw invalid(catalogConfigured() ? "当前目录没有此插件，请刷新目录或查看插件仓库" : "在线插件目录尚未配置，请查看插件仓库说明");
   }
   public String downloadTitle(String pluginId) throws Exception { return find(id(pluginId)).optString("name", pluginId); }
@@ -261,9 +280,33 @@ public final class PluginStore {
           .put("rollback", entry.has("previous")).put("bundled", bundledIds.contains(pluginId)).put("descriptor", descriptor));
       }
       value.put("installed", installed).put("sdk", SDK).put("sequence", sequence).put("catalogConfigured", catalogConfigured());
-      try { value.put("catalog", catalog().getJSONArray("plugins")); } catch (Exception ignored) { value.put("catalog", new JSONArray()); }
+      value.put("catalog", availablePlugins(installed));
     } catch (Exception ignored) { }
     return value.toString();
+  }
+  private JSONArray availablePlugins(JSONArray installed) throws Exception {
+    JSONArray available = new JSONArray(), signed = catalog().getJSONArray("plugins");
+    for (int i = 0; i < signed.length(); i++) {
+      JSONObject plugin = signed.getJSONObject(i);
+      if (!"font".equals(plugin.optString("kind"))) available.put(plugin);
+    }
+    JSONObject fonts = originalFonts();
+    for (Iterator<String> it = fonts.keys(); it.hasNext();) available.put(fonts.getJSONObject(it.next()));
+    // Preserve the ability to select fonts installed by older versions.
+    for (int i = 0; i < installed.length(); i++) {
+      JSONObject plugin = installed.getJSONObject(i);
+      String pluginId = plugin.getString("id");
+      if (!"font".equals(plugin.getString("kind")) || fonts.has(pluginId)) continue;
+      JSONObject data = plugin.getJSONObject("descriptor");
+      File file = asset(pluginId, data.getString("file"));
+      if (file == null) continue;
+      available.put(new JSONObject().put("id", pluginId).put("kind", "font").put("sdk", SDK)
+          .put("name", data.optString("name", pluginId)).put("version", plugin.getInt("version"))
+          .put("bytes", file.length()).put("minHost", 0).put("localOnly", true)
+          .put("preview", asset(pluginId, "0-preview.webp") != null)
+          .put("license", data.optString("licenseLabel", "原库说明")).put("sourceUrl", data.optString("sourceUrl")));
+    }
+    return available;
   }
   public synchronized String loadFont(String pluginId) throws Exception {
     JSONObject data = descriptor(pluginId);
@@ -286,7 +329,7 @@ public final class PluginStore {
     return file.getAbsolutePath();
   }
   public String fontPreview(String pluginId) throws Exception {
-    if (!"font".equals(find(id(pluginId)).getString("kind"))) throw invalid("请选择字体");
+    if (!id(pluginId).startsWith("font.")) throw invalid("请选择字体");
     return preview(pluginId);
   }
   public String preview(String pluginId) throws Exception {
@@ -294,9 +337,10 @@ public final class PluginStore {
     synchronized (lock) { return loadPreview(pluginId); }
   }
   private String loadPreview(String pluginId) throws Exception {
-    JSONObject entry = find(id(pluginId));
     File installed = asset(pluginId, "0-preview.webp");
     if (installed != null && installed.isFile()) return installed.getAbsolutePath();
+    JSONObject entry = find(id(pluginId));
+    if (entry.optBoolean("directFont")) throw invalid("下载后可预览此字体");
     File cache = new File(context.getCacheDir(), "font-previews"); cache.mkdirs();
     File image = new File(cache, pluginId + "-" + entry.getInt("version") + ".webp");
     if (image.isFile()) return image.getAbsolutePath();
@@ -346,36 +390,21 @@ public final class PluginStore {
     for (String pluginId : RETIRED) if (registry.has(pluginId)) remove(pluginId);
   }
   private void download(String url, File destination, long expected, String expectedHash, String pluginId, Progress progress) throws Exception {
-    String mirror = pluginId.startsWith("font.") ? null : PluginMirror.githubUrl(url);
-    if (mirror == null) {
-      downloadFrom(url, destination, expected, expectedHash, pluginId, progress);
-      return;
-    }
-    boolean githubFirst = mirrors.preferGithub(pluginId, url, mirror, expected);
-    try {
-      downloadFrom(githubFirst ? mirror : url, destination, expected, expectedHash, pluginId, progress);
-      mirrors.remember(pluginId, githubFirst);
-    } catch (IOException firstFailure) {
-      if (Thread.currentThread().isInterrupted()) throw firstFailure;
-      progress.update(pluginId, "download", 0);
-      try {
-        downloadFrom(githubFirst ? url : mirror, destination, expected, expectedHash, pluginId, progress);
-        mirrors.remember(pluginId, !githubFirst);
-      } catch (IOException secondFailure) {
-        secondFailure.addSuppressed(firstFailure);
-        throw secondFailure;
-      }
-    }
-  }
-  private void downloadFrom(String url, File destination, long expected, String expectedHash, String pluginId, Progress progress) throws Exception {
     if (destination.isFile() && destination.length() == expected && sha(destination).equals(expectedHash)) return;
+    String mirror = pluginId.startsWith("font.") ? null : PluginMirror.githubUrl(url);
+    mirrors.download(pluginId, url, mirror, expected, source -> {
+      progress.update(pluginId, "download", 0);
+      downloadVerified(source, destination, expected, expectedHash, MessageDigest.getInstance("SHA-256"), pluginId, progress);
+    });
+  }
+  private void downloadVerified(String url, File destination, long expected, String expectedHash, MessageDigest digest, String pluginId, Progress progress) throws IOException {
     File temporary = new File(destination.getPath() + ".part");
     HttpURLConnection connection = null;
     try {
       connection = PluginMirror.open(url, 15000, 20000, null);
       int status = connection.getResponseCode();
       if (status != 200) throw invalid("插件下载失败（" + status + "），可重试或导入本地插件");
-      long count = 0, last = 0; MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      long count = 0, last = 0;
       try (InputStream input = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temporary)) {
         byte[] buffer = new byte[32768];
         for (int n; (n = input.read(buffer)) != -1;) {
@@ -441,6 +470,7 @@ public final class PluginStore {
   private String installDownloaded(String pluginId, Progress progress) throws Exception {
     id(pluginId); JSONObject entry = find(pluginId); long bytes = entry.getLong("bytes");
     if (entry.getInt("minHost") > BuildConfig.VERSION_CODE) throw invalid("请先更新播放器再安装此插件");
+    if (entry.optBoolean("directFont") && pluginId.startsWith("font.ff.")) return installOriginalFont(entry, progress);
     if (bytes < 1 || bytes > MAX_PACKAGE + 262156) throw invalid("插件大小无效");
     File downloads = new File(context.getCacheDir(), "lx-plugin-downloads"); downloads.mkdirs();
     File target = new File(downloads, pluginId + "-" + entry.getInt("version") + ".lxpack");
@@ -466,6 +496,55 @@ public final class PluginStore {
     target.delete();
     if (parts != null) for (int i = 0; i < parts.length(); i++) new File(downloads, pluginId + "-" + entry.getInt("version") + "-" + i + ".lxpart").delete();
     return result;
+  }
+  private static MessageDigest fontDigest(long bytes) throws NoSuchAlgorithmException {
+    MessageDigest digest = MessageDigest.getInstance("SHA-1");
+    digest.update(("blob " + bytes + "\0").getBytes(StandardCharsets.US_ASCII));
+    return digest;
+  }
+  private static String originalFontFile(JSONObject font) throws Exception {
+    String path = font.getString("sourcePath").toLowerCase(Locale.ROOT);
+    if (path.endsWith(".ttf")) return "font.ttf";
+    if (path.endsWith(".otf")) return "font.otf";
+    throw invalid("字体格式不受支持");
+  }
+  private String installOriginalFont(JSONObject entry, Progress progress) throws Exception {
+    String pluginId = entry.getString("id"), path = entry.getString("sourcePath");
+    String commit = originalFontCatalog().getString("commit"), blob = entry.getString("gitBlob");
+    long bytes = entry.getLong("bytes");
+    if (!path.startsWith("assets/font/") || !commit.matches("[a-f0-9]{40}") || !blob.matches("[a-f0-9]{40}")
+        || bytes < 1 || bytes > 96L * 1024 * 1024) throw invalid("字体目录条目无效");
+    Uri.Builder address = new Uri.Builder().scheme("https").authority("raw.githubusercontent.com")
+        .appendPath("wordshub").appendPath("free-font").appendPath(commit);
+    for (String part : path.split("/", -1)) {
+      if (part.isEmpty() || part.equals(".") || part.equals("..")) throw invalid("字体来源路径无效");
+      address.appendPath(part);
+    }
+    File temporary = File.createTempFile("lx-font-", ".download", context.getCacheDir());
+    try {
+      downloadVerified(address.build().toString(), temporary, bytes, blob, fontDigest(bytes), pluginId, progress);
+      return activateOriginalFont(entry, temporary, progress);
+    } finally { temporary.delete(); }
+  }
+  private synchronized String activateOriginalFont(JSONObject entry, File source, Progress progress) throws Exception {
+    String pluginId = entry.getString("id"), file = originalFontFile(entry);
+    int version = entry.getInt("version");
+    JSONObject previous = registry.optJSONObject(pluginId);
+    if (previous != null && previous.getInt("version") > version) throw invalid("不能安装旧版字体");
+    File staging = new File(root, ".staging");
+    removeTree(staging);
+    if (!staging.mkdirs()) throw invalid("无法准备字体安装目录");
+    try {
+      File font = new File(staging, file);
+      if (!source.renameTo(font)) throw invalid("无法保存字体文件");
+      Typeface.createFromFile(font);
+      JSONObject descriptor = new JSONObject().put("sdk", SDK).put("kind", "font").put("file", file)
+          .put("family", "LXFF_" + pluginId.substring("font.ff.".length())).put("name", entry.getString("name"))
+          .put("licenseLabel", entry.getString("license")).put("sourceUrl", entry.getString("sourceUrl"));
+      write(new AtomicFile(new File(staging, "plugin.json")), descriptor.toString().getBytes(StandardCharsets.UTF_8));
+      String revision = version + "-" + entry.getString("gitBlob").substring(0, 16);
+      return activate(staging, pluginId, "font", version, previous, revision, progress);
+    } finally { if (staging.exists()) removeTree(staging); }
   }
   private byte[] decrypt(byte[] bytes, byte[] key, String nonce, String aad) throws Exception {
     byte[] iv = decode(nonce); if (iv.length != 12 || key.length != 32) throw invalid("插件加密参数无效");
@@ -520,16 +599,19 @@ public final class PluginStore {
       }
       write(new AtomicFile(new File(staging, "signed-manifest.json")), header);
       String revision = version + "-" + hex(MessageDigest.getInstance("SHA-256").digest(header)).substring(0, 16);
-      File destination = revision(pluginId, revision); destination.getParentFile().mkdirs();
-      if (destination.exists()) removeTree(staging);
-      else if (!staging.renameTo(destination)) throw invalid("插件安装未完成，原版已保留");
-      JSONObject next = new JSONObject(registry.toString()); JSONObject active = new JSONObject().put("current", revision).put("version", version).put("kind", kind);
-      if (previous != null && !previous.getString("current").equals(revision)) active.put("previous", previous.getString("current")).put("previousVersion", previous.getInt("version"));
-      else if (previous != null && previous.has("previous")) active.put("previous", previous.getString("previous")).put("previousVersion", previous.getInt("previousVersion"));
-      next.put(pluginId, active); write(registryFile, next.toString().getBytes(StandardCharsets.UTF_8)); registry = next; sequence++;
-      File[] revisions = destination.getParentFile().listFiles(); if (revisions != null) for (File old : revisions) if (!old.getName().equals(revision) && !old.getName().equals(active.optString("previous"))) try { removeTree(old); } catch (IOException ignored) { }
-      progress.update(pluginId, "ready", 1); return snapshot();
+      return activate(staging, pluginId, kind, version, previous, revision, progress);
     } finally { if (staging.exists()) removeTree(staging); }
+  }
+  private String activate(File staging, String pluginId, String kind, int version, JSONObject previous, String revision, Progress progress) throws Exception {
+    File destination = revision(pluginId, revision); destination.getParentFile().mkdirs();
+    if (destination.exists()) removeTree(staging);
+    else if (!staging.renameTo(destination)) throw invalid("插件安装未完成，原版已保留");
+    JSONObject next = new JSONObject(registry.toString()); JSONObject active = new JSONObject().put("current", revision).put("version", version).put("kind", kind);
+    if (previous != null && !previous.getString("current").equals(revision)) active.put("previous", previous.getString("current")).put("previousVersion", previous.getInt("version"));
+    else if (previous != null && previous.has("previous")) active.put("previous", previous.getString("previous")).put("previousVersion", previous.getInt("previousVersion"));
+    next.put(pluginId, active); write(registryFile, next.toString().getBytes(StandardCharsets.UTF_8)); registry = next; sequence++;
+    File[] revisions = destination.getParentFile().listFiles(); if (revisions != null) for (File old : revisions) if (!old.getName().equals(revision) && !old.getName().equals(active.optString("previous"))) try { removeTree(old); } catch (IOException ignored) { }
+    progress.update(pluginId, "ready", 1); return snapshot();
   }
   public String importFile(String uri, Progress progress) throws Exception {
     File temporary = new File(context.getCacheDir(), "lx-plugin-import.lxpack");
@@ -545,13 +627,34 @@ public final class PluginStore {
   public synchronized String rollback(String pluginId) throws Exception {
     JSONObject old = registry.getJSONObject(id(pluginId)); if (!old.has("previous")) throw invalid("没有可回退的版本");
     File previous = revision(pluginId, old.getString("previous"));
-    JSONObject manifest;
-    try (InputStream in = new FileInputStream(new File(previous, "signed-manifest.json"))) { manifest = verify(new JSONObject(new String(read(in, 262144), StandardCharsets.UTF_8))); }
-    JSONArray files = manifest.getJSONArray("files");
-    for (int i = 0; i < files.length(); i++) { JSONObject entry = files.getJSONObject(i); File file = new File(previous, safePath(entry.getString("path"))); if (file.length() != entry.getLong("plainSize") || !sha(file).equals(entry.getString("sha256"))) throw invalid("历史插件已损坏，请重新下载"); }
+    File signed = new File(previous, "signed-manifest.json");
+    if (signed.isFile()) {
+      JSONObject manifest;
+      try (InputStream in = new FileInputStream(signed)) { manifest = verify(new JSONObject(new String(read(in, 262144), StandardCharsets.UTF_8))); }
+      JSONArray files = manifest.getJSONArray("files");
+      for (int i = 0; i < files.length(); i++) { JSONObject entry = files.getJSONObject(i); File file = new File(previous, safePath(entry.getString("path"))); if (file.length() != entry.getLong("plainSize") || !sha(file).equals(entry.getString("sha256"))) throw invalid("历史插件已损坏，请重新下载"); }
+    } else {
+      verifyOriginalFontRevision(pluginId, previous);
+    }
     JSONObject next = new JSONObject(registry.toString()); next.put(pluginId, new JSONObject().put("current", old.getString("previous")).put("version", old.getInt("previousVersion"))
       .put("previous", old.getString("current")).put("previousVersion", old.getInt("version")).put("kind", old.getString("kind")));
     write(registryFile, next.toString().getBytes(StandardCharsets.UTF_8)); registry = next; sequence++; return snapshot();
+  }
+  private void verifyOriginalFontRevision(String pluginId, File previous) throws Exception {
+    JSONObject entry = originalFonts().optJSONObject(pluginId);
+    if (entry == null) throw invalid("历史字体已不可用，请查看字体来源");
+    String blob = entry.getString("gitBlob");
+    long bytes = entry.getLong("bytes");
+    File file = new File(previous, originalFontFile(entry));
+    if (!previous.getName().equals(entry.getInt("version") + "-" + blob.substring(0, 16)) || file.length() != bytes) {
+      throw invalid("历史字体已损坏，请重新下载");
+    }
+    MessageDigest digest = fontDigest(bytes);
+    try (InputStream input = new FileInputStream(file)) {
+      byte[] buffer = new byte[32768];
+      for (int count; (count = input.read(buffer)) != -1;) digest.update(buffer, 0, count);
+    }
+    if (!hex(digest.digest()).equals(blob)) throw invalid("历史字体已损坏，请重新下载");
   }
   public synchronized String remove(String pluginId) throws Exception {
     if (bundledIds.contains(pluginId)) throw invalid("内置功能随播放器提供，可在对应设置中关闭");

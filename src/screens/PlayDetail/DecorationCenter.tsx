@@ -51,7 +51,6 @@ export default function DecorationCenter({ appearance }: { appearance: Record<st
 function DecorationPanel({ appearance, navigation }: { appearance: Record<string, any>, navigation: ReturnType<typeof useDecorationNavigation> }) {
   const settings = useSetting(), plugins = usePlugins(), current = useAuralis()
   const catalogConfigured = plugins.catalogConfigured !== false
-  const downloadsAvailable = catalogConfigured || plugins.catalog.length > 0
   const [page, setPage] = useState<DecorationPage>(navigation.page), [draft, setDraft] = useState<Partial<LX.AppSetting>>(() => navigation.plugin.startsWith('lyrics.ripple.') ? { 'ui.immersiveRippleMaterial': navigation.plugin.slice('lyrics.ripple.'.length) as LX.AppSetting['ui.immersiveRippleMaterial'] } : {})
   const focused = useRef(false)
   const [theme, setThemeChoice] = useState<ThemeChoice>(), [dark, setDark] = useState(current.isDark)
@@ -101,8 +100,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         ...LYRIC_STYLES.map(row => ({ id: 'lyric.' + row.id, label: row.name, style: row.id, effect: 'native', plugin: lyricPlugin(row.id, value['ui.immersiveRippleMaterial']), installed: pluginReady(lyricPlugin(row.id, value['ui.immersiveRippleMaterial'])), selected: effect === 'native' && value['ui.immersiveLyricStyle'] === row.id, detail: row.detail, category: '经典排版' })),
         ...EFFECT_GROUPS.flatMap(group => group.modes.map(([id, label]) => ({ id: externalPlugin(group.engine, id), label, detail: `${group.title} 原版沉浸场景`, effect: `${group.engine}:${id}`, plugin: externalPlugin(group.engine, id), installed: pluginReady(externalPlugin(group.engine, id)), selected: effect === `${group.engine}:${id}`, category: group.title }))),
       ]
-      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, selected: value['player.lyrics.artFont'] && row.id === 'font.' + value['player.lyrics.font'], installed: pluginReady(row.id), category: row.sourcePath ? '在线字库' : '常用字体',
-        detail: `${pluginSize(row.bytes)} · ${row.requiresAuthorization ? '原库标注需授权' : row.license ?? 'OFL-1.1'}`, url: row.sourceUrl }))
+      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, preview: row.preview, selected: value['player.lyrics.artFont'] && row.id === 'font.' + value['player.lyrics.font'], installed: pluginReady(row.id), category: row.directFont ? '在线字库' : '本机字体',
+        detail: `${pluginSize(row.bytes)} · ${row.requiresAuthorization ? '原库标注需授权' : row.license ?? '原库说明'}`, url: row.sourceUrl }))
       case 'visuals': return [
         ...BACKGROUNDS.map(row => ({ id: 'background.' + row.id, label: row.name, detail: row.detail, key: 'player.appearance.background', value: row.id, plugin: ['aurora', 'metal', 'fluid'].includes(row.id) ? 'background.' + row.id : '', installed: !['aurora', 'metal', 'fluid'].includes(row.id) || pluginReady('background.' + row.id), selected: value['player.appearance.background'] === row.id, category: '播放器背景' })),
         ...VISUAL_MODES.map(row => ({ id: 'visual.' + row.id, label: row.name, detail: row.detail, key: 'player.visual.mode', value: row.id, plugin: row.id === 'off' ? '' : 'visual.' + row.id, installed: row.id === 'off' || pluginReady('visual.' + row.id), selected: value['player.visual.mode'] === row.id, category: '音乐律动' })),
@@ -114,6 +113,13 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     }
   }, [page, plugins.catalog, plugins.installed, theme, current.collection, settings['theme.id'], effect, JSON.stringify(draft)])
   const selected = items.find(row => row.id === selection[page]) ?? (page === 'lyrics' && external ? items.find(row => row.effect === effect) : undefined) ?? items.find(row => row.selected)
+  const selectedEntry = plugins.catalog.find(row => row.id === selected?.plugin)
+  const downloadsAvailable = page === 'fonts' ? selectedEntry?.directFont === true : catalogConfigured
+  const selectedStatus = selected?.plugin
+    ? pluginReady(selected.plugin) ? '已下载'
+      : selectedEntry && downloadsAvailable ? `待下载 · ${pluginSize(selectedEntry.bytes)}`
+        : catalogConfigured ? '待更新目录' : '在线目录未配置'
+    : '内置可用'
   const previewKind = page === 'themes' ? themePreview : page === 'lyrics' || page === 'fonts' ? 'immersive' : 'player'
   const originalInPreview = previewKind === 'immersive' && !!external
   const previewBackground = previewKind === 'immersive' ? value['ui.immersiveBackground'] : value['player.appearance.background']
@@ -249,7 +255,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       previewActions: page === 'themes' ? [{ label: '首页', description: '首页预览', action: 'previewPage', value: 'home', selected: themePreview === 'home' }, { label: '播放器', description: '播放器预览', action: 'previewPage', value: 'player', selected: themePreview === 'player' },
         ...(previewTheme.collection ? [{ label: '深色', action: 'previewMode', value: 'dark', selected: dark }, { label: '浅色', action: 'previewMode', value: 'light', selected: !dark }] : [])] : [],
       groupFilter: true, catalogConfigured, downloadsAvailable, updates: plugins.catalog.filter(row => installedPlugin(row.id) && !pluginReady(row.id) && row.minHost <= versionCode).length,
-      selectedStatus: selected?.plugin ? pluginReady(selected.plugin) ? '已下载' : downloadsAvailable ? `待下载 · ${pluginSize(plugins.catalog.find(row => row.id === selected.plugin)?.bytes ?? 0)}` : '在线目录未配置' : '内置可用',
+      selectedStatus,
       dirty, applied, error, pending, progress: progress?.fraction ?? 0, ready: previewIds.every(pluginReady) && (page === 'themes' || !selected?.plugin || pluginReady(selected.plugin)),
       canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
       canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,

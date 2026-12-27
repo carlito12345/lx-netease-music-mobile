@@ -3,7 +3,7 @@ import { View, TouchableOpacity } from 'react-native'
 
 import Section from '../components/Section'
 
-import { FONT_REPOSITORY_PAGE_URL, GITEE_DOWNLOAD_PAGE_URL, PLUGIN_REPOSITORY_PAGE_URL, PROJECT_PAGE_URL, RELEASES_PAGE_URL } from '@/config/publicServices'
+import { FONT_REPOSITORY_PAGE_URL, GITEE_DOWNLOAD_PAGE_URL, PLUGIN_MIRROR_PAGE_URL, PLUGIN_REPOSITORY_PAGE_URL, PROJECT_PAGE_URL, RELEASES_PAGE_URL } from '@/config/publicServices'
 import { useVersionInfo } from '@/store/version/hook'
 import { createStyle, openUrl } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
@@ -42,7 +42,8 @@ export default memo(() => {
       </View>
       <View style={styles.part}>
         <Text accessibilityRole="header" style={styles.heading}>插件与字体</Text>
-        <Text style={styles.text}>版本说明、字体来源与授权信息可在对应资源库中查看。</Text>
+        <Text style={styles.text}>扩展中心会在 GitHub 和 Gitee 之间选择下载较快的插件源。字体从原仓库按需下载，授权以字体作者的说明为准。</Text>
+        {link('插件镜像（GitHub）', PLUGIN_MIRROR_PAGE_URL)}
         {link('插件仓库（Gitee）', PLUGIN_REPOSITORY_PAGE_URL)}
         {link('字体库原仓库（GitHub）', FONT_REPOSITORY_PAGE_URL)}
       </View>

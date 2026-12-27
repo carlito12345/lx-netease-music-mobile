@@ -11,6 +11,7 @@ export const PLAYLIST_SHARE_URL = endpoint('')
 export const PROJECT_PAGE_URL = 'https://github.com/carlito12345/lx-netease-music-mobile'
 export const RELEASES_PAGE_URL = `${PROJECT_PAGE_URL}/releases`
 export const PLUGIN_REPOSITORY_PAGE_URL = 'https://gitee.com/carlito12345/lx-music-plugins'
+export const PLUGIN_MIRROR_PAGE_URL = `${PROJECT_PAGE_URL}/tree/main/plugins`
 export const GITEE_DOWNLOAD_PAGE_URL = 'https://gitee.com/carlito12345/lx-music-downloads'
 export const FONT_REPOSITORY_PAGE_URL = 'https://github.com/wordshub/free-font'
 export const RELEASE_BASE = endpoint('')

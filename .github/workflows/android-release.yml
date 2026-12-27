@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
       online_plugins:
-        description: Use the signed Gitee plugin catalogue with the configured trust
+        description: Include the signed public plugin catalogue and enable GitHub and Gitee downloads
         type: boolean
         default: false
 
@@ -113,14 +113,19 @@ jobs:
           }
           folder=$(mktemp -d "$RUNNER_TEMP/plugin-catalogue.XXXXXX")
           trap 'rm -f -- "$folder"/catalogue.json "$folder"/payload.json "$folder"/signature.bin "$folder"/public.pem; rmdir "$folder"' EXIT
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-            --max-time 30 "$PUBLIC_PLUGIN_CATALOGUE" --output "$folder/catalogue.json"
+          if [[ -s plugins/master/catalog-v1.json ]]; then
+            cp -- plugins/master/catalog-v1.json "$folder/catalogue.json"
+          else
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+              --max-time 30 "$PUBLIC_PLUGIN_CATALOGUE" --output "$folder/catalogue.json"
+          fi
           jq -er '.payload' "$folder/catalogue.json" | base64 --decode > "$folder/payload.json"
           jq -er '.signature' "$folder/catalogue.json" | base64 --decode > "$folder/signature.bin"
           printf '%s' "$LX_PLUGIN_PUBLIC_KEY" | base64 --decode |
             openssl pkey -pubin -inform DER -out "$folder/public.pem"
           openssl dgst -sha256 -verify "$folder/public.pem" -signature "$folder/signature.bin" "$folder/payload.json"
           jq -e '.sdk == 1 and .revision >= 1 and (.plugins | type == "array" and length <= 4096)' "$folder/payload.json" >/dev/null
+          install -D -m 0644 "$folder/catalogue.json" android/app/src/main/assets/plugins/catalog-v1.json
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:

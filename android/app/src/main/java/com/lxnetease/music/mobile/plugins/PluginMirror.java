@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 final class PluginMirror {
   private static final String OWNER = "carlito12345";
-  private static final String BASE = "https://raw.githubusercontent.com/" + OWNER + "/lx-music-plugins/mirror/";
+  private static final String BASE = "https://raw.githubusercontent.com/" + OWNER + "/lx-netease-music-mobile/main/plugins/";
   private static final long ROUTE_TTL = TimeUnit.MINUTES.toNanos(4);
   private static final ExecutorService PROBES = Executors.newFixedThreadPool(4, work -> {
     Thread thread = new Thread(work, "lx-plugin-mirror-probe");
@@ -45,20 +45,41 @@ final class PluginMirror {
     for (String segment : (parts[3] + "/" + parts[4]).split("/", -1)) {
       if (!segment.matches("[A-Za-z0-9_.-]+") || ".".equals(segment) || "..".equals(segment)) return null;
     }
-    return BASE + parts[1] + "/" + parts[3] + "/" + parts[4];
+    return BASE + parts[3] + "/" + parts[4];
   }
 
-  boolean preferGithub(String id, String original, String mirror, long bytes) throws InterruptedException {
+  interface Transfer { void download(String source) throws Exception; }
+
+  void download(String id, String original, String mirror, long bytes, Transfer transfer) throws Exception {
+    if (mirror == null) {
+      transfer.download(original);
+      return;
+    }
+    boolean githubFirst = preferGithub(id, original, mirror, bytes);
+    try {
+      transfer.download(githubFirst ? mirror : original);
+      routes.put(id, new Route(githubFirst));
+    } catch (IOException firstFailure) {
+      if (Thread.currentThread().isInterrupted()) throw firstFailure;
+      try {
+        transfer.download(githubFirst ? original : mirror);
+        routes.put(id, new Route(!githubFirst));
+      } catch (IOException secondFailure) {
+        secondFailure.addSuppressed(firstFailure);
+        throw secondFailure;
+      }
+    }
+  }
+
+  private boolean preferGithub(String id, String original, String mirror, long bytes) throws InterruptedException {
     Route known = routes.get(id);
     if (known != null && known.expires > System.nanoTime()) return known.github;
-    int length = (int) Math.min(bytes, 32768);
+    int length = (int) Math.min(bytes / 4, 32768);
     if (length <= 0) return false;
     List<Future<Long>> measurements = PROBES.invokeAll(Arrays.asList(
         () -> sample(original, length, bytes), () -> sample(mirror, length, bytes)), 2200, TimeUnit.MILLISECONDS);
     return elapsed(measurements.get(1)) < elapsed(measurements.get(0));
   }
-
-  void remember(String id, boolean github) { routes.put(id, new Route(github)); }
 
   private static long elapsed(Future<Long> result) throws InterruptedException {
     try { return result.get(); }

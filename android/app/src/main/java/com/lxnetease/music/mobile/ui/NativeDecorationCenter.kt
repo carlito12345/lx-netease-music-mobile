@@ -100,7 +100,7 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
             row.addView(text,LinearLayout.LayoutParams(0,-2,1f))
             row.addView(NativeGlyphButton(owner).apply { this.text=if(selected) "check-circle" else "chevron-right"; setTextColor(color(if(selected) "gold" else "muted")); importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO },LinearLayout.LayoutParams(dp(32),dp(48)))
             cell.addView(row)
-            if(item.optBoolean("font")) {
+            if(item.optBoolean("font") && item.optBoolean("preview")) {
                 val image=SimpleDraweeView(owner).apply { hierarchy.actualImageScaleType=ScalingUtils.ScaleType.FIT_CENTER; setBackgroundColor(0xfff8f6f2.toInt()); importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO; tag=id }
                 cell.addView(image,LinearLayout.LayoutParams(-1,dp(58)).apply { topMargin=dp(8) })
                 previews[id]?.let { image.setImageURI(Uri.fromFile(File(it))) } ?: run {
