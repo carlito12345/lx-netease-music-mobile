@@ -1,7 +1,8 @@
 # 自愿赞助
-用户可以自由使用项目。赞助是纯自愿的感谢，不购买激活码、权限、内容或任何特权，不影响使用。
+所有用户都可以自由安装和使用 LX Music。赞助完全自愿，用于支持项目维护。
 
-- [支付宝赞助二维码](docs/sponsor/alipay.jpg)
-- [微信赞助二维码](docs/sponsor/wechat.png)
+| 支付宝 | 微信 |
+| --- | --- |
+| ![支付宝自愿赞助二维码](docs/sponsor/alipay.jpg) | ![微信自愿赞助二维码](docs/sponsor/wechat.png) |
 
 版权与许可证请参阅 [NOTICE](NOTICE) 和 [第三方来源](THIRD_PARTY_NOTICES.md)。
