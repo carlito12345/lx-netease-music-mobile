@@ -16,6 +16,8 @@
 
 应用设置中的「在线升级」打开 [本仓库的 GitHub Releases](https://github.com/carlito12345/lx-netease-music-mobile/releases)，可按设备架构选择 APK 手动安装。
 
+GitHub Actions 的校验、正式签名与草稿发布见 [发行流水线](docs/RELEASE-AUTOMATION.md)。
+
 ### 项目来源与许可
 原 [Apache-2.0 LICENSE](LICENSE) 及上游声明保留，carlito 独立拥有权利的原创改动另采用 [MIT](LICENSE-MIT)。MIT 不覆盖或重许可任何上游或第三方代码、媒体及依赖。原始项目来源：[LX-N Music](https://github.com/souvenp/lx-netease-music-mobile)、[洛雪音乐移动版](https://github.com/lyswhut/lx-music-mobile)、[ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile)。其他实际引用仓库、许可证及待核验项目见 [NOTICE](NOTICE) 与 [第三方来源](THIRD_PARTY_NOTICES.md)。
 
