@@ -29,23 +29,32 @@ public final class PluginPackage implements ReactPackage {
       if (!PluginDownloadTasks.progress(id, phase, fraction)) return;
       WritableMap value = Arguments.createMap(); value.putString("id", id); value.putString("phase", phase); value.putDouble("fraction", fraction); event("lxPluginProgress", value);
     }
+    private String failureMessage(Exception error) {
+      String message = error.getMessage();
+      if (error instanceof java.security.GeneralSecurityException || error instanceof org.json.JSONException) return "插件校验失败，请查看插件仓库说明";
+      if (error instanceof java.net.SocketTimeoutException) return "插件下载超时，请重试或导入本地插件";
+      if (error instanceof java.net.UnknownHostException || error instanceof javax.net.ssl.SSLException) return "暂时连不上插件仓库，已安装插件仍可离线使用";
+      return message == null || message.length() > 300 ? "插件操作失败，可查看插件仓库说明" : message;
+    }
     private void run(Promise promise, Work work) { run(promise, null, work); }
     private void run(Promise promise, String id, Work work) { worker.execute(() -> {
       if (id != null) progress(id, "prepare", 0);
       try { String value = work.run(); event("lxPluginsChanged", value); promise.resolve(value); }
       catch (Exception error) {
-        String message = error.getMessage();
-        if (error instanceof java.security.GeneralSecurityException || error instanceof org.json.JSONException) message = "插件校验失败，请重新下载；当前版本已保留";
-        else if (error instanceof java.net.SocketTimeoutException) message = "插件下载超时，请重试或导入本地插件";
-        else if (error instanceof java.net.UnknownHostException || error instanceof javax.net.ssl.SSLException) message = "暂时连不上插件仓库，已安装插件仍可离线使用";
-        message = message == null || message.length() > 300 ? "插件操作失败，原有功能已保留" : message;
+        String message = failureMessage(error);
         if (id != null) PluginDownloadTasks.failed(id, message);
         promise.reject("LX_PLUGIN", message);
       }
     }); }
     @ReactMethod public void list(Promise promise) { run(promise, () -> { store.installBundled(); store.cleanupRetired(); return store.snapshot(); }); }
     @ReactMethod public void refresh(Promise promise) { run(promise, store::refresh); }
-    @ReactMethod public void install(String id, Promise promise) { PluginDownloadTasks.begin(id, store.title(id)); run(promise, id, () -> store.install(id, this::progress)); }
+    @ReactMethod public void install(String id, Promise promise) {
+      final String title;
+      try { title = store.downloadTitle(id); }
+      catch (Exception error) { promise.reject("LX_PLUGIN", failureMessage(error)); return; }
+      PluginDownloadTasks.begin(id, title);
+      run(promise, id, () -> store.install(id, this::progress));
+    }
     @ReactMethod public void importFile(String uri, Promise promise) { run(promise, () -> store.importFile(uri, this::progress)); }
     @ReactMethod public void remove(String id, Promise promise) { run(promise, () -> store.remove(id)); }
     @ReactMethod public void rollback(String id, Promise promise) { run(promise, () -> store.rollback(id)); }

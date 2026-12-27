@@ -85,6 +85,43 @@ function tapVersionPage(api) {
   button.props.onPress()
 }
 
+function tapAboutLinks() {
+  const makeElement = (type, props) => ({ type, props })
+  const opened = []
+  const modules = {
+    react: { memo: component => component },
+    'react/jsx-runtime': { jsx: makeElement, jsxs: makeElement },
+    'react-native': { View: 'View', TouchableOpacity: 'Link' },
+    '../components/Section': 'Section',
+    '@/components/common/Text': 'Text',
+    '@/config/publicServices': publicConfig.exports,
+    '@/store/version/hook': { useVersionInfo: () => ({ version: '1.8.87', versionCode: 72082 }) },
+    '@/store/theme/hook': { useTheme: () => ({ 'c-primary': '#fff', 'c-primary-font': '#fff' }) },
+    '@/utils/tools': { createStyle: styles => styles, openUrl: async url => { opened.push(url) } },
+    '@/lang': { useI18n: () => () => '关于应用' },
+    '@/theme/design': { DESIGN: {} },
+  }
+  const context = { exports: {}, require: name => { if (!(name in modules)) throw Error(name); return modules[name] } }
+  vm.runInNewContext(transform('src/screens/Home/Views/Setting/settings/About.tsx'), context)
+
+  function visit(node) {
+    if (!node?.props) return
+    if (node.props.accessibilityRole === 'link') node.props.onPress()
+    for (const child of [node.props.children].flat()) visit(child)
+  }
+  visit(context.exports.default())
+  assert.deepEqual(opened, [
+    'https://github.com/carlito12345/lx-netease-music-mobile/releases',
+    'https://gitee.com/carlito12345/lx-music-downloads',
+    'https://github.com/carlito12345/lx-netease-music-mobile',
+    'https://github.com/carlito12345/lx-netease-music-mobile/blob/main/NOTICE',
+    'https://gitee.com/carlito12345/lx-music-plugins',
+    'https://github.com/wordshub/free-font',
+    'https://github.com/carlito12345/lx-netease-music-mobile/issues',
+    'https://github.com/carlito12345/lx-netease-music-mobile/blob/main/SUPPORT.md',
+  ])
+}
+
 ;(async () => {
   const t = setup(), p = t.rules
   const arm = p.releaseVariant(['arm64-v8a'], 29), compat = p.releaseVariant(['arm64-v8a'], 28)
@@ -143,5 +180,6 @@ function tapVersionPage(api) {
   assert.deepEqual(publicEdition.openedUrls, [])
   tapVersionPage(publicEdition.api)
   assert.deepEqual(publicEdition.openedUrls, ['https://github.com/carlito12345/lx-netease-music-mobile/releases'])
-  console.log('GitHub Releases 跳转、关闭自动更新、断网恢复和旧版机型选择检查通过。')
+  tapAboutLinks()
+  console.log('GitHub Releases 跳转、关于页链接、自动更新策略和旧版机型选择检查通过。')
 })().catch(error => { console.error(error); process.exitCode = 1 })

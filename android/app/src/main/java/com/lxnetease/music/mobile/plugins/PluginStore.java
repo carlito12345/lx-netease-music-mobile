@@ -36,6 +36,7 @@ public final class PluginStore {
   private JSONObject cachedCatalog;
   private long sequence;
   private final Set<String> bundledIds = new HashSet<>();
+  private final PluginMirror mirrors = new PluginMirror();
   private final java.util.concurrent.ConcurrentHashMap<String, Object> previewLocks = new java.util.concurrent.ConcurrentHashMap<>();
   private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<String>> installs = new java.util.concurrent.ConcurrentHashMap<>();
   private static final Set<String> RETIRED = new HashSet<>(Arrays.asList("lyrics.stages", "visual.player", "visual.atmosphere", "visual.mineradio", "visual.folia", "equalizer.studio", "theme.classic"));
@@ -222,9 +223,12 @@ public final class PluginStore {
   private JSONObject find(String pluginId) throws Exception {
     JSONArray plugins = catalog().getJSONArray("plugins");
     for (int i = 0; i < plugins.length(); i++) if (plugins.getJSONObject(i).getString("id").equals(pluginId)) return plugins.getJSONObject(i);
-    throw invalid("插件尚未上架，请刷新插件目录");
+    throw invalid(catalogConfigured() ? "当前目录没有此插件，请刷新目录或查看插件仓库" : "在线插件目录尚未配置，请查看插件仓库说明");
   }
-  public String title(String pluginId) { try { return find(id(pluginId)).optString("name", pluginId); } catch (Exception ignored) { return pluginId; } }
+  public String downloadTitle(String pluginId) throws Exception { return find(id(pluginId)).optString("name", pluginId); }
+  private boolean catalogConfigured() {
+    return !CATALOG.isEmpty() && !BuildConfig.LX_PLUGIN_PUBLIC_KEY.isEmpty() && !BuildConfig.LX_PLUGIN_WRAP_KEY.isEmpty();
+  }
   private File revision(String pluginId, String revision) throws IOException {
     id(pluginId); if (!revision.matches("[0-9]+-[a-f0-9]{16}")) throw invalid("插件修订号无效");
     return new File(new File(root, pluginId), revision);
@@ -256,7 +260,7 @@ public final class PluginStore {
           .put("kind", entry.getString("kind")).put("directory", asset(pluginId, "plugin.json").getParent())
           .put("rollback", entry.has("previous")).put("bundled", bundledIds.contains(pluginId)).put("descriptor", descriptor));
       }
-      value.put("installed", installed).put("sdk", SDK).put("sequence", sequence);
+      value.put("installed", installed).put("sdk", SDK).put("sequence", sequence).put("catalogConfigured", catalogConfigured());
       try { value.put("catalog", catalog().getJSONArray("plugins")); } catch (Exception ignored) { value.put("catalog", new JSONArray()); }
     } catch (Exception ignored) { }
     return value.toString();
@@ -342,53 +346,76 @@ public final class PluginStore {
     for (String pluginId : RETIRED) if (registry.has(pluginId)) remove(pluginId);
   }
   private void download(String url, File destination, long expected, String expectedHash, String pluginId, Progress progress) throws Exception {
+    String mirror = pluginId.startsWith("font.") ? null : PluginMirror.githubUrl(url);
+    if (mirror == null) {
+      downloadFrom(url, destination, expected, expectedHash, pluginId, progress);
+      return;
+    }
+    boolean githubFirst = mirrors.preferGithub(pluginId, url, mirror, expected);
+    try {
+      downloadFrom(githubFirst ? mirror : url, destination, expected, expectedHash, pluginId, progress);
+      mirrors.remember(pluginId, githubFirst);
+    } catch (IOException firstFailure) {
+      if (Thread.currentThread().isInterrupted()) throw firstFailure;
+      progress.update(pluginId, "download", 0);
+      try {
+        downloadFrom(githubFirst ? url : mirror, destination, expected, expectedHash, pluginId, progress);
+        mirrors.remember(pluginId, !githubFirst);
+      } catch (IOException secondFailure) {
+        secondFailure.addSuppressed(firstFailure);
+        throw secondFailure;
+      }
+    }
+  }
+  private void downloadFrom(String url, File destination, long expected, String expectedHash, String pluginId, Progress progress) throws Exception {
     if (destination.isFile() && destination.length() == expected && sha(destination).equals(expectedHash)) return;
     File temporary = new File(destination.getPath() + ".part");
     HttpURLConnection connection = null;
     try {
-      URL target = new URL(url);
-      for (int redirect = 0; redirect < 6; redirect++) {
-        if (!"https".equals(target.getProtocol()) || target.getUserInfo() != null) throw invalid("插件下载地址必须为 HTTPS");
-        connection = (HttpURLConnection)target.openConnection(); connection.setConnectTimeout(15000); connection.setReadTimeout(20000);
-        connection.setInstanceFollowRedirects(false); connection.setRequestProperty("User-Agent", "LX-Music-Plugin/1");
-        int status = connection.getResponseCode();
-        if (status >= 300 && status <= 399) { URL next = new URL(target, connection.getHeaderField("Location")); connection.disconnect(); connection = null; target = next; continue; }
-        if (status != 200) throw invalid("插件下载失败（" + status + "），可重试或导入本地插件");
-        long count = 0, last = 0; MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        try (InputStream input = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temporary)) {
-          byte[] buffer = new byte[32768];
-          for (int n; (n = input.read(buffer)) != -1;) {
-            count += n; if (count > expected || count > MAX_PACKAGE) throw invalid("下载内容超过插件清单大小");
-            out.write(buffer, 0, n); digest.update(buffer, 0, n);
-            long now = android.os.SystemClock.uptimeMillis(); if (now - last > 200) { progress.update(pluginId, "download", expected > 0 ? (double)count / expected : 0); last = now; }
-          }
-          out.getFD().sync();
+      connection = PluginMirror.open(url, 15000, 20000, null);
+      int status = connection.getResponseCode();
+      if (status != 200) throw invalid("插件下载失败（" + status + "），可重试或导入本地插件");
+      long count = 0, last = 0; MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      try (InputStream input = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temporary)) {
+        byte[] buffer = new byte[32768];
+        for (int n; (n = input.read(buffer)) != -1;) {
+          count += n; if (count > expected || count > MAX_PACKAGE) throw invalid("下载内容超过插件清单大小");
+          out.write(buffer, 0, n); digest.update(buffer, 0, n);
+          long now = android.os.SystemClock.uptimeMillis(); if (now - last > 200) { progress.update(pluginId, "download", expected > 0 ? (double)count / expected : 0); last = now; }
         }
-        if (count != expected || !hex(digest.digest()).equals(expectedHash)) throw invalid("插件下载校验失败，请重试");
-        if (destination.exists() && !destination.delete()) throw invalid("无法更新下载文件");
-        if (!temporary.renameTo(destination)) {
-          try (InputStream source = new FileInputStream(temporary); FileOutputStream output = new FileOutputStream(destination)) {
-            byte[] buffer = new byte[32768]; for (int n; (n = source.read(buffer)) != -1;) output.write(buffer, 0, n);
-            output.getFD().sync();
-          }
-        }
-        return;
+        out.getFD().sync();
       }
-      throw invalid("插件下载跳转过多");
+      if (count != expected || !hex(digest.digest()).equals(expectedHash)) throw invalid("插件下载校验失败，请重试");
+      if (destination.exists() && !destination.delete()) throw invalid("无法更新下载文件");
+      if (!temporary.renameTo(destination)) {
+        try (InputStream source = new FileInputStream(temporary); FileOutputStream output = new FileOutputStream(destination)) {
+          byte[] buffer = new byte[32768]; for (int n; (n = source.read(buffer)) != -1;) output.write(buffer, 0, n);
+          output.getFD().sync();
+        }
+      }
     } finally { if (connection != null) connection.disconnect(); temporary.delete(); }
   }
-  public String refresh() throws Exception {
-    if (CATALOG.isEmpty() || BuildConfig.LX_PLUGIN_PUBLIC_KEY.isEmpty() || BuildConfig.LX_PLUGIN_WRAP_KEY.isEmpty()) throw invalid("No trusted plugin catalogue configured");
-    HttpURLConnection connection = (HttpURLConnection)new URL(CATALOG).openConnection(); connection.setConnectTimeout(15000); connection.setReadTimeout(15000);
+  private byte[] fetchCatalogue(String url) throws Exception {
+    HttpURLConnection connection = PluginMirror.open(url, 15000, 15000, null);
     try {
       if (connection.getResponseCode() != 200) throw invalid("暂时无法获取插件目录，已安装插件仍可离线使用");
-      byte[] bytes; try (InputStream in = connection.getInputStream()) { bytes = read(in, MAX_JSON); }
-      JSONObject data = signedCatalog(bytes);
-      synchronized (this) {
-        if (data.getLong("revision") >= catalog().getLong("revision")) { write(catalogFile, bytes); cachedCatalog = data; sequence++; }
-      }
-      return snapshot();
+      try (InputStream in = connection.getInputStream()) { return read(in, MAX_JSON); }
     } finally { connection.disconnect(); }
+  }
+  public String refresh() throws Exception {
+    if (!catalogConfigured()) throw invalid("在线插件目录尚未配置，请查看插件仓库说明");
+    byte[] bytes;
+    JSONObject data;
+    try { bytes = fetchCatalogue(CATALOG); data = signedCatalog(bytes); }
+    catch (Exception unavailable) {
+      String mirror = PluginMirror.githubUrl(CATALOG);
+      if (mirror == null || Thread.currentThread().isInterrupted()) throw unavailable;
+      bytes = fetchCatalogue(mirror); data = signedCatalog(bytes);
+    }
+    synchronized (this) {
+      if (data.getLong("revision") >= catalog().getLong("revision")) { write(catalogFile, bytes); cachedCatalog = data; sequence++; }
+    }
+    return snapshot();
   }
   public String install(String pluginId, Progress progress) throws Exception {
     id(pluginId);

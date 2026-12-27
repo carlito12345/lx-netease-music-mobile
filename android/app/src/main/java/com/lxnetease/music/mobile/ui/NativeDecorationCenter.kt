@@ -74,7 +74,7 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
     private val controls=LinearLayout(owner).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(16)) }
     private val controlsScroll=ScrollView(owner).apply { isFillViewport=true }
     private val actions=LinearLayout(owner).apply { gravity=Gravity.CENTER_VERTICAL }
-    private val download=button("重新下载") { send("download") }
+    private val download=button("重新下载") { send(if(data.optBoolean("downloadsAvailable",true)) "download" else "repository") }
     private val apply=button("应用当前搭配",true) { send("apply") }
     private val downloadBoard=PluginDownloadBoard(owner)
     private val previews=HashMap<String,String>()
@@ -332,11 +332,11 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
         previewCard.background=surface(value.optJSONObject("player")?.optInt("background",color("surface")) ?: color("surface"))
         preview.configure(value)
         download.visibility=if(!ready || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
-        download.text=if(value.optBoolean("pending")) "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%" else "重试下载"
+        download.text=if(value.optBoolean("pending")) "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%" else if(value.optBoolean("downloadsAvailable",true)) "重试下载" else "查看插件仓库"
         download.isEnabled=!value.optBoolean("pending"); updateApply()
         previewDetails()
         for(view in listOf(download,apply)) { val primary=view===apply; view.setTextColor(color(if(primary) "onGold" else "gold")); view.background=capsule(color(if(primary) "gold" else "raised")); view.alpha=if(view.isEnabled) 1f else .5f }
-        val settings=value.optJSONArray("controls") ?: JSONArray(); val key=settings.toString()+value.optBoolean("canRemove")+value.optBoolean("canRollback")+selected?.optString("plugin")+selected?.optString("url")+value.optInt("updates")
+        val settings=value.optJSONArray("controls") ?: JSONArray(); val key=settings.toString()+value.optBoolean("canRemove")+value.optBoolean("canRollback")+selected?.optString("plugin")+selected?.optString("url")+value.optInt("updates")+value.optBoolean("catalogConfigured",true)+value.optBoolean("downloadsAvailable",true)
         if(key!=controlsKey) { controlsKey=key; renderControls(settings); updateApply() }
     }
     private fun renderControls(settings:JSONArray) {
@@ -373,9 +373,11 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
             controls.addView(row)
         }
         controls.addView(label(14f,true).apply { text="插件管理"; setTextColor(color("muted")); setPadding(0,dp(20),0,dp(8)) })
-        val management=mutableListOf("刷新目录" to "refresh","导入本地插件" to "import","来源与许可" to "repository")
+        val management=mutableListOf("导入本地插件" to "import","插件仓库与许可" to "repository")
+        if(data.optString("page")=="fonts") management.add("字体库原仓库" to "fontRepository")
+        if(data.optBoolean("catalogConfigured",true)) management.add(0,"刷新目录" to "refresh")
         if(data.optInt("updates")>0) management.add(0,"更新全部 ${data.optInt("updates")} 款" to "updateAll")
-        if(!data.optJSONObject("selected")?.optString("plugin").isNullOrEmpty()) management.add("重新下载当前插件" to "download")
+        if(data.optBoolean("downloadsAvailable",true) && !data.optJSONObject("selected")?.optString("plugin").isNullOrEmpty()) management.add("重新下载当前插件" to "download")
         if(!data.optJSONObject("selected")?.optString("url").isNullOrEmpty()) management.add("字体来源与许可" to "license")
         if(data.optBoolean("canRollback")) management.add("恢复上一版插件" to "rollback")
         if(data.optBoolean("canRemove")) management.add("移除当前插件" to "remove")

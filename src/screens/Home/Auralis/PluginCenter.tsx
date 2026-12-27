@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, Text, TextInput, View } from 'react-nativ
 import { useAuralis } from '@/theme/auralis'
 import { selectFile, temporaryDirectoryPath, unlink } from '@/utils/fs'
 import { confirmDialog, toast } from '@/utils/tools'
+import { PLUGIN_REPOSITORY_PAGE_URL } from '@/config/publicServices'
 import { usePlugins, pluginReady, installPlugin, refreshPlugins, importPlugin, removePlugin, rollbackPlugin, pluginSize, type PluginKind } from '@/plugins/features'
 import { Choice, Sheet } from './Primitives'
 import { musicType } from '@/theme/musicTypography'
@@ -47,9 +48,9 @@ function PortablePluginCenter({ visible, onClose }: { visible: boolean, onClose:
     })}
     {!filtered.length && <Text style={{ color: c.muted, fontSize: 16, lineHeight: 24, paddingVertical: 24 }}>{keyword.trim() ? '没有找到匹配的功能，请修改关键词。' : '此分类暂无插件，请刷新目录或导入本地 .lxpack 文件。'}</Text>}
     {!!state.error && <Text accessibilityRole="alert" style={{ color: c.text, fontSize: 15, lineHeight: 23, paddingVertical: 16 }}>{state.error}</Text>}
-    <Choice label={state.pending.includes('catalog') ? '正在刷新目录…' : '刷新插件目录'} detail="从 Gitee 获取已签名的插件列表" onPress={() => { if (!state.pending.includes('catalog')) run(refreshPlugins, '插件目录已更新') }} />
+    {state.catalogConfigured !== false && <Choice label={state.pending.includes('catalog') ? '正在刷新目录…' : '刷新插件目录'} detail="获取配置中的签名插件目录" onPress={() => { if (!state.pending.includes('catalog')) run(refreshPlugins, '插件目录已更新') }} />}
     <Choice label="导入本地插件" detail="选择已下载的 .lxpack 加密文件" onPress={() => { if (!state.pending.includes('import')) run(local, '插件已导入') }} />
-    <Choice label="插件仓库与开源许可" detail="查看版本、来源与第三方许可" onPress={() => { void Linking.openURL('https://gitee.com/carlito12345/lx-music-plugins').catch(() => { toast('暂时无法打开浏览器') }) }} />
+    <Choice label="插件仓库与开源许可" detail="查看版本、来源与第三方许可" onPress={() => { void Linking.openURL(PLUGIN_REPOSITORY_PAGE_URL).catch(() => { toast('暂时无法打开浏览器') }) }} />
   </Sheet>
 }
 

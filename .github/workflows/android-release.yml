@@ -15,6 +15,14 @@ on:
         description: Publish or update the Release after verifying the signed ARM64 APK
         type: boolean
         default: false
+      prerelease:
+        description: Mark a newly created release as a prerelease
+        type: boolean
+        default: false
+      online_plugins:
+        description: Use the signed Gitee plugin catalogue with the configured trust
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +36,8 @@ jobs:
     if: github.repository == 'carlito12345/lx-netease-music-mobile' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: lx-android-signing
+    env:
+      PUBLIC_PLUGIN_CATALOGUE: https://raw.giteeusercontent.com/carlito12345/lx-music-plugins/raw/master/catalog-v1.json
     permissions:
       contents: write
     timeout-minutes: 90
@@ -65,6 +75,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
           EXISTING_DRAFT_ID: ${{ inputs.draft_id }}
           PUBLISH_RELEASE: ${{ inputs.publish }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           release_api="repos/$GITHUB_REPOSITORY/releases"
           release_id=$EXISTING_DRAFT_ID
@@ -75,7 +86,7 @@ jobs:
           if [[ -z "$release_id" ]]; then
             version=$(node -p "require('./package.json').version")
             code=$(node -p "require('./package.json').versionCode")
-            release_id=$(gh api --method POST "$release_api" -f tag_name="$RELEASE_TAG" -F draft=true \
+            release_id=$(gh api --method POST "$release_api" -f tag_name="$RELEASE_TAG" -F draft=true -F prerelease="$PRERELEASE" \
               -f name="LX Music $version ($code)" \
               -f body='正式签名 Android APK，提供 ARM64 安装包、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。' \
               --jq '.id')
@@ -88,6 +99,28 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
+
+      - name: Verify the online plugin catalogue
+        if: inputs.online_plugins
+        shell: bash
+        env:
+          LX_PLUGIN_PUBLIC_KEY: ${{ vars.LX_PLUGIN_PUBLIC_KEY || secrets.LX_PLUGIN_PUBLIC_KEY }}
+          LX_PLUGIN_WRAP_KEY: ${{ secrets.LX_PLUGIN_WRAP_KEY }}
+        run: |
+          [[ -n "$LX_PLUGIN_PUBLIC_KEY" && -n "$LX_PLUGIN_WRAP_KEY" ]] || {
+            echo 'The online catalogue requires the matching LX_PLUGIN_PUBLIC_KEY and LX_PLUGIN_WRAP_KEY configuration' >&2
+            exit 1
+          }
+          folder=$(mktemp -d "$RUNNER_TEMP/plugin-catalogue.XXXXXX")
+          trap 'rm -f -- "$folder"/catalogue.json "$folder"/payload.json "$folder"/signature.bin "$folder"/public.pem; rmdir "$folder"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 30 "$PUBLIC_PLUGIN_CATALOGUE" --output "$folder/catalogue.json"
+          jq -er '.payload' "$folder/catalogue.json" | base64 --decode > "$folder/payload.json"
+          jq -er '.signature' "$folder/catalogue.json" | base64 --decode > "$folder/signature.bin"
+          printf '%s' "$LX_PLUGIN_PUBLIC_KEY" | base64 --decode |
+            openssl pkey -pubin -inform DER -out "$folder/public.pem"
+          openssl dgst -sha256 -verify "$folder/public.pem" -signature "$folder/signature.bin" "$folder/payload.json"
+          jq -e '.sdk == 1 and .revision >= 1 and (.plugins | type == "array" and length <= 4096)' "$folder/payload.json" >/dev/null
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -124,6 +157,9 @@ jobs:
         shell: bash
         env:
           LX_ARCHITECTURES: arm64-v8a
+          ORG_GRADLE_PROJECT_lxPluginCatalogUrl: ${{ inputs.online_plugins && env.PUBLIC_PLUGIN_CATALOGUE || '' }}
+          LX_PLUGIN_PUBLIC_KEY: ${{ inputs.online_plugins && (vars.LX_PLUGIN_PUBLIC_KEY || secrets.LX_PLUGIN_PUBLIC_KEY) || '' }}
+          LX_PLUGIN_WRAP_KEY: ${{ inputs.online_plugins && secrets.LX_PLUGIN_WRAP_KEY || '' }}
           LX_SIGNING_KEYSTORE_BASE64: ${{ secrets.LX_SIGNING_KEYSTORE_BASE64 }}
           MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.LX_SIGNING_KEY_ALIAS }}
           MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.LX_SIGNING_STORE_PASSWORD }}

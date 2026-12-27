@@ -5,21 +5,22 @@ export type PluginKind = 'font' | 'theme' | 'lyrics' | 'visual' | 'equalizer' | 
 export type CatalogPlugin = { id: string, name: string, kind: PluginKind, version: number, bytes: number, minHost: number, sdk: number, preview?: boolean, license?: string, sourceUrl?: string, requiresAuthorization?: boolean, category?: string, sourcePath?: string }
 export type InstalledPlugin = { id: string, kind: PluginKind, version: number, rollback: boolean, bundled?: boolean, directory: string, descriptor: Record<string, any> }
 export type PluginProgress = { id: string, phase: string, fraction: number }
-type Snapshot = { sdk: number, sequence: number, catalog: CatalogPlugin[], installed: InstalledPlugin[], pending: string[], progressById: Record<string, PluginProgress>, busy?: string, progress?: PluginProgress, error?: string }
+type Snapshot = { sdk: number, sequence: number, catalog: CatalogPlugin[], installed: InstalledPlugin[], pending: string[], progressById: Record<string, PluginProgress>, catalogConfigured?: boolean, busy?: string, progress?: PluginProgress, error?: string }
+type NativeSnapshot = Pick<Snapshot, 'sdk' | 'sequence' | 'installed' | 'catalog' | 'catalogConfigured'>
 type PluginNative = { snapshot: string, list: () => Promise<string>, refresh: () => Promise<string>, install: (id: string) => Promise<string>,
   importFile: (uri: string) => Promise<string>, remove: (id: string) => Promise<string>, rollback: (id: string) => Promise<string>, loadFont: (id: string) => Promise<string>, fontPreview: (id: string) => Promise<string> }
 const native: PluginNative | undefined = NativeModules.LxPlugins
 const listeners = new Set<() => void>()
 let state: Snapshot = { sdk: 1, sequence: 0, catalog: [], installed: [], pending: [], progressById: {} }
-let decodedText: string | undefined, decodedSnapshot: Pick<Snapshot, 'sdk' | 'sequence' | 'installed' | 'catalog'> | undefined
-function decode(value: string): Pick<Snapshot, 'sdk' | 'sequence' | 'installed' | 'catalog'> {
+let decodedText: string | undefined, decodedSnapshot: NativeSnapshot | undefined
+function decode(value: string): NativeSnapshot {
   // Native change events and their operation promise carry the same snapshot.
   if (value === decodedText && decodedSnapshot) return decodedSnapshot
   const parsed = JSON.parse(value)
   if (parsed.sdk !== 1 || !Array.isArray(parsed.installed) || !Array.isArray(parsed.catalog)) throw new Error('插件目录格式无效')
   const sequence = parsed.sequence ?? 0
-  if (sequence < state.sequence) return { sdk: state.sdk, sequence: state.sequence, installed: state.installed, catalog: state.catalog }
-  const next = { sdk: 1, sequence, installed: parsed.installed.filter((item: InstalledPlugin) => item.descriptor?.sdk === 1 && item.kind === item.descriptor.kind), catalog: parsed.catalog }
+  if (sequence < state.sequence) return { sdk: state.sdk, sequence: state.sequence, installed: state.installed, catalog: state.catalog, catalogConfigured: state.catalogConfigured }
+  const next = { sdk: 1, sequence, installed: parsed.installed.filter((item: InstalledPlugin) => item.descriptor?.sdk === 1 && item.kind === item.descriptor.kind), catalog: parsed.catalog, catalogConfigured: typeof parsed.catalogConfigured === 'boolean' ? parsed.catalogConfigured : undefined }
   decodedText = value; decodedSnapshot = next
   return next
 }

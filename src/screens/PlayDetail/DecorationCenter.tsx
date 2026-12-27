@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Image, Linking, processColor } from 'react-native'
 import NativeGallery, { type GalleryItem } from '@/components/common/NativeGallery'
+import { FONT_REPOSITORY_PAGE_URL, PLUGIN_REPOSITORY_PAGE_URL } from '@/config/publicServices'
 import { useSetting } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
 import { setTheme } from '@/core/theme'
@@ -49,6 +50,8 @@ export default function DecorationCenter({ appearance }: { appearance: Record<st
 }
 function DecorationPanel({ appearance, navigation }: { appearance: Record<string, any>, navigation: ReturnType<typeof useDecorationNavigation> }) {
   const settings = useSetting(), plugins = usePlugins(), current = useAuralis()
+  const catalogConfigured = plugins.catalogConfigured !== false
+  const downloadsAvailable = catalogConfigured || plugins.catalog.length > 0
   const [page, setPage] = useState<DecorationPage>(navigation.page), [draft, setDraft] = useState<Partial<LX.AppSetting>>(() => navigation.plugin.startsWith('lyrics.ripple.') ? { 'ui.immersiveRippleMaterial': navigation.plugin.slice('lyrics.ripple.'.length) as LX.AppSetting['ui.immersiveRippleMaterial'] } : {})
   const focused = useRef(false)
   const [theme, setThemeChoice] = useState<ThemeChoice>(), [dark, setDark] = useState(current.isDark)
@@ -162,7 +165,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       const updates = plugins.catalog.filter(row => installedPlugin(row.id) && !pluginReady(row.id) && row.minHost <= versionCode)
       await Promise.all(updates.map(row => installPlugin(row.id))); toast('插件已更新'); return
     }
-    if (item.action === 'repository') { await Linking.openURL('https://gitee.com/carlito12345/lx-music-plugins'); return }
+    if (item.action === 'repository') { await Linking.openURL(PLUGIN_REPOSITORY_PAGE_URL); return }
+    if (item.action === 'fontRepository') { await Linking.openURL(FONT_REPOSITORY_PAGE_URL); return }
     if (item.action === 'import') {
       const file = await selectFile({ extTypes: ['lxpack'], toPath: temporaryDirectoryPath + '/lx-plugin-selected.lxpack' })
       if (file) try { await importPlugin(file.data.startsWith('/') ? 'file://' + file.data : file.data) } finally { await unlink(file.data).catch(() => {}) }
@@ -244,8 +248,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       previewCovers: [require('@/resources/auralis/playlists.webp'), require('@/resources/auralis/rankings.webp'), require('@/resources/auralis/newest.webp')].map(image => Image.resolveAssetSource(image).uri),
       previewActions: page === 'themes' ? [{ label: '首页', description: '首页预览', action: 'previewPage', value: 'home', selected: themePreview === 'home' }, { label: '播放器', description: '播放器预览', action: 'previewPage', value: 'player', selected: themePreview === 'player' },
         ...(previewTheme.collection ? [{ label: '深色', action: 'previewMode', value: 'dark', selected: dark }, { label: '浅色', action: 'previewMode', value: 'light', selected: !dark }] : [])] : [],
-      groupFilter: true, updates: plugins.catalog.filter(row => installedPlugin(row.id) && !pluginReady(row.id) && row.minHost <= versionCode).length,
-      selectedStatus: selected?.plugin ? pluginReady(selected.plugin) ? '已下载' : `待下载 · ${pluginSize(plugins.catalog.find(row => row.id === selected.plugin)?.bytes ?? 0)}` : '内置可用',
+      groupFilter: true, catalogConfigured, downloadsAvailable, updates: plugins.catalog.filter(row => installedPlugin(row.id) && !pluginReady(row.id) && row.minHost <= versionCode).length,
+      selectedStatus: selected?.plugin ? pluginReady(selected.plugin) ? '已下载' : downloadsAvailable ? `待下载 · ${pluginSize(plugins.catalog.find(row => row.id === selected.plugin)?.bytes ?? 0)}` : '在线目录未配置' : '内置可用',
       dirty, applied, error, pending, progress: progress?.fraction ?? 0, ready: previewIds.every(pluginReady) && (page === 'themes' || !selected?.plugin || pluginReady(selected.plugin)),
       canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
       canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,

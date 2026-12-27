@@ -44,6 +44,10 @@ jobs:
           python3 -B -m unittest discover -s server/playlist-share -p 'test_playlist_share.py' -v
           bash -n scripts/android/build-open-release.sh
           bash -n scripts/android/upload-release-draft-assets.sh
+          mkdir -p "$RUNNER_TEMP/plugin-mirror-check"
+          javac -d "$RUNNER_TEMP/plugin-mirror-check" \
+            android/app/src/main/java/com/lxnetease/music/mobile/plugins/PluginMirror.java scripts/android/PluginMirrorCheck.java
+          java -cp "$RUNNER_TEMP/plugin-mirror-check" com.lxnetease.music.mobile.plugins.PluginMirrorCheck
 
       - name: Install the Android SDK packages
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned

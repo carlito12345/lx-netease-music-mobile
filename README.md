@@ -18,7 +18,7 @@
 
 ## 安装与使用
 
-1. 在 [GitHub Releases](https://github.com/carlito12345/lx-netease-music-mobile/releases) 查找可用版本，选择适合设备 Android 版本及 CPU 架构的 APK。
+1. 在 [GitHub Releases](https://github.com/carlito12345/lx-netease-music-mobile/releases) 下载 ARM64 APK，安装前核对设备架构和版本说明。
 2. 安装后，在本地曲库或歌单中选择音乐，也可按应用内设置导入兼容音源。
 3. 在设置中自定义显示、歌词与播放体验。
 

@@ -3,6 +3,8 @@ import { View, TouchableOpacity } from 'react-native'
 
 import Section from '../components/Section'
 
+import { FONT_REPOSITORY_PAGE_URL, GITEE_DOWNLOAD_PAGE_URL, PLUGIN_REPOSITORY_PAGE_URL, PROJECT_PAGE_URL, RELEASES_PAGE_URL } from '@/config/publicServices'
+import { useVersionInfo } from '@/store/version/hook'
 import { createStyle, openUrl } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
@@ -12,58 +14,47 @@ import { DESIGN } from '@/theme/design'
 export default memo(() => {
   const theme = useTheme()
   const t = useI18n()
-  const openHomePage = () => {
-    void openUrl('https://github.com/souvenp/lx-netease-music-mobile#readme')
-  }
-
-  const textLinkStyle = {
-    ...styles.text,
-    textDecorationLine: 'underline',
-    color: theme['c-primary-font'],
-  } as const
+  const { version, versionCode } = useVersionInfo()
+  const link = (label: string, url: string) => (
+    <TouchableOpacity key={url} accessibilityRole="link" style={styles.link} onPress={() => { void openUrl(url) }}>
+      <Text color={theme['c-primary-font']} style={styles.linkText}>{label}</Text>
+    </TouchableOpacity>
+  )
 
   return (
     <Section title={t('setting_about')} bgColor={DESIGN.cardDark2}>
-      <View style={styles.part}><Text color={theme['c-primary']} style={{ fontSize: 20, fontWeight: '700' }}>carlito · LX-N Music 网易版</Text></View>
       <View style={styles.part}>
-        <Text style={styles.text}>本软件(LX-Netease Music简称LX-N Music)完全免费，代码已开源。开源地址：</Text>
-        <TouchableOpacity onPress={openHomePage}>
-          <Text style={textLinkStyle}>https://github.com/souvenp/lx-netease-music-mobile</Text>
-        </TouchableOpacity>
+        <Text color={theme['c-primary']} style={styles.name}>LX Music 网易版</Text>
+        <Text style={styles.version}>版本 {version}（{versionCode}）</Text>
+        <Text style={styles.text}>由 carlito 维护的免费开源播放器，面向 Android 手机和车机，提供本地曲库、歌单管理和歌词展示。</Text>
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>
-          由于软件开发的初衷仅是为了对新技术的学习与研究，因此软件直至停止维护都将会一直保持纯净。
-        </Text>
+        <Text accessibilityRole="header" style={styles.heading}>下载与更新</Text>
+        <Text style={styles.text}>GitHub Releases 提供 ARM64 安装包，应用内的「在线升级」也会打开该页面。覆盖安装旧版前，请备份歌单和设置，并核对应用签名。</Text>
+        {link('GitHub 下载与版本记录', RELEASES_PAGE_URL)}
+        {link('Gitee 下载页', GITEE_DOWNLOAD_PAGE_URL)}
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>
-          目前本项目的原始发布地址<Text style={styles.boldText}>只有 GitHub</Text>
-          ，其他渠道均为第三方转载发布，可信度请自行鉴别。
-        </Text>
+        <Text accessibilityRole="header" style={styles.heading}>项目与许可</Text>
+        <Text style={styles.text}>本项目基于 LX-N Music 和洛雪音乐移动版，保留上游的 Apache-2.0 许可及各第三方组件适用的许可。carlito 独立拥有权利的原创改动采用 MIT 许可。</Text>
+        {link('本项目源码', PROJECT_PAGE_URL)}
+        {link('上游项目与第三方署名', `${PROJECT_PAGE_URL}/blob/main/NOTICE`)}
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>
-          <Text style={styles.boldText}>
-            本项目没有微信公众号之类的所谓「官方账号」，也未在小米、华为、vivo
-            等应用商店发布同名应用，谨防被骗！
-          </Text>
-        </Text>
+        <Text accessibilityRole="header" style={styles.heading}>插件与字体</Text>
+        <Text style={styles.text}>版本说明、字体来源与授权信息可在对应资源库中查看。</Text>
+        {link('插件仓库（Gitee）', PLUGIN_REPOSITORY_PAGE_URL)}
+        {link('字体库原仓库（GitHub）', FONT_REPOSITORY_PAGE_URL)}
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>
-          若你使用过程中遇到<Text style={styles.boldText}>广告</Text>或者
-          <Text style={styles.boldText}>引流</Text>
-          （如需要加群、关注公众号之类才能使用或者升级）的信息，则表明你当前运行的软件是「第三方修改版」。
-        </Text>
+        <Text accessibilityRole="header" style={styles.heading}>反馈与支持</Text>
+        <Text style={styles.text}>反馈时请附上应用版本、设备型号、Android 版本和复现步骤。赞助完全自愿。</Text>
+        {link('通过 GitHub 反馈问题', `${PROJECT_PAGE_URL}/issues`)}
+        {link('自愿赞助', `${PROJECT_PAGE_URL}/blob/main/SUPPORT.md`)}
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>
-          若在升级新版本时提示「<Text style={styles.boldText}>签名不一致</Text>
-          」，则表明你手机上的旧版本或者将要安装的新版本中
-          <Text style={styles.boldText}>有一方</Text>是「
-          <Text style={styles.boldText}>第三方修改版</Text>」。
-        </Text>
+        <Text accessibilityRole="header" style={styles.heading}>致谢</Text>
+        <Text style={styles.text}>感谢 Gitee 协作开发者 @🥀⃟自渡ꦻ。</Text>
       </View>
     </Section>
   )
@@ -71,27 +62,34 @@ export default memo(() => {
 
 const styles = createStyle({
   part: {
-    marginLeft: 15,
-    marginRight: 15,
-    marginBottom: 10,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  name: {
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  version: {
+    fontSize: 13,
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  heading: {
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   text: {
     fontSize: 14,
-    textAlignVertical: 'bottom',
+    lineHeight: 21,
   },
-  boldText: {
+  link: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingVertical: 4,
+  },
+  linkText: {
     fontSize: 14,
-    fontWeight: 'bold',
-    textAlignVertical: 'bottom',
-  },
-  throughText: {
-    fontSize: 14,
-    textDecorationLine: 'line-through',
-    textAlignVertical: 'bottom',
-  },
-  btn: {
-    flexDirection: 'row',
+    textDecorationLine: 'underline',
   },
 })

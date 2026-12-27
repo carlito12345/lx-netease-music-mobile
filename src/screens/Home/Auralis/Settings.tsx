@@ -135,7 +135,7 @@ export default function Settings() {
       <Choice label="网络与诊断" detail="平台连通性、响应时间和运行日志" onPress={() => { setDiagnostics(true) }} />
       <Choice label="权限与高级工具" onPress={() => { advanced('other') }} />
       <Choice label="在线升级" detail="打开 GitHub Releases" onPress={() => { void openReleasePage() }} />
-      <Choice label="关于 LX-N Music" onPress={() => { advanced('about') }} />
+      <Choice label="关于应用" onPress={() => { advanced('about') }} />
       </Group>
     </NativeSettingsList>
     <Sheet visible={sheet != null} title={sheet === 'displayScale' ? '显示大小 / DPI' : sheet === 'playbackAppearance' ? '播放背景与性能' : sheet === 'quality' ? '默认播放音质' : sheet === 'appearance' ? '外观模式' : sheet === 'cache' ? '最大音频缓存' : sheet === 'margin' ? '全屏边距' : sheet === 'immersiveDelay' ? '沉浸等待时间 · 1–30 秒' : '选择音源'} onClose={() => { setSheet(null) }}>
@@ -169,7 +169,7 @@ export const advancedSettingsTitles: Record<SettingScreenIds, string> = {
   backup: '备份与恢复',
   other: '权限与高级工具',
   version: '版本更新',
-  about: '关于 LX-N Music',
+  about: '关于应用',
 }
 
 const s = StyleSheet.create({
