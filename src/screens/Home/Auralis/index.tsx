@@ -28,7 +28,7 @@ import Settings, { advancedSettingsTitles } from './Settings'
 import Rankings from './Rankings'
 import AllMusic from './AllMusic'
 import Main from '../Horizontal/Main'
-import AdvancedSettings from '../Views/Setting/Main'
+import { AdvancedSettingsPage } from '../Views/Setting/Main'
 import MiniPlayer from './MiniPlayer'
 import { Action, Choice, Glyph, Sheet } from './Primitives'
 import SceneTransition from '@/components/common/SceneTransition'
@@ -206,7 +206,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
           : nav === 'nav_mine' ? <Mine componentId={componentId} shortWide={shortWide} />
           : nav === 'nav_oem_media' ? <VehicleMedia />
           : nav === 'nav_auralis_settings' ? <Settings />
-            : nav === 'nav_setting' ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: AURALIS.gutter, paddingTop: 16, paddingBottom: miniClearance }}><AdvancedSettings auralis /></ScrollView>
+            : nav === 'nav_setting' ? <AdvancedSettingsPage auralis />
             : nav === 'nav_all_music' ? <AllMusic />
             : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}
       </SceneTransition></ContentWindowProvider>

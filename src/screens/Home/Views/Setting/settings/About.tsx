@@ -55,7 +55,7 @@ export default memo(() => {
       </View>
       <View style={styles.part}>
         <Text accessibilityRole="header" style={styles.heading}>致谢</Text>
-        <Text style={styles.text}>感谢 Gitee 协作开发者 @🥀⃟自渡ꦻ。</Text>
+        <Text style={styles.acknowledgement}>感谢 Gitee 协作开发者 @🥀⃟自渡ꦻ。</Text>
       </View>
     </Section>
   )
@@ -83,6 +83,10 @@ const styles = createStyle({
   text: {
     fontSize: 14,
     lineHeight: 21,
+  },
+  acknowledgement: {
+    fontSize: 14,
+    includeFontPadding: true,
   },
   link: {
     alignSelf: 'flex-start',

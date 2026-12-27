@@ -1,5 +1,10 @@
 # Public edition changelog
 
+## 1.8.87 (72084)
+
+- The About page lets the acknowledgement text use its natural font height.
+- Settings can scroll above the player in both the regular and simple layouts.
+
 ## 1.8.87 (72083)
 
 - The extension center tests the GitHub and Gitee download routes and retries the other route when a download fails.

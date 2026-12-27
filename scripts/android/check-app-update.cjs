@@ -88,6 +88,7 @@ function tapVersionPage(api) {
 function tapAboutLinks() {
   const makeElement = (type, props) => ({ type, props })
   const opened = []
+  let acknowledgement
   const modules = {
     react: { memo: component => component },
     'react/jsx-runtime': { jsx: makeElement, jsxs: makeElement },
@@ -95,7 +96,7 @@ function tapAboutLinks() {
     '../components/Section': 'Section',
     '@/components/common/Text': 'Text',
     '@/config/publicServices': publicConfig.exports,
-    '@/store/version/hook': { useVersionInfo: () => ({ version: '1.8.87', versionCode: 72083 }) },
+    '@/store/version/hook': { useVersionInfo: () => ({ version: '1.8.87', versionCode: 72084 }) },
     '@/store/theme/hook': { useTheme: () => ({ 'c-primary': '#fff', 'c-primary-font': '#fff' }) },
     '@/utils/tools': { createStyle: styles => styles, openUrl: async url => { opened.push(url) } },
     '@/lang': { useI18n: () => () => '关于应用' },
@@ -107,9 +108,14 @@ function tapAboutLinks() {
   function visit(node) {
     if (!node?.props) return
     if (node.props.accessibilityRole === 'link') node.props.onPress()
+    if (node.props.children === '感谢 Gitee 协作开发者 @🥀⃟自渡ꦻ。') acknowledgement = node.props
     for (const child of [node.props.children].flat()) visit(child)
   }
   visit(context.exports.default())
+  assert.ok(acknowledgement)
+  assert.equal(acknowledgement.style.includeFontPadding, true)
+  assert.equal(acknowledgement.style.lineHeight, undefined)
+  assert.equal(acknowledgement.numberOfLines, undefined)
   assert.deepEqual(opened, [
     'https://github.com/carlito12345/lx-netease-music-mobile/releases',
     'https://gitee.com/carlito12345/lx-music-downloads',
@@ -121,6 +127,43 @@ function tapAboutLinks() {
     'https://github.com/carlito12345/lx-netease-music-mobile/issues',
     'https://github.com/carlito12345/lx-netease-music-mobile/blob/main/SUPPORT.md',
   ])
+}
+
+function checkAboutViewport() {
+  const makeElement = (type, props) => ({ type, props })
+  const playerClearanceContext = {}
+  let clearance = 0
+  const modules = {
+    react: {
+      forwardRef: render => props => render(props, null),
+      useContext: context => { assert.equal(context, playerClearanceContext); return clearance },
+      useImperativeHandle: () => {},
+      useMemo: render => render(),
+      useState: value => [value, () => {}],
+    },
+    'react/jsx-runtime': { jsx: makeElement, jsxs: makeElement },
+    'react-native': { ScrollView: 'ScrollView' },
+    '@/theme/auralis': { AURALIS: { gutter: 22.5 }, PlayerClearance: playerClearanceContext },
+    './components/Section': { SettingSectionTitles: { Provider: 'SectionTitles' } },
+  }
+  for (const name of ['Basic', 'Player', 'LyricDesktop', 'Search', 'List', 'Sync', 'Download', 'Backup', 'Other', 'Version', 'About']) {
+    modules[`./settings/${name}`] = name
+  }
+  const context = {
+    exports: {},
+    global: { lx: { settingActiveId: 'about' } },
+    require: name => { if (!(name in modules)) throw Error(name); return modules[name] },
+  }
+  vm.runInNewContext(transform('src/screens/Home/Views/Setting/Main.tsx'), context)
+  for (const layout of [{ auralis: true, clearance: 136 }, { auralis: false, clearance: 172 }, { auralis: true, clearance: 16 }]) {
+    clearance = layout.clearance
+    const viewport = context.exports.AdvancedSettingsPage({ auralis: layout.auralis })
+    assert.equal(viewport.type, 'ScrollView')
+    assert.equal(viewport.props.style.marginBottom, clearance)
+    assert.equal(viewport.props.contentContainerStyle?.paddingBottom, undefined)
+    const settings = viewport.props.children.type(viewport.props.children.props)
+    assert.equal((layout.auralis ? settings.props.children : settings).type, 'About')
+  }
 }
 
 ;(async () => {
@@ -182,5 +225,6 @@ function tapAboutLinks() {
   tapVersionPage(publicEdition.api)
   assert.deepEqual(publicEdition.openedUrls, ['https://github.com/carlito12345/lx-netease-music-mobile/releases'])
   tapAboutLinks()
+  checkAboutViewport()
   console.log('GitHub Releases 跳转、关于页链接、自动更新策略和旧版机型选择检查通过。')
 })().catch(error => { console.error(error); process.exitCode = 1 })

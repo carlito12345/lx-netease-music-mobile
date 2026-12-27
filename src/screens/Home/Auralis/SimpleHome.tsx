@@ -21,7 +21,7 @@ import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import Image from '@/components/common/Image'
 import SceneTransition from '@/components/common/SceneTransition'
 import Main from '../Horizontal/Main'
-import AdvancedSettings from '../Views/Setting/Main'
+import { AdvancedSettingsPage } from '../Views/Setting/Main'
 import ListNameEdit, { type ListNameEditType } from '../Views/Mylist/MyList/ListNameEdit'
 import Settings, { advancedSettingsTitles } from './Settings'
 import AllMusic from './AllMusic'
@@ -162,6 +162,8 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
   const palette = useNativePalette()
   const underline = navigationUsesUnderline(c.material)
   const [scenes, setScenes] = useState(false), [radio, setRadio] = useState(false), [keyboard, setKeyboard] = useState(false)
+  const [dockHeight, setDockHeight] = useState(96)
+  const miniClearance = keyboard ? 16 : dockHeight + 16
   const [pendingGenre, setPendingGenre] = useState('')
   const genreRun = useRef(0), genreBusy = useRef(false)
   const expanded = window.width > window.height && window.width >= 760, primary = roots.includes(nav)
@@ -194,7 +196,7 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
   const tabs = [{ id: 'nav_discover', name: '推荐', icon: 'home' }, { id: 'nav_mine', name: '我的', icon: 'library-music' }] as const
   const navSurface = (selected: boolean, pressed: boolean) => ({ backgroundColor: selected && !underline ? c.gold : pressed ? c.raised : c.surface, borderColor: selected ? c.gold : c.border, opacity: pressed ? .65 : 1 })
   const navInk = (selected: boolean) => selected ? underline ? c.gold : c.onGold : c.muted
-  return <PlayerClearance.Provider value={112}><View style={{ flex: 1, backgroundColor: c.background, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
+  return <PlayerClearance.Provider value={miniClearance}><View style={{ flex: 1, backgroundColor: c.background, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
     <ThemeBackdrop /><StatusBar />
     <View style={{ flex: 1, flexDirection: 'row' }}>
       {expanded && <View style={{ width: 100, paddingHorizontal: 12, gap: 12, paddingTop: 14, borderRightWidth: .5, borderColor: c.border }}>
@@ -217,12 +219,13 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
         <ContentWindowProvider value={{ width: window.width - (expanded ? 100 : 0), height: window.height }}><SceneTransition sceneKey={nav}>
           {nav === 'nav_discover' ? <SimpleDiscover componentId={componentId} onScenes={() => { setScenes(true) }} onGenre={onGenre} pendingGenre={pendingGenre} />
             : nav === 'nav_mine' ? <SimpleLibrary /> : nav === 'nav_auralis_settings' ? <Settings />
-              : nav === 'nav_setting' ? <AdvancedSettings /> : nav === 'nav_all_music' ? <AllMusic />
-                : nav === 'nav_oem_media' ? <VehicleMedia /> : <View style={{ flex: 1, paddingBottom: 112 }}><Main /></View>}
+              : nav === 'nav_setting' ? <AdvancedSettingsPage /> : nav === 'nav_all_music' ? <AllMusic />
+                : nav === 'nav_oem_media' ? <VehicleMedia /> : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}
         </SceneTransition></ContentWindowProvider>
       </View>
     </View>
-    {!keyboard && <View pointerEvents="box-none" style={[s.dock, { paddingBottom: immersive ? 24 : 14, paddingLeft: expanded ? 112 : 16 }]}>
+    {!keyboard && <View pointerEvents="box-none" onLayout={event => { setDockHeight(Math.ceil(event.nativeEvent.layout.height)) }}
+      style={[s.dock, { paddingBottom: immersive ? 24 : 14, paddingLeft: expanded ? 112 : 16 }]}>
       {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="推荐" accessibilityState={{ selected: primary && root.current === 'nav_discover' }} onPress={() => { setNavActiveId('nav_discover') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_discover', pressed)]}><Glyph name="home" color={navInk(root.current === 'nav_discover')} size={25} /></Pressable>}
       <View style={{ flex: 1, minWidth: 0, maxWidth: 620 }}><MiniPlayer componentId={componentId} placement="docked" minimal /></View>
       {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="我的音乐" accessibilityState={{ selected: primary && root.current === 'nav_mine' }} onPress={() => { setNavActiveId('nav_mine') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_mine', pressed)]}><Glyph name="library-music" color={navInk(root.current === 'nav_mine')} size={25} /></Pressable>}
