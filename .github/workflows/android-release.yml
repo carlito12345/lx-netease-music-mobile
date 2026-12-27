@@ -35,6 +35,11 @@ jobs:
           distribution: microsoft
           java-version: '17'
 
+      - name: Install the Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
+
       - name: Install locked dependencies
         env:
           GIT_CONFIG_COUNT: '2'
@@ -43,9 +48,6 @@ jobs:
           GIT_CONFIG_KEY_1: url.https://github.com/.insteadOf
           GIT_CONFIG_VALUE_1: 'git@github.com:'
         run: npm ci
-
-      - name: Install the Android SDK packages
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
 
       - name: Check private visibility before signing
         env:

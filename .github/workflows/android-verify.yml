@@ -46,7 +46,9 @@ jobs:
 
       - name: Install the Android SDK packages
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
 
       - name: Build the unsigned Release variant
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned
