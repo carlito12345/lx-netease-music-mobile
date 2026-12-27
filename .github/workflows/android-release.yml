@@ -44,6 +44,9 @@ jobs:
           [[ "$RELEASE_TAG" == "v$version-$code" ]]
           printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
 
+      - name: Load the current signing and APK verification checks
+        run: git restore --source="$GITHUB_SHA" --worktree -- scripts/android/build-open-release.sh
+
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc

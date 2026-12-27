@@ -52,8 +52,9 @@ for arch in "${target_archs[@]}"; do
   badging=$("$tools/aapt2" dump badging "$apk")
   grep -F "package: name='com.lxmusic.car' versionCode='$version_code' versionName='$version'" <<< "$badging"
   grep -E "^native-code:[[:space:]]+'$arch'[[:space:]]*$" <<< "$badging"
-  min_sdk=$(sed -n "s/^sdkVersion:'\([0-9][0-9]*\)'$/\1/p" <<< "$badging")
-  [[ "$min_sdk" =~ ^[0-9]+$ && "$min_sdk" -le 28 ]] || { echo "APK metadata excludes Android 9 for $arch" >&2; exit 1; }
+  min_sdk=$(sed -nE "s/^[[:space:]]*(minSdkVersion|sdkVersion):'([0-9]+)'[[:space:]]*$/\2/p" <<< "$badging")
+  [[ "$min_sdk" =~ ^[0-9]+$ ]] || { echo "Could not read the minimum Android API for $arch" >&2; exit 1; }
+  [[ "$min_sdk" -le 28 ]] || { echo "APK for $arch requires Android API $min_sdk, above Android 9" >&2; exit 1; }
   printf 'APK ABI %s declares minimum Android API %s\n' "$arch" "$min_sdk"
   grep -E '^targetSdkVersion:' <<< "$badging"
   "$tools/zipalign" -c -P 16 4 "$apk"
