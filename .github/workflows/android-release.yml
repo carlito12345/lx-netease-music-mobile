@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   sign:
-    if: github.repository == 'carlito12345/lx-netease-music-mobile' && github.ref == 'refs/heads/main'
+    if: github.repository == 'carlito12345/lx-netease-music-mobile' && github.ref == 'refs/heads/main' && github.event.repository.private
     runs-on: ubuntu-24.04
     environment: lx-android-signing
     timeout-minutes: 90
@@ -47,6 +47,11 @@ jobs:
       - name: Install the Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
 
+      - name: Check private visibility before signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
+
       - name: Build and verify officially signed APKs
         shell: bash
         env:
@@ -66,7 +71,12 @@ jobs:
           unset LX_SIGNING_KEYSTORE_BASE64
           bash scripts/android/build-open-release.sh
 
-      - uses: actions/upload-artifact@b7c566a772e6b6fb58ed0dc250532a479d7789f # v6
+      - name: Check private visibility before uploading APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
+
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: lx-android-signed-${{ github.sha }}
           path: dist/lx-open-release/
@@ -74,7 +84,7 @@ jobs:
           retention-days: 7
 
   draft:
-    if: inputs.create_draft
+    if: inputs.create_draft && github.event.repository.private
     needs: sign
     runs-on: ubuntu-24.04
     environment: lx-android-release-draft
@@ -85,7 +95,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: lx-android-signed-${{ github.sha }}
           path: dist/lx-open-release/

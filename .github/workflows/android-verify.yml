@@ -86,7 +86,7 @@ jobs:
           done
           (cd dist/lx-unsigned && sha256sum -- *.apk > SHA256SUMS.txt)
 
-      - uses: actions/upload-artifact@b7c566a772e6b6fb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@v4.6.2
         if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned
         with:
           name: lx-android-unsigned-${{ github.sha }}
