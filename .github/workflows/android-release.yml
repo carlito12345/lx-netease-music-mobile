@@ -3,10 +3,10 @@ name: Android signed release
 on:
   workflow_dispatch:
     inputs:
-      create_draft:
-        description: Attach the verified APKs to a GitHub Release draft
-        type: boolean
-        default: false
+      release_tag:
+        description: Existing release tag to build and stage, such as v1.8.87-72081
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -17,14 +17,32 @@ concurrency:
 
 jobs:
   sign:
-    if: github.repository == 'carlito12345/lx-netease-music-mobile' && github.ref == 'refs/heads/main' && github.event.repository.private
+    if: github.repository == 'carlito12345/lx-netease-music-mobile' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: lx-android-signing
+    permissions:
+      contents: write
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Select the approved release source
+        id: source
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
+          commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          git checkout --detach "$commit"
+          version=$(node -p "require('./package.json').version")
+          code=$(node -p "require('./package.json').versionCode")
+          [[ "$RELEASE_TAG" == "v$version-$code" ]]
+          printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -61,11 +79,6 @@ jobs:
           GIT_CONFIG_VALUE_1: 'git@github.com:'
         run: npm ci
 
-      - name: Check private visibility before signing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
-
       - name: Build and verify officially signed APKs
         shell: bash
         env:
@@ -85,57 +98,54 @@ jobs:
           unset LX_SIGNING_KEYSTORE_BASE64
           bash scripts/android/build-open-release.sh
 
-      - name: Check private visibility before uploading APKs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: lx-android-signed-${{ github.sha }}
-          path: dist/lx-open-release/
-          if-no-files-found: error
-          retention-days: 7
-
-  draft:
-    if: inputs.create_draft && github.event.repository.private
-    needs: sign
-    runs-on: ubuntu-24.04
-    environment: lx-android-release-draft
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: lx-android-signed-${{ github.sha }}
-          path: dist/lx-open-release/
-
-      - name: Create the draft for the approved tag
+      - name: Stage the verified APKs in the release draft
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
-          tag="v$version-$code"
-          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type + " " + .object.sha')
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha')
           read -r kind target <<< "$ref"
           if [[ "$kind" == tag ]]; then
             ref=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$target" --jq '.object.type + " " + .object.sha')
             read -r kind target <<< "$ref"
           fi
-          if [[ "$kind" != commit || "$target" != "$GITHUB_SHA" ]]; then
+          if [[ "$kind" != commit || "$target" != "$RELEASE_COMMIT" ]]; then
             echo 'The release tag must point to the reviewed build commit' >&2
             exit 1
           fi
           folder=dist/lx-open-release
           (cd "$folder" && sha256sum --check --strict SHA256SUMS.txt)
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "LX Music $version ($code)" --notes-file CHANGELOG.md \
-            "$folder/LX-Music-$version-$code-arm64-v8a-release.apk" \
-            "$folder/LX-Music-$version-$code-x86_64-release.apk" \
-            "$folder/LX-Music-signing-certificate.pem" "$folder/SHA256SUMS.txt"
+          assets=(
+            "$folder/LX-Music-$version-$code-arm64-v8a-release.apk"
+            "$folder/LX-Music-$version-$code-x86_64-release.apk"
+            "$folder/LX-Music-signing-certificate.pem"
+            "$folder/SHA256SUMS.txt"
+          )
+          release_api="repos/$GITHUB_REPOSITORY/releases"
+          releases=$(gh api --paginate "$release_api" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | [.id, .draft] | @tsv")
+          if [[ -z "$releases" ]]; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "LX Music $version ($code)" \
+              --notes '正式签名 Android APK，提供 ARM64 与 x86_64 两种架构、SHA-256 清单和公开证书。首装和覆盖升级待设备验收。'
+            releases=$(gh api --paginate "$release_api" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | [.id, .draft] | @tsv")
+          fi
+          [[ "$releases" != *$'\n'* ]]
+          read -r release_id draft <<< "$releases"
+          [[ "$release_id" =~ ^[0-9]+$ && "$draft" == true ]]
+          for file in "${assets[@]}"; do
+            name=${file##*/}
+            expected=$(sha256sum -- "$file" | cut -d' ' -f1)
+            digest=$(gh api "$release_api/$release_id/assets" --jq ".[] | select(.name == \"$name\") | .digest")
+            if [[ -z "$digest" ]]; then
+              [[ $(gh api "$release_api/$release_id" --jq '.draft') == true ]]
+              gh release upload "$RELEASE_TAG" "$file" --repo "$GITHUB_REPOSITORY"
+              digest=$(gh api "$release_api/$release_id/assets" --jq ".[] | select(.name == \"$name\") | .digest")
+            fi
+            [[ "$digest" == "sha256:$expected" ]]
+            printf 'Verified Release asset %s (%s)\n' "$name" "$digest"
+          done
+          gh api "$release_api/$release_id" --jq 'select(.draft) | .html_url'
