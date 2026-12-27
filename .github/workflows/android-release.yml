@@ -36,9 +36,21 @@ jobs:
           java-version: '17'
 
       - name: Install the Android SDK packages
+        shell: bash
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
-            'platforms;android-35' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;26.3.11579264'
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          packages=()
+          [[ -d "$sdk/platforms/android-35" ]] || packages+=('platforms;android-35')
+          [[ -x "$sdk/build-tools/35.0.0/aapt2" ]] || packages+=('build-tools;35.0.0')
+          [[ -x "$sdk/build-tools/36.0.0/apksigner" ]] || packages+=('build-tools;36.0.0')
+          [[ -f "$sdk/ndk/26.3.11579264/source.properties" ]] || packages+=('ndk;26.3.11579264')
+          if (( ${#packages[@]} )); then
+            manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
+            [[ -n "$manager" ]] || { echo "Android sdkmanager is unavailable" >&2; exit 1; }
+            "$manager" --sdk_root="$sdk" "${packages[@]}"
+          fi
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
 
       - name: Install locked dependencies
         env:
