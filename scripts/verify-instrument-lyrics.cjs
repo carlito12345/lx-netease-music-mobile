@@ -36,7 +36,7 @@ const exportsUnderTest = {}
 vm.runInNewContext(source, {
   exports: exportsUnderTest,
   require: key => modules[key],
-  global: { app_event: { on() {} } },
+  global: { app_event: { on() {} }, state_event: { on() {} } },
 })
 
 async function run() {

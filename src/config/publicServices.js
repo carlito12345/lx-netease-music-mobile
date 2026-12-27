@@ -8,6 +8,7 @@ const endpoint = value => {
   return value.replace(/\/$/, '')
 }
 export const PLAYLIST_SHARE_URL = endpoint('')
+export const RELEASES_PAGE_URL = 'https://github.com/carlito12345/lx-netease-music-mobile/releases'
 export const RELEASE_BASE = endpoint('')
 export const RELEASE_MIRROR = endpoint('')
 export const RELEASE_UPDATES_ENABLED = Boolean(RELEASE_BASE)

@@ -1,0 +1,9 @@
+Jellyfin AndroidX Media3 FFmpeg decoder 1.8.0+1
+
+Maven artifact: org.jellyfin.media3:media3-ffmpeg-decoder:1.8.0+1
+License declared in the published POM: GNU General Public License v3.0.
+License text: NewPipeExtractor-GPL-3.0.txt in this directory.
+Upstream source: https://github.com/jellyfin/jellyfin-androidx-media/tree/v1.8.0%2B1
+Published metadata: https://central.sonatype.com/artifact/org.jellyfin.media3/media3-ffmpeg-decoder/1.8.0%2B1
+
+Retain the upstream license and its notices for FFmpeg and other bundled code.

@@ -26,7 +26,7 @@ import { sizeFormate } from '@/utils'
 import { type SettingScreenIds } from '../Views/Setting/Main'
 import { version } from '../../../../package.json'
 import NativeSettingsList from './NativeSettingsList'
-import { checkUpdate } from '@/core/version'
+import { openReleasePage } from '@/core/version'
 
 type BooleanKey = { [K in keyof LX.AppSetting]: LX.AppSetting[K] extends boolean ? K : never }[keyof LX.AppSetting]
 function Group({ title, detail, children }: { title: string, detail: string, children: ReactNode }) {
@@ -134,7 +134,7 @@ export default function Settings() {
       <Choice label="语言、字体与分享" onPress={() => { advanced('basic') }} />
       <Choice label="网络与诊断" detail="平台连通性、响应时间和运行日志" onPress={() => { setDiagnostics(true) }} />
       <Choice label="权限与高级工具" onPress={() => { advanced('other') }} />
-      <Choice label="在线升级" detail="每天检查新版，也可手动检查" onPress={() => { void checkUpdate() }} />
+      <Choice label="在线升级" detail="打开 GitHub Releases" onPress={() => { void openReleasePage() }} />
       <Choice label="关于 LX-N Music" onPress={() => { advanced('about') }} />
       </Group>
     </NativeSettingsList>

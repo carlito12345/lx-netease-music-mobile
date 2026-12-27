@@ -2,52 +2,88 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 const assert = require('node:assert/strict')
-const babel = require('@babel/core')
+const ts = require('typescript')
 const root = path.resolve(__dirname, '../..')
-const transform = file => babel.transformSync(fs.readFileSync(path.join(root, file), 'utf8'), {
-  filename: file, configFile: false, babelrc: false,
-  plugins: ['@babel/plugin-transform-typescript', '@babel/plugin-transform-modules-commonjs'],
-}).code
+const transform = file => ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), {
+  fileName: file,
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+}).outputText
 const source = transform('src/core/version.ts')
 const policy = transform('src/utils/update-policy.js')
+const publicConfig = { exports: {} }
+vm.runInNewContext(transform('src/config/publicServices.js'), publicConfig)
 
-function setup({ code = 72076, active = 'active', failure = false, cached = null } = {}) {
+function setup({ code = 72076, active = 'active', failure = false, cached = null, enabled = true } = {}) {
   let clock = new Date(2026, 11, 1, 12).getTime()
-  const calls = { network: 0, dialogs: 0, downloads: 0, installs: 0 }, listeners = [], intervals = [], values = new Map()
+  const calls = { network: 0, dialogs: 0, downloads: 0, installs: 0, cacheReads: 0, cancels: 0 }
+  const openedUrls = []
+  const listeners = [], intervals = [], values = new Map()
   const state = { showModal: false, versionInfo: { version: '1.8.87', versionCode: 72075, status: 'idle', isLatest: false, isUnknown: false, newVersion: null } }
   const app = { currentState: active, addEventListener: (_, fn) => listeners.push(fn) }
   const config = { setting: { 'version.autoCheckUpdate': true, 'common.isAgreePact': true } }
   const next = { version: '1.8.87', versionCode: code, desc: '更新播放体验', file: '', sha256: 'a'.repeat(64), bytes: 100, url: '' }
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [clock])) } static now() { return clock } }
-  const context = vm.createContext({ exports: {}, Date: Clock, setInterval: fn => intervals.push(fn) })
-  vm.runInContext(policy, context)
-  const rules = { ...context.exports }
+  const services = enabled
+    ? { ...publicConfig.exports, RELEASE_BASE: 'https://updates.example.invalid', RELEASE_UPDATES_ENABLED: true }
+    : publicConfig.exports
+  const policyModule = { exports: {}, Date: Clock, require: () => services }
+  vm.runInNewContext(policy, policyModule)
+  const rules = { ...policyModule.exports }
   const actions = { setVersionInfo: value => Object.assign(state.versionInfo, value), setVisibleModal: value => { state.showModal = value }, setProgress() {} }
   const transport = {
-    getDownloadedUpdate: async () => cached,
+    getDownloadedUpdate: async () => { calls.cacheReads++; return cached },
     getVersionInfo: async () => { calls.network++; if (failure) throw Error('offline'); return next },
     downloadNewVersion: async (_, onProgress, onVerify) => { calls.downloads++; onProgress(100, 100); onVerify() },
-    cancelDownloadUpdate: async () => {},
+    cancelDownloadUpdate: async () => { calls.cancels++ },
     updateApp: async () => { calls.installs++ },
   }
   const modules = {
-    'react-native': { AppState: app },
+    'react-native': { AppState: app, Linking: { async openURL(url) { openedUrls.push(url) } } },
+    '@/config/publicServices': services,
     '@/utils/version': transport, '@/utils/update-policy': rules,
     '@/store/version/action': actions, '@/store/version/state': state, '@/store/setting/state': config,
     '@/plugins/storage': { getData: async key => values.get(key), saveData: async (key, value) => values.set(key, JSON.parse(JSON.stringify(value))) },
     '@/navigation': { showVersionModal: () => { calls.dialogs++ } },
-    'react-native-navigation': { Navigation: { dismissOverlay: async () => {} } }, '@/utils/tools': { toast() {} },
+    'react-native-navigation': { Navigation: { dismissOverlay: async () => {} } },
+    '@/utils/tools': { toast() {} },
   }
-  context.exports = {}
-  context.require = name => { if (!(name in modules)) throw Error(name); return modules[name] }
-  vm.runInContext(source, context)
-  return { api: context.exports, rules, calls, state, next, config, values,
+  const updateModule = { exports: {}, Date: Clock, setInterval: fn => intervals.push(fn),
+    require: name => { if (!(name in modules)) throw Error(name); return modules[name] } }
+  vm.runInNewContext(source, updateModule)
+  return { api: updateModule.exports, rules, calls, state, next, config, values, openedUrls,
     advance: ms => { clock += ms }, fail: value => { failure = value },
     foreground: () => { app.currentState = 'active'; listeners.forEach(fn => fn('active')) },
     tick: () => intervals.forEach(fn => fn()),
   }
 }
 const settle = async () => { for (let n = 0; n < 20; n++) await new Promise(setImmediate) }
+
+function findButton(node) {
+  if (node?.type === 'Button') return node
+  const children = node?.props?.children
+  if (!children) return undefined
+  return [children].flat().map(findButton).find(Boolean)
+}
+
+function tapVersionPage(api) {
+  const makeElement = (type, props) => ({ type, props })
+  const modules = {
+    react: { memo: component => component },
+    'react/jsx-runtime': { jsx: makeElement, jsxs: makeElement },
+    'react-native': { View: 'View' },
+    '../components/Section': 'Section',
+    '../components/Button': 'Button',
+    '@/components/common/Text': 'Text',
+    '@/store/version/hook': { useVersionInfo: () => ({ version: '1.8.87', versionCode: 72081 }) },
+    '@/core/version': api,
+  }
+  const context = { exports: {}, require: name => { if (!(name in modules)) throw Error(name); return modules[name] } }
+  vm.runInNewContext(transform('src/screens/Home/Views/Setting/settings/Version.tsx'), context)
+  const button = findButton(context.exports.default())
+  assert.ok(button)
+  assert.equal(button.props.children, '打开 GitHub Releases')
+  button.props.onPress()
+}
 
 ;(async () => {
   const t = setup(), p = t.rules
@@ -90,5 +126,22 @@ const settle = async () => { for (let n = 0; n < 20; n++) await new Promise(setI
   assert.equal(disabled.calls.network, 0)
   await disabled.api.checkUpdate()
   assert.equal(disabled.calls.network, 1)
-  console.log('每日检查、构建号、升级提示、手动下载与安装、断网恢复和机型选择均通过。')
+
+  assert.equal(publicConfig.exports.RELEASE_UPDATES_ENABLED, false)
+  const publicEdition = setup({ enabled: false })
+  publicEdition.state.versionInfo.newVersion = publicEdition.next
+  publicEdition.api.startVersionChecks()
+  publicEdition.foreground()
+  publicEdition.tick()
+  publicEdition.api.showModal()
+  await publicEdition.api.checkUpdate()
+  publicEdition.api.downloadUpdate()
+  await publicEdition.api.cancelUpdate()
+  await publicEdition.api.installUpdate()
+  await settle()
+  assert.deepEqual(publicEdition.calls, { network: 0, dialogs: 0, downloads: 0, installs: 0, cacheReads: 0, cancels: 0 })
+  assert.deepEqual(publicEdition.openedUrls, [])
+  tapVersionPage(publicEdition.api)
+  assert.deepEqual(publicEdition.openedUrls, ['https://github.com/carlito12345/lx-netease-music-mobile/releases'])
+  console.log('GitHub Releases 跳转、关闭自动更新、断网恢复和旧版机型选择检查通过。')
 })().catch(error => { console.error(error); process.exitCode = 1 })

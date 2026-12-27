@@ -10,7 +10,14 @@ import { log as writeLog } from '@/utils/log'
 import {getAllKeys, removeDataMultiple, saveDataMultiple} from "@/plugins/storage.ts";
 import {storageDataPrefix} from "@/config/constant.ts";
 
+let retiredManagedApiId: string | undefined
+
+export const retireManagedUserApi = (id: string) => {
+  retiredManagedApiId = id
+}
+
 export const setUserApi = async (apiId: string) => {
+  if (apiId === retiredManagedApiId) throw new Error('The previous managed source has been retired')
   global.lx.qualityList = {}
   setUserApiStatus(false, 'initing')
 
@@ -29,17 +36,17 @@ export const setUserApiStatus: (typeof action)['setStatus'] = (status, message) 
 }
 
 export const setUserApiList: (typeof action)['setUserApiList'] = (list) => {
-  action.setUserApiList(list)
+  action.setUserApiList(list.filter(api => api.id !== retiredManagedApiId))
 }
 
 export const importUserApi = async (script: string) => {
   const info = await addUserApi(script)
-  action.addUserApi(info)
+  if (info.id !== retiredManagedApiId) action.addUserApi(info)
 }
 
 export const removeUserApi = async (ids: string[]) => {
   const list = await removeUserApiFromStore(ids)
-  action.setUserApiList(list)
+  setUserApiList(list)
 }
 
 export const setUserApiAllowShowUpdateAlert = async (id: string, enable: boolean) => {
@@ -68,7 +75,7 @@ export const overwriteUserApis = async (data: { list: LX.UserApi.UserApiInfo[], 
     await saveDataMultiple(saveTasks);
 
     // 3. 更新内存中的状态
-    action.setUserApiList(data.list);
+    setUserApiList(data.list);
   } catch (error: any) {
     log.error('Overwrite user apis failed:', error.message);
     throw error;

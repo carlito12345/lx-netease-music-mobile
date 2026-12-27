@@ -1,5 +1,5 @@
-import { AppState } from 'react-native'
-import { RELEASE_UPDATES_ENABLED } from '@/config/publicServices'
+import { AppState, Linking } from 'react-native'
+import { RELEASES_PAGE_URL, RELEASE_UPDATES_ENABLED } from '@/config/publicServices'
 import { downloadNewVersion, getVersionInfo, cancelDownloadUpdate, getDownloadedUpdate, updateApp } from '@/utils/version'
 import { checkDue, newerRelease, promptDue, updateDay } from '@/utils/update-policy'
 import versionActions from '@/store/version/action'
@@ -15,6 +15,14 @@ let record = { day: '', promptedDay: '', promptedCode: 0 }
 let initialized: Promise<void> | undefined, checking: Promise<void> | undefined, downloading: Promise<void> | undefined
 let failedAt = 0, started = false, downloadEpoch = 0
 
+export const openReleasePage = async () => {
+  try {
+    await Linking.openURL(RELEASES_PAGE_URL)
+  } catch {
+    toast('无法打开 GitHub Releases')
+  }
+}
+
 const initialize = () => initialized ??= (async () => {
   record = { ...record, ...await getData<typeof record>(recordKey) }
   const saved = await getDownloadedUpdate(versionState.versionInfo.versionCode)
@@ -25,7 +33,7 @@ const initialize = () => initialized ??= (async () => {
 })()
 
 export const showModal = () => {
-  if (versionState.showModal) return
+  if (!RELEASE_UPDATES_ENABLED || versionState.showModal) return
   versionActions.setVisibleModal(true)
   showVersionModal()
 }
@@ -37,6 +45,7 @@ export const hideModal = (componentId: string) => {
 }
 
 export const checkUpdate = async (silent = false) => {
+  if (!RELEASE_UPDATES_ENABLED) return
   await initialize()
   if (!silent) showModal()
   if (downloading || checking) return checking
@@ -92,7 +101,7 @@ export const startVersionChecks = () => {
 
 export const downloadUpdate = () => {
   const info = versionState.versionInfo.newVersion
-  if (!info || downloading) return
+  if (!RELEASE_UPDATES_ENABLED || !info || downloading) return
   const epoch = ++downloadEpoch
   versionActions.setVersionInfo({ status: 'downloading', message: '' })
   versionActions.setProgress({ total: info.bytes, current: 0 })
@@ -107,6 +116,7 @@ export const downloadUpdate = () => {
 }
 
 export const cancelUpdate = async () => {
+  if (!RELEASE_UPDATES_ENABLED) return
   downloadEpoch++
   versionActions.setVersionInfo({ status: 'verifying', message: '正在取消下载…' })
   try {
@@ -119,6 +129,7 @@ export const cancelUpdate = async () => {
 }
 
 export const installUpdate = async () => {
+  if (!RELEASE_UPDATES_ENABLED) return
   versionActions.setVersionInfo({ status: 'verifying', message: '' })
   try {
     if (await updateApp() === false) toast('允许安装后，返回这里点击“安装更新”')

@@ -7,7 +7,7 @@ import {
   type UpdateInfoParams,
   type RequestParams,
 } from '@/utils/nativeModules/userApi'
-import { log, setUserApiList, setUserApiStatus } from '@/core/userApi'
+import { log, retireManagedUserApi, setUserApiList, setUserApiStatus } from '@/core/userApi'
 import settingState from '@/store/setting/state'
 import BackgroundTimer from 'react-native-background-timer'
 import { fetchData } from './request'
@@ -280,14 +280,16 @@ export default async (setting: LX.AppSetting, _freshInstall = false) => {
     }
   })
 
-  const existing = await getUserApiList()
-  setUserApiList(existing)
-  // An older edition may have installed and later updated its own managed source.
-  // Preserve all source records, but retire that exact default selection. No automatic
-  // network update or replacement is performed, and user-imported sources remain.
-  const legacy = await getData<{ id?: string }>('@builtin_fusion_v2_0_0')
-  if (legacy?.id && setting['common.apiSource'] === legacy.id) {
-    setting['common.apiSource'] = ''
-    updateSetting({ 'common.apiSource': '' })
+  const [existing, legacy] = await Promise.all([
+    getUserApiList(),
+    getData<{ id?: string }>('@builtin_fusion_v2_0_0'),
+  ])
+  if (legacy?.id) {
+    retireManagedUserApi(legacy.id)
+    if (setting['common.apiSource'] === legacy.id) {
+      setting['common.apiSource'] = ''
+      updateSetting({ 'common.apiSource': '' })
+    }
   }
+  setUserApiList(existing)
 }
