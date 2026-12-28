@@ -106,7 +106,7 @@ export const getMusicUrl = async ({
   let selecting = true
   try {
     return await firstPlayback(
-      () => resolveAccountPlayback(currentMusicInfo, targetQuality, allowToggleSource),
+      () => resolveAccountPlayback(currentMusicInfo, targetQuality, allowToggleSource).catch(() => null),
       async () => {
         const result = await handleGetOnlineMusicUrl({ musicInfo: currentMusicInfo, quality: targetQuality, isRefresh, allowToggleSource,
           onToggleSource: info => { if (selecting) onToggleSource(info) },

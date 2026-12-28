@@ -9,6 +9,13 @@ const cache = new Map<string, { url: string, expires: number }>()
 const pending = new Map<string, Promise<string | null>>()
 const sessions = new Map<string, string>()
 const platforms = ['wy', 'tx', 'kg'] as const
+
+export class AccountPlaybackError extends Error {
+  constructor(message: string, readonly restricted = false) {
+    super(message)
+  }
+}
+
 async function session(source: string) {
   let value = ''
   try {
@@ -47,28 +54,44 @@ export async function resolveAccountPlayback(music: LX.Music.MusicInfoOnline, qu
   const key = `${music.source}:${music.id}:${quality}`
   const saved = await cachedAccountPlayback(music, quality)
   if (saved) return saved
-  const pendingKey = JSON.stringify([key, identity])
+  const pendingKey = JSON.stringify([key, identity, fallback])
   const existing = pending.get(pendingKey)
   if (existing) return existing
   let timer: number | undefined, expired = false, cancelRequest: (() => void) | undefined
   const work = (async () => {
-    const qualities = music.source === 'wy' ? [quality] : accountQualities(quality, fallback)
+    const qualities: LX.Quality[] = music.source === 'wy'
+      ? fallback && quality !== '128k' ? [quality, '128k'] : [quality]
+      : accountQualities(quality, fallback)
     for (const option of qualities) {
       if (expired) return null
-      let request: Promise<string | null>
-      if (music.source === 'wy') {
-        const accountRequest = wySdk.cookie.getAuthorizedMusicUrl(music, option)
-        cancelRequest = () => { accountRequest.cancelHttp() }
-        request = accountRequest.promise.then((result: { url?: string }) => result.url ?? null)
-      } else {
-        request = music.source === 'kg' ? getKugouAccountStream(music, option) : getQQMusicAccountStream(music, option)
-      }
-      const url = await request.catch(() => null)
-      cancelRequest = undefined
-      if (url && !expired && await session(music.source) === identity) {
-        if (cache.size >= 32) cache.delete(cache.keys().next().value!)
-        cache.set(key, { url, expires: streamExpiresAt(url) })
-        return url
+      try {
+        let request: Promise<string | null>
+        if (music.source === 'wy') {
+          const accountRequest = wySdk.cookie.getAuthorizedMusicUrl(music, option)
+          cancelRequest = () => { accountRequest.cancelHttp() }
+          request = accountRequest.promise.then((result: { url?: string }) => result.url ?? null)
+        } else {
+          request = music.source === 'kg' ? getKugouAccountStream(music, option) : getQQMusicAccountStream(music, option)
+        }
+        const url = await request
+        if (url) {
+          const currentSession = await session(music.source)
+          if (expired || currentSession !== identity) return null
+          if (music.source !== 'wy' || option === quality) {
+            if (cache.size >= 32) cache.delete(cache.keys().next().value!)
+            cache.set(key, { url, expires: streamExpiresAt(url) })
+          }
+          return url
+        }
+      } catch (error) {
+        if (music.source === 'wy') {
+          if (!(error instanceof wySdk.cookie.WyAccountPlaybackError)) throw new AccountPlaybackError('网易云播放请求未完成，请检查网络后重试')
+          if (error.reason !== 'quality-unavailable' || !fallback || option === '128k') {
+            throw new AccountPlaybackError(error.message, error.reason === 'restricted')
+          }
+        }
+      } finally {
+        cancelRequest = undefined
       }
     }
     return null

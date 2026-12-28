@@ -4,6 +4,13 @@ import settingState from '@/store/setting/state'
 
 const getSongId = songInfo => songInfo.songmid || songInfo.meta?.songId
 
+export class WyAccountPlaybackError extends Error {
+  constructor(message, reason) {
+    super(message)
+    this.reason = reason
+  }
+}
+
 const getNoCopyrightRcmdSongId = songInfo => {
   const noCopyrightRcmd = songInfo.noCopyrightRcmd || songInfo.meta?.noCopyrightRcmd
   if (!noCopyrightRcmd) return null
@@ -60,7 +67,7 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
 
   const cookie = settingState.setting['common.wy_cookie']
   if (fullAccountAccess && (!/(?:^|;\s*)MUSIC_U=[^;\s]+/.test(cookie) || !/^\d{1,20}$/.test(String(songId)))) {
-    return { promise: Promise.reject(new Error('请登录网易云账号并选择有效曲目')), cancelHttp() {} }
+    return { promise: Promise.reject(new WyAccountPlaybackError('请登录网易云账号并选择有效曲目')), cancelHttp() {} }
   }
   const requestObj = httpFetch('https://music.163.com/weapi/song/enhance/player/url/v1', {
     method: 'post',
@@ -79,16 +86,26 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
   })
 
   requestObj.promise = requestObj.promise.then(({ body, statusCode }) => {
-    if (statusCode !== 200 || body.code !== 200) {
+    if (statusCode !== 200 || body?.code !== 200) {
+      if (fullAccountAccess) {
+        const code = statusCode === 200 ? Number(body?.code) : statusCode
+        const detail = Number.isSafeInteger(code) ? `（${code}）` : ''
+        throw new WyAccountPlaybackError(`网易云播放请求失败${detail}，请检查登录状态或稍后重试`, code === 403 ? 'restricted' : undefined)
+      }
       throw new Error('Cookie request failed')
     }
 
     const data = body.data?.[0]
     if (fullAccountAccess) {
-      const url = typeof data?.url === 'string' ? data.url.replace(/^http:\/\//i, 'https://') : ''
-      if (Number(data?.code) !== 200 || String(data?.id) !== String(songId) || data.freeTrialInfo ||
-          !/^https:\/\/(?:[\w-]+\.)*music\.126\.net\/[^\s\\]+$/i.test(url)) {
-        throw new Error('网易云账号未取得这首歌的完整播放权限')
+      const code = Number(data?.code)
+      if (code === 403) throw new WyAccountPlaybackError('网易云拒绝了这首歌的完整播放请求（403）', 'restricted')
+      if (code !== 200) throw new WyAccountPlaybackError('网易云未提供这首歌的完整播放地址')
+      if (String(data.id) !== String(songId)) throw new WyAccountPlaybackError('网易云返回的曲目与所选原曲不符')
+      if (data.freeTrialInfo) throw new WyAccountPlaybackError('网易云当前只提供这首歌的试听片段', 'restricted')
+      const url = typeof data.url === 'string' ? data.url.replace(/^http:\/\//i, 'https://') : ''
+      if (!url) throw new WyAccountPlaybackError('网易云未返回所选音质的完整播放地址', 'quality-unavailable')
+      if (!/^https:\/\/(?:[\w-]+\.)*music\.126\.net\/[^\s\\]+$/i.test(url)) {
+        throw new WyAccountPlaybackError('网易云返回的音频地址无法验证')
       }
       return { type, url, level: data.level }
     }

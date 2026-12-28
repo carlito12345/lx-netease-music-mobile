@@ -1,4 +1,5 @@
 import { skipRecommendation } from '@/core/recommendations'
+import { AppState } from 'react-native'
 import {
   isInitialized,
   initial as playerInitial,
@@ -28,6 +29,7 @@ import {
   checkIgnoringBatteryOptimization,
   checkNotificationPermission,
   debounceBackgroundTimer,
+  tipDialog,
 } from '@/utils/tools'
 import { LIST_IDS } from '@/config/constant'
 import { addListMusics, removeListMusics } from '@/core/list'
@@ -36,6 +38,8 @@ import { savePlaybackCheckpoint, setPlaybackIntent, wantsPlayback } from './chec
 import { findOfflineAudio, isDeviceTrack, isNetworkConnected, isShortStream, rememberStream } from './offlineAudio'
 import { setNowPlayTime, setProgress } from './progress'
 import { activeQishuiRadio, nextQishuiRadioTrack, peekQishuiRadioTrack } from './qishuiRadio'
+import { AccountFusionError } from '@/core/music/accountFusion'
+import { AccountPlaybackError } from '@/core/music/accountPlayback'
 import { applyLocalLyricOffset, getLocalLyricOptions } from '@/core/music/localLyricOptions'
 import { getOnlineOtherSourceMusicUrl, getOtherSource } from '@/core/music/utils'
 import { isRetiredMusicFreeTrack } from '@/utils/music'
@@ -72,6 +76,7 @@ const playbackFailureMessage = (track: LX.Player.PlayMusic, error: unknown, conn
   const music = 'progress' in track ? track.metadata.musicInfo : track
   if (isRetiredMusicFreeTrack(music)) return 'MusicFree 音源已停用'
   if (!connected) return '网络已断开，联网后可重试原曲'
+  if (error instanceof AccountPlaybackError || error instanceof AccountFusionError) return error.message
   if (error instanceof QishuiAuthError) return error.needsLogin ? '汽水授权已失效，请重新登录后重试' : '汽水暂时拒绝播放，可重试原曲'
   if (error instanceof SubsonicAccountError) return '请检查 NAS 曲库账号或服务器地址后重试'
   if (error instanceof YouTubeAudioUnavailable) return 'YouTube 原音频暂不可用，也未找到可匹配音源，请稍后重试'
@@ -151,7 +156,13 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
     const offline = await findOfflineAudio(track, excludedUrl).catch(() => null)
     if (offline && !isShortStream(track, offline)) return offline
     connected = await isNetworkConnected()
-    if (current()) failPlayback(playbackFailureMessage(track, error, connected))
+    if (current()) {
+      const message = playbackFailureMessage(track, error, connected)
+      failPlayback(message)
+      if (connected && AppState.currentState === 'active' && error instanceof AccountPlaybackError && error.restricted) {
+        void tipDialog({ title: '播放受限', message }).catch(() => {})
+      }
+    }
     return null
   }).then(url => {
     if (!url || !current()) return
