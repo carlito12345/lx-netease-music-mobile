@@ -87,7 +87,7 @@ export default function Mine({ componentId, shortWide = false }: { componentId: 
       { key: 'library', title: '音乐库', kind: 'tiles', columns, actionLabel: '管理音乐库', actionIcon: 'settings', onAction: () => { setSourcesOpen(true) }, items: [
         { key: 'local', title: '本地音乐', detail: '设备与 USB', icon: 'folder-open', onPress: () => { setNavActiveId('nav_local') } },
         { key: 'oem', title: '原车媒体', detail: '本地 / USB 与原车播放', icon: 'radio', onPress: () => { setNavActiveId('nav_oem_media') } },
-        { key: 'source', title: '添加音源', detail: '连接更多音乐来源', icon: 'add', onPress: () => { setSourcesOpen(true) } },
+        { key: 'source', title: '导入音源', detail: '洛雪 JS 或青听配置', icon: 'add', onPress: () => { setSourcesOpen(true) } },
       ] },
       { key: 'ambient', items: [{ key: 'light', title: '氛围灯', detail: '原车主题 · 渐变 · 音乐律动', image: c.isDark ? require('@/resources/auralis/ambience/cabin-dark.webp') : require('@/resources/auralis/ambience/cabin-light.webp'), onPress: () => { setAmbientOpen(true) } }] },
       { key: 'created', title: '我创建的', actionLabel: '新建歌单', actionIcon: 'add', onAction: () => { create.current?.showCreate(0) },
@@ -117,7 +117,7 @@ export default function Mine({ componentId, shortWide = false }: { componentId: 
       <View style={row}>
         {tile('本地音乐', '设备与 USB', 'folder-open', () => { setNavActiveId('nav_local') })}
         {tile('原车媒体', '本地 / USB 与原车播放', 'radio', () => { setNavActiveId('nav_oem_media') })}
-        {tile('添加音源', '连接更多音乐来源', 'add', () => { setSourcesOpen(true) })}
+        {tile('导入音源', '洛雪 JS 或青听配置', 'add', () => { setSourcesOpen(true) })}
       </View>
       <AmbientLight />
       <Section title="我创建的" action="新建歌单" onPress={() => { create.current?.showCreate(0) }} />
@@ -134,13 +134,13 @@ export default function Mine({ componentId, shortWide = false }: { componentId: 
       <Choice label="收藏的专辑" onPress={() => { setNavActiveId('nav_subscribed_albums') }} />
     </ScrollView>}
     {ambientOpen && <AmbientLight initiallyOpen hideEntry onClose={() => { setAmbientOpen(false) }} />}
-    <Sheet visible={sourcesOpen} title="添加音源" onClose={() => { setSourcesOpen(false) }}>
+    <Sheet visible={sourcesOpen} title="导入音源" onClose={() => { setSourcesOpen(false) }}>
+      <Choice label="导入洛雪音源" detail="手机扫码传送、链接或本地 JS 文件" onPress={() => { setSourcesOpen(false); setSourceImport(true) }} />
+      <Choice label="青听音源" detail="导入 music.json，选择线路搜歌" onPress={() => { setSourcesOpen(false); setQingMusicOpen(true) }} />
       <Choice label="账号中心" detail="登录音乐平台和浏览账号歌单" onPress={() => {
         setSourcesOpen(false)
         requestAnimationFrame(() => { global.app_event.showAccountLogin() })
       }} />
-      <Choice label="导入洛雪音源" detail="手机扫码传送、链接或本地 JS 文件" onPress={() => { setSourcesOpen(false); setSourceImport(true) }} />
-      <Choice label="青听音源" detail="导入 music.json，选择线路搜歌" onPress={() => { setSourcesOpen(false); setQingMusicOpen(true) }} />
       {sourcesOpen && <PlaybackSources />}
       <MusicSourceSwitches />
       <Section title="本地与云端" />

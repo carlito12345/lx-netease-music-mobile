@@ -81,6 +81,11 @@ export default function Settings() {
   return <>
     <NativeSettingsList types={{ group: Group, toggle: Toggle, choice: Choice, font: InterfaceFontControl }}>
       <View style={[s.identity, { borderColor: c.border, backgroundColor: c.surface }]}><Text style={{ color: c.gold, fontSize: 28, fontWeight: '700' }}>LX-N Music</Text><Text style={{ color: c.gold, fontSize: 18, fontWeight: '600', marginTop: 8 }}>carlito</Text><Text style={[s.detail, { color: c.muted }]}>网易版 · {version}</Text></View>
+      <Group title="音乐来源" detail="管理在线音源与个人音乐服务器">
+      <Choice label="导入音源" detail="手机扫码、链接或本地音源文件" onPress={() => { setSourceImport(true) }} />
+      <Choice label="选择音源" detail="切换内置或已导入的音源" onPress={() => { setSheet('source') }} />
+      <Toggle setting="player.autoSource" title="自动选源" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />
+      </Group>
       <Group title="播放与音质" detail="续播、默认音质与音频处理">
       <Toggle setting="common.startOnBoot" title="开机自动启动" detail="默认关闭；开启后系统启动时打开应用" />
       <Toggle setting="player.startupAutoPlay" title="启动后自动续播" detail="从上次停下的歌曲继续播放" />
@@ -115,11 +120,6 @@ export default function Settings() {
       <Toggle setting="theme.dynamicBg" title="透明播放背景" detail="以当前歌曲封面渲染背景" />
       <Text style={{ color: c.muted, fontSize: 14, lineHeight: 22, paddingVertical: 16 }}>新版播放器统一支持波形、频谱和点阵；在播放页打开「视效控制台」调整。</Text>
       </Group>
-      <Group title="音乐来源" detail="管理在线音源与个人音乐服务器">
-      <Toggle setting="player.autoSource" title="自动选源" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />
-      <Choice label="选择音源" detail="选择已导入的播放音源" onPress={() => { setSheet('source') }} />
-      <Choice label="添加音源" detail="手机扫码传送、链接或本地文件" onPress={() => { setSourceImport(true) }} />
-      </Group>
       <Group title="存储与备份" detail="管理缓存、云端同步与本地数据">
       <Choice label="最大音频缓存" detail={`${Number(cacheLimit) ? `${Number(cacheLimit)} MB` : '不限制'} · 当前缓存 ${cache}`} onPress={() => { setSheet('cache') }} />
       <Choice label={cleaning ? '正在清理…' : '清理缓存'} onPress={() => { void clean() }} />
@@ -149,7 +149,10 @@ export default function Settings() {
         setSheet(null)
       }} />)}
       {sheet === 'cache' && [256, 512, 1024, 2048, 4096].map(size => <Choice key={size} label={`${size >= 1024 ? `${size / 1024} GB` : `${size} MB`}`} selected={Number(cacheLimit) === size} onPress={() => { updateSetting({ 'player.cacheSize': String(size) }); setSheet(null) }} />)}
-      {sheet === 'source' && <Source />}
+      {sheet === 'source' && <>
+        <Choice label="导入音源" detail="手机扫码、链接或本地音源文件" onPress={() => { setSheet(null); setSourceImport(true) }} />
+        <Source />
+      </>}
     </Sheet>
     <SourceImport visible={sourceImport} onClose={() => { setSourceImport(false) }} />
     <Diagnostics visible={diagnostics} onClose={() => { setDiagnostics(false) }} />

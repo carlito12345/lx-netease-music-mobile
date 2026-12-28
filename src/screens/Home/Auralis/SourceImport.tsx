@@ -67,7 +67,7 @@ export default function SourceImport({ visible, onClose }: { visible: boolean, o
     }
   }
   return <>
-    <Sheet visible={visible} title="添加音源" onClose={onClose}>
+    <Sheet visible={visible} title="导入音源" onClose={onClose}>
       <Choice label="导入授权融合线路" detail="使用自有或已获许可的 HTTPS 服务" disabled={busy} onPress={() => {
         setConfigPickerOpen(true)
         requestAnimationFrame(() => configPicker.current?.show({ title: '选择授权线路配置', dirOnly: false, filter: fusionConfigFilter }))
