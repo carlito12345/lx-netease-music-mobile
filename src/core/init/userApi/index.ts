@@ -14,8 +14,9 @@ import { fetchData } from './request'
 import { getUserApiList } from '@/utils/data'
 import { getData } from '@/plugins/storage'
 import { confirmDialog, openUrl, tipDialog } from '@/utils/tools'
+import { ensureBuiltinFusionSource } from '@/core/builtinSource'
 
-export default async (setting: LX.AppSetting, _freshInstall = false) => {
+export default async (setting: LX.AppSetting, freshInstall = false) => {
   const userApiRequestMap = new Map<
     string,
     {
@@ -280,16 +281,18 @@ export default async (setting: LX.AppSetting, _freshInstall = false) => {
     }
   })
 
-  const [existing, legacy] = await Promise.all([
-    getUserApiList(),
-    getData<{ id?: string }>('@builtin_fusion_v2_0_0'),
-  ])
+  const legacy = await getData<{ id?: string }>('@builtin_fusion_v2_0_0')
   if (legacy?.id) {
     retireManagedUserApi(legacy.id)
-    if (setting['common.apiSource'] === legacy.id) {
-      setting['common.apiSource'] = ''
-      updateSetting({ 'common.apiSource': '' })
-    }
   }
-  setUserApiList(existing)
+  const builtinId = await ensureBuiltinFusionSource()
+  if (legacy?.id && setting['common.apiSource'] === legacy.id) {
+    setting['common.apiSource'] = builtinId ?? ''
+    updateSetting({ 'common.apiSource': setting['common.apiSource'] })
+  }
+  if (builtinId && freshInstall && setting['common.apiSource'] !== builtinId) {
+    setting['common.apiSource'] = builtinId
+    updateSetting({ 'common.apiSource': builtinId })
+  }
+  setUserApiList(await getUserApiList())
 }

@@ -13,6 +13,7 @@ import { Icon } from '@/components/common/Icon'
 import settingState from '@/store/setting/state'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
 import { setApiSource } from '@/core/apiSource'
+import { BUILTIN_FUSION_SOURCE_ID } from '@/config/builtinSource'
 
 const formatVersionName = (version: string) => {
   return /^\d/.test(version) ? `v${version}` : version
@@ -71,9 +72,11 @@ const ListItem = ({
         />
       </View>
       <View style={styles.listItemRight}>
-        <TouchableOpacity style={styles.btn} onPress={handleRemove}>
-          <Icon name="close" color={theme['c-button-font']} />
-        </TouchableOpacity>
+        {item.id === BUILTIN_FUSION_SOURCE_ID ? null : (
+          <TouchableOpacity style={styles.btn} onPress={handleRemove}>
+            <Icon name="close" color={theme['c-button-font']} />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   )

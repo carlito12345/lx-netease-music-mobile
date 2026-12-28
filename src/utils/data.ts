@@ -604,6 +604,34 @@ export const addUserApi = async (script: string): Promise<LX.UserApi.UserApiInfo
   ])
   return apiInfo
 }
+export const saveBuiltinUserApi = async (id: string, script: string): Promise<LX.UserApi.UserApiInfo> => {
+  const result = /^\/\*[\S|\s]+?\*\//.exec(script)
+  if (!result) throw new Error('内置音源脚本缺少头部信息')
+  await getUserApiList()
+  const info: LX.UserApi.UserApiInfo = {
+    id,
+    ...matchInfo(result[0]),
+    allowShowUpdateAlert: false,
+  }
+  const index = userApis.findIndex((api) => api.id === id)
+  const previous = index < 0 ? null : userApis[index]
+  const previousScript = previous ? await getUserApiScript(id) : ''
+  const changed = !previous || previousScript !== script ||
+    previous.name !== info.name ||
+    previous.description !== info.description ||
+    previous.author !== info.author ||
+    previous.homepage !== info.homepage ||
+    previous.version !== info.version ||
+    previous.allowShowUpdateAlert !== info.allowShowUpdateAlert
+  if (!changed && previous) return previous
+  if (index < 0) userApis.push(info)
+  else userApis[index] = info
+  await saveDataMultiple([
+    [userApiPrefix, userApis],
+    [`${userApiPrefix}${id}`, script],
+  ])
+  return info
+}
 export const removeUserApi = async (ids: string[]) => {
   if (!userApis) return []
   const _ids: string[] = []
@@ -684,5 +712,4 @@ export const savePlaylistType = async (type: 'local' | 'online') => {
   playlistType = type
   await saveData(playlistTypeKey, type)
 }
-
 
