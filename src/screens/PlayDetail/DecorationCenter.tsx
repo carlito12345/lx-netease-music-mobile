@@ -37,7 +37,7 @@ const pages = [
   { id: 'themes', label: '主题', detail: '全局配色与界面风格', icon: 'palette' },
   { id: 'visuals', label: '播放器', detail: '播放器界面的背景、封面和音乐律动', icon: 'auto-awesome' },
   { id: 'lyrics', label: '沉浸歌词', detail: '独立全屏歌词，可选择经典排版或原版场景', icon: 'lyrics' },
-  { id: 'fonts', label: '字体', detail: '在线预览字样，选中后下载到本地', icon: 'format-size' },
+  { id: 'fonts', label: '字体', detail: '选择字体，在歌词中预览效果', icon: 'format-size' },
   { id: 'functions', label: '功能', detail: 'EQ 与播放扩展，点选后直接使用', icon: 'tune' },
 ]
 const colorRoles = ['background', 'surface', 'raised', 'border', 'text', 'muted', 'gold', 'onGold'] as const
@@ -55,7 +55,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const focused = useRef(false)
   const [theme, setThemeChoice] = useState<ThemeChoice>(), [dark, setDark] = useState(current.isDark)
   const [mode, setMode] = useState<AppearanceMode>(settings['common.isAutoTheme'] ? 'system' : current.isDark ? 'dark' : 'light'), [selection, setSelection] = useState<Record<string, string>>({})
-  const [error, setError] = useState(''), [fontRevision, setFontRevision] = useState(0), [applied, setApplied] = useState(false)
+  const [actionError, setError] = useState(''), [fontRevision, setFontRevision] = useState(0), [applied, setApplied] = useState(false)
+  const [fontLoad, setFontLoad] = useState<{ directory: string, revision: number, error?: string }>()
   const [themePreview, setThemePreview] = useState<'home' | 'player'>('home')
   const [equalizer, setEqualizer] = useState(false)
   const value = { ...settings, ...draft }
@@ -66,8 +67,25 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const lyricData = pluginData<{ shaders?: Record<string, string> }>(lyricPlugin(value['ui.immersiveLyricStyle'], value['ui.immersiveRippleMaterial']))
   const ownShader = value['ui.immersiveLyricStyle'] === 'ripple' && lyricData?.shaders?.ripple ? `#define MATERIAL_${value['ui.immersiveRippleMaterial'].toUpperCase()}\n${lyricData.shaders.ripple}` : lyricData?.shaders?.[value['ui.immersiveLyricStyle']] ?? ''
   const policy = appearancePolicy(value['player.appearance.performance'], value['player.appearance.motion'], value['player.appearance.lyricBlur'], value['player.appearance.lyricSpring'], value['player.appearance.coverAnimation'], value['player.appearance.fps'])
-  const font = value['player.lyrics.artFont'] ? installedPlugin('font.' + value['player.lyrics.font']) : undefined
+  const requestedFont = value['player.lyrics.artFont'] ? 'font.' + value['player.lyrics.font'] : ''
+  const installedFont = requestedFont ? installedPlugin(requestedFont) : undefined
+  const activeFontLoad = fontLoad?.directory === installedFont?.directory && fontLoad?.revision === fontRevision ? fontLoad : undefined
+  const font = activeFontLoad && !activeFontLoad.error ? installedFont : undefined
+  const interfaceFont = settings['ui.font'] === 'source-han' ? installedPlugin(INTERFACE_FONT) : undefined
   const chosenFont = font?.descriptor.family ?? appearance.interfaceFamily ?? 'sans-serif'
+  const fontRequired = page === 'fonts' && !!requestedFont && (!!installedFont || plugins.catalog.some(row => row.id === requestedFont && row.directFont && !row.localOnly))
+  const error = actionError || (fontRequired ? activeFontLoad?.error ?? '' : '')
+  useEffect(() => {
+    if (!installedFont) return
+    const { id, directory } = installedFont
+    let active = true
+    void loadPluginFont(id).then(() => {
+      if (active) setFontLoad({ directory, revision: fontRevision })
+    }).catch(cause => {
+      if (active) setFontLoad({ directory, revision: fontRevision, error: cause instanceof Error ? cause.message : '字体加载失败，请重试下载' })
+    })
+    return () => { active = false }
+  }, [installedFont?.id, installedFont?.directory, fontRevision])
   const effect = value['ui.immersiveExternalEffect'], external = effect !== 'native' ? effect.split(':') : null
   const previewAppearance = {
     ...appearance, ...nativeColors(lyricColors), style: value['ui.immersiveLyricStyle'], material: value['ui.immersiveRippleMaterial'],
@@ -81,7 +99,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     foliaBackground: value['ui.immersiveFoliaBackground'], foliaBackgroundUrl: foliaEmbedUrl(value['ui.immersiveFoliaBackgroundUrl']),
     fontRatio: value['playDetail.vertical.style.lrcFontSize'] / 200, alignment: value['player.lyrics.alignment'], translation: value['player.isShowLyricTranslation'],
     ...policy, fontRevision, intensity: value['ui.immersiveRippleIntensity'], effectsAllowed: true, effectsBlocked: false,
-    lyric: { ...appearance.lyric, family: chosenFont, fontPlugin: font?.id ?? (settings['ui.font'] === 'source-han' ? INTERFACE_FONT : ''), art: !!font,
+    lyric: { ...appearance.lyric, family: chosenFont, fontPlugin: font?.id ?? (interfaceFont && interfaceFont.descriptor.family === chosenFont ? interfaceFont.id : ''), art: !!font,
       weight: value['player.lyrics.weight'], spacing: value['player.lyrics.lineSpacing'], text: lyricColors.text, muted: lyricColors.muted,
       colors: lyricGradientStops(lyricColors, value['playDetail.effect.lyricGradient.preset'], value['playDetail.effect.lyricGradient.enabled']),
       glow: value['player.lyrics.glow'], focus: value['player.lyrics.focus'], alternate: value['player.lyrics.alternate'], animation: value['player.lyrics.animation'] },
@@ -121,18 +139,18 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         : catalogConfigured ? '待更新目录' : '在线目录未配置'
     : '内置可用'
   const previewKind = page === 'themes' ? themePreview : page === 'lyrics' || page === 'fonts' ? 'immersive' : 'player'
+  const usingFallbackFont = previewKind !== 'home' && page !== 'functions' && !!requestedFont && !fontRequired && (!installedFont || !!activeFontLoad?.error)
   const originalInPreview = previewKind === 'immersive' && !!external
   const previewBackground = previewKind === 'immersive' ? value['ui.immersiveBackground'] : value['player.appearance.background']
   const previewIds = page === 'functions' ? [] : [
     ...(page === 'themes' && theme?.plugin ? [theme.plugin] : []),
-    ...(previewKind !== 'home' && value['player.lyrics.artFont'] ? ['font.' + value['player.lyrics.font']] : []),
+    ...(fontRequired ? [requestedFont] : []),
     ...(previewKind === 'immersive' ? [external ? externalPlugin(external[0], external[1]) : lyricPlugin(value['ui.immersiveLyricStyle'], value['ui.immersiveRippleMaterial'])] : previewKind === 'player' && value['player.visual.mode'] !== 'off' ? ['visual.' + value['player.visual.mode']] : []),
     ...(previewKind !== 'home' && !originalInPreview && ['aurora', 'metal', 'fluid'].includes(previewBackground) ? ['background.' + previewBackground] : []),
   ]
   useEffect(() => {
     let current = true
-    void Promise.all(previewIds.map(async id => { await ensurePlugin(id); if (id.startsWith('font.')) await loadPluginFont(id) }))
-      .then(() => { if (current) setFontRevision(n => n + 1) })
+    void Promise.all(previewIds.map(ensurePlugin))
       .catch(cause => { if (current) setError(cause instanceof Error ? cause.message : '预览尚未准备完成，请重试下载') })
     return () => { current = false }
   }, [previewIds.join('|')])
@@ -158,7 +176,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const progress = pendingId ? plugins.progressById[pendingId] : undefined
   const prepare = async (item: GalleryItem) => {
     if (!item.plugin) return
-    try { await ensurePlugin(item.plugin); if (item.font) { await loadPluginFont(item.plugin); setFontRevision(n => n + 1) } }
+    try { await ensurePlugin(item.plugin) }
     catch (cause) { setError(cause instanceof Error ? cause.message : '下载未完成，请重试'); throw cause }
   }
   const onSelect = async (item: GalleryItem) => {
@@ -187,7 +205,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     if (item.action === 'download') {
       const ids = previewIds.filter(id => !pluginReady(id))
       if (!ids.length && selected?.plugin) ids.push(selected.plugin)
-      for (const id of ids) { await installPlugin(id); if (id.startsWith('font.')) await loadPluginFont(id) }
+      for (const id of ids) await installPlugin(id)
       setFontRevision(n => n + 1); return
     }
     if (page === 'functions' && item.action === 'preview') {
@@ -236,8 +254,11 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     }
     setSelection(prior => ({ ...prior, [page]: item.id })); setApplied(false)
     if (page === 'themes') { const row = themes.find(row => (row.plugin || 'theme.auralis') === item.id); setThemeChoice(row); await prepare(item); return }
-    if (item.font) setDraft(prior => ({ ...prior, 'player.lyrics.font': item.plugin!.replace(/^font\./, ''), 'player.lyrics.artFont': true }))
-    else if (item.effect) setDraft(prior => ({ ...prior, 'ui.immersiveExternalEffect': item.effect, ...(item.style ? { 'ui.immersiveLyricStyle': item.style } : {}) }))
+    if (item.font) {
+      setDraft(prior => ({ ...prior, 'player.lyrics.font': item.plugin!.replace(/^font\./, ''), 'player.lyrics.artFont': true }))
+      return
+    }
+    if (item.effect) setDraft(prior => ({ ...prior, 'ui.immersiveExternalEffect': item.effect, ...(item.style ? { 'ui.immersiveLyricStyle': item.style } : {}) }))
     else if (item.key) setDraft(prior => ({ ...prior, [item.key]: item.value }))
     await prepare(item)
   }
@@ -256,9 +277,9 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         ...(previewTheme.collection ? [{ label: '深色', action: 'previewMode', value: 'dark', selected: dark }, { label: '浅色', action: 'previewMode', value: 'light', selected: !dark }] : [])] : [],
       groupFilter: true, catalogConfigured, downloadsAvailable, updates: plugins.catalog.filter(row => installedPlugin(row.id) && !pluginReady(row.id) && row.minHost <= versionCode).length,
       selectedStatus,
-      dirty, applied, error, pending, progress: progress?.fraction ?? 0, ready: previewIds.every(pluginReady) && (page === 'themes' || !selected?.plugin || pluginReady(selected.plugin)),
+      dirty, applied, error, pending, progress: progress?.fraction ?? 0, ready: previewIds.every(pluginReady) && (!fontRequired || !!font) && (page === 'themes' || page === 'fonts' || !selected?.plugin || pluginReady(selected.plugin)),
       canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
       canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,
-      hint: pending ? `正在准备预览 · ${Math.round((progress?.fraction ?? 0) * 100)}%` : error || '点击应用保存当前搭配', fontRevision }} />
+      hint: pending ? `正在准备预览 · ${Math.round((progress?.fraction ?? 0) * 100)}%` : error || (usingFallbackFont ? '当前字体不可用，预览使用界面字体' : '点击应用保存当前搭配'), fontRevision }} />
     {equalizer && <EqualizerSheet onClose={() => { setEqualizer(false) }} />}</>
 }
