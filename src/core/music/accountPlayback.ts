@@ -8,11 +8,13 @@ import { streamExpiresAt } from './fastPlayback'
 const cache = new Map<string, { url: string, expires: number }>()
 const pending = new Map<string, Promise<string | null>>()
 const sessions = new Map<string, string>()
+const platforms = ['wy', 'tx', 'kg'] as const
 async function session(source: string) {
   let value = ''
   try {
     value = source === 'tx' ? await getQQMusicPlaybackSession() : source === 'kg' ? await getKugouPlaybackSession()
       : source === 'wy' ? settingState.setting['common.wy_cookie'] : ''
+    if (source === 'wy' && !/(?:^|;\s*)MUSIC_U=[^;\s]+/.test(value)) value = ''
   } catch { /* 无法读取账号时继续使用备用线路。 */ }
   if (sessions.get(source) !== value) {
     for (const key of cache.keys()) if (key.startsWith(source + ':')) cache.delete(key)
@@ -20,6 +22,12 @@ async function session(source: string) {
   }
   return value
 }
+
+export async function connectedPlaybackAccounts(): Promise<Set<string>> {
+  const connected = await Promise.all(platforms.map(async source => await session(source) ? source : null))
+  return new Set(connected.filter((source): source is typeof platforms[number] => source !== null))
+}
+
 export async function cachedAccountPlayback(music: LX.Music.MusicInfoOnline, quality: LX.Quality, refresh = false) {
   const identity = await session(music.source)
   const key = `${music.source}:${music.id}:${quality}`
@@ -42,13 +50,21 @@ export async function resolveAccountPlayback(music: LX.Music.MusicInfoOnline, qu
   const pendingKey = JSON.stringify([key, identity])
   const existing = pending.get(pendingKey)
   if (existing) return existing
-  let timer: number | undefined, expired = false
+  let timer: number | undefined, expired = false, cancelRequest: (() => void) | undefined
   const work = (async () => {
     const qualities = music.source === 'wy' ? [quality] : accountQualities(quality, fallback)
     for (const option of qualities) {
       if (expired) return null
-      const url = await (music.source === 'wy' ? wySdk.cookie.getMusicUrl(music, option).promise.then((result: { url?: string }) => result.url ?? null)
-        : music.source === 'kg' ? getKugouAccountStream(music, option) : getQQMusicAccountStream(music, option)).catch(() => null)
+      let request: Promise<string | null>
+      if (music.source === 'wy') {
+        const accountRequest = wySdk.cookie.getAuthorizedMusicUrl(music, option)
+        cancelRequest = () => { accountRequest.cancelHttp() }
+        request = accountRequest.promise.then((result: { url?: string }) => result.url ?? null)
+      } else {
+        request = music.source === 'kg' ? getKugouAccountStream(music, option) : getQQMusicAccountStream(music, option)
+      }
+      const url = await request.catch(() => null)
+      cancelRequest = undefined
       if (url && !expired && await session(music.source) === identity) {
         if (cache.size >= 32) cache.delete(cache.keys().next().value!)
         cache.set(key, { url, expires: streamExpiresAt(url) })
@@ -57,7 +73,13 @@ export async function resolveAccountPlayback(music: LX.Music.MusicInfoOnline, qu
     }
     return null
   })()
-  const result = Promise.race([work, new Promise<null>(resolve => { timer = BackgroundTimer.setTimeout(() => { expired = true; resolve(null) }, 6000) })])
+  const result = Promise.race([work, new Promise<null>(resolve => {
+    timer = BackgroundTimer.setTimeout(() => {
+      expired = true
+      resolve(null)
+      try { cancelRequest?.() } catch {}
+    }, 6000)
+  })])
     .finally(() => { expired = true; if (timer != null) BackgroundTimer.clearTimeout(timer); pending.delete(pendingKey) })
   pending.set(pendingKey, result)
   return result

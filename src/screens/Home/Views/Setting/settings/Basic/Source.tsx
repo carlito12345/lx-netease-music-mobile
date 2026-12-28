@@ -123,6 +123,7 @@ export default memo(() => {
   return (
     <SubTitle title={t('setting_basic_source')}>
       <View style={styles.list}>
+        <Item id="" name="内置账号融合音源" desc="网易云、QQ 音乐、酷狗" change={setApiSourceId} />
         {list.map(({ id, name }) => (
           <Item name={name} id={id} key={id} change={setApiSourceId} />
         ))}

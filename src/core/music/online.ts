@@ -14,6 +14,7 @@ import {toast} from "@/utils/tools.ts"
 import {fetchAndApplyDetailedQuality} from "@/utils/musicSdk/wy/musicDetail.js"
 import { cachedAccountPlayback, resolveAccountPlayback } from './accountPlayback'
 import { firstPlayback } from './fastPlayback'
+import { resolveAccountFusion } from './accountFusion'
 import { pickQingMusicQuality } from './qingMusicConfig'
 import { bestPlatformLyric } from './multiPlatformLyric'
 
@@ -67,7 +68,6 @@ export const getMusicUrl = async ({
   // 检查是否需要获取详细音质
   const isWySource = currentMusicInfo.source === 'wy';
   const hasFullDetails = currentMusicInfo.meta._full;
-  console.log("播放：currentMusicInfo:", currentMusicInfo);
 
   if (isWySource && !hasFullDetails) {
     const availableQualities = Object.keys(currentMusicInfo.meta._qualitys ?? {});
@@ -90,6 +90,12 @@ export const getMusicUrl = async ({
     ? pickQingMusicQuality(quality ?? preferredQuality, qingMusicQualities, currentMusicInfo.meta._qualitys ?? {}, QUALITY_RANK)
     : quality ?? getPlayQuality(preferredQuality, currentMusicInfo)
   if (!targetQuality) throw new Error('青听线路没有可用的所选音质')
+
+  if (!settingState.setting['common.apiSource'] && !qingMusicQualities) {
+    const result = await resolveAccountFusion(currentMusicInfo, targetQuality, isRefresh, allowToggleSource)
+    if (result.musicInfo.source !== currentMusicInfo.source) onToggleSource(result.musicInfo)
+    return result.url
+  }
 
   const accountUrl = await cachedAccountPlayback(currentMusicInfo, targetQuality, isRefresh)
   if (accountUrl) return accountUrl

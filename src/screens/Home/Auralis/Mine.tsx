@@ -167,8 +167,8 @@ function PlaybackSources() {
   const status = useStatus()
   return <>
     <Section title="音源启用管理" />
+    <Choice label="内置账号融合音源" detail="网易云、QQ 音乐、酷狗" selected={!activeId} onPress={() => { setApiSource('') }} />
     {sources.length > 0 && <>
-      <Choice label="停用自定义播放音源" selected={!activeId} onPress={() => { setApiSource('') }} />
       {sources.map(source => <Choice key={source.id} label={source.name} selected={activeId === source.id}
         detail={activeId !== source.id ? '点击启用' : status.status ? '已启用' : status.message === 'initing' ? '初始化中' : '初始化失败，点击重试'}
         onPress={() => { if (activeId !== source.id || !status.status && status.message !== 'initing') setApiSource(source.id) }} />)}

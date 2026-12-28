@@ -21,7 +21,7 @@ const createFallbackSongInfo = (songInfo, songId) => ({
   },
 })
 
-export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUsed = false) => {
+export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUsed = false, fullAccountAccess = false) => {
   if (retryNum > 2) {
     const requestObj = {}
     requestObj.promise = Promise.reject(new Error('try max num'))
@@ -59,6 +59,9 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
   }
 
   const cookie = settingState.setting['common.wy_cookie']
+  if (fullAccountAccess && (!/(?:^|;\s*)MUSIC_U=[^;\s]+/.test(cookie) || !/^\d{1,20}$/.test(String(songId)))) {
+    return { promise: Promise.reject(new Error('请登录网易云账号并选择有效曲目')), cancelHttp() {} }
+  }
   const requestObj = httpFetch('https://music.163.com/weapi/song/enhance/player/url/v1', {
     method: 'post',
     headers: {
@@ -80,8 +83,16 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
       throw new Error('Cookie request failed')
     }
 
-    const data = body.data[0]
-    if (!data.url) {
+    const data = body.data?.[0]
+    if (fullAccountAccess) {
+      const url = typeof data?.url === 'string' ? data.url.replace(/^http:\/\//i, 'https://') : ''
+      if (Number(data?.code) !== 200 || String(data?.id) !== String(songId) || data.freeTrialInfo ||
+          !/^https:\/\/(?:[\w-]+\.)*music\.126\.net\/[^\s\\]+$/i.test(url)) {
+        throw new Error('网易云账号未取得这首歌的完整播放权限')
+      }
+      return { type, url, level: data.level }
+    }
+    if (!data?.url) {
       const fallbackSongId = getNoCopyrightRcmdSongId(songInfo)
       console.log(`wy api-cookie no url for songId: ${songId}, noCopyrightRcmd songId: ${fallbackSongId || 'none'}`)
       if (
@@ -99,7 +110,7 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
         requestObj.cancelHttp = newRequestObj.cancelHttp
         return newRequestObj.promise
       }
-      if (data.fee === 1 || data.fee === 4) {
+      if (data?.fee === 1 || data?.fee === 4) {
         return Promise.reject(new Error('VIP 歌曲或无版权，无法通过 Cookie 获取'))
       }
       return Promise.reject(new Error('未能获取到播放链接'))
@@ -111,7 +122,7 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
       level: data.level,
     }
   }).catch(err => {
-    if (err.message.includes('VIP') || err.message.includes('未能获取')) {
+    if (fullAccountAccess || err.message.includes('VIP') || err.message.includes('未能获取')) {
       throw err
     }
 
@@ -123,3 +134,5 @@ export const getMusicUrl = (songInfo, type, retryNum = 0, noCopyrightFallbackUse
 
   return requestObj
 }
+
+export const getAuthorizedMusicUrl = (songInfo, type) => getMusicUrl(songInfo, type, 0, true, true)
