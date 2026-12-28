@@ -23,6 +23,10 @@ on:
         description: Include the signed public plugin catalogue and enable GitHub and Gitee downloads
         type: boolean
         default: false
+      test_apk:
+        description: Build main at the release tag's version and upload a signed Actions artifact for device testing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,10 +56,17 @@ jobs:
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
+          TEST_APK: ${{ inputs.test_apk }}
+          PUBLISH_RELEASE: ${{ inputs.publish }}
+          EXISTING_DRAFT_ID: ${{ inputs.draft_id }}
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
           commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          if [[ "$TEST_APK" == true ]]; then
+            [[ "$PUBLISH_RELEASE" == false && -z "$EXISTING_DRAFT_ID" ]]
+            commit=$GITHUB_SHA
+          fi
           git checkout --detach "$commit"
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
@@ -68,6 +79,7 @@ jobs:
           git show "$GITHUB_SHA:scripts/android/upload-release-draft-assets.sh" > "$RUNNER_TEMP/lx-upload-release-draft-assets.sh"
 
       - name: Resolve the Release and verify upload access
+        if: ${{ !inputs.test_apk }}
         id: release
         shell: bash
         env:
@@ -180,7 +192,17 @@ jobs:
           unset LX_SIGNING_KEYSTORE_BASE64
           bash scripts/android/build-open-release.sh
 
+      - name: Upload the signed ARM64 test APK
+        if: inputs.test_apk
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-arm64-test
+          path: dist/lx-open-release/
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Stage the ARM64 APK and publish the Release when requested
+        if: ${{ !inputs.test_apk }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

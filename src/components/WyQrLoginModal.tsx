@@ -13,6 +13,7 @@ import type { SubscribedPlaylistInfo } from '@/store/user/state';
 import settingState from '@/store/setting/state';
 import { saveWyAccountCookie } from '@/utils/musicSdk/wy/accountCookie';
 import { checkQrCode, clearQrWebSession, createQrCode, getQrKey, setQrWebSession } from '@/utils/musicSdk/wy/qrLogin';
+import { checkWebViewMediaCompatibility } from '@/core/webMusicAccount';
 
 const POLL_INTERVAL = 2000;
 type LoginStatus = 'loading' | 'waiting' | 'scanned' | 'expired' | 'error';
@@ -25,21 +26,31 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
   const [status, setStatus] = useState<LoginStatus>('loading');
   const [qrValue, setQrValue] = useState('');
   const [error, setError] = useState('');
+  const [loadHiddenWebView, setLoadHiddenWebView] = useState(false);
   const webViewRef = useRef<WebView>(null);
   const webReadyResolverRef = useRef<(() => void) | null>(null);
   const webReadyPromiseRef = useRef<Promise<void> | null>(null);
+  const webReadyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const prepareHiddenWebSession = useCallback((): Promise<void> => {
+  const finishHiddenWebSession = useCallback(() => {
+    if (webReadyTimerRef.current !== null) clearTimeout(webReadyTimerRef.current);
+    webReadyTimerRef.current = null;
+    webReadyResolverRef.current?.();
+    webReadyResolverRef.current = null;
+  }, []);
+
+  const prepareHiddenWebSession = useCallback((attempt: number): Promise<void> => {
     if (webReadyPromiseRef.current) return webReadyPromiseRef.current;
-    webReadyPromiseRef.current = new Promise(resolve => {
-      webReadyResolverRef.current = resolve;
-      setTimeout(() => {
-        webReadyResolverRef.current?.();
-        webReadyResolverRef.current = null;
-      }, 10000);
+    webReadyPromiseRef.current = checkWebViewMediaCompatibility().catch(() => false).then(compatible => {
+      if (!compatible || attempt !== generation.current) return;
+      return new Promise<void>(resolve => {
+        webReadyResolverRef.current = resolve;
+        webReadyTimerRef.current = setTimeout(finishHiddenWebSession, 10000);
+        setLoadHiddenWebView(true);
+      });
     });
     return webReadyPromiseRef.current;
-  }, []);
+  }, [finishHiddenWebSession]);
 
   const handleHiddenWebMessage = useCallback(async (event: WebViewMessageEvent) => {
     const attempt = generation.current;
@@ -47,7 +58,7 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
     try {
       const payload = JSON.parse(event.nativeEvent.data) as { token?: string; sDeviceId?: string };
       const cookies = await CookieManager.get('https://music.163.com/', true);
-      if (attempt !== generation.current) return;
+      if (attempt !== generation.current || !webReadyResolverRef.current) return;
       const cookie = Object.values(cookies)
         .filter(item => item.value)
         .map(item => `${item.name}=${item.value}`)
@@ -57,16 +68,15 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
         sDeviceId: payload.sDeviceId || cookies.sDeviceId?.value,
         cookie,
       });
-      webReadyResolverRef.current?.();
-      webReadyResolverRef.current = null;
+      finishHiddenWebSession();
     } catch {
       if (attempt !== generation.current) return;
-      webReadyResolverRef.current?.();
-      webReadyResolverRef.current = null;
+      finishHiddenWebSession();
     }
-  }, []);
+  }, [finishHiddenWebSession]);
 
   const handleHiddenWebLoad = useCallback(() => {
+    if (!webReadyResolverRef.current) return;
     webViewRef.current?.injectJavaScript(`
       (function pollNeteaseFingerprint() {
         try {
@@ -126,9 +136,10 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
 
   const close = useCallback(() => {
     stopPolling();
+    finishHiddenWebSession();
     clearQrWebSession();
     onClose();
-  }, [onClose, stopPolling]);
+  }, [finishHiddenWebSession, onClose, stopPolling]);
 
   const poll = useCallback(async (attempt: number): Promise<void> => {
     if (attempt !== generation.current || !keyRef.current) return;
@@ -175,7 +186,7 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
     setError('');
     setQrValue('');
     try {
-      await prepareHiddenWebSession();
+      await prepareHiddenWebSession(attempt);
       if (attempt !== generation.current) return;
       const unikey = await getQrKey();
       if (attempt !== generation.current) return;
@@ -197,9 +208,11 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
     void loadQrCode();
     return () => {
       stopPolling();
+      finishHiddenWebSession();
+      webReadyPromiseRef.current = null;
       clearQrWebSession();
     };
-  }, [loadQrCode, stopPolling]);
+  }, [finishHiddenWebSession, loadQrCode, stopPolling]);
 
   const message = status === 'loading' ? '正在获取二维码...'
     : status === 'waiting' ? '请使用网易云音乐 App 扫码登录'
@@ -210,18 +223,19 @@ export default function WyQrLogin({ onClose }: { onClose: () => void }) {
 
   return (
       <View style={styles.content}>
-        <WebView
+        {loadHiddenWebView && <WebView
           ref={webViewRef}
           source={{ uri: 'https://music.163.com/' }}
           onLoadEnd={handleHiddenWebLoad}
           onMessage={handleHiddenWebMessage}
+          onError={finishHiddenWebSession}
           javaScriptEnabled
           domStorageEnabled
           thirdPartyCookiesEnabled
           userAgent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0"
           pointerEvents="none"
           style={styles.hiddenWebView}
-        />
+        />}
           <View style={styles.qrBox}>
             {qrValue && !retryable
               ? <QRCode value={qrValue} size={210} color="#000" backgroundColor="#fff" />

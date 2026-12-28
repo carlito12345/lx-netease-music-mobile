@@ -23,6 +23,7 @@ export const hasYouTubeLoginCookies = (raw: string) => {
 }
 export const webMusicCookies = (provider: WebMusicProvider, clear = false): Promise<string> => NativeModules.CryptoModule.webMusicCookies(provider, clear)
 export const webMusicUserAgent = (): Promise<string> => NativeModules.CryptoModule.webMusicUserAgent()
+export const checkWebViewMediaCompatibility = async (): Promise<boolean> => NativeModules.CryptoModule.checkWebViewMediaCompatibility()
 
 export function cookieValues(raw: string): Record<string, string> {
   if (raw.length > 32768 || /[\r\n\0]/.test(raw)) throw new Error('网页登录状态无效，请重新登录')

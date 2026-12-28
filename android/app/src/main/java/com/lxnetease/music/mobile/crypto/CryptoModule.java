@@ -1,6 +1,7 @@
 package com.lxnetease.music.mobile.crypto;
 
 import android.app.Activity;
+import android.media.MediaDrm;
 import android.util.Base64;
 
 import com.facebook.react.bridge.Arguments;
@@ -92,6 +93,19 @@ public class CryptoModule extends ReactContextBaseJavaModule {
     } catch (java.util.concurrent.RejectedExecutionException busy) {
       promise.reject("YOUTUBE_AUDIO_BUSY", "音乐请求较多，请稍后重试");
     }
+  }
+
+  @ReactMethod
+  public void checkWebViewMediaCompatibility(Promise promise) {
+    try {
+      // An unsupported scheme can return false normally. A throwing platform probe can abort older WebView hosts.
+      MediaDrm.isCryptoSchemeSupported(UUID.fromString("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"));
+    } catch (RuntimeException error) {
+      android.util.Log.w("LXWebView", "System media capability query failed: " + error.getClass().getSimpleName());
+      promise.resolve(false);
+      return;
+    }
+    promise.resolve(true);
   }
 
   @ReactMethod
