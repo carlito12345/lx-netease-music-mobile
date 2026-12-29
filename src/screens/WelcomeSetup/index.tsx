@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, AppState, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native'
+import { Animated, AppState, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native'
 import { Navigation } from 'react-native-navigation'
 import PagerView, { type PagerViewOnPageScrollEvent } from 'react-native-pager-view'
-import LiquidSurface from '@/components/common/LiquidSurface'
 import PlayerGlyph from '@/components/common/PlayerGlyph'
 import useInterfaceMotion from '@/components/common/useInterfaceMotion'
 import { storageDataPrefix } from '@/config/constant'
@@ -272,8 +271,7 @@ export default function WelcomeSetup({ componentId, onFinish }: { componentId: s
       </View>)}
     </PagerView>
 
-    <View style={[styles.footer, { backgroundColor: Platform.OS === 'android' ? 'transparent' : panelTint, borderColor: palette.border }]}>
-      <LiquidSurface palette={{ ...palette, material: collection.material, isDark: dark }} radius={0} />
+    <View style={styles.footer}>
       <View style={[styles.footerContent, { maxWidth }]}>
         {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { color: palette.text }]}>{error}</Text> : null}
         <View style={[styles.footerActions, wide && styles.wideFooterActions]}>
@@ -335,7 +333,7 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 16, fontWeight: '700' },
   detail: { fontSize: 13, lineHeight: 19 },
   preferences: { paddingHorizontal: 12, borderWidth: 1, borderRadius: 21 },
-  footer: { paddingHorizontal: 22, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
+  footer: { paddingHorizontal: 22, paddingVertical: 11, alignItems: 'center' },
   footerContent: { width: '100%', gap: 5 },
   footerActions: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
   wideFooterActions: { justifyContent: 'flex-end' },
