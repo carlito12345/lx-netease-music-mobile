@@ -1,4 +1,5 @@
-import { saveLyric, saveMusicUrl, getMusicUrl as getStoreMusicUrl } from '@/utils/data'
+import { saveLyric, saveMusicUrl, getCachedMusicStream } from '@/utils/data'
+import type { PlayedAudioSource } from '@/plugins/player/audioOutput'
 import { updateListMusics } from '@/core/list'
 import settingState from '@/store/setting/state'
 
@@ -47,12 +48,14 @@ export const getMusicUrl = async ({
   isRefresh,
   allowToggleSource = settingState.setting['player.autoSource'],
   onToggleSource = () => {},
+  onResolvedAudio,
 }: {
   musicInfo: LX.Music.MusicInfoOnline
   quality?: LX.Quality
   isRefresh: boolean
   allowToggleSource?: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
+  onResolvedAudio?: (source?: PlayedAudioSource) => void
 }): Promise<string> => {
   // if (!musicInfo._types[type]) {
   //   // 兼容旧版酷我源搜索列表过滤128k音质的bug
@@ -91,32 +94,40 @@ export const getMusicUrl = async ({
     : quality ?? getPlayQuality(preferredQuality, currentMusicInfo)
   if (!targetQuality) throw new Error('青听线路没有可用的所选音质')
 
+  const original = { source: currentMusicInfo.source, trackId: currentMusicInfo.id }
   if (!settingState.setting['common.apiSource'] && !qingMusicQualities) {
     const result = await resolveAccountFusion(currentMusicInfo, targetQuality, isRefresh, allowToggleSource)
     if (result.musicInfo.source !== currentMusicInfo.source) onToggleSource(result.musicInfo)
+    onResolvedAudio?.({ source: result.musicInfo.source, trackId: result.musicInfo.id })
     return result.url
   }
 
   const accountUrl = await cachedAccountPlayback(currentMusicInfo, targetQuality, isRefresh)
-  if (accountUrl) return accountUrl
+  if (accountUrl) { onResolvedAudio?.(original); return accountUrl }
 
-  const cachedUrl = await getStoreMusicUrl(currentMusicInfo, targetQuality)
-  if (cachedUrl && !isRefresh) return cachedUrl
+  const cached = await getCachedMusicStream(currentMusicInfo, targetQuality)
+  if (cached?.url && !isRefresh) { onResolvedAudio?.(cached.playedSource); return cached.url }
 
   let selecting = true
   try {
-    return await firstPlayback(
-      () => resolveAccountPlayback(currentMusicInfo, targetQuality, allowToggleSource).catch(() => null),
+    const stream = await firstPlayback<{ url: string, playedSource?: PlayedAudioSource }>(
+      async () => {
+        const url = await resolveAccountPlayback(currentMusicInfo, targetQuality, allowToggleSource).catch(() => null)
+        return url ? { url, playedSource: original } : null
+      },
       async () => {
         const result = await handleGetOnlineMusicUrl({ musicInfo: currentMusicInfo, quality: targetQuality, isRefresh, allowToggleSource,
           onToggleSource: info => { if (selecting) onToggleSource(info) },
         })
-        if (result.musicInfo.id !== currentMusicInfo.id && !result.isFromCache) void saveMusicUrl(result.musicInfo, result.quality, result.url)
-        void saveMusicUrl(currentMusicInfo, result.quality, result.url)
-        if (currentMusicInfo.id !== musicInfo.id) void saveMusicUrl(musicInfo, result.quality, result.url)
-        return result.url
+        const { playedSource } = result
+        if (result.musicInfo.id !== currentMusicInfo.id && !result.isFromCache) void saveMusicUrl(result.musicInfo, result.quality, result.url, playedSource)
+        void saveMusicUrl(currentMusicInfo, result.quality, result.url, playedSource)
+        if (currentMusicInfo.id !== musicInfo.id) void saveMusicUrl(musicInfo, result.quality, result.url, playedSource)
+        return { url: result.url, playedSource }
       }
     )
+    onResolvedAudio?.(stream.playedSource)
+    return stream.url
   } finally { selecting = false }
 }
 

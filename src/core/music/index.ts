@@ -27,12 +27,14 @@ import { getYouTubeAudio, findYouTubeMusicAudio, isYouTubeAudioUrl, YouTubeAudio
 import settingState from '@/store/setting/state'
 import BackgroundTimer from 'react-native-background-timer'
 import { buildLyricInfo, getOnlineOtherSourceMusicUrl, getOtherSource } from './utils'
+import type { LoudnessSource, PlayedAudioSource } from '@/plugins/player/audioOutput'
 
 export const getMusicUrl = async ({
   musicInfo,
   quality,
   isRefresh = false,
   onToggleSource,
+  onResolvedAudio,
   allowToggleSource,
   excludedUrl,
 }: {
@@ -40,23 +42,28 @@ export const getMusicUrl = async ({
   isRefresh?: boolean
   quality?: LX.Quality
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
+  onResolvedAudio?: (source?: PlayedAudioSource) => void
   allowToggleSource?: boolean
   excludedUrl?: string
 }): Promise<string> => {
   if ('progress' in musicInfo) {
-    return getDownloadMusicUrl({ musicInfo, isRefresh, onToggleSource, allowToggleSource })
+    return getDownloadMusicUrl({ musicInfo, isRefresh, onToggleSource, allowToggleSource, onResolvedAudio })
   } else if (musicInfo.source == 'local') {
+    const resolved = (url: string, source: LoudnessSource, trackId = musicInfo.id) => {
+      onResolvedAudio?.({ source, trackId })
+      return url
+    }
     if (isRetiredMusicFreeTrack(musicInfo)) throw new Error('MusicFree 音源已停用')
     if (musicInfo.meta.platformTrack) {
       if (musicInfo.meta.platformTrack.provider === 'bodian') {
-        try { return await getBodianStream(musicInfo, quality) }
+        try { return resolved(await getBodianStream(musicInfo, quality), 'bodian') }
         catch (error) { if (!(error instanceof BodianAudioUnavailable) || allowToggleSource === false || !settingState.setting['player.autoSource']) throw error }
       }
       let originalError: YouTubeAudioUnavailable | undefined
       if (musicInfo.meta.platformTrack.provider === 'youtube') {
         originalError = new YouTubeAudioUnavailable('YouTube 原音频加载失败')
         if (!excludedUrl || !isYouTubeAudioUrl(excludedUrl)) {
-          try { return await getYouTubeAudio(musicInfo, isRefresh) } catch (error) {
+          try { return resolved(await getYouTubeAudio(musicInfo, isRefresh), 'youtube') } catch (error) {
             if (!(error instanceof YouTubeAudioUnavailable)) throw error
             originalError = error
           }
@@ -69,16 +76,18 @@ export const getMusicUrl = async ({
         const resolveLx = (async () => {
           const matches = await getOtherSource(musicInfo, isRefresh, true)
           if (!matches.length) throw new Error('未找到这首歌曲的可用 LX 音源，可稍后重试')
-          return (await getOnlineOtherSourceMusicUrl({ musicInfos: [...matches], quality, isRefresh,
-            onToggleSource: music => { if (resolvingLx) onToggleSource?.(music) } })).url
+          return getOnlineOtherSourceMusicUrl({ musicInfos: [...matches], quality, isRefresh,
+            onToggleSource: music => { if (resolvingLx) onToggleSource?.(music) } })
         })()
-        return await (musicInfo.meta.platformTrack.provider === 'spotify' ? Promise.race([resolveLx, new Promise<never>((_, reject) => {
+        const stream = await (musicInfo.meta.platformTrack.provider === 'spotify' ? Promise.race([resolveLx, new Promise<never>((_, reject) => {
           sourceTimer = BackgroundTimer.setTimeout(() => { reject(new Error('Spotify LX source timeout')) }, 10000)
         })]) : resolveLx)
+        onResolvedAudio?.(stream.playedSource)
+        return stream.url
       } catch (error) {
         resolvingLx = false
         if (musicInfo.meta.platformTrack.provider === 'spotify' && (!excludedUrl || !isYouTubeAudioUrl(excludedUrl))) {
-          try { return await findYouTubeMusicAudio(musicInfo, isRefresh) } catch {
+          try { return resolved(await findYouTubeMusicAudio(musicInfo, isRefresh), 'youtube') } catch {
             throw new Error('Spotify 歌曲暂无可用匹配音源，请稍后重试')
           }
         }
@@ -88,28 +97,29 @@ export const getMusicUrl = async ({
         if (sourceTimer != null) BackgroundTimer.clearTimeout(sourceTimer)
       }
     }
-    if (musicInfo.meta.subsonic) return getSubsonicStream(musicInfo)
+    if (musicInfo.meta.subsonic) return resolved(await getSubsonicStream(musicInfo), 'subsonic')
     if (musicInfo.meta.qishui) {
       try {
-        return await getQishuiStream(musicInfo)
+        return resolved(await getQishuiStream(musicInfo), 'qishui')
       } catch (error) {
         if (!(error instanceof QishuiAudioUnavailable) || allowToggleSource === false
           || !settingState.setting['player.autoSource'] || !musicInfo.singer.trim()) throw error
         onToggleSource?.()
         const matches = await getOtherSource(musicInfo, isRefresh, true)
         if (!matches.length) throw error
-        const { url } = await getOnlineOtherSourceMusicUrl({
+        const stream = await getOnlineOtherSourceMusicUrl({
           musicInfos: [...matches], quality, isRefresh, onToggleSource: onToggleSource ?? (() => {}),
         })
-        return url
+        onResolvedAudio?.(stream.playedSource)
+        return stream.url
       }
     }
     if ('oneDrive' in musicInfo.meta) {
-      return getOneDriveMusicUrl({ musicInfo: musicInfo as LX.OneDrive.MusicInfo, isRefresh })
+      return resolved(await getOneDriveMusicUrl({ musicInfo: musicInfo as LX.OneDrive.MusicInfo, isRefresh }), 'onedrive')
     }
-    return getLocalMusicUrl({ musicInfo, isRefresh, onToggleSource, allowToggleSource })
+    return resolved(await getLocalMusicUrl({ musicInfo, isRefresh, onToggleSource, allowToggleSource }), 'local')
   } else {
-    return getOnlineMusicUrl({ musicInfo, isRefresh, quality, onToggleSource, allowToggleSource })
+    return getOnlineMusicUrl({ musicInfo, isRefresh, quality, onToggleSource, allowToggleSource, onResolvedAudio })
   }
 }
 

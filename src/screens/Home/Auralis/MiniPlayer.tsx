@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Platform, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import NativeHomeChrome from '@/components/common/NativeHomeChrome'
 import LiquidSurface from '@/components/common/LiquidSurface'
 import Image from '@/components/common/Image'
@@ -7,7 +7,7 @@ import { useIsPlay, usePlayerMusicInfo, useProgress, useStatusText } from '@/sto
 import { playNext, playPrev, togglePlay } from '@/core/player/player'
 import { navigations } from '@/navigation'
 import PlayerPlaylist, { type PlayerPlaylistType } from '@/components/player/PlayerPlaylist'
-import { useAuralis, usesGlassSurface } from '@/theme/auralis'
+import { playerComposition, useAuralis, usesGlassSurface } from '@/theme/auralis'
 import { musicType } from '@/theme/musicTypography'
 import { Glyph } from './Primitives'
 import PlayerGlyph from '@/components/common/PlayerGlyph'
@@ -15,6 +15,7 @@ import RecordArtwork from './RecordArtwork'
 import { useHorizontalMode, useWindowSize } from '@/utils/hooks'
 import { controlOneOs, oneOsFrequency, oneOsIcon, oneOsName, oneOsTitle, useOneOsPlayback, type OneOsCommand } from '@/plugins/oneOsMedia'
 import { toast } from '@/utils/tools'
+import { useSettingValue } from '@/store/setting/hook'
 
 export default function MiniPlayer({ componentId, bottom = 30, onHeight, placement = 'floating', fullControls = false, onLocateTrack, minimal = false, useParentGlass = false }: {
   componentId: string, bottom?: number, onHeight?: (height: number) => void, placement?: 'floating' | 'inline' | 'docked',
@@ -29,6 +30,12 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   const { playback, busy } = useOneOsPlayback()
   const progress = useProgress()
   const status = useStatusText()
+  const simple = useSettingValue('ui.simpleMode')
+  const fullscreen = useSettingValue('ui.playerFullscreen')
+  const immersive = useSettingValue('ui.immersive')
+  const coverStyle = useSettingValue('playDetail.cover.style')
+  const lyricsPage = useSettingValue('playDetail.lastPage') === 1
+  const background = useSettingValue('player.appearance.background')
   const queue = useRef<PlayerPlaylistType>(null)
   const showQueue = !minimal && (fullControls || width >= 620)
   const round = true
@@ -48,6 +55,7 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   const disabled = playback ? busy || !playback.controlsAvailable : !music.id
   const control = (command: OneOsCommand) => { void controlOneOs(command).catch(error => toast(error instanceof Error ? error.message : '原车媒体操作失败')) }
   const detail = playback ? [oneOsName[playback.source], oneOsFrequency(playback) || playback.subtitle].filter(Boolean).join(' · ') : music.id ? (status || music.singer || '未知歌手') : '选择歌曲开始播放'
+  const playable = !!(music.id || playback)
   if (Platform.OS === 'android') return <>
     <View onLayout={event => { onHeight?.(event.nativeEvent.layout.height) }} style={[s.capsule, {
       minHeight: coverSize + 14, width: Math.min(showQueue || frosted ? 460 : 382, width - sideMargin * 2),
@@ -56,7 +64,19 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
       {!useParentGlass && <LiquidSurface palette={c} radius={capsuleRadius} />}
       <NativeHomeChrome mode="mini" title={title || '未播放'} detail={detail} artwork={artwork ?? undefined} icon={playback ? oneOsIcon[playback.source] : 'album'}
         coverSize={coverSize} minimal={minimal} position={position} duration={duration} showProgress={!minimal && (!playback || duration > 0)}
-        onPress={openPlayer} onLongPress={onLocateTrack ?? openQueue} style={{ flex: 1, height: nativeHeight }} buttons={[
+        onPress={playable ? openPlayer : undefined} onLongPress={onLocateTrack ?? openQueue}
+        playerPreview={{
+          appearance: {
+            simple, coverStyle, lyricsPage, composition: playerComposition(c.material), radius: 16,
+            systemTop: fullscreen || immersive ? 0 : StatusBar.currentHeight ?? 0,
+            backgroundMode: background === 'theme' && !simple ? 'theme' : 'cover',
+          },
+          details: playback ? {
+            oem: true, oemTrack: { id: playback.id || String(playback.source), title, artist: oneOsFrequency(playback) || playback.subtitle, artwork },
+            oemPlaying: playing, oemPosition: position, oemDuration: duration, controls: !disabled, seekEnabled: false,
+            source: oneOsName[playback.source], status: playback.message,
+          } : { controls: playable, seekEnabled: true, status },
+        }} style={{ flex: 1, height: nativeHeight }} buttons={[
           ...((fullControls && horizontal || !!playback && width >= 620) ? [{ id: 'previous', label: playback?.source === 3 ? '向低频搜台' : '上一首', icon: 'skip-previous', disabled: !!playback && disabled, onPress: () => { if (playback) control('PREVIOUS'); else void playPrev() } }] : []),
           { id: 'play', label: playing ? '暂停' : '播放', icon: playing ? 'pause' : 'play-arrow', disabled, onPress: () => { if (playback) control(playing ? 'PAUSE' : 'PLAY'); else void togglePlay() } },
           ...((fullControls || !!playback && width >= 620) ? [{ id: 'next', label: playback?.source === 3 ? '向高频搜台' : '下一首', icon: 'skip-next', disabled: !!playback && disabled, onPress: () => { if (playback) control('NEXT'); else void playNext() } }] : []),

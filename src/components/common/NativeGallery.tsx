@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { NativeEventEmitter, NativeModules, Platform, processColor } from 'react-native'
 import { useAuralis } from '@/theme/auralis'
 import { useInterfaceFontFamily } from '@/theme/interfaceFont'
+import { useSettingValue } from '@/store/setting/hook'
 import { toast } from '@/utils/tools'
 import useInterfaceMotion from './useInterfaceMotion'
 
@@ -9,12 +10,23 @@ const native = NativeModules.NativeImmersiveLyrics
 const events = native && Platform.OS === 'android' ? new NativeEventEmitter(native) : null
 let serial = 0
 const paletteKeys = ['background', 'surface', 'raised', 'border', 'text', 'muted', 'gold', 'onGold'] as const
+export function useGlassOptions() {
+  const lowMemory = useSettingValue('player.appearance.performance') === 'low-memory'
+  const enhanced = useSettingValue('ui.enhancedVisuals')
+  const blur = useSettingValue('ui.advancedBlur')
+  const radius = useSettingValue('ui.glassBlurRadius')
+  return { enhancedVisuals: !lowMemory && enhanced !== false, advancedBlur: !lowMemory && blur !== false, blurRadius: radius }
+}
 export function useNativePalette() {
   const c = useAuralis()
   const family = useInterfaceFontFamily()
   const motion = useInterfaceMotion()
+  const glass = useGlassOptions()
+  const continuousMotion = useSettingValue('ui.continuousMotion')
+  const returnPreview = useSettingValue('ui.returnPreview')
   const colors = Object.fromEntries(paletteKeys.map(key => [key, processColor(c[key])])) as Record<typeof paletteKeys[number], ReturnType<typeof processColor>>
-  return { ...colors, accentEnd: processColor(c.accentEnd ?? c.gold), isDark: c.isDark, interfaceFamily: family ?? 'sans-serif', motion, material: c.material, radius: c.radius }
+  return { ...colors, ...glass, accentEnd: processColor(c.accentEnd ?? c.gold), isDark: c.isDark, interfaceFamily: family ?? 'sans-serif',
+    motion, continuousMotion, returnPreview, material: c.material, radius: c.radius }
 }
 export type GalleryItem = { label: string, detail?: string, plugin?: string, preview?: boolean, previewUri?: string, selected?: boolean, installed?: boolean, [key: string]: any }
 /** 原生窗口持有预览与手势，选择结果仍调用已有 RN 业务。 */

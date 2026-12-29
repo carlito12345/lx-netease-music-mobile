@@ -10,7 +10,10 @@ import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.*
 import com.facebook.drawee.backends.pipeline.Fresco
 import com.facebook.drawee.drawable.ScalingUtils
@@ -23,11 +26,14 @@ import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.annotations.ReactProp
 import com.facebook.react.views.text.ReactFontManager
 import com.lxnetease.music.mobile.NativeImmersiveSession
+import com.lxnetease.music.mobile.NativePlayerView
 import org.json.JSONObject
 import kotlin.math.roundToInt
+import kotlin.math.abs
+import kotlin.math.max
 
 /** 复用 NativeGlyphButton 与 Fresco；按钮反馈、文字和进度均由原生控件绘制。 */
-class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
+class NativeHomeChrome(private val react:ThemedReactContext):LinearLayout(react) {
     private var data=JSONObject(); private var theme=JSONObject(); private var previous=""; private var structure=""; private var artwork=""
     private val body=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL }
     private val art=FrameLayout(context).apply { clipToOutline=true }
@@ -43,6 +49,10 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
     }
     private val controls=NativeMotion.Dock(context).apply { gravity=Gravity.CENTER_VERTICAL }
     private val leading=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL }
+    private var gestureStartX = 0f
+    private var gestureStartY = 0f
+    private var velocityTracker: VelocityTracker? = null
+    private var drag: PlayerCardTransition.Drag? = null
     private fun dp(value:Int)=(value*resources.displayMetrics.density).roundToInt()
     private fun color(key:String)=theme.optInt(key,Color.WHITE)
     private fun shape(fill:Int,radius:Int)=NativeSurface.drawable(theme,fill,dp(radius).toFloat())
@@ -75,12 +85,15 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
         body.setPadding(0,0,dp(if(mini) 6 else 8),0)
         body.background=if(data.optBoolean("body")) RippleDrawable(ColorStateList.valueOf(color("border")),null,shape(Color.WHITE,20)) else null
         body.setOnClickListener(if (data.optBoolean("body")) OnClickListener {
+            if (mini && PlayerCardTransition.previewInProgress()) return@OnClickListener
             val capsule = if (mini) parent as? android.view.View ?: this else body
             NativeMotion.remember(capsule)
-            if (mini && theme.optBoolean("motion", true)) PlayerCardTransition.remember(capsule, art)
+            if (mini && theme.optBoolean("motion", true) && theme.optBoolean("continuousMotion", true) && NativeMotion.richVisuals(context)) {
+                PlayerCardTransition.remember(capsule, art)
+            }
             action("body")
         } else null)
-        body.setOnLongClickListener(if(data.optBoolean("long")) OnLongClickListener { action("long"); true } else null)
+        body.setOnLongClickListener(if(data.optBoolean("long")) OnLongClickListener { clearTracker(); action("long"); true } else null)
         body.isClickable=data.optBoolean("body"); body.isLongClickable=data.optBoolean("long"); body.isFocusable=body.isClickable || body.isLongClickable
         body.contentDescription=title.text.toString()+if(detail.text.isEmpty()) "" else "，"+detail.text
         leading.removeAllViews(); controls.removeAllViews()
@@ -110,10 +123,79 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
         body.visibility=if(!mini && title.text.isEmpty()) GONE else VISIBLE
         requestLayout()
     }
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                clearTracker()
+                if (data.optString("mode") == "mini" && data.optBoolean("body") && theme.optBoolean("motion", true) &&
+                    theme.optBoolean("continuousMotion", true) && !PlayerCardTransition.previewInProgress() &&
+                    NativeMotion.allowed() && NativeMotion.richVisuals(context) &&
+                    event.x >= body.left && event.x < body.right && event.y >= body.top && event.y < body.bottom) {
+                    gestureStartX = event.rawX
+                    gestureStartY = event.rawY
+                    velocityTracker = VelocityTracker.obtain().also { it.addMovement(event) }
+                }
+            }
+            MotionEvent.ACTION_MOVE -> velocityTracker?.let { tracker ->
+                tracker.addMovement(event)
+                val rise = gestureStartY - event.rawY
+                val planned = data.optJSONObject("playerPreview")
+                if (planned != null && rise > max(dp(10).toFloat(), ViewConfiguration.get(context).scaledTouchSlop.toFloat()) &&
+                    rise > abs(event.rawX - gestureStartX) * 1.4f) {
+                    val capsule = parent as? View ?: this
+                    val look = JSONObject(theme.toString())
+                    planned.optJSONObject("appearance")?.let { appearance -> for (key in appearance.keys()) look.put(key, appearance.get(key)) }
+                    look.put("motion", false).put("advancedBlur", false)
+                    val preview = NativePlayerView(react, preview = true)
+                    preview.configure(look)
+                    preview.details(planned.optJSONObject("details") ?: JSONObject())
+                    drag = PlayerCardTransition.drag(capsule, art, preview)
+                    drag?.let { active ->
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        active.move(rise)
+                        return true
+                    }
+                    clearTracker()
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> clearTracker()
+        }
+        return super.onInterceptTouchEvent(event)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val active = drag ?: return super.onTouchEvent(event)
+        velocityTracker?.addMovement(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> active.move(gestureStartY - event.rawY)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (event.actionMasked == MotionEvent.ACTION_UP) active.move(gestureStartY - event.rawY)
+                velocityTracker?.computeCurrentVelocity(1000)
+                val velocity = -(velocityTracker?.yVelocity ?: 0f)
+                drag = null
+                clearTracker()
+                parent?.requestDisallowInterceptTouchEvent(false)
+                active.finish(velocity, event.actionMasked != MotionEvent.ACTION_UP) { action("body") }
+            }
+        }
+        return true
+    }
+
+    private fun clearTracker() {
+        velocityTracker?.recycle()
+        velocityTracker = null
+    }
     private val relayout=Runnable { if(isAttachedToWindow && width>0 && height>0) { forceLayout(); measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY)); layout(left,top,right,bottom) } }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); requestLayout() }
     override fun requestLayout() { super.requestLayout(); if(isAttachedToWindow) { removeCallbacks(relayout); post(relayout) } }
-    override fun onDetachedFromWindow() { removeCallbacks(relayout); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() {
+        drag?.abort()
+        drag = null
+        clearTracker()
+        removeCallbacks(relayout)
+        super.onDetachedFromWindow()
+    }
 }
 
 class NativeHomeChromeManager:SimpleViewManager<NativeHomeChrome>() {

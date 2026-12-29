@@ -25,15 +25,16 @@ export const useSystemReducedMotion = () => useSyncExternalStore(subscribe, () =
 export const useMotionForeground = () => useSyncExternalStore(subscribe, () => foreground)
 export function nativeSceneAnimations(startup = false) {
   const enabled = interfaceMotionAllowed(reduced, settingState.setting['player.appearance.performance'], settingState.setting['player.appearance.motion'], foreground)
+  const drawer = settingState.setting['ui.continuousMotion'] === false
   const incoming = enabled ? startup ? 120 : 180 : 0, outgoing = enabled ? INTERFACE_MOTION.exit : 0
   return {
     push: { enabled, waitForRender: false, content: {
       alpha: { from: 0, to: 1, duration: incoming },
-      translationY: { from: startup ? 0 : 12, to: 0, duration: incoming, interpolation: { type: 'decelerate' as const } },
+      translationY: { from: startup ? 0 : drawer ? 72 : 12, to: 0, duration: incoming, interpolation: { type: 'decelerate' as const } },
     } },
     pop: { enabled, content: {
       alpha: { from: 1, to: 0, duration: outgoing },
-      translationY: { from: 0, to: 12, duration: outgoing, interpolation: { type: 'decelerate' as const } },
+      translationY: { from: 0, to: drawer ? 72 : 12, duration: outgoing, interpolation: { type: 'decelerate' as const } },
     } },
   }
 }

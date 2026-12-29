@@ -10,7 +10,7 @@ const native = NativeModules.NativeImmersiveLyrics
 const events = native ? new NativeEventEmitter(native) : null
 const List = Platform.OS === 'android' ? requireNativeComponent<ViewProps & { configuration: string }>('LXNativeSettings') : null
 let serial = 0
-type Row = { id: string, kind: string, label: string, detail?: string, checked?: boolean, edge?: string }
+type Row = { id: string, kind: string, label: string, detail?: string, checked?: boolean, disabled?: boolean, edge?: string }
 type Types = { group: unknown, toggle: unknown, choice: unknown, font: unknown }
 function text(node: ReactNode): string {
   return Children.toArray(node).map(child => isValidElement<{ children?: ReactNode }>(child) ? text(child.props.children) : String(child)).join('')
@@ -33,13 +33,13 @@ function AndroidSettingsList({ children, types }: { children: ReactNode, types: 
         collect(props.children, id)
         const cards = rows.slice(first).filter(row => row.kind === 'row')
         cards.forEach((row, i) => { row.edge = cards.length === 1 ? 'only' : i === 0 ? 'first' : i === cards.length - 1 ? 'last' : 'middle' })
-        rows.push({ id: id + '/footer', kind: 'note', label: props.detail })
+        if (props.detail) rows.push({ id: id + '/footer', kind: 'note', label: props.detail })
       } else if (child.type === types.toggle) {
-        rows.push({ id, kind: 'row', label: props.title, detail: props.detail, checked: !!settings[props.setting as keyof LX.AppSetting] })
-        actions.set(id, value => { if (props.onChange) props.onChange(value); else updateSetting({ [props.setting]: value }) })
+        rows.push({ id, kind: 'row', label: props.title, detail: props.detail, checked: !!settings[props.setting as keyof LX.AppSetting], disabled: props.disabled })
+        if (!props.disabled) actions.set(id, value => { if (props.onChange) props.onChange(value); else updateSetting({ [props.setting]: value }) })
       } else if (child.type === types.choice) {
-        rows.push({ id, kind: 'row', label: props.label, detail: props.detail, edge: 'only' })
-        actions.set(id, props.onPress)
+        rows.push({ id, kind: 'row', label: props.label, detail: props.detail, disabled: props.disabled, edge: 'only' })
+        if (!props.disabled) actions.set(id, props.onPress)
       } else if (child.type === types.font) {
         rows.push({ id, kind: 'row', label: '全局字体', detail: settings['ui.font'] === 'source-han' ? '思源黑体' : '系统字体' })
         actions.set(id, () => { setFontOpen(true) })

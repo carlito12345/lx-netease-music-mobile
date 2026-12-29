@@ -93,18 +93,27 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
             root.background=RippleDrawable(ColorStateList.valueOf(color("border")),surface(edge),surface(edge))
             divider.setBackgroundColor(color("border")); divider.visibility=if(edge=="last" || edge=="only") View.GONE else View.VISIBLE
             val isToggle=row.has("checked")
+            val enabled = !row.optBoolean("disabled")
             toggle.setOnCheckedChangeListener(null)
+            toggle.isEnabled = enabled
             toggle.visibility=if(isToggle) View.VISIBLE else View.GONE
             arrow.visibility=if(isToggle) View.GONE else View.VISIBLE; arrow.setTextColor(color("muted"))
+            root.isEnabled = enabled
+            root.alpha = if (enabled) 1f else .5f
             root.isFocusable=!isToggle; root.contentDescription=if(isToggle) null else row.getString("label")+if(detail.text.isEmpty()) "" else "，"+detail.text
             if(isToggle) {
                 toggle.contentDescription=row.getString("label")+if(detail.text.isEmpty()) "" else "，"+detail.text
                 toggle.isChecked=row.optBoolean("checked")
                 toggle.thumbTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color("onGold"),color("muted")))
                 toggle.trackTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color("gold"),color("border")))
-                toggle.setOnCheckedChangeListener { _, checked -> action(row,checked) }
+                if (enabled) toggle.setOnCheckedChangeListener { _, checked -> action(row,checked) }
             }
-            root.setOnClickListener { NativeMotion.remember(root);if(isToggle) toggle.toggle() else action(row) };root.setOnTouchListener { v,e -> NativeMotion.press(v,e) }
+            root.setOnClickListener(if (enabled) View.OnClickListener {
+                NativeMotion.remember(root)
+                if (isToggle) toggle.toggle() else action(row)
+            } else null)
+            root.isClickable = enabled
+            root.setOnTouchListener(if (enabled) View.OnTouchListener { v, e -> NativeMotion.press(v, e) } else null)
         }
     }
     private val adapter=object:BaseAdapter() {
@@ -113,7 +122,7 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
         override fun getItemId(position:Int)=position.toLong()
         override fun getViewTypeCount()=4
         override fun getItemViewType(position:Int)=when(getItem(position).optString("kind")) { "identity"->0; "section"->1; "note"->2; else->3 }
-        override fun isEnabled(position:Int)=getItemViewType(position)==3
+        override fun isEnabled(position:Int)=getItemViewType(position)==3 && !getItem(position).optBoolean("disabled")
         override fun areAllItemsEnabled()=false
         override fun getView(position:Int, recycled:View?, parent:ViewGroup):View {
             val kind=getItemViewType(position)
@@ -155,6 +164,7 @@ class NativeHomeNavigation(context: ThemedReactContext) : FrameLayout(context) {
     private var rail = false
     private var holding = false
     private var highContrast = false
+    private var enhancedVisuals = true
     private var dark = true
     private var accent = Color.WHITE
 
@@ -188,6 +198,7 @@ class NativeHomeNavigation(context: ThemedReactContext) : FrameLayout(context) {
         dark = theme.optBoolean("isDark", true)
         accent = color("gold")
         highContrast = Settings.Secure.getInt(context.contentResolver, "high_text_contrast_enabled", 0) != 0
+        enhancedVisuals = theme.optBoolean("enhancedVisuals", true)
         val radius = dp(theme.optInt("radius", 22)).toFloat()
         glass.visibility = if (translucent) VISIBLE else GONE
         if (translucent) glass.appearance(theme, if (frosted) radius else dp(999).toFloat())
@@ -258,7 +269,7 @@ class NativeHomeNavigation(context: ThemedReactContext) : FrameLayout(context) {
                 else -> LinearLayout.LayoutParams(0, -1, title.length + 1.8f)
             })
         }
-        bar.enabledMotion = !highContrast && theme.optBoolean("motion", true)
+        bar.enabledMotion = !highContrast && theme.optBoolean("motion", true) && NativeMotion.richVisuals(context, enhancedVisuals)
         bar.drawWaterDrop = if (highContrast) null else ::drawWaterDrop
         val marker = items.getOrNull(active) ?: items.firstOrNull()
         bar.highlight(marker?.let(bar::indexOfChild) ?: -1, accent)
@@ -269,6 +280,12 @@ class NativeHomeNavigation(context: ThemedReactContext) : FrameLayout(context) {
         drop.inset(dp(if (rail) 7 else 3).toFloat(), dp(4).toFloat())
         if (drop.isEmpty) return
         val corner = min(drop.width(), drop.height()) * .5f
+        if (!NativeMotion.richVisuals(context, enhancedVisuals)) {
+            tintPaint.shader = null
+            tintPaint.color = (accent and 0xffffff) or 0x55000000
+            canvas.drawRoundRect(drop, corner, corner, tintPaint)
+            return
+        }
         val alpha = if (tracking) 1f else .75f
         val image = if (liquid) glass.image else null
         if (image != null && !image.isRecycled && width > 0) {

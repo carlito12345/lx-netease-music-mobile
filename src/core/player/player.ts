@@ -35,7 +35,8 @@ import { LIST_IDS } from '@/config/constant'
 import { addListMusics, removeListMusics } from '@/core/list'
 import { addDislikeInfo, hasDislike } from '@/core/dislikeList'
 import { savePlaybackCheckpoint, setPlaybackIntent, wantsPlayback } from './checkpoint'
-import { findOfflineAudio, isDeviceTrack, isNetworkConnected, isShortStream, rememberStream } from './offlineAudio'
+import { findOfflineAudio, isDeviceTrack, isNetworkConnected, isShortStream, offlineAudioSource, rememberStream } from './offlineAudio'
+import type { PlayedAudioSource } from '@/plugins/player/audioOutput'
 import { setNowPlayTime, setProgress } from './progress'
 import { activeQishuiRadio, nextQishuiRadioTrack, peekQishuiRadioTrack } from './qishuiRadio'
 import { AccountFusionError } from '@/core/music/accountFusion'
@@ -100,21 +101,22 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
   setStatusText(global.i18n.t('player__getting_url'))
   let connected = true
   let timer: number | undefined
-  const resolve = async () => {
-    if (offlineUrl) return offlineUrl
+  const offlineStream = (url: string) => ({ url, playedSource: offlineAudioSource(track, url) })
+  const resolve = async (): Promise<{ url: string, playedSource?: PlayedAudioSource }> => {
+    if (offlineUrl) return offlineStream(offlineUrl)
     const local = isDeviceTrack(track) || ('progress' in track && track.isComplate)
     connected = local || await isNetworkConnected()
     if (local || !connected) {
       const url = await findOfflineAudio(track, excludedUrl)
-      if (url && !isShortStream(track, url)) return url
+      if (url && !isShortStream(track, url)) return offlineStream(url)
       throw new Error(local ? 'local-file-unavailable' : 'offline')
     }
 
     const music = 'progress' in track ? track.metadata.musicInfo : track
     const alternate = music.meta.toggleMusicInfo
     if (alternate) {
-      const url = await getMusicUrl({ musicInfo: alternate, isRefresh, allowToggleSource: false }).catch(() => null)
-      if (url && !isShortStream(track, url)) return url
+      const stream = await resolveTrackUrl({ musicInfo: alternate, isRefresh, allowToggleSource: false }).catch(() => null)
+      if (stream?.url && !isShortStream(track, stream.url)) return stream
     }
     const options = {
       musicInfo: track,
@@ -124,10 +126,10 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
         if (current()) setStatusText(global.i18n.t('toggle_source_try'))
       },
     }
-    const url = await getMusicUrl(options)
-    if (!isShortStream(track, url)) return url
-    const fresh = isRefresh ? url : await getMusicUrl({ ...options, isRefresh: true })
-    if (!isShortStream(track, fresh)) return fresh
+    const stream = await resolveTrackUrl(options)
+    if (!isShortStream(track, stream.url)) return stream
+    const fresh = isRefresh ? stream : await resolveTrackUrl({ ...options, isRefresh: true })
+    if (!isShortStream(track, fresh.url)) return fresh
     if (settingState.setting['player.autoSource'] && music.source !== 'local' && current()) {
       const matches = await getOtherSource(music, false, true).catch(() => [])
       if (matches.length && current()) {
@@ -135,15 +137,15 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
           musicInfos: [...matches], isRefresh: true, onToggleSource: options.onToggleSource,
           retryedSource: [music.source],
         }).catch(() => null)
-        if (other && !isShortStream(track, other.url)) return other.url
+        if (other && !isShortStream(track, other.url)) return other
       }
     }
     throw new Error('short-stream')
   }
   void Promise.race([
-    resolve().then(url => {
-      if (typeof url !== 'string' || !url.trim()) throw new Error('source-empty-url')
-      return url
+    resolve().then(stream => {
+      if (typeof stream.url !== 'string' || !stream.url.trim()) throw new Error('source-empty-url')
+      return stream
     }),
     new Promise<never>((_, reject) => {
       const music = 'progress' in track ? track.metadata.musicInfo : track
@@ -154,7 +156,7 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
     if (!current()) return null
     console.warn('[LX media] URL resolution failed', error instanceof Error ? error.message : String(error))
     const offline = await findOfflineAudio(track, excludedUrl).catch(() => null)
-    if (offline && !isShortStream(track, offline)) return offline
+    if (offline && !isShortStream(track, offline)) return offlineStream(offline)
     connected = await isNetworkConnected()
     if (current()) {
       const message = playbackFailureMessage(track, error, connected)
@@ -164,15 +166,21 @@ export const setMusicUrl = (track: LX.Player.PlayMusic, isRefresh = false, offli
       }
     }
     return null
-  }).then(url => {
-    if (!url || !current()) return
-    rememberStream(track, url)
+  }).then(stream => {
+    if (!stream || !current()) return
+    rememberStream(track, stream.url, stream.playedSource)
     global.app_event.playerLoadstart()
-    setResource(track, url, playerState.progress.nowPlayTime)
+    setResource(track, stream.url, playerState.progress.nowPlayTime, stream.playedSource)
   }).finally(() => {
     if (timer != null) BackgroundTimer.clearTimeout(timer)
     if (revision === urlRevision) global.lx.gettingUrlId = ''
   })
+}
+
+async function resolveTrackUrl(options: Parameters<typeof getMusicUrl>[0]) {
+  let playedSource: PlayedAudioSource | undefined
+  const url = await getMusicUrl({ ...options, onResolvedAudio: source => { playedSource = source } })
+  return { url, playedSource }
 }
 
 let lyricRequest = 0

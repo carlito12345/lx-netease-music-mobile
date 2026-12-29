@@ -11,6 +11,7 @@ type Button = { id: string, label: string, icon: string, showLabel?: boolean, se
 export default function NativeHomeChrome({ mode = 'toolbar', buttons, onPress, onLongPress, style, ...content }: {
   mode?: 'toolbar' | 'mini', buttons: Button[], title?: string, detail?: string, artwork?: string, icon?: string,
   coverSize?: number, minimal?: boolean, position?: number, duration?: number, showProgress?: boolean,
+  playerPreview?: { appearance: Record<string, unknown>, details: Record<string, unknown> },
   titleSize?: number, onPress?: () => void, onLongPress?: () => void, style?: StyleProp<ViewStyle>,
 }) {
   const theme = useNativePalette(), request = useRef(''), actions = useRef(new Map<string, () => void>())

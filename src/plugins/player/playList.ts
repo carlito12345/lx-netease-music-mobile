@@ -88,7 +88,10 @@ export const preloadTrackHead = async (musicInfo: LX.Player.PlayMusic, url: stri
   }).catch(() => false)
 }
 
-const buildTracks = (musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'], duration?: LX.Player.Track['duration']): LX.Player.Track[] => {
+type PlayedAudioSource = import('./audioOutput').PlayedAudioSource
+const buildTracks = (
+  musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'], duration?: LX.Player.Track['duration'], playedSource?: PlayedAudioSource,
+): LX.Player.Track[] => {
   const mInfo = formatMusicInfo(musicInfo)
   const track = [] as LX.Player.Track[]
   const isShowNotificationImage = settingState.setting['player.isShowNotificationImage']
@@ -107,6 +110,8 @@ const buildTracks = (musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'
       lxClusterArtwork: mInfo.pic ?? undefined,
       ...extra,
       musicId: mInfo.id,
+      lxLoudnessTrack: playedSource?.trackId ?? mInfo.id,
+      lxLoudnessSource: playedSource?.source ?? '',
       // original: { ...musicInfo },
       duration,
     })
@@ -195,10 +200,10 @@ export const initTrackInfo = async (musicInfo: LX.Player.PlayMusic, mInfo: LX.Pl
 }
 
 
-const handlePlayMusic = async (musicInfo: LX.Player.PlayMusic, url: string, time: number) => {
+const handlePlayMusic = async (musicInfo: LX.Player.PlayMusic, url: string, time: number, playedSource?: PlayedAudioSource) => {
   const isCurrent = () => musicInfo === playerState.playMusicInfo.musicInfo && wantsPlayback()
   if (!isCurrent()) return
-  const tracks = buildTracks(musicInfo, url)
+  const tracks = buildTracks(musicInfo, url, undefined, playedSource)
   const track = tracks[0]
   await TrackPlayer.pause()
   await TrackPlayer.add(tracks)
@@ -225,11 +230,11 @@ const handlePlayMusic = async (musicInfo: LX.Player.PlayMusic, url: string, time
 }
 let playPromise = Promise.resolve()
 let actionId = Math.random()
-export const playMusic = (musicInfo: LX.Player.PlayMusic, url: string, time: number) => {
+export const playMusic = (musicInfo: LX.Player.PlayMusic, url: string, time: number, playedSource?: PlayedAudioSource) => {
   const id = actionId = Math.random()
   playPromise = playPromise.then(async () => {
     if (id != actionId) return
-    await handlePlayMusic(musicInfo, url, time)
+    await handlePlayMusic(musicInfo, url, time, playedSource)
   }).catch(error => {
     if (musicInfo !== playerState.playMusicInfo.musicInfo || !wantsPlayback()) return
     console.warn('[LX player] Track preparation failed', error instanceof Error ? error.message : String(error))

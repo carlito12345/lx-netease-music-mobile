@@ -229,6 +229,47 @@ ${configureEq}
     const trackUpdate = '    public void onTrackUpdate(Integer prevIndex, long prevPos, Integer nextIndex, Track next) {'
     source = replace(source, trackUpdate, trackUpdate + '\n        if (next != null) LxEqualizerAudioProcessor.startTrack();')
   }
+  if (!source.includes('public static void setLxDecoderOptions(')) {
+    source = replace(source, '    private static boolean lxNeedsPcm() {', `    private static volatile boolean lxFloatAudioOutput;
+    private static volatile boolean lxPreferSoftwareDecoder = true;
+
+    public static void setLxDecoderOptions(boolean floatOutput, boolean softwareDecoder) {
+        lxFloatAudioOutput = floatOutput;
+        lxPreferSoftwareDecoder = softwareDecoder;
+    }
+
+    public static void setLxSpatial(double balance, double reverb) {
+        boolean wasProcessing = lxNeedsPcm();
+        LxEqualizerAudioProcessor.configureSpatial(balance, reverb);
+        refreshLxProcessing(wasProcessing);
+    }
+
+    private static boolean lxNeedsPcm() {`)
+    source = replace(source, 'return LxEqualizerAudioProcessor.isEnabled() || LxLoudnessAudioProcessor.isEnabled();',
+      'return lxFloatAudioOutput || LxEqualizerAudioProcessor.isEnabled() || LxLoudnessAudioProcessor.isEnabled();')
+    source = replace(source, '.setEnableFloatOutput(false)', '.setEnableFloatOutput(floatOutput)')
+    source = replace(source, 'renderersFactory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);',
+      `renderersFactory.setEnableAudioFloatOutput(lxFloatAudioOutput);
+        renderersFactory.setEnableDecoderFallback(true);
+        renderersFactory.setExtensionRendererMode(lxPreferSoftwareDecoder
+            ? DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
+            : DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);`)
+    source = replace(source, '        lxCurrentManager = new java.lang.ref.WeakReference<>(this);',
+      '        lxCurrentManager = new java.lang.ref.WeakReference<>(this);\n        LxLoudnessAudioProcessor.prepareStorage(service);')
+    source = replace(source, '        if (next != null) LxEqualizerAudioProcessor.startTrack();', `        if (next != null) LxEqualizerAudioProcessor.startTrack();
+        Bundle item = next == null ? null : next.originalItem;
+        LxLoudnessAudioProcessor.startTrack(item == null ? null : item.getString("lxLoudnessTrack"),
+            item == null ? null : item.getString("lxLoudnessSource"));`)
+    source = replace(source, `        boolean processing = lxNeedsPcm();
+        boolean changed = wasProcessing != processing;
+        MusicManager manager = lxCurrentManager.get();`, `        refreshLxProcessing(wasProcessing);
+    }
+
+    private static void refreshLxProcessing(boolean wasProcessing) {
+        boolean processing = lxNeedsPcm();
+        boolean changed = wasProcessing != processing;
+        MusicManager manager = lxCurrentManager.get();`)
+  }
   if (!source.includes('player.setHandleAudioBecomingNoisy(true);')) {
     const anchor = '        return new LocalPlayback(service, this, player, cacheMaxSize, autoUpdateMetadata);'
     source = replace(source, anchor, '        player.setHandleAudioBecomingNoisy(true);\n' + anchor)
@@ -612,7 +653,7 @@ ${equalizerControls}
     public void setLxSpatial(double balance, double reverb, Promise promise) {
         com.facebook.react.bridge.UiThreadUtil.runOnUiThread(() -> {
             try {
-                com.guichaguri.trackplayer.service.LxEqualizerAudioProcessor.configureSpatial(balance, reverb);
+                com.guichaguri.trackplayer.service.MusicManager.setLxSpatial(balance, reverb);
                 promise.resolve(null);
             } catch (RuntimeException error) {
                 promise.reject("E_EQUALIZER", error);
@@ -623,6 +664,32 @@ ${equalizerControls}
 `
     fs.writeFileSync(musicModule, replace(spatialBridge.replace(/\r\n/g, '\n'), anchor, method + anchor))
   }
+  let audioBridge = fs.readFileSync(musicModule, 'utf8').replace(/\r\n/g, '\n')
+  audioBridge = audioBridge.replace('com.guichaguri.trackplayer.service.LxEqualizerAudioProcessor.configureSpatial(balance, reverb);',
+    'com.guichaguri.trackplayer.service.MusicManager.setLxSpatial(balance, reverb);')
+  if (!audioBridge.includes('void setLxDecoderOptions(')) {
+    const anchor = '    @ReactMethod\n    public void setupPlayer('
+    audioBridge = replace(audioBridge, anchor, `    @ReactMethod
+    public void setLxDecoderOptions(boolean floatOutput, boolean softwareDecoder, Promise promise) {
+        MusicManager.setLxDecoderOptions(floatOutput, softwareDecoder);
+        promise.resolve(null);
+    }
+
+    @ReactMethod
+    public void setLxLoudnessControls(double maxBoost, ReadableMap input, Promise promise) {
+        java.util.Map<String, Double> offsets = new java.util.HashMap<>();
+        com.facebook.react.bridge.ReadableMapKeySetIterator keys = input.keySetIterator();
+        while (keys.hasNextKey()) {
+            String source = keys.nextKey();
+            if (input.getType(source) == com.facebook.react.bridge.ReadableType.Number) offsets.put(source, input.getDouble(source));
+        }
+        com.guichaguri.trackplayer.service.LxLoudnessAudioProcessor.setControls(maxBoost, offsets);
+        promise.resolve(null);
+    }
+
+` + anchor)
+  }
+  fs.writeFileSync(musicModule, audioBridge)
   let bridgeWithEq = fs.readFileSync(musicModule, 'utf8').replace(/\r\n/g, '\n')
   if (bridgeWithEq.includes('void setLxEqualizerBypass(boolean bypass)')) {
     bridgeWithEq = replace(bridgeWithEq, 'void setLxEqualizerBypass(boolean bypass)', 'void setLxEqualizerBypass(boolean bypass, boolean matchLevel)')

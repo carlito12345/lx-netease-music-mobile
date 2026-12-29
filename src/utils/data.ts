@@ -353,12 +353,14 @@ export const removeListMusics = async (ids: string[]): Promise<void> => {
   // delaySaveListScrollPosition(global.lx.listScrollPosition)
 }
 
-export const getMusicUrl = async (musicInfo: LX.Music.MusicInfo, type: LX.Quality) => {
-  const item = await getData<string | { url: string, expires: number }>(`${storageDataPrefix.musicUrl}${musicInfo.id}_${type}`)
-  return item && typeof item === 'object' && item.expires > Date.now() ? item.url : ''
+type PlayedAudioSource = import('@/plugins/player/audioOutput').PlayedAudioSource
+export const getCachedMusicStream = async (musicInfo: LX.Music.MusicInfo, type: LX.Quality) => {
+  const item = await getData<string | { url: string, expires: number, playedSource?: PlayedAudioSource }>(`${storageDataPrefix.musicUrl}${musicInfo.id}_${type}`)
+  return item && typeof item === 'object' && item.expires > Date.now() ? item : null
 }
-export const saveMusicUrl = async (musicInfo: LX.Music.MusicInfo, type: LX.Quality, url: string) =>
-  saveData(`${storageDataPrefix.musicUrl}${musicInfo.id}_${type}`, { url, expires: streamExpiresAt(url) })
+export const getMusicUrl = async (musicInfo: LX.Music.MusicInfo, type: LX.Quality) => (await getCachedMusicStream(musicInfo, type))?.url ?? ''
+export const saveMusicUrl = async (musicInfo: LX.Music.MusicInfo, type: LX.Quality, url: string, playedSource?: PlayedAudioSource) =>
+  saveData(`${storageDataPrefix.musicUrl}${musicInfo.id}_${type}`, { url, expires: streamExpiresAt(url), playedSource })
 export const clearMusicUrl = async (keys?: string[]) => {
   if (!keys) keys = (await getAllKeys()).filter((key) => key.startsWith(storageDataPrefix.musicUrl))
   await removeDataMultiple(keys)

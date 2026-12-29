@@ -12,6 +12,7 @@ import {
 } from './screenNames'
 
 import themeState from '@/store/theme/state'
+import settingState from '@/store/setting/state'
 import commonActions from '@/store/common/action'
 import { getStatusBarStyle } from './utils'
 import { type ListInfoItem } from '@/store/songlist/state'
@@ -134,7 +135,7 @@ export function pushPlayDetailScreen(componentId: string, skipAnimation = false,
   */
   requestAnimationFrame(() => {
     const theme = themeState.theme
-    const cardTransition = fromMiniPlayer && Platform.OS === 'android'
+    const cardTransition = fromMiniPlayer && Platform.OS === 'android' && settingState.setting['ui.continuousMotion'] !== false
 
     void Navigation.push(componentId, {
       component: {

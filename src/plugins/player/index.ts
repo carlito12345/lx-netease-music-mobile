@@ -1,8 +1,7 @@
 import TrackPlayer from 'react-native-track-player'
-import { NativeModules } from 'react-native'
-import settingState from '@/store/setting/state'
 import { updateOptions, setVolume, setPlaybackRate, migratePlayerCache } from './utils'
 import { applySavedEqualizer } from './equalizer'
+import { initializeAudioOutput } from './audioOutput'
 
 // const listenEvent = () => {
 //   TrackPlayer.addEventListener('playback-error', err => {
@@ -36,8 +35,7 @@ const initial = async ({
   global.lx.playerStatus.isIniting = true
   console.log('Cache Size', cacheSize * 1024)
   await migratePlayerCache()
-  const normalizeLoudness = settingState.setting['player.normalizeLoudness']
-  await NativeModules.UtilsModule.setLoudnessNormalization(normalizeLoudness)
+  await initializeAudioOutput()
   await applySavedEqualizer()
   await TrackPlayer.setupPlayer({
     maxCacheSize: cacheSize * 1024,

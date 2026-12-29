@@ -25,6 +25,7 @@ import { QISHUI_SOURCE_LABEL, SOURCE_NAMES } from './sources'
 import QishuiBrowse from './QishuiBrowse'
 import Mine from './Mine'
 import Settings, { advancedSettingsTitles } from './Settings'
+import { settingsTitle, type SettingsCategory } from './SettingsNavigation'
 import Rankings from './Rankings'
 import AllMusic from './AllMusic'
 import Main from '../Horizontal/Main'
@@ -96,6 +97,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   const [keyboard, setKeyboard] = useState(false)
   const [themesOpen, setThemesOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null)
   const [miniHeight, setMiniHeight] = useState(94)
   const [glassDockHeight, setGlassDockHeight] = useState(156)
   const [navigationInset, setNavigationInset] = useState(0)
@@ -121,10 +123,18 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   const frostedDock = !expanded && c.material === 'frosted-glass'
   const docked = frostedDock || !expanded && ['ember', 'nightwave', 'cobalt', 'record', 'collage', 'cinema'].includes(c.material)
   const miniClearance = keyboard || shortWide ? 16 : frostedDock ? glassDockHeight + 16 : docked ? 16 : miniHeight + miniBottom + 16
-  const back = () => { setNavActiveId(nav === 'nav_setting' ? commonState.lastNavActiveId : rootTab.current) }
+  const settingsRoute = nav === 'nav_auralis_settings' || nav === 'nav_setting'
+  const pageTitle = nav === 'nav_auralis_settings' ? settingsTitle(settingsCategory)
+    : nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? titles.nav_setting
+      : titles[nav] ?? '音乐'
+  const back = () => {
+    if (nav === 'nav_auralis_settings' && settingsCategory) setSettingsCategory(null)
+    else setNavActiveId(nav === 'nav_setting' ? commonState.lastNavActiveId : rootTab.current)
+  }
   const openCovers = () => { void openCoverWorld('mosaic', palette).catch(error => { toast(error instanceof Error ? error.message : '封面视界暂未打开，请重试') }) }
 
   useEffect(() => { void getNavigationBottomInset().then(setNavigationInset).catch(() => {}) }, [width, height, immersive])
+  useEffect(() => { if (!settingsRoute) setSettingsCategory(null) }, [settingsRoute])
 
   useEffect(() => {
     void getData<LX.OnlineSource | 'qishui'>('auralis.browseSource').then(saved => {
@@ -157,14 +167,14 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   }, [c.isDark])
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (commonState.componentIds.length > 1 || isRoot) return false
+      if (simple || commonState.componentIds.length > 1 || isRoot) return false
       back()
       return true
     })
     return () => { subscription.remove() }
-  }, [nav, isRoot])
+  }, [nav, isRoot, settingsCategory, simple])
 
-  if (simple) return <SimpleHome componentId={componentId} />
+  if (simple) return <SimpleHome componentId={componentId} category={settingsCategory} onCategory={setSettingsCategory} />
 
   return <PlayerClearance.Provider value={miniClearance}><View style={[s.root, { backgroundColor: dynamic ? 'transparent' : c.background, padding: immersive ? fullscreenMargin : 0, paddingTop: (immersive ? fullscreenMargin : RNStatusBar.currentHeight ?? 0) + (shortWide ? 4 : 12) }]}>
     {!dynamic && <ThemeBackdrop />}
@@ -175,7 +185,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
     <View style={[s.toolbar, { paddingHorizontal: compact ? 16 : AURALIS.gutter, flexWrap: compact && isRoot && !shortWide ? 'wrap' : 'nowrap' }]}>
       {Platform.OS === 'android' ? <>
         {isRoot && !expanded && !docked && <MainNavigation active={nav} width={compact ? '100%' : Math.min(448, contentWidth - 240)} />}
-        <NativeHomeChrome title={isRoot ? expanded || docked ? tabs.find(tab => tab.id === nav)?.title : '' : nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? titles.nav_setting : titles[nav] ?? '音乐'}
+        <NativeHomeChrome title={isRoot ? expanded || docked ? tabs.find(tab => tab.id === nav)?.title : '' : pageTitle}
           style={isRoot && !expanded && !docked ? { width: Math.ceil(128 + 60 * Math.max(1, fontScale)), height: 60, marginLeft: 'auto' } : { flex: 1, height: 64 }} buttons={[
             ...(!isRoot ? [{ id: 'back', label: '返回', icon: 'arrow-back', onPress: back }] : []),
             ...(isRoot ? [{ id: 'cover-world', label: '封面视界', icon: 'view-carousel', showLabel: true, onPress: openCovers }] : []),
@@ -184,7 +194,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
           ]} />
       </> : <>{isRoot && (expanded || docked) ? <Text accessibilityRole="header" numberOfLines={2} style={[musicType.display, { color: c.text, flex: 1, minWidth: 0 }]}>{tabs.find(tab => tab.id === nav)?.title}</Text>
         : isRoot ? <MainNavigation active={nav} width={compact ? '100%' : Math.min(448, contentWidth - 240)} />
-        : <View style={s.secondary}><Action label="返回" icon="arrow-back" onPress={back} /><Text accessibilityRole="header" style={[musicType.heading, { color: c.text, flex: 1 }]}>{nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? titles.nav_setting : titles[nav] ?? '音乐'}</Text></View>}
+        : <View style={s.secondary}><Action label="返回" icon="arrow-back" onPress={back} /><Text accessibilityRole="header" style={[musicType.heading, { color: c.text, flex: 1 }]}>{pageTitle}</Text></View>}
       <View style={[s.tools, compact && isRoot && !expanded && !docked && { paddingTop: 10 }]}>
         {isRoot && <Pressable accessibilityRole="button" onPress={openCovers} style={[s.coverWorld, { backgroundColor: c.surface, borderColor: c.border }]}><Text style={[musicType.label, { color: c.text }]}>封面视界</Text></Pressable>}
         {nav !== 'nav_search' && <Action label="搜索音乐" icon="search" style={s.tool} onPress={() => { setNavActiveId('nav_search') }} />}
@@ -207,7 +217,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
         : nav === 'nav_top' ? activeSource && <Rankings source={activeSource} shortWide={shortWide} />
           : nav === 'nav_mine' ? <Mine componentId={componentId} shortWide={shortWide} />
           : nav === 'nav_oem_media' ? <VehicleMedia />
-          : nav === 'nav_auralis_settings' ? <Settings />
+          : nav === 'nav_auralis_settings' ? <Settings category={settingsCategory} onCategory={setSettingsCategory} />
             : nav === 'nav_setting' ? <AdvancedSettingsPage auralis />
             : nav === 'nav_all_music' ? <AllMusic />
             : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}

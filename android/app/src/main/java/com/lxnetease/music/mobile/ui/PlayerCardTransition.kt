@@ -12,6 +12,9 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import com.lxnetease.music.mobile.NativePlayerView
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -28,19 +31,42 @@ internal class PlayerCardTransition private constructor(
     companion object {
         private val main = Handler(Looper.getMainLooper())
         private var pending: PlayerCardTransition? = null
+        private var previewing: PlayerCardTransition? = null
 
         fun remember(card: View, cover: View) {
-            pending = null
-            if (!NativeMotion.allowed() || !card.isShown || card.width <= 0 || card.height <= 0) return
-            val scene = capture(card.rootView, 520000f) ?: return
-            val transition = PlayerCardTransition(screenBounds(card), scene, capture(cover, 65536f))
-            pending = transition
-            main.postDelayed({ if (pending === transition) pending = null }, 1800)
+            if (previewing != null) return
+            pending = captureTransition(card, cover)
+            pending?.let(::expire)
+        }
+
+        private fun captureTransition(card: View, cover: View): PlayerCardTransition? {
+            if (!NativeMotion.allowed() || !card.isShown || card.width <= 0 || card.height <= 0) return null
+            val scene = capture(card.rootView, 520000f) ?: return null
+            return PlayerCardTransition(screenBounds(card), scene, capture(cover, 65536f))
+        }
+
+        fun drag(card: View, cover: View, preview: NativePlayerView): Drag? {
+            if (previewing != null) return null
+            val root = card.rootView as? ViewGroup ?: return null
+            val transition = captureTransition(card, cover) ?: return null
+            return Drag(root, preview, transition).also { previewing = transition }
+        }
+
+        fun previewInProgress() = previewing != null
+
+        private fun expire(transition: PlayerCardTransition) {
+            main.postDelayed({
+                if (pending === transition) {
+                    pending = null
+                    transition.removePreview()
+                }
+            }, 2400L)
         }
 
         fun take(): PlayerCardTransition? {
             val transition = pending
             pending = null
+            transition?.removePreview()
             return transition
         }
 
@@ -68,6 +94,49 @@ internal class PlayerCardTransition private constructor(
         }
     }
 
+    /** The overlay has no input targets. The original mini player owns the whole touch sequence. */
+    class Drag internal constructor(
+        root: ViewGroup,
+        preview: NativePlayerView,
+        private val transition: PlayerCardTransition,
+    ) {
+        private val density = root.resources.displayMetrics.density
+        private val travel = max(140f * density, root.height * .72f)
+        private val panel = object : FrameLayout(root.context) {
+            override fun dispatchDraw(canvas: Canvas) {
+                transition.draw(this, canvas) { super.dispatchDraw(canvas) }
+            }
+        }
+
+        init {
+            panel.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            panel.addView(preview, FrameLayout.LayoutParams(-1, -1))
+            root.overlay.add(panel)
+            panel.measure(View.MeasureSpec.makeMeasureSpec(root.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(root.height, View.MeasureSpec.EXACTLY))
+            panel.layout(0, 0, root.width, root.height)
+            transition.overlay = { root.overlay.remove(panel) }
+            transition.bindCover(preview.transitionCover())
+            transition.drawing = true
+        }
+
+        fun move(distance: Float) = transition.setProgress(panel, distance / travel)
+        fun abort() = transition.removePreview()
+
+        fun finish(velocity: Float, cancelled: Boolean, open: () -> Unit) {
+            val projected = transition.progress + (velocity / travel).coerceIn(-5f, 5f) * .13f
+            val commit = !cancelled && transition.progress >= .07f && projected >= .38f
+            if (commit) {
+                pending = transition
+                expire(transition)
+            }
+            transition.settle(panel, commit, velocity / travel, holdFrame = commit) {
+                if (!commit) transition.removePreview()
+            }
+            if (commit) open()
+        }
+    }
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
     private val panel = RectF()
@@ -80,34 +149,63 @@ internal class PlayerCardTransition private constructor(
     private var coverTarget: RectF? = null
     private var progress = 0f
     private var drawing = false
+    private var resumeAt: Float? = null
+    private var overlay: (() -> Unit)? = null
 
     fun play(owner: View, coverView: View?, closing: Boolean, done: () -> Unit = {}): Boolean {
         val scene = owner.rootView
         if (!NativeMotion.allowed() || owner.width <= 0 || owner.height <= 0 ||
             abs(sourceScene.bounds.width() - scene.width) > 2 || abs(sourceScene.bounds.height() - scene.height) > 2) return false
-        animator?.removeAllListeners()
-        animator?.cancel()
+        stopAnimation()
         if (!drawing) {
-            progress = if (closing) 1f else 0f
-            if (sourceCover != null && coverView != null && coverView.visibility == View.VISIBLE && coverView.width > 0 && coverView.height > 0) {
-                cover = coverView
-                coverAlpha = coverView.alpha
-                coverTarget = screenBounds(coverView)
-                coverView.alpha = 0f
-            }
+            progress = resumeAt ?: if (closing) 1f else 0f
+            resumeAt = null
+            bindCover(coverView)
         }
         drawing = true
-        animator = ValueAnimator.ofFloat(progress, if (closing) 0f else 1f).apply {
-            duration = if (closing) 245 else 340
+        settle(owner, !closing, holdFrame = closing, done = done)
+        return true
+    }
+
+    fun canScrub() = animator == null && !drawing && NativeMotion.allowed()
+
+    fun scrub(owner: View, coverView: View?, value: Float) {
+        if (!drawing) {
+            bindCover(coverView)
+            drawing = true
+        }
+        setProgress(owner, value)
+    }
+
+    private fun bindCover(coverView: View?) {
+        if (sourceCover != null && coverView != null && coverView.visibility == View.VISIBLE && coverView.width > 0 && coverView.height > 0) {
+            cover = coverView
+            coverAlpha = coverView.alpha
+            coverTarget = screenBounds(coverView)
+            coverView.alpha = 0f
+        }
+    }
+
+    private fun setProgress(owner: View, value: Float) {
+        progress = value.coerceIn(0f, 1f)
+        owner.invalidate()
+    }
+
+    private fun settle(owner: View, opened: Boolean, velocity: Float = 0f, holdFrame: Boolean, done: () -> Unit) {
+        val target = if (opened) 1f else 0f
+        stopAnimation()
+        val distance = abs(target - progress)
+        val scaledSpeed = abs(velocity).coerceIn(1.8f, 7f)
+        val time = if (velocity == 0f) ((if (opened) 340 else 245) * distance).toLong().coerceAtLeast(100L)
+            else (distance / scaledSpeed * 1000f).toLong().coerceIn(90L, 300L)
+        val next = ValueAnimator.ofFloat(progress, target).apply {
+            duration = time
             interpolator = NativeMotion.curve
-            addUpdateListener {
-                progress = it.animatedValue as Float
-                owner.invalidate()
-            }
+            addUpdateListener { setProgress(owner, it.animatedValue as Float) }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     animator = null
-                    if (!closing) {
+                    if (!holdFrame) {
                         drawing = false
                         restoreCover()
                         owner.invalidate()
@@ -115,9 +213,9 @@ internal class PlayerCardTransition private constructor(
                     done()
                 }
             })
-            start()
         }
-        return true
+        animator = next
+        next.start()
     }
 
     fun draw(owner: View, canvas: Canvas, drawPlayer: () -> Unit) {
@@ -162,10 +260,23 @@ internal class PlayerCardTransition private constructor(
         coverTarget = null
     }
 
-    fun dispose() {
+    private fun stopAnimation() {
         animator?.removeAllListeners()
         animator?.cancel()
         animator = null
+    }
+
+    private fun removePreview() {
+        val detach = overlay ?: return
+        overlay = null
+        if (previewing === this) previewing = null
+        resumeAt = progress
+        dispose()
+        detach()
+    }
+
+    fun dispose() {
+        stopAnimation()
         drawing = false
         restoreCover()
     }

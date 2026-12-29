@@ -94,6 +94,8 @@ declare global {
       interface Track extends RNTrack {
         musicId: string
         lxClusterArtwork?: string
+        lxLoudnessSource?: string
+        lxLoudnessTrack?: string
         // original: PlayMusic
         // quality: LX.Quality
       }

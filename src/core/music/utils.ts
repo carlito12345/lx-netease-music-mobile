@@ -2,6 +2,7 @@ import musicSdk, { findMusic } from '@/utils/musicSdk'
 import {
   // getOtherSource as getOtherSourceFromStore,
   // saveOtherSource as saveOtherSourceFromStore,
+  getCachedMusicStream,
   getMusicUrl as getStoreMusicUrl,
   getPlayerLyric as getStoreLyric,
 } from '@/utils/data'
@@ -13,6 +14,7 @@ import BackgroundTimer from 'react-native-background-timer'
 import { apis } from '@/utils/musicSdk/api-source'
 import wySdk from '@/utils/musicSdk/wy';
 import { firstPlayback } from './fastPlayback'
+import type { PlayedAudioSource } from '@/plugins/player/audioOutput'
 
 const getOtherSourcePromises = new Map()
 export const existTimeExp = /\[\d{1,2}:.*\d{1,4}\]/
@@ -275,6 +277,18 @@ export const getPlayQuality = (
   return '128k';
 }
 
+type OnlineStream = {
+  url: string
+  musicInfo: LX.Music.MusicInfoOnline
+  quality: LX.Quality
+  isFromCache: boolean
+  playedSource?: PlayedAudioSource
+}
+
+const onlineStream = (musicInfo: LX.Music.MusicInfoOnline, url: string, quality: LX.Quality): OnlineStream => ({
+  musicInfo, url, quality, isFromCache: false, playedSource: { source: musicInfo.source, trackId: musicInfo.id },
+})
+
 export const getOnlineOtherSourceMusicUrl = async ({
   musicInfos,
   quality,
@@ -287,12 +301,7 @@ export const getOnlineOtherSourceMusicUrl = async ({
   onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void
   isRefresh: boolean
   retryedSource?: LX.OnlineSource[]
-}): Promise<{
-  url: string
-  musicInfo: LX.Music.MusicInfoOnline
-  quality: LX.Quality
-  isFromCache: boolean
-}> => {
+}): Promise<OnlineStream> => {
   if (!(await global.lx.apiInitPromise[0])) throw new Error('source init failed')
 
   let musicInfo: LX.Music.MusicInfoOnline | null = null
@@ -317,9 +326,9 @@ export const getOnlineOtherSourceMusicUrl = async ({
   }
   if (!musicInfo || !itemQuality) throw new Error(global.i18n.t('toggle_source_failed'))
 
-  const cachedUrl = await getStoreMusicUrl(musicInfo, itemQuality)
-  if (cachedUrl && !isRefresh)
-    return { url: cachedUrl, musicInfo, quality: itemQuality, isFromCache: true }
+  const cached = await getCachedMusicStream(musicInfo, itemQuality)
+  if (cached?.url && !isRefresh)
+    return { url: cached.url, musicInfo, quality: itemQuality, isFromCache: true, playedSource: cached.playedSource }
 
   let reqPromise
   try {
@@ -334,7 +343,7 @@ export const getOnlineOtherSourceMusicUrl = async ({
 
   return reqPromise
     .then(({ url, type }: { url: string; type: LX.Quality }) => {
-      return { musicInfo, url, quality: type, isFromCache: false }
+      return onlineStream(musicInfo, url, type)
     })
     .catch((err: any) => {
       if (err.message == requestMsg.tooManyRequests) throw err
@@ -364,12 +373,7 @@ export const handleGetOnlineMusicUrl = async ({
   isRefresh: boolean
   allowToggleSource: boolean
   onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void
-}): Promise<{
-  url: string
-  musicInfo: LX.Music.MusicInfoOnline
-  quality: LX.Quality
-  isFromCache: boolean
-}> => {
+}): Promise<OnlineStream> => {
   if (!(await global.lx.apiInitPromise[0])) throw new Error('source init failed')
   // console.log(musicInfo.source)
   const targetQuality =
@@ -389,7 +393,7 @@ export const handleGetOnlineMusicUrl = async ({
     const notify = (info?: LX.Music.MusicInfoOnline) => { if (choosing) onToggleSource(info) }
     try {
       return await firstPlayback(
-        () => reqPromise.then(({ url, type }: { url: string, type: LX.Quality }) => ({ musicInfo, url, quality: type, isFromCache: false })),
+        () => reqPromise.then(({ url, type }: { url: string, type: LX.Quality }) => onlineStream(musicInfo, url, type)),
         async () => {
           notify()
           const matches = await getOtherSource(musicInfo, isRefresh, true)
@@ -402,7 +406,7 @@ export const handleGetOnlineMusicUrl = async ({
   }
   return reqPromise
     .then(({ url, type }: { url: string; type: LX.Quality }) => {
-      return { musicInfo, url, quality: type, isFromCache: false }
+      return onlineStream(musicInfo, url, type)
     })
     .catch(async (err: any) => {
       if (!allowToggleSource || err.message == requestMsg.tooManyRequests) throw err

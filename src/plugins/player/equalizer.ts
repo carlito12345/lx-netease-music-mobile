@@ -69,7 +69,7 @@ export const applyEqualizer = async (enabled: boolean, gains: number[], extraDb:
     if (!filters && !spatial) enabled = false
     if (!installedPlugin('equalizer.gain')) extraDb = 0
     if (typeof NativeModules.TrackPlayerModule.setLxSpatial === 'function') {
-      await NativeModules.TrackPlayerModule.setLxSpatial(spatial ? settings['player.eqBalance'] ?? 0 : 0, spatial ? settings['player.eqReverb'] ?? 0 : 0)
+      await NativeModules.TrackPlayerModule.setLxSpatial(oem ? 0 : settings['player.eqBalance'] ?? 0, spatial ? settings['player.eqReverb'] ?? 0 : 0)
     }
     await NativeModules.TrackPlayerModule.setLxEqualizer(enabled === true, gains, Number.isFinite(extraDb) ? extraDb : 0, oem,
       !!installedPlugin('equalizer.bass-dynamics') && !oem && settings['player.bassDynamics'] === true, spatial ? settings['player.eqSeparation'] ?? 0 : 0, spatial ? settings['player.eqSpace'] ?? 0 : 0)

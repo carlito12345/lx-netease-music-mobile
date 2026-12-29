@@ -75,7 +75,7 @@ public final class LxEqualizerAudioProcessor extends BaseAudioProcessor {
 
     static boolean isEnabled() {
         Configuration desired = configuration;
-        return desired.enabled || desired.extraDb != 0 || desired.protectPeaks || desired.bassDynamics;
+        return desired.enabled || desired.extraDb != 0 || desired.protectPeaks || desired.bassDynamics || desired.balance != 0;
     }
     static void startTrack() { trackRevision.incrementAndGet(); meter = null; }
     public static void setBypass(boolean value, boolean matchLevel) {
@@ -396,13 +396,14 @@ public final class LxEqualizerAudioProcessor extends BaseAudioProcessor {
             Biquad[] filters = new Biquad[(baseline.length + bands.length) / BAND_SIZE];
             int count = append(filters, 0, baseline, sampleRate, channels);
             count = append(filters, count, bands, sampleRate, channels);
-            if (count == 0 && config.extraDb == 0 && !config.protectPeaks && !config.bassDynamics) return null;
+            double stereoBalance = channels == 2 ? config.balance : 0;
+            if (count == 0 && config.extraDb == 0 && !config.protectPeaks && !config.bassDynamics && stereoBalance == 0) return null;
             return new FilterBank(Arrays.copyOf(filters, count),
                     config.bassDynamics ? new BassDynamics(sampleRate, channels) : null,
                     count != 0 || config.extraDb != 0 || config.protectPeaks,
                     config.enabled && channels == 2 && config.space > 0
                         ? new Biquad(HIGH_PASS, 240, 0, 0.707, sampleRate, 1) : null,
-                    0.32 * config.space, config.enabled ? config.balance : 0,
+                    0.32 * config.space, stereoBalance,
                     config.enabled && config.reverb > 0 && channels <= 2
                         ? new RoomReverb(sampleRate, channels, config.reverb) : null);
         }

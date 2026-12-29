@@ -49,7 +49,57 @@ class NativeFeatureGallery(
     private val status = label(14f)
     private val body = FrameLayout(owner)
     private val grid = GridView(owner).apply { horizontalSpacing = dp(20); verticalSpacing = dp(24); stretchMode = GridView.STRETCH_COLUMN_WIDTH; clipToPadding = false; setPadding(dp(24), dp(12), dp(24), dp(32)) }
-    private val list = ListView(owner).apply { divider = null; dividerHeight = 0; clipToPadding = false; setPadding(dp(24), dp(4), dp(24), dp(24)) }
+    private val list = object : ListView(owner) {
+        private var startY = 0f
+        private var canSlide = false
+        private var dragging = false
+        private var highlighted: View? = null
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startY = event.y
+                    canSlide = animateChoices() && !canScrollVertically(-1) && !canScrollVertically(1) && optionAt(event) != null
+                }
+                MotionEvent.ACTION_MOVE -> if (canSlide) {
+                    if (!dragging && abs(event.y - startY) > ViewConfiguration.get(context).scaledTouchSlop) {
+                        val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                        super.dispatchTouchEvent(cancel)
+                        cancel.recycle()
+                        dragging = true
+                    }
+                    if (dragging) {
+                        highlight(optionAt(event))
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                    val selected = if (dragging && event.actionMasked == MotionEvent.ACTION_UP) optionAt(event) else null
+                    val wasDragging = dragging
+                    canSlide = false
+                    dragging = false
+                    highlight(null)
+                    if (wasDragging) {
+                        selected?.performClick()
+                        return true
+                    }
+                }
+            }
+            return super.dispatchTouchEvent(event)
+        }
+
+        private fun optionAt(event: MotionEvent): View? = getChildAt(pointToPosition(event.x.toInt(), event.y.toInt()) - firstVisiblePosition)
+
+        private fun highlight(view: View?) {
+            if (highlighted === view) return
+            highlighted?.foreground = null
+            highlighted = view
+            view?.foreground = GradientDrawable().apply {
+                setColor((color("gold", Color.WHITE) and 0xffffff) or 0x26000000)
+                cornerRadius = dp(16).toFloat()
+            }
+        }
+    }.apply { divider = null; dividerHeight = 0; clipToPadding = false; setPadding(dp(24), dp(4), dp(24), dp(24)) }
     private val empty = label(16f).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(24), dp(24), dp(24)); visibility = View.GONE }
     private val worker = Executors.newSingleThreadExecutor { task -> Thread(task, "lx-feature-preview").apply { isDaemon = true } }
     private data class Page(val heading: String, val items: List<JSONObject>, val presentation: String, val position: Int, val query: String)
@@ -111,6 +161,8 @@ class NativeFeatureGallery(
         dialog.setOnDismissListener { closed = true; releasePreview?.invoke(); releasePreview = null; worker.shutdownNow(); onDismiss() }
     }
     private fun dp(value: Int) = (value * owner.resources.displayMetrics.density).roundToInt()
+    private fun animateChoices() = presentation == "choices" && theme.optBoolean("motion", true) &&
+        NativeMotion.allowed() && NativeMotion.richVisuals(owner, theme.optBoolean("enhancedVisuals", true))
     private fun color(key: String, fallback: Int) = theme.optInt(key, fallback)
     private fun label(size: Float, bold: Boolean = false) = TextView(owner).apply {
         textSize = size; includeFontPadding = false; setTextColor(color("text", Color.WHITE)); minHeight = dp(24)
@@ -280,6 +332,10 @@ class NativeFeatureGallery(
         if (presentation == "settings") { filter(); return }
         val content = if (presentation == "queue" || presentation == "choices") list else grid
         body.addView(content, FrameLayout.LayoutParams(-1, -1)); body.addView(empty, FrameLayout.LayoutParams(-1, -1)); content.emptyView = empty; filter(); content.setSelection(firstVisible)
+        content.animate().cancel()
+        content.translationY = if (animateChoices()) dp(18).toFloat() else 0f
+        if (content.translationY != 0f) content.animate().translationY(0f).setDuration(260L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(.8f)).start()
     }
     private fun back() {
         if (detail) { NativeMotion.expand(body,true,detailFrom) { body.alpha=1f;body.translationX=0f;body.translationY=0f;body.scaleX=1f;body.scaleY=1f;showGrid() }; return }

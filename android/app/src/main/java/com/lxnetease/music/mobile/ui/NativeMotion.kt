@@ -1,12 +1,15 @@
 package com.lxnetease.music.mobile.ui
 
 import android.animation.*
+import android.app.ActivityManager
 import android.app.Dialog
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
 import android.view.*
 import android.view.animation.PathInterpolator
 import android.widget.LinearLayout
@@ -18,6 +21,22 @@ import kotlin.math.*
 object NativeMotion {
     val curve=PathInterpolator(.18f,.9f,.28f,1f)
     fun allowed()=android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
+    private var visualCheckAt = -2000L
+    private var visualBudget = true
+
+    fun richVisuals(context: Context, requested: Boolean = true): Boolean {
+        if (!requested) return false
+        val now = SystemClock.uptimeMillis()
+        if (now - visualCheckAt >= 2000L) {
+            val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            val memory = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            val status = ActivityManager.MemoryInfo()
+            memory?.getMemoryInfo(status)
+            visualBudget = power?.isPowerSaveMode != true && memory?.isLowRamDevice != true && !status.lowMemory
+            visualCheckAt = now
+        }
+        return visualBudget
+    }
     private class State(view:View) {
         val view=WeakReference(view)
         val value=floatArrayOf(0f,0f,1f,1f); val target=value.copyOf(); val velocity=FloatArray(4)

@@ -4,20 +4,24 @@ import {
   getLyricInfo as getOnlineLyricInfo,
 } from './online'
 import { buildLyricInfo, getCachedLyricInfo } from './utils'
+import type { PlayedAudioSource } from '@/plugins/player/audioOutput'
 
 export const getMusicUrl = async ({
   musicInfo,
   isRefresh,
   allowToggleSource = true,
   onToggleSource = () => {},
+  onResolvedAudio,
 }: {
   musicInfo: LX.Download.ListItem
   isRefresh: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
+  onResolvedAudio?: (source?: PlayedAudioSource) => void
   allowToggleSource?: boolean
 }): Promise<string> => {
   // 下载完成的歌曲: 优先用本地下载文件播放
   if (musicInfo.isComplate && musicInfo.metadata.filePath) {
+    onResolvedAudio?.({ source: 'local', trackId: musicInfo.id })
     return musicInfo.metadata.filePath
   }
 
@@ -26,6 +30,7 @@ export const getMusicUrl = async ({
     musicInfo: musicInfo.metadata.musicInfo,
     isRefresh,
     onToggleSource,
+    onResolvedAudio,
     allowToggleSource,
   })
 }

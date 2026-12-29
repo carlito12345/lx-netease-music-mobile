@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, BackHandler, Keyboard, Platform, Pressable, ScrollView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from 'react-native'
 import NativeBrowse from '@/components/common/NativeBrowse'
 import { useNavActiveId } from '@/store/common/hook'
+import commonState from '@/store/common/state'
 import { useSettingValue } from '@/store/setting/hook'
 import { useMyList } from '@/store/list/hook'
 import { getListMusics, setActiveList } from '@/core/list'
@@ -25,6 +26,7 @@ import Main from '../Horizontal/Main'
 import { AdvancedSettingsPage } from '../Views/Setting/Main'
 import ListNameEdit, { type ListNameEditType } from '../Views/Mylist/MyList/ListNameEdit'
 import Settings, { advancedSettingsTitles } from './Settings'
+import { settingsTitle, type SettingsRoute } from './SettingsNavigation'
 import AllMusic from './AllMusic'
 import VehicleMedia from './VehicleMedia'
 import MiniPlayer from './MiniPlayer'
@@ -159,7 +161,7 @@ function SimpleLibrary() {
 }
 
 /** Coda 视觉参考：https://github.com/Wow-CaiCai/Coda；使用 LX 原有原生页面与数据。 */
-export default function SimpleHome({ componentId }: { componentId: string }) {
+export default function SimpleHome({ componentId, category, onCategory }: { componentId: string } & SettingsRoute) {
   const c = useAuralis(), window = useWindowSize(), nav = useNavActiveId(), immersive = useSettingValue('ui.immersive')
   const palette = useNativePalette()
   const underline = navigationUsesUnderline(c.material)
@@ -193,7 +195,23 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
     finally { if (active()) { genreBusy.current = false; setPendingGenre('') } }
   }
   const onGenre = (name: string) => { void playGenre(name) }
-  const back = () => { setNavActiveId(root.current) }
+  const back = () => {
+    if (nav === 'nav_auralis_settings' && category) onCategory(null)
+    else setNavActiveId(nav === 'nav_setting' ? commonState.lastNavActiveId : root.current)
+  }
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (primary || commonState.componentIds.length > 1) return false
+      back()
+      return true
+    })
+    return () => { subscription.remove() }
+  }, [category, nav, primary])
+  const title = primary ? nav === 'nav_mine' ? '我的' : '音乐'
+    : nav === 'nav_auralis_settings' ? settingsTitle(category)
+      : nav === 'nav_local' ? '本地 / USB'
+        : nav === 'nav_search' ? '搜索音乐'
+          : nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? '更多设置' : '我的音乐'
   const openCovers = () => { void openCoverWorld('mosaic', palette).catch(error => { toast(error instanceof Error ? error.message : '封面视界暂未打开，请重试') }) }
   const tabs = [{ id: 'nav_discover', title: '推荐', icon: 'home' }, { id: 'nav_mine', title: '我的', icon: 'library-music' }] as const
   const nativeNav = Platform.OS === 'android'
@@ -215,20 +233,20 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
       </View>}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.header}>
-          {Platform.OS === 'android' ? <NativeHomeChrome title={primary ? nav === 'nav_mine' ? '我的' : '音乐' : nav === 'nav_auralis_settings' ? '设置' : nav === 'nav_local' ? '本地 / USB' : nav === 'nav_search' ? '搜索音乐' : nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? '更多设置' : '我的音乐'}
+          {Platform.OS === 'android' ? <NativeHomeChrome title={title}
             titleSize={34} style={{ flex: 1, height: 64 }} buttons={[
               ...(!primary ? [{ id: 'back', label: '返回', icon: 'arrow-back', onPress: back }] : []),
               ...(primary ? [{ id: 'cover-world', label: '封面视界', icon: 'view-carousel', showLabel: true, onPress: openCovers }] : []),
               ...(primary ? [{ id: 'search', label: '搜索音乐', icon: 'search', onPress: () => { setNavActiveId('nav_search') } }, { id: 'more', label: nav === 'nav_mine' ? '设置' : '听歌场景', icon: nav === 'nav_mine' ? 'settings' : 'explore', onPress: () => { if (nav === 'nav_mine') setNavActiveId('nav_auralis_settings'); else setScenes(true) } }] : []),
             ]} /> : <>
           {!primary && <Action label="返回" icon="arrow-back" onPress={back} style={s.bare} />}
-          <Text accessibilityRole="header" numberOfLines={1} style={{ color: c.text, fontSize: 34, letterSpacing: -.5, fontWeight: '700', flex: 1 }}>{primary ? nav === 'nav_mine' ? '我的' : '音乐' : nav === 'nav_auralis_settings' ? '设置' : nav === 'nav_local' ? '本地 / USB' : nav === 'nav_search' ? '搜索音乐' : nav === 'nav_setting' ? advancedSettingsTitles[global.lx.settingActiveId] ?? '更多设置' : '我的音乐'}</Text>
+          <Text accessibilityRole="header" numberOfLines={1} style={{ color: c.text, fontSize: 34, letterSpacing: -.5, fontWeight: '700', flex: 1 }}>{title}</Text>
           {primary && <><Pressable accessibilityRole="button" onPress={openCovers} style={[s.coverWorld, { backgroundColor: c.surface, borderColor: c.border }]}><Text style={{ color: c.text, fontSize: 15 }}>封面视界</Text></Pressable><Action label="搜索音乐" icon="search" onPress={() => { setNavActiveId('nav_search') }} style={s.bare} /><Action label={nav === 'nav_mine' ? '设置' : '听歌场景'} icon={nav === 'nav_mine' ? 'settings' : 'explore'} onPress={() => { if (nav === 'nav_mine') setNavActiveId('nav_auralis_settings'); else setScenes(true) }} style={s.bare} /></>}
           </>}
         </View>
         <ContentWindowProvider value={{ width: window.width - (expanded ? 100 : 0), height: window.height }}><SceneTransition sceneKey={nav}>
           {nav === 'nav_discover' ? <SimpleDiscover componentId={componentId} onScenes={() => { setScenes(true) }} onGenre={onGenre} pendingGenre={pendingGenre} />
-            : nav === 'nav_mine' ? <SimpleLibrary /> : nav === 'nav_auralis_settings' ? <Settings />
+            : nav === 'nav_mine' ? <SimpleLibrary /> : nav === 'nav_auralis_settings' ? <Settings category={category} onCategory={onCategory} />
               : nav === 'nav_setting' ? <AdvancedSettingsPage /> : nav === 'nav_all_music' ? <AllMusic />
                 : nav === 'nav_oem_media' ? <VehicleMedia /> : <View style={{ flex: 1, paddingBottom: miniClearance }}><Main /></View>}
         </SceneTransition></ContentWindowProvider>

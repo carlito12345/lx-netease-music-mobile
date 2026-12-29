@@ -12,6 +12,10 @@ declare global {
       'common.startOnBoot': boolean
       'player.autoSource': boolean
       'player.normalizeLoudness': boolean
+      'player.floatAudioOutput': boolean
+      'player.preferSoftwareDecoder': boolean
+      'player.loudnessMaxBoost': number
+      'player.loudnessSourceOffsets': string
       'player.equalizerEnabled': boolean
       'player.bassDynamics': boolean
       'player.eqSeparation': number
@@ -39,6 +43,11 @@ declare global {
       'ui.playerLayout': 'auralis' | 'classic'
       'ui.immersivePlayer': boolean
       'ui.simpleMode': boolean
+      'ui.continuousMotion': boolean
+      'ui.returnPreview': boolean
+      'ui.enhancedVisuals': boolean
+      'ui.advancedBlur': boolean
+      'ui.glassBlurRadius': number
       'ui.font': 'source-han' | 'system'
       'ui.immersiveAutoEnter': boolean
       'ui.immersiveScreensaver': boolean

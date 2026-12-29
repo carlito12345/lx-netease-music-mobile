@@ -35,6 +35,8 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     private var miniTransition: PlayerCardTransition? = null
     internal var expandFromMiniPlayer = false
     private var closingPlayer = false
+    private var returnStart: PointF? = null
+    private var returning = false
     private val content=FrameLayout(context)
     private var overviewSnapshot:Bitmap?=null
     private var overviewHandoffPending=false
@@ -107,6 +109,7 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
         }
     }
     val isForegroundActive get() = attached && active && isShown && windowVisibility == VISIBLE && (preview || !NativeImmersiveSession.immersiveForeground && !NativeImmersiveSession.decorationForeground && NativeImmersiveSession.coverWorld==null)
+    internal fun transitionCover() = cover.takeIf { it.visibility == VISIBLE }
     private val oem get() = details.optBoolean("oem")
     private fun emit(action: String, value: Any? = null) { if (!preview) { NativeImmersiveSession.emit("player:$action", value);if(action=="close") com.lxnetease.music.mobile.ui.NativeMotion.finishOverview(this) } }
     internal fun collapsePlayer() {
@@ -120,7 +123,8 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             if (!motion || !transition.play(this, coverView, closing = true, done = close)) close()
             return
         }
-        val from = com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this, true) ?: openFrom
+        val from = com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this, true)
+            ?: openFrom?.takeIf { look.optBoolean("continuousMotion", true) }
         if (motion && from != null) com.lxnetease.music.mobile.ui.NativeMotion.expand(
             if (overviewSnapshot != null) content else this, true, from, close,
         ) else close()
@@ -373,7 +377,7 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             val held = com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this)
             openFrom = held ?: com.lxnetease.music.mobile.ui.NativeMotion.source()
             androidx.core.view.OneShotPreDrawListener.add(this) {
-                if (held == null && look.optBoolean("motion", true)) {
+                if (held == null && look.optBoolean("motion", true) && look.optBoolean("continuousMotion", true)) {
                     if (expandFromMiniPlayer) miniTransition = PlayerCardTransition.take()
                     val coverView = cover.takeIf { it.visibility == VISIBLE }
                     val opened = miniTransition?.play(this, coverView, closing = false) == true
@@ -387,6 +391,47 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     override fun onWindowVisibilityChanged(value: Int) { super.onWindowVisibilityChanged(value); if (attached) setActive(active) }
     override fun onVisibilityAggregated(visible: Boolean) { super.onVisibilityAggregated(visible); if (attached) setActive(active) }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean { if (preview) return true; if (event.actionMasked == MotionEvent.ACTION_DOWN) emit("interaction"); return super.dispatchTouchEvent(event) }
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val headerTop = content.top + root.top + header.top
+                returnStart = if (!closingPlayer && gallery == null && look.optBoolean("returnPreview", true) &&
+                    look.optBoolean("motion", true) && miniTransition?.canScrub() == true &&
+                    event.y >= headerTop && event.y < headerTop + header.height)
+                    PointF(event.rawX, event.rawY) else null
+            }
+            MotionEvent.ACTION_MOVE -> returnStart?.let { start ->
+                val drop = event.rawY - start.y
+                if (drop > dp(14) && drop > abs(event.rawX - start.x) * 1.4f) {
+                    returning = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    miniTransition?.scrub(this, transitionCover(), returnProgress(drop))
+                    return true
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> returnStart = null
+        }
+        return super.onInterceptTouchEvent(event)
+    }
+
+    private fun returnProgress(drop: Float) = 1f - (drop / max(dp(108).toFloat(), height * .60f)).coerceIn(0f, 1f)
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val start = returnStart
+        if (!returning || start == null) return super.onTouchEvent(event)
+        val progress = returnProgress(event.rawY - start.y)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> miniTransition?.scrub(this, transitionCover(), progress)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                returning = false
+                returnStart = null
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (event.actionMasked == MotionEvent.ACTION_UP && progress <= .7f) collapsePlayer()
+                else if (miniTransition?.play(this, transitionCover(), closing = false) != true) miniTransition?.dispose()
+            }
+        }
+        return true
+    }
     private val relayout = Runnable { if (isAttachedToWindow && width > 0 && height > 0) { measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY)); layout(left,top,right,bottom) } }
     override fun requestLayout() { super.requestLayout(); if (isAttachedToWindow) { removeCallbacks(relayout); post(relayout) } }
     override fun onDraw(canvas:Canvas) { super.onDraw(canvas);overviewSnapshot?.let { canvas.drawBitmap(it,null,Rect(0,0,width,height),overviewPaint) } }

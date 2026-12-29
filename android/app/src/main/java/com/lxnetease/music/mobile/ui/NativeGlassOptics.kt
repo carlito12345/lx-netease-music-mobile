@@ -31,8 +31,8 @@ private class FrostedRenderLayer {
     private var previousFilter: ColorFilter? = null
     private var previousRadius = 0f
 
-    fun draw(canvas: Canvas, bitmap: Bitmap, area: RectF, filter: ColorFilter, density: Float) {
-        val radius = (FROST_BLUR_DP * density * bitmap.width / area.width()).coerceIn(1f, 64f)
+    fun draw(canvas: Canvas, bitmap: Bitmap, area: RectF, filter: ColorFilter, density: Float, radiusDp: Float) {
+        val radius = (radiusDp * density * bitmap.width / area.width()).coerceIn(1f, 64f)
         if (radius != previousRadius) {
             layer.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
             previousRadius = radius
@@ -106,6 +106,7 @@ internal class GlassOptics {
     fun drawFrosted(
         canvas: Canvas, bitmap: Bitmap?, sampleArea: RectF?, bounds: RectF, radius: Float, surface: Int,
         dark: Boolean, readable: Boolean, solid: Boolean, hardware: Boolean, density: Float, accent: Int, accentEnd: Int,
+        radiusDp: Float, detailed: Boolean,
     ): Boolean {
         if (bounds.isEmpty) return true
         val r = min(radius, min(bounds.width(), bounds.height()) * .5f)
@@ -122,7 +123,7 @@ internal class GlassOptics {
             if (hardware && Build.VERSION.SDK_INT >= 31) {
                 try {
                     val renderer = frostLayer ?: FrostedRenderLayer().also { frostLayer = it }
-                    renderer.draw(canvas, sample, target, filter, density)
+                    renderer.draw(canvas, sample, target, filter, density, radiusDp)
                     drewSample = true
                 } catch (error: RuntimeException) {
                     clearFrostedLayer()
@@ -161,7 +162,7 @@ internal class GlassOptics {
                 floatArrayOf(0f, .49f, 1f), Shader.TileMode.CLAMP,
             )
         }
-        if (!solid) {
+        if (!solid && detailed) {
             canvas.drawRect(bounds, frostGrain)
             canvas.drawRect(bounds, frostSheen)
         }
@@ -252,7 +253,7 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
     companion object { internal var capturing=false; private val blur=Executors.newSingleThreadExecutor { Thread(it,"lx-glass-reading").apply { isDaemon=true } } }
     private class Sample(val bitmap: Bitmap, val area: RectF)
     private var captured: Sample? = null
-    internal val image: Bitmap? get() = captured?.bitmap
+    internal val image: Bitmap? get() = captured?.bitmap?.takeIf { canSample() }
     internal var dark=true
     internal var corner=28f
     internal var accent=Color.TRANSPARENT
@@ -262,6 +263,9 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
     private var frosted=false
     private var readable=false
     private var live=false
+    private var advancedBlur = true
+    private var enhancedVisuals = true
+    private var radiusDp = FROST_BLUR_DP
     private var captureId=0
     private var retries=0
     private val handler=Handler(Looper.getMainLooper())
@@ -283,13 +287,19 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         val material=theme.optString("uiMaterial",theme.optString("material"))
         val liquid=material=="liquid-glass"
         val nextFrosted = material == "frosted-glass"
-        if (nextFrosted != frosted) {
+        val advanced = theme.optBoolean("advancedBlur", true)
+        val nextRadius = theme.optDouble("blurRadius", FROST_BLUR_DP.toDouble())
+            .takeIf { it.isFinite() }?.toFloat()?.coerceIn(8f, 36f) ?: FROST_BLUR_DP
+        if (nextFrosted != frosted || nextRadius != radiusDp || advanced != advancedBlur) {
             captured = null
             softened = null
             queued = null
             optics.clearFrostedLayer()
         }
         frosted = nextFrosted
+        advancedBlur = advanced
+        enhancedVisuals = theme.optBoolean("enhancedVisuals", true)
+        radiusDp = nextRadius
         surfaceColor=theme.optInt("surface", if(dark) 0xff232f10.toInt() else 0xfffffdea.toInt())
         accent=if(liquid || frosted) theme.optInt("gold",Color.TRANSPARENT) else Color.TRANSPARENT;accentEnd=theme.optInt("accentEnd",accent)
         backdropColor=theme.optInt("background",if(dark) 0xff151416.toInt() else 0xfff4f1ee.toInt()); readable=theme.optBoolean("readable");live=theme.optBoolean("live")
@@ -297,11 +307,12 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         refresh()
     }
     fun refresh() = scheduleSnapshot(0L)
+    private fun canSample() = advancedBlur && !accessibleSurface && NativeMotion.richVisuals(context)
     private fun scheduleSnapshot(delay: Long) {
         captureId++
         retries = 0
         removeCallbacks(snapshot)
-        if (isAttachedToWindow && width > 0 && height > 0 && windowVisibility == VISIBLE) {
+        if (canSample() && isAttachedToWindow && width > 0 && height > 0 && windowVisibility == VISIBLE) {
             if (delay > 0L) postDelayed(snapshot, delay) else postOnAnimation(snapshot)
         }
         invalidate()
@@ -330,14 +341,14 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         result.postTranslate(origin[0]-at[0],origin[1]-at[1]);return result
     }
     private fun takeSnapshot() {
-        if(accessibleSurface || capturing || !isShown || windowVisibility!=VISIBLE) return
+        if(!canSample() || capturing || !isShown || windowVisibility!=VISIBLE) return
         val root=source ?: activity()?.window?.decorView ?: rootView
         if(root.width<=0 || root.height<=0 || width<=0 || height<=0) return
         val id=captureId
         val gpu=if(live) surface(root) else null
         if(gpu!=null && (gpu.width<=0 || gpu.height<=0 || !gpu.holder.surface.isValid || gpu.holder.surfaceFrame.isEmpty)) { retry(id);return }
         // Give the blur room to pick up light from content immediately outside the panel.
-        val margin = if (frosted && gpu == null) min(FROST_BLUR_DP * resources.displayMetrics.density, min(width, height) * .35f) else 0f
+        val margin = if (frosted && gpu == null) min(radiusDp * resources.displayMetrics.density, min(width, height) * .35f) else 0f
         val area = RectF(-margin, -margin, width + margin, height + margin)
         val scale = minOf(1f, sqrt(180000f / (area.width() * area.height())), MAX_BLUR_SAMPLE_SIDE / max(area.width(), area.height()))
         val bitmap = Bitmap.createBitmap(max(1, (area.width() * scale).toInt()), max(1, (area.height() * scale).toInt()), Bitmap.Config.ARGB_8888)
@@ -404,11 +415,8 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         queued = null
         blurring = true
         val density = resources.displayMetrics.density
-        val requestedRadius = if (frosted) {
-            (8f * density * source.bitmap.width / source.area.width()).roundToInt().coerceIn(1, MAX_BLUR_RADIUS)
-        } else {
-            16
-        }
+        val requestedRadius = (if (frosted) radiusDp * .4f * density * source.bitmap.width / source.area.width()
+            else 16 * radiusDp / FROST_BLUR_DP).roundToInt().coerceIn(1, MAX_BLUR_RADIUS)
         blur.execute {
             var sample: Bitmap? = null
             try {
@@ -439,11 +447,13 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         if(capturing) return
         if(frosted) {
             val area=frame ?: RectF(0f,0f,width.toFloat(),height.toFloat())
-            val hardware = !accessibleSurface && canvas.isHardwareAccelerated && hardwareFrostAvailable()
-            val sample = if (hardware) captured else softened?.takeUnless { accessibleSurface }
+            val sampling = canSample()
+            val hardware = sampling && canvas.isHardwareAccelerated && hardwareFrostAvailable()
+            val sample = if (!sampling) null else if (hardware) captured else softened
             val drewSample = optics.drawFrosted(
                 canvas, sample?.bitmap, sample?.area, area, corner, surfaceColor, dark, readable, accessibleSurface,
-                hardware, resources.displayMetrics.density, accent, accentEnd,
+                hardware, resources.displayMetrics.density, accent, accentEnd, radiusDp,
+                NativeMotion.richVisuals(context, enhancedVisuals),
             )
             if (hardware && sample != null && !drewSample) {
                 hardwareBlurFailed = true
@@ -451,17 +461,17 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
             }
             return
         }
-        val bitmap=if(accessibleSurface) null else image
+        val bitmap=image
         val scale=if(bitmap!=null) bitmap.width/width.toFloat() else 1f
         canvas.save(); canvas.scale(1/scale,1/scale)
         val area=frame ?: RectF(0f,0f,width.toFloat(),height.toFloat())
         val rect=RectF(area.left*scale,area.top*scale,area.right*scale,area.bottom*scale)
-        optics.draw(canvas,bitmap,rect,corner*scale,dark,resources.displayMetrics.density*scale,readable=readable || accessibleSurface,softened=softened?.bitmap,live=live && !accessibleSurface,accent=if(accessibleSurface) Color.TRANSPARENT else accent,accentEnd=accentEnd)
+        optics.draw(canvas,bitmap,rect,corner*scale,dark,resources.displayMetrics.density*scale,readable=readable || accessibleSurface,softened=softened?.bitmap?.takeIf { bitmap != null },live=live && bitmap != null,accent=if(accessibleSurface) Color.TRANSPARENT else accent,accentEnd=accentEnd)
         canvas.restore()
     }
     override fun onMeasure(widthSpec:Int,heightSpec:Int) { setMeasuredDimension(if(MeasureSpec.getMode(widthSpec)==MeasureSpec.EXACTLY) MeasureSpec.getSize(widthSpec) else 0,if(MeasureSpec.getMode(heightSpec)==MeasureSpec.EXACTLY) MeasureSpec.getSize(heightSpec) else 0) }
     override fun onScrollChanged() {
-        if (!isShown || capturing) return
+        if (!isShown || capturing || !canSample()) return
         val delay = (nextCapture - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L)
         if (frosted || delay == 0L) scheduleSnapshot(delay)
     }
