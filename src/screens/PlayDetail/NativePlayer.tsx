@@ -28,7 +28,7 @@ import { openOverlaySettings } from '@/plugins/miniplayer'
 import { getRemoteTrackLabel, SOURCE_NAMES } from '../Home/Auralis/sources'
 import { openCoverWorld } from './coverWorld'
 
-const Player = requireNativeComponent<ViewProps & { configuration: string, details: string, active: boolean }>('LXNativePlayer')
+const Player = requireNativeComponent<ViewProps & { configuration: string, details: string, active: boolean, expandFromMiniPlayer: boolean }>('LXNativePlayer')
 const native = NativeModules.NativeImmersiveLyrics
 const events = new NativeEventEmitter(native)
 const modes: LX.AppSetting['player.togglePlayMethod'][] = ['listLoop', 'random', 'singleLoop', 'list']
@@ -37,7 +37,9 @@ const action = (label: string, action: string, detail = '') => ({ label, action,
 const group = (name: string, items: object[]) => items.map(item => ({ ...item, group: name }))
 
 /** 保留现有播放、账号和列表业务；Android 持有整个播放器及每帧效果。 */
-export default function NativePlayer({ componentId, onEnterImmersive }: { componentId: string, onEnterImmersive: () => void }) {
+export default function NativePlayer({ componentId, onEnterImmersive, fromMiniPlayer = false }: {
+  componentId: string, onEnterImmersive: () => void, fromMiniPlayer?: boolean,
+}) {
   const settings = useSetting(), c = useAuralis(), palette = useNativePalette(), motion = useInterfaceMotion()
   const music = usePlayerMusicInfo(), info = usePlayMusicInfo(), status = useStatusText(), playing = useIsPlay()
   const { playback: oem, busy } = useOneOsPlayback(), appearance = usePlaybackAppearance(), visual = usePlayerVisualSettings()
@@ -136,7 +138,8 @@ export default function NativePlayer({ componentId, onEnterImmersive }: { compon
     })
     return () => { subscription.remove() }
   }, [componentId, info.listId])
-  return <View style={{ flex: 1 }}><Player style={{ flex: 1 }} configuration={configuration} details={details} active={visible && !eq && !extensions} />
+  return <View style={{ flex: 1 }}><Player style={{ flex: 1 }} configuration={configuration} details={details}
+    active={visible && !eq && !extensions} expandFromMiniPlayer={fromMiniPlayer} />
     <ExtensionCenter visible={extensions} onClose={() => { setExtensions(false) }} />
     {eq && <EqualizerSheet quick original={!!oem} onClose={() => { setEq(false) }} />}
     <MusicAddModal ref={add} /><TimeoutExitEditModal ref={timer} timeInfo={timeInfo} /><MoreActions ref={more} componentId={componentId} presentation="sheet" />

@@ -40,6 +40,11 @@ object NativeImmersiveSession {
     fun visibilityChanged() { emit("visibility", immersiveForeground); players.toList().forEach { it.refreshVisibility() } }
     fun attachPlayer(view: NativePlayerView) { players.add(view); view.updateTrack(track); view.configureLyrics(); view.updatePlayback() }
     fun detachPlayer(view: NativePlayerView) { players.remove(view) }
+    fun collapseForegroundPlayer(): Boolean {
+        val player = players.firstOrNull { it.isForegroundActive } ?: return false
+        player.collapsePlayer()
+        return true
+    }
     fun updateTrack(value: JSONObject) { if (track.optString("id") != value.optString("id")) { position = 0.0; duration = 0.0; updatedAt = SystemClock.uptimeMillis() }; track = value; views.toList().forEach { it.updateTrack(value) }; players.toList().forEach { it.updateTrack(value) }; coverWorld?.updateTrack() }
     fun updateQueue(rows: org.json.JSONArray) { queue = rows; players.toList().forEach { it.updateQueue() }; views.toList().forEach { it.updateQueue(rows) } }
     fun configure(value: JSONObject) { appearance = value; views.toList().forEach { it.configure(value) }; players.toList().forEach { it.configureLyrics() }; coverWorld?.configureLyrics(); activity?.configureDownloadBoard(value) }
@@ -90,6 +95,9 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
     @ReactMethod fun openScreensaver() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.open(context, true) } }
     @ReactMethod fun showQueue(value: String) { val rows = org.json.JSONArray(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.showQueue(rows) } }
     @ReactMethod fun requestQueue() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.emit("queue") } }
+    @ReactMethod fun requestPlayerClose(result: Promise) {
+        UiThreadUtil.runOnUiThread { result.resolve(NativeImmersiveSession.collapseForegroundPlayer()) }
+    }
     @ReactMethod fun requestQueueData() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.emit("queueData") } }
     @ReactMethod fun performAction(value: String) { UiThreadUtil.runOnUiThread { NativeImmersiveSession.emit(value) } }
     @ReactMethod fun syncQueue(value: String) { val rows = org.json.JSONArray(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.updateQueue(rows) } }

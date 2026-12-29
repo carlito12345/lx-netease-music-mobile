@@ -17,7 +17,7 @@ import kotlin.math.*
 /** 全局原生动效：单一帧时钟、可打断弹簧；只在可见且尚未停稳时绘制。 */
 object NativeMotion {
     val curve=PathInterpolator(.18f,.9f,.28f,1f)
-    fun allowed()=ValueAnimator.areAnimatorsEnabled()
+    fun allowed()=android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
     private class State(view:View) {
         val view=WeakReference(view)
         val value=floatArrayOf(0f,0f,1f,1f); val target=value.copyOf(); val velocity=FloatArray(4)
@@ -190,6 +190,9 @@ object NativeMotion {
     open class Menu(context:Context):LinearLayout(context) {
         private var chosen=-1;private var color=Color.TRANSPARENT;private var end=Color.TRANSPARENT
         private val rect=RectF();private val target=RectF();private val speed=FloatArray(4);private var stamp=0L;private var running=false
+        private var dragPosition: Float? = null
+        private var dragIndex = -1
+        internal var drawWaterDrop: ((Canvas, RectF, Boolean) -> Unit)? = null
         var enabledMotion=true
         private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
         private val tick=object:Runnable {
@@ -203,15 +206,42 @@ object NativeMotion {
             }
         }
         fun highlight(index:Int,primary:Int,secondary:Int=primary) { chosen=index;color=primary;end=secondary;post { locate() } }
+        fun dragHighlight(index: Int, position: Float) {
+            dragIndex = index
+            dragPosition = position
+            locate()
+        }
+        fun releaseHighlight() {
+            dragPosition = null
+            dragIndex = -1
+            locate()
+        }
         private fun locate() {
-            val child=if(chosen in 0 until childCount) getChildAt(chosen) else null
-            if(child==null || child.width<=0) return
+            val index = if (dragPosition == null) chosen else dragIndex
+            val child = if (index in 0 until childCount) getChildAt(index) else null
+            if(child==null || child.width<=0 || child.height<=0) return
             target.set(child.left.toFloat(),child.top.toFloat(),child.right.toFloat(),child.bottom.toFloat())
+            dragPosition?.let { position ->
+                if (orientation == VERTICAL) {
+                    target.offset(0f, position - target.centerY())
+                    target.inset(-target.width() * .06f, -target.height() * .05f)
+                } else {
+                    target.offset(position - target.centerX(), 0f)
+                    target.inset(-target.width() * .05f, -target.height() * .12f)
+                }
+            }
             if(rect.isEmpty || !enabledMotion || !allowed()) rect.set(target)
             if(!running) { running=true;postOnAnimation(tick) }
         }
         override fun dispatchDraw(canvas:Canvas) {
-            if(chosen>=0 && !rect.isEmpty) { paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(color,end),null,Shader.TileMode.CLAMP);canvas.drawRoundRect(rect,rect.height()*.5f,rect.height()*.5f,paint) }
+            if ((chosen >= 0 || dragPosition != null) && !rect.isEmpty) {
+                val draw = drawWaterDrop
+                if (draw != null) draw(canvas, rect, dragPosition != null)
+                else {
+                    paint.shader=LinearGradient(rect.left,rect.top,rect.right,rect.bottom,intArrayOf(color,end),null,Shader.TileMode.CLAMP)
+                    canvas.drawRoundRect(rect,rect.height()*.5f,rect.height()*.5f,paint)
+                }
+            }
             super.dispatchDraw(canvas)
         }
         override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) { super.onLayout(changed,l,t,r,b);locate() }

@@ -20,6 +20,7 @@ import com.lxnetease.music.mobile.glshader.GLShaderView
 import com.lxnetease.music.mobile.lyric.ImmersiveLyricCanvas
 import com.lxnetease.music.mobile.ui.NativeFeatureGallery
 import com.lxnetease.music.mobile.ui.NativeGlyphButton
+import com.lxnetease.music.mobile.ui.PlayerCardTransition
 import com.lxnetease.music.mobile.visual.NativeSceneView
 import com.lxnetease.music.mobile.visual.NativeCoverCarousel
 import com.lxnetease.music.mobile.visual.NativeLyricParticles
@@ -31,6 +32,9 @@ import kotlin.math.*
 /** 原生页面持有布局与播放时钟，业务动作回到现有 RN 播放器。 */
 class NativePlayerView(private val react: ThemedReactContext, private val preview: Boolean = false) : FrameLayout(react) {
     private var openFrom:Rect?=null
+    private var miniTransition: PlayerCardTransition? = null
+    internal var expandFromMiniPlayer = false
+    private var closingPlayer = false
     private val content=FrameLayout(context)
     private var overviewSnapshot:Bitmap?=null
     private var overviewHandoffPending=false
@@ -105,6 +109,22 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     val isForegroundActive get() = attached && active && isShown && windowVisibility == VISIBLE && (preview || !NativeImmersiveSession.immersiveForeground && !NativeImmersiveSession.decorationForeground && NativeImmersiveSession.coverWorld==null)
     private val oem get() = details.optBoolean("oem")
     private fun emit(action: String, value: Any? = null) { if (!preview) { NativeImmersiveSession.emit("player:$action", value);if(action=="close") com.lxnetease.music.mobile.ui.NativeMotion.finishOverview(this) } }
+    internal fun collapsePlayer() {
+        if (preview || closingPlayer) return
+        closingPlayer = true
+        val close = { emit("close") }
+        val coverView = cover.takeIf { it.visibility == VISIBLE }
+        val motion = look.optBoolean("motion", true)
+        val transition = miniTransition
+        if (transition != null) {
+            if (!motion || !transition.play(this, coverView, closing = true, done = close)) close()
+            return
+        }
+        val from = com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this, true) ?: openFrom
+        if (motion && from != null) com.lxnetease.music.mobile.ui.NativeMotion.expand(
+            if (overviewSnapshot != null) content else this, true, from, close,
+        ) else close()
+    }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
     private fun tint(key: String, fallback: Int) = look.optInt(key, fallback)
     private fun label(size: Float, bold: Boolean = false) = TextView(context).apply {
@@ -121,7 +141,7 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     init {
         setWillNotDraw(false);addView(content,LayoutParams(-1,-1));content.addView(backgroundLayer, LayoutParams(-1, -1));content.addView(root, LayoutParams(-1, -1))
         header.setPadding(dp(12), 0, dp(12), 0)
-        header.addView(button("收起播放器", "\ue5cf") { val from=com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this,true) ?: openFrom;if(from!=null) com.lxnetease.music.mobile.ui.NativeMotion.expand(if(overviewSnapshot!=null) content else this,true,from) { emit("close") } else emit("close") }, LinearLayout.LayoutParams(dp(48), dp(52)))
+        header.addView(button("收起播放器", "\ue5cf", ::collapsePlayer), LinearLayout.LayoutParams(dp(48), dp(52)))
         heading.gravity = Gravity.CENTER; heading.text = "正在播放"
         pages.addView(coverTab,LinearLayout.LayoutParams(0,-1,1f));pages.addView(lyricTab,LinearLayout.LayoutParams(0,-1,1f))
         header.addView(FrameLayout(context).apply { addView(heading,LayoutParams(-1,-1));addView(pages,LayoutParams(dp(168),dp(52),Gravity.CENTER)) },LinearLayout.LayoutParams(0,-1,1f))
@@ -343,14 +363,38 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     }
     fun refreshVisibility() = setActive(active)
     fun setActive(value: Boolean) { active = value;if(value && !preview && attached && isShown) com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this)?.let { openFrom=it;requestLayout() }; line.setForeground(isForegroundActive && !showingLyrics); lyrics.setForeground(isForegroundActive && showingLyrics); removeCallbacks(pulse); removeCallbacks(load); if (isForegroundActive) { post(pulse); if (!ready) postDelayed(load, 120) }; updatePlayback() }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); attached = true; ready = false; if (!preview) { NativeImmersiveSession.attachPlayer(this);val held=com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this);openFrom=held ?: com.lxnetease.music.mobile.ui.NativeMotion.source();androidx.core.view.OneShotPreDrawListener.add(this) { if(held==null && openFrom!=null) com.lxnetease.music.mobile.ui.NativeMotion.expand(this,source=openFrom) } }; setActive(active) }
-    override fun onDetachedFromWindow() { overviewHandoffPending=false;overviewSnapshot=null;content.animate().cancel();attached = false; ready = false; spin?.cancel(); spin = null; removeCallbacks(pulse); removeCallbacks(load); gallery?.dismiss(); gallery = null; shader?.setAnimating(false); visual?.close(); visual = null; backgroundKey = ""; line.setForeground(false); lyrics.setForeground(false); NativeImmersiveSession.detachPlayer(this); super.onDetachedFromWindow() }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        attached = true
+        ready = false
+        closingPlayer = false
+        if (!preview) {
+            NativeImmersiveSession.attachPlayer(this)
+            val held = com.lxnetease.music.mobile.ui.NativeMotion.bindOverviewPlayer(this)
+            openFrom = held ?: com.lxnetease.music.mobile.ui.NativeMotion.source()
+            androidx.core.view.OneShotPreDrawListener.add(this) {
+                if (held == null && look.optBoolean("motion", true)) {
+                    if (expandFromMiniPlayer) miniTransition = PlayerCardTransition.take()
+                    val coverView = cover.takeIf { it.visibility == VISIBLE }
+                    val opened = miniTransition?.play(this, coverView, closing = false) == true
+                    if (!opened && openFrom != null) com.lxnetease.music.mobile.ui.NativeMotion.expand(this, source = openFrom)
+                }
+            }
+        }
+        setActive(active)
+    }
+    override fun onDetachedFromWindow() { miniTransition?.dispose();miniTransition=null;overviewHandoffPending=false;overviewSnapshot=null;content.animate().cancel();attached = false; ready = false; spin?.cancel(); spin = null; removeCallbacks(pulse); removeCallbacks(load); gallery?.dismiss(); gallery = null; shader?.setAnimating(false); visual?.close(); visual = null; backgroundKey = ""; line.setForeground(false); lyrics.setForeground(false); NativeImmersiveSession.detachPlayer(this); super.onDetachedFromWindow() }
     override fun onWindowVisibilityChanged(value: Int) { super.onWindowVisibilityChanged(value); if (attached) setActive(active) }
     override fun onVisibilityAggregated(visible: Boolean) { super.onVisibilityAggregated(visible); if (attached) setActive(active) }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean { if (preview) return true; if (event.actionMasked == MotionEvent.ACTION_DOWN) emit("interaction"); return super.dispatchTouchEvent(event) }
     private val relayout = Runnable { if (isAttachedToWindow && width > 0 && height > 0) { measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY)); layout(left,top,right,bottom) } }
     override fun requestLayout() { super.requestLayout(); if (isAttachedToWindow) { removeCallbacks(relayout); post(relayout) } }
     override fun onDraw(canvas:Canvas) { super.onDraw(canvas);overviewSnapshot?.let { canvas.drawBitmap(it,null,Rect(0,0,width,height),overviewPaint) } }
+    override fun dispatchDraw(canvas: Canvas) {
+        val transition = miniTransition
+        if (transition == null) super.dispatchDraw(canvas)
+        else transition.draw(this, canvas) { super.dispatchDraw(canvas) }
+    }
     override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) {
         super.onLayout(changed,l,t,r,b)
         if(preview || !active || !attached || !isShown || look.length()==0 || overviewHandoffPending) return
@@ -393,4 +437,5 @@ class NativePlayerViewManager : SimpleViewManager<NativePlayerView>() {
     @ReactProp(name = "configuration") fun configuration(view: NativePlayerView, value: String?) { if (value != null) view.configure(JSONObject(value)) }
     @ReactProp(name = "details") fun details(view: NativePlayerView, value: String?) { if (value != null) view.details(JSONObject(value)) }
     @ReactProp(name = "active", defaultBoolean = true) fun active(view: NativePlayerView, value: Boolean) = view.setActive(value)
+    @ReactProp(name = "expandFromMiniPlayer") fun expandFromMiniPlayer(view: NativePlayerView, value: Boolean) { view.expandFromMiniPlayer = value }
 }

@@ -1,4 +1,5 @@
 import { Navigation } from 'react-native-navigation'
+import { Platform } from 'react-native'
 import { nativeSceneAnimations } from '@/utils/motion'
 // import { InteractionManager } from 'react-native'
 
@@ -98,7 +99,7 @@ function setAppRoot(name: string, passProps?: { onFinish: () => Promise<void> })
     },
   })
 }
-export function pushPlayDetailScreen(componentId: string, skipAnimation = false) {
+export function pushPlayDetailScreen(componentId: string, skipAnimation = false, fromMiniPlayer = false) {
   /*
     Navigation.setDefaultOptions({
       topBar: {
@@ -133,10 +134,12 @@ export function pushPlayDetailScreen(componentId: string, skipAnimation = false)
   */
   requestAnimationFrame(() => {
     const theme = themeState.theme
+    const cardTransition = fromMiniPlayer && Platform.OS === 'android'
 
     void Navigation.push(componentId, {
       component: {
         name: PLAY_DETAIL_SCREEN,
+        passProps: { fromMiniPlayer: cardTransition },
         options: {
           topBar: {
             visible: false,
@@ -156,7 +159,9 @@ export function pushPlayDetailScreen(componentId: string, skipAnimation = false)
           layout: {
             componentBackgroundColor: theme['c-content-background'],
           },
-          animations: nativeSceneAnimations(skipAnimation),
+          animations: cardTransition
+            ? { push: { enabled: false }, pop: { enabled: false } }
+            : nativeSceneAnimations(skipAnimation),
         },
       },
     })

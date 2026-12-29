@@ -37,7 +37,7 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   const capsuleRadius = frosted ? c.radius : 999
   const nativeHeight = Math.max(48, coverSize + 2, Math.ceil((minimal ? 27 : 31) * fontScale * 1.4 + (minimal ? 3 : 11)))
   const sideMargin = width < 450 ? 16 : 23
-  const openPlayer = () => { if (music.id || playback) navigations.pushPlayDetailScreen(componentId, true) }
+  const openPlayer = () => { if (music.id || playback) navigations.pushPlayDetailScreen(componentId, true, true) }
   const openQueue = playback ? openPlayer : () => queue.current?.show()
   const duration = playback ? playback.duration ?? 0 : progress.maxPlayTime
   const position = playback ? playback.position ?? 0 : progress.nowPlayTime

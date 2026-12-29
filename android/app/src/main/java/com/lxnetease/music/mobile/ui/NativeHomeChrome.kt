@@ -74,7 +74,12 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
         detail.visibility=if(detail.text.isEmpty()) GONE else VISIBLE; progress.visibility=if(data.optBoolean("showProgress")) VISIBLE else GONE
         body.setPadding(0,0,dp(if(mini) 6 else 8),0)
         body.background=if(data.optBoolean("body")) RippleDrawable(ColorStateList.valueOf(color("border")),null,shape(Color.WHITE,20)) else null
-        body.setOnClickListener(if(data.optBoolean("body")) OnClickListener { NativeMotion.remember(body);action("body") } else null)
+        body.setOnClickListener(if (data.optBoolean("body")) OnClickListener {
+            val capsule = if (mini) parent as? android.view.View ?: this else body
+            NativeMotion.remember(capsule)
+            if (mini && theme.optBoolean("motion", true)) PlayerCardTransition.remember(capsule, art)
+            action("body")
+        } else null)
         body.setOnLongClickListener(if(data.optBoolean("long")) OnLongClickListener { action("long"); true } else null)
         body.isClickable=data.optBoolean("body"); body.isLongClickable=data.optBoolean("long"); body.isFocusable=body.isClickable || body.isLongClickable
         body.contentDescription=title.text.toString()+if(detail.text.isEmpty()) "" else "，"+detail.text

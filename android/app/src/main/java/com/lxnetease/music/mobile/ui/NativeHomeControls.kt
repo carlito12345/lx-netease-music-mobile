@@ -2,7 +2,9 @@ package com.lxnetease.music.mobile.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -13,7 +15,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.MotionEvent
-import android.view.VelocityTracker
 import android.provider.Settings
 import android.widget.*
 import com.facebook.react.uimanager.SimpleViewManager
@@ -139,134 +140,245 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
 }
 
 /** 五项主题导航由原生触摸与文本控件处理。 */
-class NativeHomeNavigation(context:ThemedReactContext):FrameLayout(context) {
-    private val bar=NativeMotion.Menu(context)
-    private val glass=NativeGlassBackdrop(context).apply { exclude=this@NativeHomeNavigation; visibility=GONE }
-    private var liquid=false
-    private var holding=false
-    private var center=0f; private var target=0f; private var velocity=0f
-    private var amount=0f; private var amountVelocity=0f; private var stretch=0f; private var lastFrame=0L
-    private var tracker:VelocityTracker?=null
-    private var scene:Bitmap?=null
-    private val lensOptics=GlassOptics()
-    private val lens=object:View(context) {
-        override fun onDraw(canvas:Canvas) {
-            val image=scene ?: return
-            if(amount<.003f) return
-            val scale=image.width/width.toFloat(); val itemWidth=bar.width/(data.optJSONArray("tabs")?.length() ?: 5).coerceAtLeast(1)
-            val w=itemWidth*(1f+.20f*amount)*(1f+stretch)
-            val h=bar.height+dp(22)*amount-dp(10)*stretch
-            val rect=RectF((center-w/2)*scale,(height/2f-h/2)*scale,(center+w/2)*scale,(height/2f+h/2)*scale)
-            canvas.save(); canvas.scale(1/scale,1/scale)
-            lensOptics.draw(canvas,image,rect,min(w,h)*scale/2,glass.dark,resources.displayMetrics.density*scale,1+.28f*amount,accent=glass.accent,accentEnd=glass.accentEnd)
-            canvas.restore()
-        }
-    }.apply { importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO }
-    private val spring=object:Runnable {
-        override fun run() {
-            if(!isAttachedToWindow || !liquid || windowVisibility!=VISIBLE) return
-            val now=System.nanoTime(); val dt=if(lastFrame==0L) .016f else ((now-lastFrame)/1e9f).coerceIn(.001f,.032f); lastFrame=now
-            if(!holding) { velocity+=(260f*(target-center)-24.2f*velocity)*dt; center+=velocity*dt }
-            amountVelocity+=(220f*((if(holding) 1f else 0f)-amount)-27f*amountVelocity)*dt; amount=(amount+amountVelocity*dt).coerceIn(0f,1.08f)
-            stretch*=max(0f,1-dt*14)
-            lens.invalidate()
-            val moving=if(holding) abs(1f-amount)>.003f || abs(amountVelocity)>.02f || stretch>.002f else abs(target-center)>.2f || abs(velocity)>1 || amount>.003f || abs(amountVelocity)>.02f
-            if(moving) postOnAnimation(this)
-            else if(holding) { amount=1f; stretch=0f; lastFrame=0L; lens.invalidate() }
-            else { center=target; amount=0f; scene=null; lastFrame=0L; lens.invalidate() }
-        }
+class NativeHomeNavigation(context: ThemedReactContext) : FrameLayout(context) {
+    private val bar = NativeMotion.Menu(context)
+    private val glass = NativeGlassBackdrop(context).apply { exclude = this@NativeHomeNavigation; visibility = GONE }
+    private val items = ArrayList<FrameLayout>()
+    private val optics = GlassOptics()
+    private val drop = RectF()
+    private val rimBounds = RectF()
+    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var data = JSONObject()
+    private var last = ""
+    private var liquid = false
+    private var rail = false
+    private var holding = false
+    private var highContrast = false
+    private var dark = true
+    private var accent = Color.WHITE
+
+    init {
+        clipChildren = false
+        clipToPadding = false
+        bar.clipChildren = false
+        bar.clipToPadding = false
+        addView(glass, LayoutParams(-1, -1))
+        addView(bar, LayoutParams(-1, -1))
     }
-    private var data=JSONObject()
-    private var last=""
-    private fun dp(value:Int)=(value*resources.displayMetrics.density).roundToInt()
-    init { clipChildren=false; clipToPadding=false; addView(glass,LayoutParams(-1,-1)); addView(bar,LayoutParams(-1,-1)); addView(lens,LayoutParams(-1,-1)) }
-    fun configure(value:String) { if(value==last) return; last=value; data=JSONObject(value); render() }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
+
+    fun configure(value: String) {
+        if (value == last) return
+        last = value
+        data = JSONObject(value)
+        render()
+    }
+
     private fun render() {
-        val theme=data.getJSONObject("theme"); val rail=data.optBoolean("rail"); val underline=data.optBoolean("underline")
-        val material=theme.optString("material")
-        liquid=material=="liquid-glass" && !rail
-        val frosted=material=="frosted-glass" && !rail
-        val translucent=liquid || frosted
-        glass.visibility=if(translucent) VISIBLE else GONE
-        glass.appearance(theme,dp(if(frosted) theme.optInt("radius",24) else 999).toFloat())
-        (bar.layoutParams as LayoutParams).apply { topMargin=dp(if(liquid) 12 else if(frosted) 6 else 0); bottomMargin=topMargin; bar.layoutParams=this }
-        val color={ key:String -> theme.getInt(key) }; val radius=dp(theme.optInt("radius",22)).toFloat()
-        bar.removeAllViews(); bar.orientation=if(rail) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; bar.setPadding(dp(4),dp(4),dp(4),dp(4))
-        bar.background=if(rail || translucent) null else NativeSurface.drawable(theme,color("surface"),radius)
-        val tabs=data.getJSONArray("tabs")
-        for(i in 0 until tabs.length()) {
-            val tab=tabs.getJSONObject(i); val selected=data.optString("active")==tab.getString("id")
-            val item=FrameLayout(context).apply { isSelected=selected; isFocusable=true; contentDescription=tab.getString("title") }
-            val shape=GradientDrawable().apply { setColor(if(selected && translucent) (color("raised") and 0x00ffffff) or 0x66000000 else if(selected && !underline) color("gold") else Color.TRANSPARENT); cornerRadius=if(liquid) dp(999).toFloat() else (radius-dp(5)).coerceAtLeast(dp(6).toFloat()) }
-            item.background=RippleDrawable(ColorStateList.valueOf(color("raised")),null,shape)
-            val title=TextView(context).apply {
-                text=tab.getString("title"); textSize=if(rail) 15f else 16f; gravity=Gravity.CENTER; maxLines=2; includeFontPadding=false; isSelected=selected
-                setTextColor(if(selected) color(if(underline || translucent) "gold" else "onGold") else color("text"))
-                typeface=ReactFontManager.getInstance().getTypeface(theme.optString("interfaceFamily","sans-serif"),Typeface.NORMAL,context.assets)
-                importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }
-            item.addView(title,LayoutParams(-1,-1))
-            if(selected && (underline || frosted)) item.addView(View(context).apply { setBackgroundColor(color("gold")) },LayoutParams(dp(18),dp(2),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin=dp(2) })
-            item.setOnClickListener {
-                select(i)
-            }
-            bar.addView(item,if(rail) LinearLayout.LayoutParams(-1,dp(if(data.optBoolean("short")) 48 else 56)) else LinearLayout.LayoutParams(0,-1,tab.getString("title").length+1.8f))
+        val theme = data.getJSONObject("theme")
+        val spread = data.optBoolean("spread")
+        val material = theme.optString("material")
+        val color = { key: String -> theme.getInt(key) }
+        rail = data.optBoolean("rail")
+        liquid = material == "liquid-glass" && !rail && !spread
+        val frosted = material == "frosted-glass" && !rail && !spread
+        val translucent = liquid || frosted
+        dark = theme.optBoolean("isDark", true)
+        accent = color("gold")
+        highContrast = Settings.Secure.getInt(context.contentResolver, "high_text_contrast_enabled", 0) != 0
+        val radius = dp(theme.optInt("radius", 22)).toFloat()
+        glass.visibility = if (translucent) VISIBLE else GONE
+        if (translucent) glass.appearance(theme, if (frosted) radius else dp(999).toFloat())
+        (bar.layoutParams as LayoutParams).apply {
+            topMargin = dp(if (liquid) 12 else if (frosted) 6 else 0)
+            bottomMargin = topMargin
+            bar.layoutParams = this
         }
-        val selected=(0 until tabs.length()).firstOrNull { tabs.getJSONObject(it).getString("id")==data.optString("active") } ?: 0
-        val fill=if(translucent) (color("gold") and 0x00ffffff) or 0x44000000 else color("gold")
-        bar.enabledMotion=theme.optBoolean("motion",true)
-        bar.highlight(if(underline || frosted) -1 else selected,fill,if(liquid) (theme.optInt("accentEnd",color("gold")) and 0x00ffffff) or 0x44000000 else fill)
-        requestLayout()
-    }
-    private fun select(index:Int) {
-        val tab=data.getJSONArray("tabs").getJSONObject(index)
-        if(data.optString("active")==tab.getString("id")) return
-        data.put("active",tab.getString("id")); render()
-        NativeImmersiveSession.emit("homeNavigate",JSONObject().put("request",data.getString("request")).put("id",tab.getString("id")).toString())
-    }
-    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { super.onSizeChanged(w,h,oldw,oldh); glass.frame=RectF(0f,dp(12).toFloat(),w.toFloat(),h-dp(12).toFloat()) }
-    override fun onInterceptTouchEvent(event:MotionEvent):Boolean=liquid && Settings.Secure.getInt(context.contentResolver,"high_text_contrast_enabled",0)==0
-    override fun onTouchEvent(event:MotionEvent):Boolean {
-        if(!liquid) return super.onTouchEvent(event)
-        val reduced=!data.getJSONObject("theme").optBoolean("motion",true)
-        val index=(0 until bar.childCount).minByOrNull { abs(event.x-(bar.getChildAt(it).left+bar.getChildAt(it).right)/2f) } ?: return false
-        when(event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                parent.requestDisallowInterceptTouchEvent(true); holding=true; tracker?.recycle(); tracker=VelocityTracker.obtain()
-                if(!reduced) {
-                    val backdrop=glass.image
-                    if(backdrop!=null) {
-                        scene=Bitmap.createBitmap(backdrop.width,backdrop.height,Bitmap.Config.ARGB_8888).also { bitmap ->
-                            val canvas=Canvas(bitmap); canvas.drawBitmap(backdrop,0f,0f,null); val scale=bitmap.width/width.toFloat(); canvas.scale(scale,scale); canvas.translate(bar.left.toFloat(),bar.top.toFloat()); bar.draw(canvas)
-                        }
-                    }
-                    removeCallbacks(spring); center=event.x; target=center; velocity=0f; lastFrame=0L; postOnAnimation(spring)
+        bar.removeAllViews()
+        items.clear()
+        bar.orientation = if (rail) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        val padding = if (spread) 0 else dp(4)
+        bar.setPadding(padding, padding, padding, padding)
+        bar.background = if (rail || spread || translucent) null else NativeSurface.drawable(theme, color("surface"), radius)
+        val tabs = data.getJSONArray("tabs")
+        val family = theme.optString("interfaceFamily", "sans-serif")
+        val font = ReactFontManager.getInstance().getTypeface(family, Typeface.NORMAL, context.assets)
+        var active = -1
+        for (i in 0 until tabs.length()) {
+            if (spread && i > 0) bar.addView(Space(context), LinearLayout.LayoutParams(0, -1, 1f))
+            val tab = tabs.getJSONObject(i)
+            val title = tab.getString("title")
+            val icon = tab.optString("icon")
+            val selected = data.optString("active") == tab.getString("id")
+            if (selected) active = i
+            val ink = if (selected && highContrast) color("onGold") else if (selected && dark) accent else color("text")
+            val item = FrameLayout(context).apply {
+                isSelected = selected
+                isFocusable = true
+                contentDescription = title
+            }
+            val mask = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(28).toFloat() }
+            item.background = RippleDrawable(ColorStateList.valueOf(color("border")), null, mask)
+            val label = TextView(context).apply {
+                text = title
+                textSize = if (icon.isNotEmpty()) 12f else if (rail) 15f else 16f
+                gravity = Gravity.CENTER
+                maxLines = 2
+                includeFontPadding = false
+                typeface = font
+                isSelected = selected
+                setTextColor(ink)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            if (icon.isEmpty()) {
+                item.addView(label, LayoutParams(-1, -1))
+            } else {
+                val glyph = NativeGlyphButton(context).apply {
+                    text = icon
+                    textSize = 25f
+                    gravity = Gravity.CENTER
+                    setTextColor(ink)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                if (spread) item.addView(glyph, LayoutParams(-1, -1))
+                else {
+                    val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+                    column.addView(glyph, LinearLayout.LayoutParams(-1, dp(33)))
+                    column.addView(label, LinearLayout.LayoutParams(-1, -2))
+                    item.addView(column, LayoutParams(-1, -1))
                 }
             }
-            MotionEvent.ACTION_MOVE -> { center=event.x.coerceIn(0f,width.toFloat()); tracker?.computeCurrentVelocity(1000); stretch=(abs(tracker?.xVelocity ?: 0f)/dp(5000)).coerceIn(0f,.35f); lens.invalidate(); if(!reduced) { removeCallbacks(spring); postOnAnimation(spring) } }
-            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
-                holding=false
-                val destination=if(event.actionMasked==MotionEvent.ACTION_CANCEL) (0 until bar.childCount).firstOrNull { data.getJSONArray("tabs").getJSONObject(it).optString("id")==data.optString("active") } ?: index else index
-                target=(bar.getChildAt(destination).left+bar.getChildAt(destination).right)/2f
-                tracker?.computeCurrentVelocity(1000); velocity=(tracker?.xVelocity ?: 0f).coerceIn(-dp(2400).toFloat(),dp(2400).toFloat())*.18f
-                tracker?.recycle(); tracker=null; parent.requestDisallowInterceptTouchEvent(false)
-                if(event.actionMasked==MotionEvent.ACTION_UP) { select(index); performClick() }
-                if(reduced) { amount=0f; scene=null; lens.invalidate() }
-                else { removeCallbacks(spring); postOnAnimation(spring) }
-            }
+            item.setOnClickListener { select(i) }
+            items.add(item)
+            bar.addView(item, when {
+                spread -> LinearLayout.LayoutParams(dp(52), -1)
+                rail -> LinearLayout.LayoutParams(-1, dp(if (icon.isNotEmpty()) 80 else if (data.optBoolean("short")) 48 else 56))
+                else -> LinearLayout.LayoutParams(0, -1, title.length + 1.8f)
+            })
         }
-        tracker?.addMovement(event)
+        bar.enabledMotion = !highContrast && theme.optBoolean("motion", true)
+        bar.drawWaterDrop = if (highContrast) null else ::drawWaterDrop
+        val marker = items.getOrNull(active) ?: items.firstOrNull()
+        bar.highlight(marker?.let(bar::indexOfChild) ?: -1, accent)
+    }
+
+    private fun drawWaterDrop(canvas: Canvas, bounds: RectF, tracking: Boolean) {
+        drop.set(bounds)
+        drop.inset(dp(if (rail) 7 else 3).toFloat(), dp(4).toFloat())
+        if (drop.isEmpty) return
+        val corner = min(drop.width(), drop.height()) * .5f
+        val alpha = if (tracking) 1f else .75f
+        val image = if (liquid) glass.image else null
+        if (image != null && !image.isRecycled && width > 0) {
+            val scale = image.width / width.toFloat()
+            val rect = RectF((drop.left + bar.left) * scale, (drop.top + bar.top) * scale,
+                (drop.right + bar.left) * scale, (drop.bottom + bar.top) * scale)
+            val save = canvas.save()
+            canvas.translate(-bar.left.toFloat(), -bar.top.toFloat())
+            canvas.scale(1f / scale, 1f / scale)
+            optics.draw(canvas, image, rect, corner * scale, dark, resources.displayMetrics.density * scale,
+                if (tracking) 1.16f else 1.06f, accent = accent, accentEnd = glass.accentEnd)
+            canvas.restoreToCount(save)
+        }
+        fun light(rgb: Int, strength: Int) = (rgb and 0x00ffffff) or ((strength * alpha).roundToInt() shl 24)
+        tintPaint.shader = LinearGradient(drop.left, drop.top, drop.right, drop.bottom,
+            intArrayOf(light(Color.WHITE, if (dark) 64 else 184), light(accent, if (dark) 37 else 26),
+                light(accent, if (dark) 58 else 44)), floatArrayOf(0f, .56f, 1f), Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(drop, corner, corner, tintPaint)
+        rimPaint.strokeWidth = max(1f, resources.displayMetrics.density)
+        rimPaint.shader = LinearGradient(drop.left, drop.top, drop.right, drop.bottom,
+            intArrayOf(light(Color.WHITE, if (dark) 151 else 246), light(accent, 67), light(Color.BLACK, if (dark) 77 else 43)),
+            floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
+        rimBounds.set(drop)
+        rimBounds.inset(rimPaint.strokeWidth / 2f, rimPaint.strokeWidth / 2f)
+        canvas.drawRoundRect(rimBounds, corner, corner, rimPaint)
+    }
+
+    private fun select(index: Int) {
+        val tab = data.getJSONArray("tabs").getJSONObject(index)
+        val id = tab.getString("id")
+        if (data.optString("active") == id) return
+        data.put("active", id)
+        render()
+        NativeImmersiveSession.emit("homeNavigate", JSONObject().put("request", data.getString("request")).put("id", id).toString())
+    }
+
+    private fun centerOf(item: View): Float =
+        if (rail) (item.top + item.bottom) / 2f else (item.left + item.right) / 2f
+
+    private fun track(event: MotionEvent): Int? {
+        val axis = if (rail) event.y - bar.top else event.x - bar.left
+        val first = items.firstOrNull() ?: return null
+        val last = items.last()
+        val position = axis.coerceIn(min(centerOf(first), centerOf(last)), max(centerOf(first), centerOf(last)))
+        val nearest = items.indices.minByOrNull { abs(centerOf(items[it]) - position) } ?: return null
+        bar.dragHighlight(bar.indexOfChild(items[nearest]), position)
+        return nearest
+    }
+
+    private fun touchesTab(event: MotionEvent): Boolean {
+        val x = event.x - bar.left
+        val y = event.y - bar.top
+        return items.any { x >= it.left && x < it.right && y >= it.top && y < it.bottom }
+    }
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        if (!bar.enabledMotion) return super.onInterceptTouchEvent(event)
+        return if (event.actionMasked == MotionEvent.ACTION_DOWN) touchesTab(event) else holding
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!bar.enabledMotion) return super.onTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!touchesTab(event)) return super.onTouchEvent(event)
+                holding = track(event) != null
+                if (holding) parent.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_MOVE -> if (holding) track(event)
+            MotionEvent.ACTION_UP -> if (holding) {
+                val selected = track(event)
+                endDrag()
+                selected?.let(::select)
+                performClick()
+            }
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> if (holding) endDrag()
+        }
         return true
     }
-    override fun performClick():Boolean { super.performClick(); return true }
-    override fun onWindowVisibilityChanged(visibility:Int) {
-        super.onWindowVisibilityChanged(visibility)
-        if(visibility!=VISIBLE) { holding=false; removeCallbacks(spring); amount=0f; scene=null; tracker?.recycle(); tracker=null; lens.invalidate() }
+
+    private fun endDrag() {
+        holding = false
+        bar.releaseHighlight()
+        parent?.requestDisallowInterceptTouchEvent(false)
     }
-    private val relayout=Runnable { if(isAttachedToWindow && width>0 && height>0) { forceLayout(); measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY)); layout(left,top,right,bottom) } }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        glass.frame = RectF(0f, dp(12).toFloat(), w.toFloat(), (h - dp(12)).toFloat())
+    }
+    override fun performClick(): Boolean { super.performClick(); return true }
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE && holding) endDrag()
+    }
+
+    private val relayout = Runnable {
+        if (isAttachedToWindow && width > 0 && height > 0) {
+            forceLayout()
+            measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+            layout(left, top, right, bottom)
+        }
+    }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); requestLayout() }
     override fun requestLayout() { super.requestLayout(); if(isAttachedToWindow) { removeCallbacks(relayout); post(relayout) } }
-    override fun onDetachedFromWindow() { removeCallbacks(relayout); removeCallbacks(spring); tracker?.recycle(); tracker=null; scene=null; super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() {
+        removeCallbacks(relayout)
+        if (holding) endDrag()
+        super.onDetachedFromWindow()
+    }
 }
 
 class NativeSettingsViewManager:SimpleViewManager<NativeSettingsView>() {
