@@ -47,10 +47,10 @@ export default function PlayerPreview({ palette, height, simple, active, light, 
       <Pressable accessibilityRole="button" accessibilityLabel={playing ? '暂停界面演示' : '播放界面演示'}
         onPress={() => setPlaying(value => !value)}
         style={({ pressed }) => [styles.play, simple && styles.simplePlay, {
-          backgroundColor: palette.gold, opacity: pressed ? 0.75 : 1,
+          opacity: pressed ? 0.65 : 1,
         }]}>
         <View importantForAccessibility="no-hide-descendants">
-          <PlayerGlyph name={playing ? 'pause' : 'play-arrow'} color={palette.onGold} size={24} />
+          <PlayerGlyph name={playing ? 'pause' : 'play-arrow'} color={palette.gold} size={27} />
         </View>
       </Pressable>
     </View>

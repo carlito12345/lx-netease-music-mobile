@@ -196,9 +196,12 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
   const openCovers = () => { void openCoverWorld('mosaic', palette).catch(error => { toast(error instanceof Error ? error.message : '封面视界暂未打开，请重试') }) }
   const tabs = [{ id: 'nav_discover', name: '推荐', icon: 'home' }, { id: 'nav_mine', name: '我的', icon: 'library-music' }] as const
   const frostedDock = Platform.OS === 'android' && !expanded && c.material === 'frosted-glass'
-  const tabSurface = frostedDock ? c.surface + '60' : c.surface
-  const navSurface = (selected: boolean, pressed: boolean) => ({ backgroundColor: selected && !underline ? c.gold : pressed ? c.raised : tabSurface, borderColor: selected ? c.gold : c.border, opacity: pressed ? .65 : 1 })
-  const navInk = (selected: boolean) => selected ? underline ? c.gold : c.onGold : c.muted
+  const navSurface = (selected: boolean, pressed: boolean) => ({
+    backgroundColor: frostedDock ? 'transparent' : selected && !underline ? c.gold : pressed ? c.raised : c.surface,
+    borderColor: frostedDock ? 'transparent' : selected ? c.gold : c.border,
+    opacity: pressed ? .65 : 1,
+  })
+  const navInk = (selected: boolean) => selected ? frostedDock || underline ? c.gold : c.onGold : c.muted
   return <PlayerClearance.Provider value={miniClearance}><View style={{ flex: 1, backgroundColor: c.background, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
     <ThemeBackdrop /><StatusBar />
     <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -230,9 +233,15 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
     {!keyboard && <View pointerEvents="box-none" onLayout={event => { setDockHeight(Math.ceil(event.nativeEvent.layout.height)) }}
       style={[s.dock, { paddingBottom: immersive ? 24 : 14, paddingLeft: expanded ? 112 : 16 }]}>
       {frostedDock && <LiquidSurface palette={c} radius={c.radius} />}
-      {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="推荐" accessibilityState={{ selected: primary && root.current === 'nav_discover' }} onPress={() => { setNavActiveId('nav_discover') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_discover', pressed)]}><Glyph name="home" color={navInk(root.current === 'nav_discover')} size={25} /></Pressable>}
+      {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="推荐" accessibilityState={{ selected: primary && root.current === 'nav_discover' }} onPress={() => { setNavActiveId('nav_discover') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_discover', pressed)]}>
+        <Glyph name="home" color={navInk(root.current === 'nav_discover')} size={25} />
+        {frostedDock && root.current === 'nav_discover' && <View pointerEvents="none" style={[s.dockMarker, { backgroundColor: c.gold }]} />}
+      </Pressable>}
       <View style={{ flex: 1, minWidth: 0, maxWidth: 620 }}><MiniPlayer componentId={componentId} placement="docked" minimal useParentGlass={frostedDock} /></View>
-      {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="我的音乐" accessibilityState={{ selected: primary && root.current === 'nav_mine' }} onPress={() => { setNavActiveId('nav_mine') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_mine', pressed)]}><Glyph name="library-music" color={navInk(root.current === 'nav_mine')} size={25} /></Pressable>}
+      {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="我的音乐" accessibilityState={{ selected: primary && root.current === 'nav_mine' }} onPress={() => { setNavActiveId('nav_mine') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_mine', pressed)]}>
+        <Glyph name="library-music" color={navInk(root.current === 'nav_mine')} size={25} />
+        {frostedDock && root.current === 'nav_mine' && <View pointerEvents="none" style={[s.dockMarker, { backgroundColor: c.gold }]} />}
+      </Pressable>}
     </View>}
     <Sheet visible={scenes} title="听我想听" onClose={() => { setScenes(false) }}>
       <Choice label="猜你喜欢" detail="全部已启用平台，为你挑选好歌" onPress={() => { setScenes(false); setNavActiveId('nav_discover') }} />
@@ -256,4 +265,5 @@ const s = StyleSheet.create({
   railItem: { minHeight: 80, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 22 },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   dockTab: { width: 52, height: 52, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  dockMarker: { position: 'absolute', bottom: 4, width: 12, height: 2, borderRadius: 1 },
 })

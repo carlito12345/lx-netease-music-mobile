@@ -80,6 +80,7 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
         body.contentDescription=title.text.toString()+if(detail.text.isEmpty()) "" else "，"+detail.text
         leading.removeAllViews(); controls.removeAllViews()
         val buttons=data.getJSONArray("buttons")
+        val frosted = theme.optString("uiMaterial", theme.optString("material")) == "frosted-glass"
         for(i in 0 until buttons.length()) {
             val button=buttons.getJSONObject(i); val id=button.getString("id")
             val play=mini && id=="play"; val selected=button.optBoolean("selected"); val disabled=button.optBoolean("disabled"); val labeled=button.optBoolean("showLabel")
@@ -93,7 +94,7 @@ class NativeHomeChrome(context:ThemedReactContext):LinearLayout(context) {
                     setOnTouchListener { view,event -> NativeMotion.press(view,event) }
                 }
                 setTextColor(color(if(disabled) "muted" else if(play || selected) "gold" else "text"))
-                val surface=NativeSurface.drawable(theme,if(labeled) color("surface") else Color.TRANSPARENT,dp(24).toFloat(),stroke=color(if(disabled || labeled) "border" else "gold"),strokeWidth=if(play || labeled) dp(1) else 0)
+                val surface=NativeSurface.drawable(theme,if(labeled) color("surface") else Color.TRANSPARENT,dp(24).toFloat(),stroke=color(if(disabled || labeled) "border" else "gold"),strokeWidth=if(labeled || play && !frosted) dp(1) else 0)
                 background=RippleDrawable(ColorStateList.valueOf(color("raised")),surface,shape(Color.WHITE,24))
                 setOnClickListener { action(id) }
             }

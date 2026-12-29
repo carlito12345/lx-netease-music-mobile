@@ -206,7 +206,7 @@ class NativeHomeNavigation(context:ThemedReactContext):FrameLayout(context) {
                 importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             item.addView(title,LayoutParams(-1,-1))
-            if(selected && underline) item.addView(View(context).apply { setBackgroundColor(color("gold")) },LayoutParams(dp(18),dp(2),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin=dp(2) })
+            if(selected && (underline || frosted)) item.addView(View(context).apply { setBackgroundColor(color("gold")) },LayoutParams(dp(18),dp(2),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin=dp(2) })
             item.setOnClickListener {
                 select(i)
             }
@@ -215,7 +215,7 @@ class NativeHomeNavigation(context:ThemedReactContext):FrameLayout(context) {
         val selected=(0 until tabs.length()).firstOrNull { tabs.getJSONObject(it).getString("id")==data.optString("active") } ?: 0
         val fill=if(translucent) (color("gold") and 0x00ffffff) or 0x44000000 else color("gold")
         bar.enabledMotion=theme.optBoolean("motion",true)
-        bar.highlight(if(underline) -1 else selected,fill,if(liquid) (theme.optInt("accentEnd",color("gold")) and 0x00ffffff) or 0x44000000 else fill)
+        bar.highlight(if(underline || frosted) -1 else selected,fill,if(liquid) (theme.optInt("accentEnd",color("gold")) and 0x00ffffff) or 0x44000000 else fill)
         requestLayout()
     }
     private fun select(index:Int) {

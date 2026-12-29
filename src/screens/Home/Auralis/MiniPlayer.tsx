@@ -51,7 +51,7 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   if (Platform.OS === 'android') return <>
     <View onLayout={event => { onHeight?.(event.nativeEvent.layout.height) }} style={[s.capsule, {
       minHeight: coverSize + 14, width: Math.min(showQueue || frosted ? 460 : 382, width - sideMargin * 2),
-      backgroundColor: usesGlassSurface(c.material) ? 'transparent' : c.surface, borderColor: c.border, borderRadius: capsuleRadius,
+      backgroundColor: usesGlassSurface(c.material) ? 'transparent' : c.surface, borderColor: useParentGlass ? 'transparent' : c.border, borderRadius: capsuleRadius,
     }, placement === 'floating' && { position: 'absolute', bottom, left: sideMargin }, placement === 'docked' && s.docked, minimal && { minHeight: 64, paddingHorizontal: 7 }]}>
       {!useParentGlass && <LiquidSurface palette={c} radius={capsuleRadius} />}
       <NativeHomeChrome mode="mini" title={title || '未播放'} detail={detail} artwork={artwork ?? undefined} icon={playback ? oneOsIcon[playback.source] : 'album'}

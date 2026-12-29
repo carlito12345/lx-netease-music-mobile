@@ -167,7 +167,9 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     }
     fun configure(value: JSONObject) {
         look = value
-        val liquid=com.lxnetease.music.mobile.ui.NativeSurface.usesGlass(value.optString("uiMaterial",value.optString("material")))
+        val material = value.optString("uiMaterial", value.optString("material"))
+        val liquid=com.lxnetease.music.mobile.ui.NativeSurface.usesGlass(material)
+        val frosted = material == "frosted-glass"
         root.setPadding(0, dp(value.optInt("systemTop")), 0, 0); content.setBackgroundColor(tint("background", Color.BLACK))
         val family = value.optString("interfaceFamily", "sans-serif")
         for (view in listOf(title, artist, caption, heading, coverTab, lyricTab, elapsed, duration, returnCurrent)) {
@@ -175,7 +177,12 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             view.setTextColor(tint(if (view===heading || !liquid && view in listOf(artist, caption, elapsed, duration)) "muted" else "text", Color.WHITE))
         }
         for ((name, button) in buttons) { button.setTextColor(tint("text", Color.WHITE)); button.background = null; button.alpha = if (button.isEnabled) 1f else .35f
-            if (name == "播放") { val simple=value.optBoolean("simple") && !liquid;button.background = surface(tint(if (simple) "text" else "gold", Color.YELLOW), 36); button.setTextColor(tint(if (simple) "background" else "onGold", Color.BLACK)); button.textSize = 38f }
+            if (name == "播放") {
+                val simple = value.optBoolean("simple") && !liquid
+                if (!frosted) button.background = surface(tint(if (simple) "text" else "gold", Color.YELLOW), 36)
+                button.setTextColor(tint(if (frosted) "gold" else if (simple) "background" else "onGold", Color.BLACK))
+                button.textSize = 38f
+            }
         }
         emptyCover.setTextColor(tint("muted", Color.LTGRAY)); emptyCover.background = surface(tint("raised", Color.DKGRAY), 16)
         pages.background=surface(tint("surface",Color.DKGRAY),999);pages.enabledMotion=value.optBoolean("motion",true)

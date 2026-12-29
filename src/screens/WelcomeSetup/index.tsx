@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, AppState, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native'
+import { Animated, AppState, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native'
 import { Navigation } from 'react-native-navigation'
 import PagerView, { type PagerViewOnPageScrollEvent } from 'react-native-pager-view'
+import LiquidSurface from '@/components/common/LiquidSurface'
 import PlayerGlyph from '@/components/common/PlayerGlyph'
 import useInterfaceMotion from '@/components/common/useInterfaceMotion'
 import { storageDataPrefix } from '@/config/constant'
@@ -66,7 +67,7 @@ export default function WelcomeSetup({ componentId, onFinish }: { componentId: s
   const palette = collection[dark ? 'dark' : 'light']
   const actionFill = dark ? palette.gold : palette.glow
   const actionInk = dark ? palette.onGold : palette.text
-  const panelTint = palette.surface + 'c9'
+  const panelTint = palette.surface + 'ad'
   const panelRim = dark ? palette.gold + '9a' : palette.surface
   const maxWidth = wide ? 964 : 532
 
@@ -271,7 +272,8 @@ export default function WelcomeSetup({ componentId, onFinish }: { componentId: s
       </View>)}
     </PagerView>
 
-    <View style={[styles.footer, { backgroundColor: panelTint, borderColor: palette.border }]}>
+    <View style={[styles.footer, { backgroundColor: Platform.OS === 'android' ? 'transparent' : panelTint, borderColor: palette.border }]}>
+      <LiquidSurface palette={{ ...palette, material: collection.material, isDark: dark }} radius={0} />
       <View style={[styles.footerContent, { maxWidth }]}>
         {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { color: palette.text }]}>{error}</Text> : null}
         <View style={[styles.footerActions, wide && styles.wideFooterActions]}>
