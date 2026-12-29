@@ -22,7 +22,7 @@ on:
       online_plugins:
         description: Include the signed public plugin catalogue and enable GitHub and Gitee downloads
         type: boolean
-        default: false
+        default: true
       test_apk:
         description: Build main at the release tag's version and upload a signed Actions artifact for device testing
         type: boolean
