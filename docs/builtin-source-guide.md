@@ -2,7 +2,7 @@
 
 本文说明如何把一份 LX Music 自定义音源 JS 脚本内置到 Android 安装包中，做到首次安装启动即可使用（开箱即用），并支持随应用升级自动更新。
 
-> 当前内置脚本：`android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js`（LX 全平台融合音源 v2.0.0）。
+> 当前内置脚本：`android/app/src/main/assets/sources/lx-fusion-builtin-v3.0.0.js`（LX 全平台融合音源 v3.0.0，22 路模块）。
 
 ---
 
@@ -28,7 +28,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js` | 内置音源脚本本体（放在 APK assets 中） |
+| `android/app/src/main/assets/sources/lx-fusion-builtin-v3.0.0.js` | 内置音源脚本本体（放在 APK assets 中） |
 | `src/config/builtinSource.ts` | 资源路径与固定音源 ID 常量 |
 | `src/core/builtinSource.ts` | 读取 assets 并写入音源存储 |
 | `src/utils/data.ts` | `saveBuiltinUserApi`：按固定 ID 新增/更新音源与脚本 |
@@ -73,7 +73,7 @@
 - 放到：
 
 ```
-android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js
+android/app/src/main/assets/sources/lx-fusion-builtin-v3.0.0.js
 ```
 
 命名建议使用 ASCII 字符并带版本号，避免不同构建工具处理中文路径差异。不要覆盖 `sources/lx-fusion-v2.0.0.js`，那是「导入授权融合线路」使用的模板文件。
@@ -87,7 +87,7 @@ android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js
 ```ts
 // 安装包内置音源：资源路径与固定 ID 需与 android/app/src/main/assets 下的脚本保持一致
 export const BUILTIN_FUSION_SOURCE_ID = 'user_api_lx_fusion_builtin'
-export const BUILTIN_FUSION_SOURCE_ASSET = 'sources/lx-fusion-builtin-v2.0.0.js'
+export const BUILTIN_FUSION_SOURCE_ASSET = 'sources/lx-fusion-builtin-v3.0.0.js'
 ```
 
 注意：
@@ -230,7 +230,7 @@ import { BUILTIN_FUSION_SOURCE_ID } from '@/config/builtinSource'
 
 升级步骤：
 
-1. 把新脚本放到 `android/app/src/main/assets/sources/lx-fusion-builtin-v2.1.0.js`（建议文件名带新版本号）。
+1. 把新脚本放到 `android/app/src/main/assets/sources/lx-fusion-builtin-v3.1.0.js`（建议文件名带新版本号）。
 2. 修改 `src/config/builtinSource.ts` 的 `BUILTIN_FUSION_SOURCE_ASSET` 指向新文件名。
 3. 保持 `BUILTIN_FUSION_SOURCE_ID` 不变，避免用户选择失效或出现重复音源。
 4. 删除旧的资源文件（可选，避免 APK 体积膨胀）。
@@ -244,10 +244,10 @@ import { BUILTIN_FUSION_SOURCE_ID } from '@/config/builtinSource'
 
 ```bash
 # 检查脚本语法
-node --check android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js
+node --check android/app/src/main/assets/sources/lx-fusion-builtin-v3.0.0.js
 
 # 确认脚本头部元数据能被解析
-node -e "const fs=require('fs');const s=fs.readFileSync('android/app/src/main/assets/sources/lx-fusion-builtin-v2.0.0.js','utf8');console.log(/^\/\*[\S|\s]+?\*\//.exec(s)[0])"
+node -e "const fs=require('fs');const s=fs.readFileSync('android/app/src/main/assets/sources/lx-fusion-builtin-v3.0.0.js','utf8');console.log(/^\/\*[\S|\s]+?\*\//.exec(s)[0])"
 
 # 检查 APK 是否确实包含内置脚本
 unzip -l android/app/build/outputs/apk/release/*.apk | grep assets/sources/
