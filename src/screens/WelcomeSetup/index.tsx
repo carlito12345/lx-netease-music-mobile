@@ -262,7 +262,8 @@ export default function WelcomeSetup({ componentId, onFinish }: { componentId: s
             style={[styles.preferences, { backgroundColor: panelTint, borderColor: palette.border, borderTopColor: panelRim }]}>
             <AppearancePicker value={appearance} onChange={setAppearance} palette={palette} compact={compactPreferences} />
             <QualityPicker value={quality} onChange={setQuality} palette={palette} compact={compactPreferences} />
-            <PreferenceToggle title="启动后自动续播" description="从上次停下的位置继续播放。" value={autoResume} onChange={setAutoResume} palette={palette} compact={compactPreferences} />
+            <PreferenceToggle title="启动后自动续播" description="从上次停下的位置继续播放。" value={autoResume}
+              onChange={setAutoResume} palette={palette} compact={compactPreferences} disabled={saving} />
           </View>}
         </View>
       </View>

@@ -73,24 +73,24 @@ export function QualityPicker({ value, onChange, palette, compact }: {
   </View>
 }
 
-export function PreferenceToggle({ title, description, value, onChange, palette, compact }: {
+export function PreferenceToggle({ title, description, value, onChange, palette, compact, disabled }: {
   title: string
   description: string
   value: boolean
   onChange: (value: boolean) => void
   palette: Palette
   compact?: boolean
+  disabled?: boolean
 }) {
-  return <Pressable accessibilityRole="switch" accessibilityLabel={title} accessibilityHint={description}
-    accessibilityState={{ checked: value }} onPress={() => onChange(!value)}
-    style={[styles.toggle, compact && styles.compactToggle, { borderColor: palette.border }]}>
-    <View style={styles.toggleText}>
+  return <View style={[styles.toggle, compact && styles.compactToggle, { borderColor: palette.border }]}>
+    <Pressable accessible={false} importantForAccessibility="no-hide-descendants" disabled={disabled}
+      onPress={() => onChange(!value)} style={styles.toggleText}>
       <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
       <Text style={[styles.description, { color: palette.muted }]}>{description}</Text>
-    </View>
-    <Switch accessible={false} importantForAccessibility="no" pointerEvents="none" value={value}
+    </Pressable>
+    <Switch accessibilityLabel={title} accessibilityHint={description} disabled={disabled} value={value} onValueChange={onChange}
       trackColor={{ false: palette.border, true: palette.gold }} thumbColor={value ? palette.onGold : palette.muted} />
-  </Pressable>
+  </View>
 }
 
 const styles = StyleSheet.create({
@@ -111,5 +111,5 @@ const styles = StyleSheet.create({
   qualityChoice: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 24 },
   toggle: { minHeight: 54, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
   compactToggle: { minHeight: 48, paddingVertical: 6 },
-  toggleText: { flex: 1, minWidth: 0, gap: 3 },
+  toggleText: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center', gap: 3 },
 })
