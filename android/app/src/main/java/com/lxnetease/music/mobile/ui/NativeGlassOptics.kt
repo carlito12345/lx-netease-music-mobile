@@ -8,11 +8,16 @@ import android.provider.Settings
 import android.view.*
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.facebook.react.uimanager.ThemedReactContext
 import org.json.JSONObject
 import com.facebook.imagepipeline.filter.IterativeBoxBlurFilter
 import java.util.concurrent.Executors
 import kotlin.math.*
+
+// Bounds enforced by Fresco's IterativeBoxBlurFilter.
+private const val MAX_BLUR_SAMPLE_SIDE = 2048f
+private const val MAX_BLUR_RADIUS = 25
 
 /** 光学公式取自画心人（simot0etf）· YeMotion，MIT。以 Canvas 网格采样真实窗口，兼容 Android 9。 */
 internal class GlassOptics {
@@ -234,7 +239,7 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         val id=captureId
         val gpu=if(live) surface(root) else null
         if(gpu!=null && (gpu.width<=0 || gpu.height<=0 || !gpu.holder.surface.isValid || gpu.holder.surfaceFrame.isEmpty)) { retry(id);return }
-        val scale=min(1f,sqrt(180000f/(width.toFloat()*height)))
+        val scale = minOf(1f, sqrt(180000f / (width.toFloat() * height)), MAX_BLUR_SAMPLE_SIDE / max(width, height))
         val bitmap=Bitmap.createBitmap(max(1,(width*scale).toInt()),max(1,(height*scale).toInt()),Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(if(gpu==null) backdropColor else Color.TRANSPARENT)
         val transform=Matrix()
@@ -292,11 +297,31 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         queued=bitmap
         if(blurring) return
         val source=queued ?: return; queued=null; blurring=true
-        val radius=if(frosted) 29 else 16
+        val requestedRadius = if (frosted) MAX_BLUR_RADIUS else 16
         blur.execute {
-            val copy=source.copy(Bitmap.Config.ARGB_8888,true)
-            IterativeBoxBlurFilter.boxBlurBitmapInPlace(copy,3,min(radius,min(copy.width,copy.height)/4).coerceAtLeast(1))
-            post { blurring=false; if(isAttachedToWindow && image===source) { softened=copy; invalidate() }; queued?.takeIf { isAttachedToWindow }?.let { soften(it) } }
+            var sample: Bitmap? = null
+            try {
+                source.copy(Bitmap.Config.ARGB_8888, true)?.let { copy ->
+                    sample = copy
+                    val radius = min(requestedRadius, min(copy.width, copy.height) / 4).coerceAtLeast(1)
+                    IterativeBoxBlurFilter.boxBlurBitmapInPlace(copy, 3, radius)
+                }
+            } catch (error: RuntimeException) {
+                sample?.recycle()
+                sample = null
+                Log.w("NativeGlassBackdrop", "Could not blur the backdrop sample", error)
+            }
+            val result = sample
+            handler.post {
+                blurring = false
+                if (isAttachedToWindow && image === source) {
+                    softened = result
+                    invalidate()
+                } else {
+                    result?.recycle()
+                }
+                queued?.takeIf { isAttachedToWindow }?.let { soften(it) }
+            }
         }
     }
     override fun onDraw(canvas:Canvas) {
