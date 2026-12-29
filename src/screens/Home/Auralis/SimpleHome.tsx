@@ -18,7 +18,6 @@ import { useAuralis, PlayerClearance, navigationUsesUnderline } from '@/theme/au
 import { toast } from '@/utils/tools'
 import { navigations } from '@/navigation'
 import StatusBar from '@/components/common/StatusBar'
-import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import LiquidSurface from '@/components/common/LiquidSurface'
 import Image from '@/components/common/Image'
 import SceneTransition from '@/components/common/SceneTransition'
@@ -37,6 +36,7 @@ import { openCoverWorld } from '@/screens/PlayDetail/coverWorld'
 import RecordArtwork from './RecordArtwork'
 import QishuiRadioSheet from './QishuiRadioSheet'
 import { Action, Choice, Glyph, Sheet } from './Primitives'
+import OptionRow from './OptionRow'
 
 const roots = ['nav_discover', 'nav_mine']
 const genres = [['粤语', 'album'], ['华语', 'music-note'], ['欧美', 'public'], ['R&B', 'graphic-eq'], ['KPOP', 'star-border'], ['电子', 'equalizer'], ['Hip-Hop', 'headset'], ['民谣', 'piano'], ['纯音乐', 'spa'], ['古典', 'piano'], ['影视', 'movie'], ['日语', 'language']] as const
@@ -125,24 +125,21 @@ function SimpleLibrary() {
     load(); global.app_event.on('myListMusicUpdate', load)
     return () => { alive = false; global.app_event.off('myListMusicUpdate', load) }
   }, [lists])
-  return <>{Platform.OS === 'android' ? <NativeBrowse scene="simple-library" gutter={20} bottom={200} sections={[
-    { key: 'account', kind: 'tiles', columns: 1, items: [{ key: 'account', title: '我的音乐', detail: '连接账号，收藏每一份喜欢', icon: 'person-outline', onPress: () => { global.app_event.showAccountLogin() } }] },
+  return <>{Platform.OS === 'android' ? <NativeBrowse scene="simple-library" gutter={20} bottom={c.miniClearance} sections={[
+    { key: 'account', kind: 'options', columns: 1, items: [{ key: 'account', title: '我的音乐', detail: '连接账号，收藏每一份喜欢', icon: 'person-outline', onPress: () => { global.app_event.showAccountLogin() } }] },
     { key: 'quick', kind: 'chips', columns: 3, items: [
       { key: 'love', title: '喜欢', detail: `${previews[LIST_IDS.LOVE]?.count ?? 0} 首`, image: previews[LIST_IDS.LOVE]?.music?.meta.picUrl, icon: 'favorite-border', onPress: () => { openList(LIST_IDS.LOVE) } },
       { key: 'history', title: '最近', detail: '最近播放', icon: 'history', onPress: () => { setNavActiveId('nav_play_history') } },
       { key: 'local', title: '本地', detail: '设备与 USB', icon: 'folder-open', onPress: () => { setNavActiveId('nav_local') } },
     ] },
-    { key: 'playlists', title: '我的歌单', actionLabel: '新建歌单', actionIcon: 'add', onAction: () => { create.current?.showCreate(0) },
+    { key: 'playlists', kind: 'options', columns: 1, title: '我的歌单', actionLabel: '新建歌单', actionIcon: 'add', onAction: () => { create.current?.showCreate(0) },
       items: lists.map(list => ({ key: list.id, title: list.name, detail: `${previews[list.id]?.count ?? 0} 首歌曲`, image: previews[list.id]?.music?.meta.picUrl, icon: 'queue-music', onPress: () => { openList(list.id) } })) },
-    { key: 'library', items: [
+    { key: 'library', kind: 'options', columns: 1, items: [
       { key: 'all', title: '全部歌曲', detail: '收藏与本地音乐', icon: 'library-music', onPress: () => { setNavActiveId('nav_all_music') } },
       { key: 'oem', title: '原车媒体', detail: '原车播放信息与控制', icon: 'radio', onPress: () => { setNavActiveId('nav_oem_media') } },
     ] },
-  ]} /> : <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 200 }}>
-    <Pressable accessibilityRole="button" accessibilityLabel="打开账号中心" onPress={() => { global.app_event.showAccountLogin() }} style={[s.account, { backgroundColor: c.surface }]}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center' }}><Glyph name="person-outline" size={30} color={c.gold} /></View>
-      <View style={{ flex: 1 }}><Text style={{ color: c.text, fontSize: 20, fontWeight: '700' }}>我的音乐</Text><Text style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>连接账号，收藏每一份喜欢</Text></View><Glyph name="chevron-right" color={c.muted} />
-    </Pressable>
+  ]} /> : <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: c.miniClearance }}>
+    <OptionRow label="我的音乐" detail="连接账号，收藏每一份喜欢" icon="person-outline" onPress={() => { global.app_event.showAccountLogin() }} />
     <View style={[s.quick, { marginTop: 20 }]}>{[
       { name: '喜欢', icon: 'favorite-border', detail: `${previews[LIST_IDS.LOVE]?.count ?? 0} 首`, action: () => { openList(LIST_IDS.LOVE) }, music: previews[LIST_IDS.LOVE]?.music },
       { name: '最近', icon: 'history', detail: '最近播放', action: () => { setNavActiveId('nav_play_history') } },
@@ -152,11 +149,11 @@ function SimpleLibrary() {
       <Text style={{ color: c.text, fontSize: 17, marginTop: 12, fontWeight: '600' }}>{item.name}</Text><Text style={{ color: c.muted, fontSize: 13, marginTop: 5 }}>{item.detail}</Text>
     </Pressable>)}</View>
     <View style={s.section}><Text style={{ color: c.text, fontSize: 22, fontWeight: '700', flex: 1 }}>我的歌单</Text><Action label="新建歌单" icon="add" style={s.bare} onPress={() => { create.current?.showCreate(0) }} /></View>
-    {lists.map(list => <Pressable key={list.id} accessibilityRole="button" accessibilityLabel={`打开歌单 ${list.name}`} onPress={() => { openList(list.id) }} style={({ pressed }) => [s.song, { opacity: pressed ? .7 : 1 }]}>
-      <Artwork music={previews[list.id]?.music} size={68} /><View style={{ flex: 1 }}><Text numberOfLines={2} style={{ color: c.text, fontSize: 17, fontWeight: '600' }}>{list.name}</Text><Text style={{ color: c.muted, fontSize: 14, marginTop: 5 }}>{previews[list.id]?.count ?? 0} 首歌曲</Text></View><Glyph name="chevron-right" color={c.muted} />
-    </Pressable>)}
-    <Choice label="全部歌曲" detail="收藏与本地音乐" onPress={() => { setNavActiveId('nav_all_music') }} />
-    <Choice label="原车媒体" detail="原车播放信息与控制" onPress={() => { setNavActiveId('nav_oem_media') }} />
+    {lists.map(list => <OptionRow key={list.id} label={list.name} detail={`${previews[list.id]?.count ?? 0} 首歌曲`}
+      icon="queue-music" leading={previews[list.id]?.music && <Artwork music={previews[list.id]?.music} size={32} />}
+      onPress={() => { openList(list.id) }} style={s.option} />)}
+    <OptionRow label="全部歌曲" detail="收藏与本地音乐" icon="library-music" onPress={() => { setNavActiveId('nav_all_music') }} style={s.option} />
+    <OptionRow label="原车媒体" detail="原车播放信息与控制" icon="radio" onPress={() => { setNavActiveId('nav_oem_media') }} style={s.option} />
   </ScrollView>}<ListNameEdit ref={create} /></>
 }
 
@@ -223,8 +220,8 @@ export default function SimpleHome({ componentId, category, onCategory }: { comp
     opacity: pressed ? .65 : 1,
   })
   const navInk = (selected: boolean) => selected ? underline ? c.gold : c.onGold : c.muted
-  return <PlayerClearance.Provider value={miniClearance}><View style={{ flex: 1, backgroundColor: c.background, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
-    <ThemeBackdrop /><StatusBar />
+  return <PlayerClearance.Provider value={miniClearance}><View style={{ flex: 1, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
+    <StatusBar />
     <View style={{ flex: 1, flexDirection: 'row' }}>
       {expanded && <View style={{ width: 100, paddingHorizontal: 12, gap: 12, paddingTop: 14, borderRightWidth: .5, borderColor: c.border }}>
         {nativeNav ? <NativeHomeNavigation active={root.current} tabs={tabs} rail style={s.nativeRail} />
@@ -281,7 +278,7 @@ const s = StyleSheet.create({
   song: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 80, padding: 8 },
   genres: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, genre: { flexBasis: '30%', flexGrow: 1, minHeight: 100, borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 10 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 24 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 20 },
+  option: { marginBottom: 8 },
   quick: { flexDirection: 'row', gap: 12 }, quickItem: { flex: 1, minWidth: 0, borderRadius: 20, padding: 14 },
   railItem: { minHeight: 80, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 22 },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },

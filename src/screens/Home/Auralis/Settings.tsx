@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { StyleSheet, Switch, Text, View } from 'react-native'
 import Slider from '@react-native-community/slider'
 import { useSettingValue } from '@/store/setting/hook'
 import { setNavActiveId, updateSetting } from '@/core/common'
@@ -29,6 +29,7 @@ import { sizeFormate } from '@/utils'
 import { type SettingScreenIds } from '../Views/Setting/Main'
 import NativeSettingsList from './NativeSettingsList'
 import SettingsNavigation, { type SettingsRoute } from './SettingsNavigation'
+import OptionRow from './OptionRow'
 import { openReleasePage } from '@/core/version'
 
 type BooleanKey = { [K in keyof LX.AppSetting]: LX.AppSetting[K] extends boolean ? K : never }[keyof LX.AppSetting]
@@ -36,19 +37,19 @@ function Group({ title, detail, children }: { title: string, detail?: string, ch
   const c = useAuralis()
   return <View style={s.group}>
     <Text accessibilityRole="header" style={{ color: c.muted, fontSize: 14, lineHeight: 20, fontWeight: '600', paddingHorizontal: 16, marginBottom: 8 }}>{title}</Text>
-    <View style={{ backgroundColor: c.surface, borderRadius: 16, paddingHorizontal: 16, overflow: 'hidden' }}>{children}</View>
+    <View style={{ gap: 8 }}>{children}</View>
     {detail && <Text style={[s.detail, { color: c.muted, marginTop: 8, paddingHorizontal: 16 }]}>{detail}</Text>}
   </View>
 }
-function Toggle({ setting, title, detail, disabled, onChange }: { setting: BooleanKey, title: string, detail?: string, disabled?: boolean, onChange?: (value: boolean) => void }) {
+function Toggle({ setting, title, detail, icon, disabled, onChange }: {
+  setting: BooleanKey, title: string, detail?: string, icon?: string, disabled?: boolean, onChange?: (value: boolean) => void,
+}) {
   const c = useAuralis()
   const enabled = useSettingValue(setting)
   const change = (value: boolean) => { if (onChange) onChange(value); else updateSetting({ [setting]: value }) }
-  return <Pressable accessibilityRole="switch" accessibilityState={{ checked: enabled, disabled }} accessibilityLabel={title}
-    disabled={disabled} onPress={() => { change(!enabled) }} style={[s.row, { borderBottomColor: c.border, opacity: disabled ? 0.45 : 1 }]}>
-    <View style={{ flex: 1 }}><Text style={[s.title, { color: c.text }]}>{title}</Text>{detail && <Text style={[s.detail, { color: c.muted }]}>{detail}</Text>}</View>
-    <Switch accessible={false} disabled={disabled} value={enabled} onValueChange={change} thumbColor={enabled ? c.onGold : c.surface} trackColor={{ false: c.border, true: c.gold }} />
-  </Pressable>
+  return <OptionRow label={title} detail={detail} icon={icon} checked={enabled} disabled={disabled} onPress={() => { change(!enabled) }}
+    trailing={<Switch accessible={false} disabled={disabled} value={enabled} onValueChange={change}
+      thumbColor={enabled && !disabled ? c.gold : c.muted} trackColor={{ false: c.border, true: c.gold }} />} />
 }
 
 const sheetTitles = {
@@ -134,85 +135,85 @@ export default function Settings({ category, onCategory }: SettingsRoute) {
   return <>
     <SettingsNavigation category={category} onCategory={onCategory}>
       {page => (
-        <NativeSettingsList key={page} types={{ group: Group, toggle: Toggle, choice: Choice, font: InterfaceFontControl }}>
+        <NativeSettingsList key={page} types={{ group: Group, toggle: Toggle, choice: OptionRow, font: InterfaceFontControl }}>
           {page === 'sources' && <Group title="在线音源与平台">
-            <Choice label="导入音源" detail="手机扫码、链接或本地音源文件" onPress={() => { setSourceImport(true) }} />
-            <Choice label="选择音源" detail="切换内置或已导入的音源" onPress={() => { setSheet('source') }} />
-            <Choice label="账号中心" detail="连接音乐平台和浏览账号歌单" onPress={() => { global.app_event.showAccountLogin() }} />
-            <Toggle setting="player.autoSource" title="自动选源" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />
+            <OptionRow label="导入音源" icon="download" detail="手机扫码、链接或本地音源文件" onPress={() => { setSourceImport(true) }} />
+            <OptionRow label="选择音源" icon="queue-music" detail="切换内置或已导入的音源" onPress={() => { setSheet('source') }} />
+            <OptionRow label="账号中心" icon="person-outline" detail="连接音乐平台和浏览账号歌单" onPress={() => { global.app_event.showAccountLogin() }} />
+            <Toggle setting="player.autoSource" title="自动选源" icon="shuffle" detail="当前平台无法播放时，搜索其他平台的匹配歌曲" />
           </Group>}
           {page === 'playback' && <>
             <Group title="音频输出">
-              <Toggle setting="player.floatAudioOutput" title="32-bit 高解析输出" detail="支持时以 32-bit 浮点输出高解析音频，该输出会绕过软件音效。重启生效。" />
-              <Toggle setting="player.preferSoftwareDecoder" title="兼容播放模式" detail="优先使用内置 FFmpeg 解码，可能增加耗电。重启生效。" />
-              <Toggle setting="player.normalizeLoudness" title="响度均衡" detail="按播放音频估算并记住歌曲响度，使用 PCM 软件处理。重启生效。" />
-              <Choice label="最大提升" detail={boost === 0 ? '仅压低' : gainLabel(boost)} disabled={!loudness || oemEqualizer} onPress={() => { setSheet('boost') }} />
-              <Choice label="分源基准偏移" detail={Object.keys(offsets).length ? `已调整 ${Object.keys(offsets).length} 个播放来源` : '按实际播放来源补偿'} disabled={!loudness || oemEqualizer}
+              <Toggle setting="player.floatAudioOutput" title="32-bit 高解析输出" icon="waves" detail="支持时以 32-bit 浮点输出高解析音频，该输出会绕过软件音效。重启生效。" />
+              <Toggle setting="player.preferSoftwareDecoder" title="兼容播放模式" icon="settings" detail="优先使用内置 FFmpeg 解码，可能增加耗电。重启生效。" />
+              <Toggle setting="player.normalizeLoudness" title="响度均衡" icon="graphic-eq" detail="按播放音频估算并记住歌曲响度，使用 PCM 软件处理。重启生效。" />
+              <OptionRow label="最大提升" icon="volume-up" detail={boost === 0 ? '仅压低' : gainLabel(boost)} disabled={!loudness || oemEqualizer} onPress={() => { setSheet('boost') }} />
+              <OptionRow label="分源基准偏移" icon="tune" detail={Object.keys(offsets).length ? `已调整 ${Object.keys(offsets).length} 个播放来源` : '按实际播放来源补偿'} disabled={!loudness || oemEqualizer}
                 onPress={() => { setGainSource(null); setSheet('offsets') }} />
-              <Choice label="声道平衡" detail={oemEqualizer ? '由原车设置控制' : balanceLabel(balance)} disabled={oemEqualizer} onPress={() => { setSheet('balance') }} />
-              <Choice label="音效均衡器" detail={oemEqualizer ? '正在使用原车 EQ' : `${equalizerEnabled ? '已开启' : '已关闭'} · ${equalizerMode}`} onPress={() => { setEqualizerOpen(true) }} />
+              <OptionRow label="声道平衡" icon="headset" detail={oemEqualizer ? '由原车设置控制' : balanceLabel(balance)} disabled={oemEqualizer} onPress={() => { setSheet('balance') }} />
+              <OptionRow label="音效均衡器" icon="equalizer" detail={oemEqualizer ? '正在使用原车 EQ' : `${equalizerEnabled ? '已开启' : '已关闭'} · ${equalizerMode}`} onPress={() => { setEqualizerOpen(true) }} />
             </Group>
             <Group title="播放偏好">
-              <Toggle setting="common.startOnBoot" title="开机自动启动" detail="默认关闭；开启后系统启动时打开应用" />
-              <Toggle setting="player.startupAutoPlay" title="启动后自动续播" detail="从上次停下的歌曲继续播放" />
-              <Choice label="默认播放音质" detail={qualities.find(([id]) => id === quality)?.[1] ?? quality} onPress={() => { setSheet('quality') }} />
-              <Toggle setting="player.preloadNext" title="预加载下一首" detail="提前解析并检查下一首的播放地址，会使用网络流量" />
-              <Toggle setting="player.isHandleAudioFocus" title="音频焦点" detail="来电或其他应用播放时暂停音乐" />
-              <Choice label="更多播放设置" detail="音频卸载、通知、蓝牙歌词和繁简转换" onPress={() => { advanced('player') }} />
+              <Toggle setting="common.startOnBoot" title="开机自动启动" icon="power-settings-new" detail="默认关闭；开启后系统启动时打开应用" />
+              <Toggle setting="player.startupAutoPlay" title="启动后自动续播" icon="history" detail="从上次停下的歌曲继续播放" />
+              <OptionRow label="默认播放音质" icon="music-note" detail={qualities.find(([id]) => id === quality)?.[1] ?? quality} onPress={() => { setSheet('quality') }} />
+              <Toggle setting="player.preloadNext" title="预加载下一首" icon="skip-next" detail="提前解析并检查下一首的播放地址，会使用网络流量" />
+              <Toggle setting="player.isHandleAudioFocus" title="音频焦点" icon="volume-off" detail="来电或其他应用播放时暂停音乐" />
+              <OptionRow label="更多播放设置" icon="settings" detail="音频卸载、通知、蓝牙歌词和繁简转换" onPress={() => { advanced('player') }} />
             </Group>
           </>}
           {page === 'display' && <Group title="外观与屏幕">
-            <Toggle setting="ui.simpleMode" title="精简模式" detail="简洁推荐、曲库与大封面播放器，随时切回" />
+            <Toggle setting="ui.simpleMode" title="精简模式" icon="view-carousel" detail="简洁推荐、曲库与大封面播放器，随时切回" />
             <InterfaceFontControl />
-            <Choice label="扩展中心" detail="主题、歌词、字体与音效，选择后直接预览和应用" onPress={() => { setPluginsOpen(true) }} />
-            <Choice label="显示大小 / DPI" detail="应用内缩放，退出并重新启动后生效" onPress={() => { setSheet('displayScale') }} />
-            <Choice label="外观模式" detail={automatic ? '跟随系统' : theme.isDark ? '深色' : '亮色'} onPress={() => { setSheet('appearance') }} />
-            <Toggle setting="ui.keepAwake" title="保持屏幕常亮" />
-            <Toggle setting="ui.immersive" title="沉浸式全屏" detail="隐藏状态栏和系统导航栏" />
-            <Toggle setting="ui.playerFullscreen" title="播放页自动全屏" detail="只在打开播放器时隐藏系统栏" />
-            <Choice label="全屏边距" detail={fullscreenMargin ? `${fullscreenMargin} dp` : '无额外边距'} onPress={() => { setSheet('margin') }} />
-            <Choice label="歌单与列表" detail="列表显示、收藏位置与菜单操作" onPress={() => { advanced('list') }} />
+            <OptionRow label="扩展中心" icon="layers" detail="主题、歌词、字体与音效，选择后直接预览和应用" onPress={() => { setPluginsOpen(true) }} />
+            <OptionRow label="显示大小 / DPI" icon="format-size" detail="应用内缩放，退出并重新启动后生效" onPress={() => { setSheet('displayScale') }} />
+            <OptionRow label="外观模式" icon="palette" detail={automatic ? '跟随系统' : theme.isDark ? '深色' : '亮色'} onPress={() => { setSheet('appearance') }} />
+            <Toggle setting="ui.keepAwake" title="保持屏幕常亮" icon="visibility-off" />
+            <Toggle setting="ui.immersive" title="沉浸式全屏" icon="fullscreen" detail="隐藏状态栏和系统导航栏" />
+            <Toggle setting="ui.playerFullscreen" title="播放页自动全屏" icon="fullscreen" detail="只在打开播放器时隐藏系统栏" />
+            <OptionRow label="全屏边距" icon="fullscreen-exit" detail={fullscreenMargin ? `${fullscreenMargin} dp` : '无额外边距'} onPress={() => { setSheet('margin') }} />
+            <OptionRow label="歌单与列表" icon="queue-music" detail="列表显示、收藏位置与菜单操作" onPress={() => { advanced('list') }} />
           </Group>}
           {page === 'motion' && <>
             <Group title="交互动效">
-              <Toggle setting="player.appearance.motion" title="动效总开关" detail="控制界面转场与播放器动态效果" />
-              <Toggle setting="ui.continuousMotion" title="连贯反馈" detail="详情与上一页联动。关闭后，详情以抽屉方式展开。" disabled={!motion} />
-              <Toggle setting="ui.returnPreview" title="预测性返回预览" detail="设置详情右滑、播放器顶部下拉时，跟随手指预览上一页" disabled={!motion} />
-              <Toggle setting="ui.enhancedVisuals" title="增强视觉效果" detail="增强菜单弹性、弹窗和玻璃质感。省电或低内存时自动简化。" />
+              <Toggle setting="player.appearance.motion" title="动效总开关" icon="auto-awesome" detail="控制界面转场与播放器动态效果" />
+              <Toggle setting="ui.continuousMotion" title="连贯反馈" icon="layers" detail="详情与上一页联动。关闭后，详情以抽屉方式展开。" disabled={!motion} />
+              <Toggle setting="ui.returnPreview" title="预测性返回预览" icon="arrow-back" detail="设置详情右滑、播放器顶部下拉时，跟随手指预览上一页" disabled={!motion} />
+              <Toggle setting="ui.enhancedVisuals" title="增强视觉效果" icon="star-border" detail="增强菜单弹性、弹窗和玻璃质感。省电或低内存时自动简化。" />
             </Group>
             <Group title="高级模糊">
-              <Toggle setting="ui.advancedBlur" title="高级模糊效果" detail="磨砂玻璃控件采样背后内容，Android 11 使用轻量模糊" />
-              <Choice label="模糊度" detail={`${radius} dp`} disabled={!blur} onPress={() => { setSheet('blur') }} />
-              <Choice label="播放背景与性能" detail="封面氛围、四季流彩、液态金属与歌词排版" onPress={() => { setSheet('playbackAppearance') }} />
-              <Toggle setting="theme.dynamicBg" title="透明播放背景" detail="以当前歌曲封面渲染背景" />
+              <Toggle setting="ui.advancedBlur" title="高级模糊效果" icon="blur-on" detail="磨砂玻璃控件采样背后内容，Android 11 使用轻量模糊" />
+              <OptionRow label="模糊度" icon="tune" detail={`${radius} dp`} disabled={!blur} onPress={() => { setSheet('blur') }} />
+              <OptionRow label="播放背景与性能" icon="album" detail="封面氛围、四季流彩、液态金属与歌词排版" onPress={() => { setSheet('playbackAppearance') }} />
+              <Toggle setting="theme.dynamicBg" title="透明播放背景" icon="album" detail="以当前歌曲封面渲染背景" />
             </Group>
           </>}
           {page === 'lyrics' && <Group title="歌词与悬浮显示">
-            <Choice label="桌面歌词" detail="悬浮歌词、字号、颜色和位置" onPress={() => { advanced('lyric_desktop') }} />
-            <Toggle setting="ui.playbackIsland" title="应用外灵动岛" detail="拖动曲目信息可移动，轻点展开控制，点右侧箭头返回播放器" onChange={value => {
+            <OptionRow label="桌面歌词" icon="lyrics" detail="悬浮歌词、字号、颜色和位置" onPress={() => { advanced('lyric_desktop') }} />
+            <Toggle setting="ui.playbackIsland" title="应用外灵动岛" icon="radio" detail="拖动曲目信息可移动，轻点展开控制，点右侧箭头返回播放器" onChange={value => {
               updateSetting({ 'ui.playbackIsland': value })
               if (value) void hasOverlayPermission().then(granted => { if (!granted) void openOverlaySettings() })
             }} />
-            <Choice label="沉浸效果" detail="歌词样式与 Mineradio 特效，一处选择" onPress={() => { setLyricStyles(true) }} />
-            <Toggle setting="player.lyrics.multiPlatform" title="多平台歌词" detail="自动优选逐字歌词、翻译和罗马音，保留本地歌词优先" />
-            <Toggle setting="ui.immersiveAutoEnter" title="播放页自动进入沉浸歌词" detail={`播放页无操作 ${immersiveDelay} 秒后进入`} />
-            <Toggle setting="ui.immersiveScreensaver" title="沉浸歌词屏保" detail={`播放中闲置 ${immersiveDelay} 秒显示，轻触收起`} />
-            {screensaver && <Choice label="授权应用外显示" detail="允许悬浮显示后，屏保可自动覆盖在当前应用上方" onPress={() => { void openOverlaySettings() }} />}
-            <Choice label="沉浸歌词等待时间" detail={`${immersiveDelay} 秒 · 应用内外屏保和播放页自动进入共用`} onPress={() => { setSheet('immersiveDelay') }} />
+            <OptionRow label="沉浸效果" icon="auto-awesome" detail="歌词样式与 Mineradio 特效，一处选择" onPress={() => { setLyricStyles(true) }} />
+            <Toggle setting="player.lyrics.multiPlatform" title="多平台歌词" icon="language" detail="自动优选逐字歌词、翻译和罗马音，保留本地歌词优先" />
+            <Toggle setting="ui.immersiveAutoEnter" title="播放页自动进入沉浸歌词" icon="timer" detail={`播放页无操作 ${immersiveDelay} 秒后进入`} />
+            <Toggle setting="ui.immersiveScreensaver" title="沉浸歌词屏保" icon="movie" detail={`播放中闲置 ${immersiveDelay} 秒显示，轻触收起`} />
+            {screensaver && <OptionRow label="授权应用外显示" icon="check-circle" detail="允许悬浮显示后，屏保可自动覆盖在当前应用上方" onPress={() => { void openOverlaySettings() }} />}
+            <OptionRow label="沉浸歌词等待时间" icon="history" detail={`${immersiveDelay} 秒 · 应用内外屏保和播放页自动进入共用`} onPress={() => { setSheet('immersiveDelay') }} />
           </Group>}
           {page === 'storage' && <Group title="本地存储与同步">
-            <Choice label="下载设置" detail="音质、目录、歌词与封面写入" onPress={() => { advanced('download') }} />
-            <Choice label="最大音频缓存" detail={`${Number(cacheLimit) ? `${Number(cacheLimit)} MB` : '不限制'} · 当前缓存 ${cache}`} onPress={() => { setSheet('cache') }} />
-            <Choice label={cleaning ? '正在清理…' : '清理缓存'} onPress={() => { void clean() }} />
-            <Choice label="备份与恢复" detail="导出或恢复歌单、设置和音源" onPress={() => { advanced('backup') }} />
-            <Choice label="云端同步" detail="WebDAV 与 LX 数据同步" onPress={() => { advanced('sync') }} />
+            <OptionRow label="下载设置" icon="download" detail="音质、目录、歌词与封面写入" onPress={() => { advanced('download') }} />
+            <OptionRow label="最大音频缓存" icon="folder" detail={`${Number(cacheLimit) ? `${Number(cacheLimit)} MB` : '不限制'} · 当前缓存 ${cache}`} onPress={() => { setSheet('cache') }} />
+            <OptionRow icon="delete-outline" label={cleaning ? '正在清理…' : '清理缓存'} onPress={() => { void clean() }} />
+            <OptionRow label="备份与恢复" icon="cloud-upload" detail="导出或恢复歌单、设置和音源" onPress={() => { advanced('backup') }} />
+            <OptionRow label="云端同步" icon="sync" detail="WebDAV 与 LX 数据同步" onPress={() => { advanced('sync') }} />
           </Group>}
           {page === 'app' && <Group title="应用管理">
-            <Choice label="语言、字体与分享" onPress={() => { advanced('basic') }} />
-            <Choice label="网络与诊断" detail="平台连通性、响应时间和运行日志" onPress={() => { setDiagnostics(true) }} />
-            <Choice label="权限与高级工具" onPress={() => { advanced('other') }} />
-            <Choice label="在线升级" detail="打开 GitHub Releases" onPress={() => { void openReleasePage() }} />
-            <Choice label="关于应用" onPress={() => { advanced('about') }} />
+            <OptionRow label="语言、字体与分享" icon="translate" onPress={() => { advanced('basic') }} />
+            <OptionRow label="网络与诊断" icon="public" detail="平台连通性、响应时间和运行日志" onPress={() => { setDiagnostics(true) }} />
+            <OptionRow label="权限与高级工具" icon="tune" onPress={() => { advanced('other') }} />
+            <OptionRow label="在线升级" icon="refresh" detail="打开 GitHub Releases" onPress={() => { void openReleasePage() }} />
+            <OptionRow label="关于应用" icon="info-outline" onPress={() => { advanced('about') }} />
           </Group>}
         </NativeSettingsList>
       )}
@@ -267,9 +268,8 @@ export const advancedSettingsTitles: Record<SettingScreenIds, string> = {
 }
 
 const s = StyleSheet.create({
-  group: { marginTop: 28 },
-  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 14 },
-  title: { fontSize: 17, lineHeight: 24 }, detail: { fontSize: 14, marginTop: 4, lineHeight: 20 },
+  group: { marginTop: 20 },
+  detail: { fontSize: 14, marginTop: 4, lineHeight: 20 },
   adjustment: { paddingHorizontal: 18, paddingVertical: 8 },
   adjustmentButtons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 })

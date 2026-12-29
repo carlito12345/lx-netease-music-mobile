@@ -10,7 +10,7 @@ const native = NativeModules.NativeImmersiveLyrics
 const events = native ? new NativeEventEmitter(native) : null
 const List = Platform.OS === 'android' ? requireNativeComponent<ViewProps & { configuration: string }>('LXNativeSettings') : null
 let serial = 0
-type Row = { id: string, kind: string, label: string, detail?: string, checked?: boolean, disabled?: boolean, edge?: string }
+type Row = { id: string, kind: string, label: string, detail?: string, icon?: string, checked?: boolean, disabled?: boolean }
 type Types = { group: unknown, toggle: unknown, choice: unknown, font: unknown }
 function text(node: ReactNode): string {
   return Children.toArray(node).map(child => isValidElement<{ children?: ReactNode }>(child) ? text(child.props.children) : String(child)).join('')
@@ -29,19 +29,17 @@ function AndroidSettingsList({ children, types }: { children: ReactNode, types: 
       if (child.type === Fragment) { collect(props.children, id); return }
       if (child.type === types.group) {
         rows.push({ id: id + '/heading', kind: 'section', label: props.title })
-        const first = rows.length
         collect(props.children, id)
-        const cards = rows.slice(first).filter(row => row.kind === 'row')
-        cards.forEach((row, i) => { row.edge = cards.length === 1 ? 'only' : i === 0 ? 'first' : i === cards.length - 1 ? 'last' : 'middle' })
         if (props.detail) rows.push({ id: id + '/footer', kind: 'note', label: props.detail })
       } else if (child.type === types.toggle) {
-        rows.push({ id, kind: 'row', label: props.title, detail: props.detail, checked: !!settings[props.setting as keyof LX.AppSetting], disabled: props.disabled })
+        rows.push({ id, kind: 'row', label: props.title, detail: props.detail, icon: props.icon,
+          checked: !!settings[props.setting as keyof LX.AppSetting], disabled: props.disabled })
         if (!props.disabled) actions.set(id, value => { if (props.onChange) props.onChange(value); else updateSetting({ [props.setting]: value }) })
       } else if (child.type === types.choice) {
-        rows.push({ id, kind: 'row', label: props.label, detail: props.detail, disabled: props.disabled, edge: 'only' })
+        rows.push({ id, kind: 'row', label: props.label, detail: props.detail, icon: props.icon, disabled: props.disabled })
         if (!props.disabled) actions.set(id, props.onPress)
       } else if (child.type === types.font) {
-        rows.push({ id, kind: 'row', label: '全局字体', detail: settings['ui.font'] === 'source-han' ? '思源黑体' : '系统字体' })
+        rows.push({ id, kind: 'row', label: '全局字体', icon: 'format-size', detail: settings['ui.font'] === 'source-han' ? '思源黑体' : '系统字体' })
         actions.set(id, () => { setFontOpen(true) })
       } else if (props.children) {
         if (!rows.length) rows.push({ id, kind: 'identity', label: 'LX-N Music', detail: text(props.children).replace('LX-N Music', '').replace('carlito', 'carlito\n') })
@@ -60,7 +58,8 @@ function AndroidSettingsList({ children, types }: { children: ReactNode, types: 
     return () => { listener?.remove() }
   }, [])
   return <>
-    {List && <List configuration={JSON.stringify({ request: request.current, theme: { ...theme, radius: c.radius }, bottom: c.miniClearance, rows })} style={{ flex: 1 }} />}
+    {List && <List configuration={JSON.stringify({ request: request.current, theme, bottom: c.miniClearance, rows })}
+      style={{ flex: 1, width: '100%', maxWidth: 1000, alignSelf: 'center' }} />}
     {fontOpen && <InterfaceFontControl initiallyOpen hideRow onClose={() => { setFontOpen(false) }} />}
   </>
 }
@@ -68,5 +67,5 @@ function AndroidSettingsList({ children, types }: { children: ReactNode, types: 
 export default function NativeSettingsList(props: { children: ReactNode, types: Types }) {
   const c = useAuralis()
   return Platform.OS === 'android' ? <AndroidSettingsList {...props} />
-    : <ScrollView contentContainerStyle={{ paddingHorizontal: 22.5, paddingBottom: c.miniClearance }}>{props.children}</ScrollView>
+    : <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 1000, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: c.miniClearance }}>{props.children}</ScrollView>
 }

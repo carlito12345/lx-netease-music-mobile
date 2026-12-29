@@ -1,11 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Animated, Easing, PanResponder, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useAuralis } from '@/theme/auralis'
-import { useInterfaceFontFamily } from '@/theme/interfaceFont'
 import { useWindowSize } from '@/utils/hooks'
 import { useSettingValue } from '@/store/setting/hook'
 import useInterfaceMotion from '@/components/common/useInterfaceMotion'
-import { Glyph } from './Primitives'
+import NativeBrowse from '@/components/common/NativeBrowse'
+import OptionRow from './OptionRow'
 
 const pages = {
   sources: { title: '账号与音源', detail: '平台登录、导入与切换音源', icon: 'library-music' },
@@ -27,25 +27,17 @@ export const settingsTitle = (category: SettingsCategory | null) => category ? p
 
 function SettingsIndex({ onCategory }: Pick<SettingsRoute, 'onCategory'>) {
   const c = useAuralis()
-  const family = useInterfaceFontFamily()
   const { width } = useWindowSize()
   const { fontScale } = useWindowDimensions()
   const wide = width >= 670 * Math.max(1, fontScale)
+  const items = (Object.keys(pages) as SettingsCategory[]).map(key => ({
+    key, ...pages[key], onPress: () => { onCategory(key) },
+  }))
+  if (Platform.OS === 'android') return <NativeBrowse scene="settings-index" gutter={20} bottom={c.miniClearance}
+    style={s.nativeIndex} sections={[{ key: 'categories', kind: 'options', columns: wide ? 2 : 1, items }]} />
   return <ScrollView contentContainerStyle={[s.index, wide && s.columns, { paddingBottom: c.miniClearance }]}>
-    {(Object.keys(pages) as SettingsCategory[]).map(category => {
-      const item = pages[category]
-      return <Pressable key={category} accessibilityRole="button" accessibilityLabel={item.title} accessibilityHint={item.detail}
-        onPress={() => { onCategory(category) }} style={({ pressed }) => [s.entry, wide && s.column, {
-          backgroundColor: pressed ? c.raised : c.surface, borderColor: c.border, borderRadius: Math.min(c.radius, 22),
-        }]}>
-        <Glyph name={item.icon} color={c.gold} />
-        <View style={s.copy}>
-          <Text style={[s.label, { color: c.text, fontFamily: family }]}>{item.title}</Text>
-          <Text style={[s.caption, { color: c.muted, fontFamily: family }]}>{item.detail}</Text>
-        </View>
-        <Glyph name="chevron-right" color={c.muted} />
-      </Pressable>
-    })}
+    {items.map(item => <OptionRow key={item.key} label={item.title} detail={item.detail} icon={item.icon}
+      onPress={item.onPress} style={wide ? s.column : undefined} />)}
   </ScrollView>
 }
 
@@ -53,13 +45,13 @@ function SettingsIndex({ onCategory }: Pick<SettingsRoute, 'onCategory'>) {
 export default function SettingsNavigation({ category, onCategory, children }: SettingsRoute & {
   children: (category: SettingsCategory) => ReactNode
 }) {
-  const c = useAuralis()
   const { width, height } = useWindowSize()
   const motion = useInterfaceMotion()
   const continuous = useSettingValue('ui.continuousMotion')
   const predictive = useSettingValue('ui.returnPreview')
   const [shown, setShown] = useState(category)
   const [slidingBack, setSlidingBack] = useState(false)
+  const [pane, setPane] = useState<{ width: number, height: number } | null>(null)
   const [progress] = useState(() => new Animated.Value(category ? 1 : 0))
   const ready = useRef(!!category)
 
@@ -88,7 +80,7 @@ export default function SettingsNavigation({ category, onCategory, children }: S
     return () => { transition.stop() }
   }, [category, motion, progress])
 
-  const distance = Math.max(1, width)
+  const distance = Math.max(1, pane?.width ?? width)
   const canPreview = motion && predictive && !!category
   const action = useRef({ distance, canPreview, onCategory })
   action.current = { distance, canPreview, onCategory }
@@ -109,17 +101,25 @@ export default function SettingsNavigation({ category, onCategory, children }: S
     })
   }, [progress])
   const horizontal = continuous || slidingBack
-  const behind = progress.interpolate({ inputRange: [0, 1], outputRange: [0, continuous ? -distance * 0.16 : 0] })
-  const retreat = progress.interpolate({ inputRange: [0, 1], outputRange: [1, continuous ? 1 : 0.97] })
-  const slide = progress.interpolate({ inputRange: [0, 1], outputRange: [horizontal ? distance : Math.min(180, height * 0.25), 0] })
-  const alpha = progress.interpolate({ inputRange: [0, 1], outputRange: [horizontal ? 1 : 0, 1] })
-  return <View style={s.viewport}>
-    <Animated.View pointerEvents={shown ? 'none' : 'auto'} importantForAccessibility={shown ? 'no-hide-descendants' : 'auto'}
-      style={[StyleSheet.absoluteFill, { transform: [{ translateX: behind }, { scale: retreat }] }]}>
-      <SettingsIndex onCategory={onCategory} />
+  const extent = horizontal ? distance : Math.max(1, pane?.height ?? height)
+  const translate = (outputRange: [number, number]) => progress.interpolate({ inputRange: [0, 1], outputRange, extrapolate: 'clamp' })
+  const slide = translate([extent, 0])
+  const outline = translate([0, -extent])
+  // Clip the underlying rows at the moving edge. The wallpaper is drawn once behind both pages.
+  const inside = translate([0, extent * (horizontal && continuous ? 0.84 : 1)])
+  const retreat = translate([1, horizontal ? 1 : 0.97])
+  return <View style={s.viewport} onLayout={event => {
+    const { width, height } = event.nativeEvent.layout
+    setPane(current => current?.width === width && current.height === height ? current : { width, height })
+  }}>
+    <Animated.View collapsable={false} pointerEvents={shown ? 'none' : 'auto'} importantForAccessibility={shown ? 'no-hide-descendants' : 'auto'}
+      style={[StyleSheet.absoluteFill, s.viewport, { transform: horizontal ? [{ translateX: outline }] : [{ translateY: outline }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: horizontal ? [{ translateX: inside }]
+        : [{ translateY: inside }, { scale: retreat }] }]}>
+        <SettingsIndex onCategory={onCategory} />
+      </Animated.View>
     </Animated.View>
-    {shown && <Animated.View {...(canPreview ? gesture.panHandlers : {})} style={[StyleSheet.absoluteFill, {
-      backgroundColor: c.background, opacity: alpha,
+    {shown && <Animated.View pointerEvents={category ? 'auto' : 'none'} {...(canPreview ? gesture.panHandlers : {})} style={[StyleSheet.absoluteFill, {
       transform: horizontal ? [{ translateX: slide }] : [{ translateY: slide }],
     }]}>{children(shown)}</Animated.View>}
   </View>
@@ -127,11 +127,8 @@ export default function SettingsNavigation({ category, onCategory, children }: S
 
 const s = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
-  index: { paddingTop: 12, paddingHorizontal: 20, gap: 10, width: '100%', maxWidth: 1000, alignSelf: 'center' },
+  index: { paddingTop: 12, paddingHorizontal: 20, gap: 8, width: '100%', maxWidth: 1000, alignSelf: 'center' },
+  nativeIndex: { marginTop: 12, width: '100%', maxWidth: 1000, alignSelf: 'center' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  entry: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderWidth: StyleSheet.hairlineWidth },
   column: { width: '49%' },
-  copy: { flex: 1, minWidth: 0 },
-  label: { fontWeight: '600', fontSize: 17 },
-  caption: { fontSize: 14, marginTop: 3 },
 })

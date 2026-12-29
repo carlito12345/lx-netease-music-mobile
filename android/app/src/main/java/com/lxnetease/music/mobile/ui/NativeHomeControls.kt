@@ -36,6 +36,8 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
     private var previous = ""
     private val list = ListView(context).apply {
         divider = null; clipToPadding = false; isVerticalScrollBarEnabled = true
+        setBackgroundColor(Color.TRANSPARENT)
+        itemsCanFocus = true
         overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         contentDescription = "设置列表"
     }
@@ -45,12 +47,6 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
         textSize = size; includeFontPadding = false
         typeface = ReactFontManager.getInstance().getTypeface(theme.optString("interfaceFamily", "sans-serif"), if (bold) Typeface.BOLD else Typeface.NORMAL, context.assets)
     }
-    private fun surface(edge: String): android.graphics.drawable.Drawable {
-        val radius = dp(theme.optInt("radius", 16).coerceAtMost(20)).toFloat()
-        val top = if (edge == "first" || edge == "only") radius else 0f
-        val bottom = if (edge == "last" || edge == "only") radius else 0f
-        return NativeSurface.drawable(theme,color("surface"),radius,floatArrayOf(top,top,top,top,bottom,bottom,bottom,bottom))
-    }
     private fun action(row: JSONObject, checked: Boolean? = null) {
         val value = JSONObject().put("request", request).put("id", row.getString("id"))
         if (checked != null) { row.put("checked", checked); value.put("checked", checked) }
@@ -58,21 +54,22 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
     }
     private inner class Holder(kind: Int) {
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val title = label(if (kind == 0) 28f else if (kind == 3) 17f else 14f, kind == 0)
+        val title = label(if (kind == 0) 28f else if (kind == 3) 17f else 15f, kind != 2)
         val detail = label(if (kind == 0) 16f else 14f)
         val toggle = Switch(context)
-        val arrow = NativeGlyphButton(context).apply { text = "chevron-right"; textSize = 21f; gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        val divider = View(context)
+        val glyph = NativeGlyphButton(context).apply { textSize = 24f; gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        val arrow = NativeGlyphButton(context).apply { text = "chevron-right"; textSize = 20f; gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        val content = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64); setPadding(dp(14),dp(10),dp(14),dp(10)) }
         init {
             root.tag = this
             if (kind == 3) {
-                val content = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64); setPadding(dp(16),dp(14),dp(16),dp(14)) }
                 val text = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+                content.addView(glyph, LinearLayout.LayoutParams(dp(32),dp(32)).apply { marginEnd=dp(12) })
                 text.addView(title); text.addView(detail, LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(4) })
                 content.addView(text, LinearLayout.LayoutParams(0,-2,1f))
-                content.addView(toggle, LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(16) })
-                content.addView(arrow, LinearLayout.LayoutParams(dp(32),dp(48)).apply { marginStart=dp(8) })
-                root.addView(content); root.addView(divider, LinearLayout.LayoutParams(-1,dp(1)).apply { marginStart=dp(16); marginEnd=dp(16) })
+                content.addView(toggle, LinearLayout.LayoutParams(-2,dp(44)).apply { marginStart=dp(12) })
+                content.addView(arrow, LinearLayout.LayoutParams(dp(24),dp(24)).apply { marginStart=dp(12) })
+                root.addView(content, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
             } else {
                 root.addView(title, LinearLayout.LayoutParams(-1,-2))
                 root.addView(detail, LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
@@ -83,37 +80,38 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
             detail.text = row.optString("detail"); detail.setTextColor(color("muted")); detail.visibility = if (detail.text.isEmpty()) View.GONE else View.VISIBLE
             if (kind != 3) {
                 root.isClickable=false; root.isFocusable=false
-                root.setPadding(dp(if (kind == 0) 20 else 16),dp(if (kind == 1) 26 else if (kind == 0) 24 else 8),dp(16),dp(if (kind == 0) 24 else 10))
-                root.background=if(kind==0) surface("only") else null
+                root.setPadding(dp(if (kind == 0) 20 else 14),dp(if (kind == 1) 10 else if (kind == 0) 24 else 4),dp(14),dp(if (kind == 0) 24 else 8))
+                root.background=if(kind==0) NativeSurface.optionRow(theme, resources.displayMetrics.density, enabled=false) else null
                 if(Build.VERSION.SDK_INT>=28) title.isAccessibilityHeading=kind==1
                 return
             }
-            root.setPadding(0,0,0,0)
-            val edge=row.optString("edge","only")
-            root.background=RippleDrawable(ColorStateList.valueOf(color("border")),surface(edge),surface(edge))
-            divider.setBackgroundColor(color("border")); divider.visibility=if(edge=="last" || edge=="only") View.GONE else View.VISIBLE
             val isToggle=row.has("checked")
             val enabled = !row.optBoolean("disabled")
+            content.background = NativeSurface.optionRow(theme, resources.displayMetrics.density, enabled)
+            glyph.text = row.optString("icon")
+            glyph.setTextColor(color(if (enabled) "gold" else "muted"))
+            glyph.visibility = if (glyph.text.isEmpty()) INVISIBLE else VISIBLE
+            title.setTextColor(color(if (enabled) "text" else "muted"))
             toggle.setOnCheckedChangeListener(null)
             toggle.isEnabled = enabled
             toggle.visibility=if(isToggle) View.VISIBLE else View.GONE
             arrow.visibility=if(isToggle) View.GONE else View.VISIBLE; arrow.setTextColor(color("muted"))
-            root.isEnabled = enabled
-            root.alpha = if (enabled) 1f else .5f
-            root.isFocusable=!isToggle; root.contentDescription=if(isToggle) null else row.getString("label")+if(detail.text.isEmpty()) "" else "，"+detail.text
+            content.isEnabled = enabled
+            content.isFocusable=!isToggle && enabled
+            content.contentDescription=if(isToggle) null else row.getString("label")+if(detail.text.isEmpty()) "" else "，"+detail.text
             if(isToggle) {
                 toggle.contentDescription=row.getString("label")+if(detail.text.isEmpty()) "" else "，"+detail.text
                 toggle.isChecked=row.optBoolean("checked")
-                toggle.thumbTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color("onGold"),color("muted")))
-                toggle.trackTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color("gold"),color("border")))
+                toggle.thumbTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color(if(enabled) "gold" else "muted"),color("muted")))
+                toggle.trackTintList=ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),intArrayOf(color(if(enabled) "gold" else "border"),color("border")))
                 if (enabled) toggle.setOnCheckedChangeListener { _, checked -> action(row,checked) }
             }
-            root.setOnClickListener(if (enabled) View.OnClickListener {
-                NativeMotion.remember(root)
+            content.setOnClickListener(if (enabled) View.OnClickListener {
+                NativeMotion.remember(content)
                 if (isToggle) toggle.toggle() else action(row)
             } else null)
-            root.isClickable = enabled
-            root.setOnTouchListener(if (enabled) View.OnTouchListener { v, e -> NativeMotion.press(v, e) } else null)
+            content.isClickable = enabled
+            content.setOnTouchListener(if (enabled) View.OnTouchListener { v, e -> NativeMotion.press(v, e) } else null)
         }
     }
     private val adapter=object:BaseAdapter() {
@@ -140,7 +138,7 @@ class NativeSettingsView(context: ThemedReactContext) : FrameLayout(context) {
         val data=JSONObject(value); val next=data.getJSONObject("theme"); val fontChanged=theme.optString("interfaceFamily")!=next.optString("interfaceFamily")
         theme=next; rows=data.getJSONArray("rows"); request=data.getString("request")
         if(fontChanged) { list.adapter=null; list.adapter=adapter }
-        list.setPadding(dp(22),dp(12),dp(22),dp(data.optInt("bottom",132)))
+        list.setPadding(dp(20),dp(12),dp(20),dp(data.optInt("bottom",132)))
         adapter.notifyDataSetChanged()
     }
     private val relayout=Runnable { if(isAttachedToWindow && width>0 && height>0) { measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY)); layout(left,top,right,bottom) } }

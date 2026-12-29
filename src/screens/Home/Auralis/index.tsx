@@ -15,7 +15,6 @@ import songlistState from '@/store/songlist/state'
 import leaderboardState from '@/store/leaderboard/state'
 import { isMusicSourceEnabled } from '@/core/music/sourceAvailability'
 import StatusBar from '@/components/common/StatusBar'
-import ThemeBackdrop from '@/components/common/ThemeBackdrop'
 import PluginCenter from './PluginCenter'
 import { AURALIS, PlayerClearance, useAuralis, navigationUsesUnderline } from '@/theme/auralis'
 import { musicType } from '@/theme/musicTypography'
@@ -90,7 +89,6 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   const keepAwake = useSettingValue('ui.keepAwake')
   const immersive = useSettingValue('ui.immersive')
   const fullscreenMargin = useSettingValue('ui.fullscreenMargin')
-  const dynamic = useSettingValue('theme.dynamicBg')
   const [source, setSource] = useState<LX.OnlineSource>('wy')
   const [qishui, setQishui] = useState(false)
   const [sourceOpen, setSourceOpen] = useState(false)
@@ -176,8 +174,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
 
   if (simple) return <SimpleHome componentId={componentId} category={settingsCategory} onCategory={setSettingsCategory} />
 
-  return <PlayerClearance.Provider value={miniClearance}><View style={[s.root, { backgroundColor: dynamic ? 'transparent' : c.background, padding: immersive ? fullscreenMargin : 0, paddingTop: (immersive ? fullscreenMargin : RNStatusBar.currentHeight ?? 0) + (shortWide ? 4 : 12) }]}>
-    {!dynamic && <ThemeBackdrop />}
+  return <PlayerClearance.Provider value={miniClearance}><View style={[s.root, { padding: immersive ? fullscreenMargin : 0, paddingTop: (immersive ? fullscreenMargin : RNStatusBar.currentHeight ?? 0) + (shortWide ? 4 : 12) }]}>
     <StatusBar />
     <View style={{ flex: 1, flexDirection: 'row' }}>
     {expanded && <MainNavigation rail short={shortWide} active={rootTab.current} />}

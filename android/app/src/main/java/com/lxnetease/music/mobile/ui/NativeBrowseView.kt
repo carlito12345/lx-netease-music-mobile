@@ -32,6 +32,8 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.math.*
 
+private const val OPTION_ROW = 11
+
 /** 复用项目的图标、封面墙和 Fresco（MIT），原生 ListView 持有首页布局。 */
 class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
     private data class Row(val section:JSONObject,val items:List<JSONObject>,val type:Int)
@@ -80,7 +82,7 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
         }
     }
     private inner class Cell(private val kind:Int) {
-        val root=NativeMotion.Card(context).apply { orientation=if(kind==1 || kind==2 || kind==6 || kind==9 || kind==10) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; gravity=if(kind==4 || kind==9) Gravity.CENTER else Gravity.CENTER_VERTICAL }
+        val root=NativeMotion.Card(context).apply { orientation=if(kind==1 || kind==2 || kind==6 || kind==9 || kind==10 || kind==OPTION_ROW) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; gravity=if(kind==4 || kind==9) Gravity.CENTER else Gravity.CENTER_VERTICAL }
         val art=FrameLayout(context).apply { clipToOutline=true; importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO }
         val image=SimpleDraweeView(context).apply { hierarchy.actualImageScaleType=ScalingUtils.ScaleType.CENTER_CROP; hierarchy.roundingParams=RoundingParams.fromCornersRadius(dp(10).toFloat()) }
         val icon=glyph(); val loading=ProgressBar(context); val title=text(if(kind==3) 18f else 17f,true); val detail=text(14f)
@@ -98,19 +100,24 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
         fun bind(item:JSONObject,cellWidth:Int) {
             root.tint=color("gold");root.corner=theme.optInt("radius",18).toFloat()
             val cover=kind==3 || kind==8; val shortcut=kind==8; val filter=kind==9; val chip=kind==4; val library=kind==2 || kind==10
+            val option = kind == OPTION_ROW
+            val uri = item.optString("image")
+            if (option) root.corner = theme.optInt("optionRadius", 20).toFloat()
             root.gravity=if(library && kind!=10) Gravity.TOP else Gravity.CENTER_VERTICAL
-            root.setPadding(dp(if(shortcut) 0 else if(cover) 10 else 12),dp(if(chip) 14 else if(filter) 8 else 10),dp(if(shortcut) 0 else if(cover) 10 else 12),dp(10))
-            root.minimumHeight=dp(if(filter) 48 else if(chip) 100 else if(library) 78 else 72)
+            val inset = dp(if (option) 14 else if (shortcut) 0 else if (cover) 10 else 12)
+            root.setPadding(inset,dp(if(chip) 14 else if(filter) 8 else 10),inset,dp(10))
+            root.minimumHeight=dp(if(option) 64 else if(filter) 48 else if(chip) 100 else if(library) 78 else 72)
             root.isSelected=item.optBoolean("selected")
             root.accessibilityDelegate=if(filter) object:View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host:View,info:AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(host,info); info.className="android.widget.RadioButton"; info.isCheckable=true; info.isChecked=host.isSelected; info.isSelected=host.isSelected }
             } else null
-            root.background=RippleDrawable(ColorStateList.valueOf(color("border")),shape(if(filter && item.optBoolean("selected")) color("gold") else if(item.optBoolean("selected")) color("raised") else if(kind==1 || shortcut) Color.TRANSPARENT else color("surface")),null)
-            val size=if(cover) (cellWidth-dp(if(shortcut) 0 else 20)).coerceAtLeast(dp(48)) else dp(if(chip) 36 else if(item.optString("image").isNotEmpty()) 54 else 42)
+            root.background=if (option) NativeSurface.optionRow(theme, resources.displayMetrics.density, !item.optBoolean("disabled"), root.isSelected)
+                else RippleDrawable(ColorStateList.valueOf(color("border")),shape(if(filter && item.optBoolean("selected")) color("gold") else if(item.optBoolean("selected")) color("raised") else if(kind==1 || shortcut) Color.TRANSPARENT else color("surface")),null)
+            val size=if(cover) (cellWidth-dp(if(shortcut) 0 else 20)).coerceAtLeast(dp(48))
+                else dp(if(option) (if(uri.isEmpty()) 32 else 40) else if(chip) 36 else if(uri.isNotEmpty()) 54 else 42)
             art.layoutParams=LinearLayout.LayoutParams(if(cover) -1 else size,if(shortcut) dp(item.optInt("imageHeight",80)) else size).apply { if(!cover && !chip && !filter) marginEnd=dp(12); if(cover || chip) bottomMargin=dp(10) }
             art.visibility=if(filter) GONE else VISIBLE
-            art.background=shape(color("raised"),min(13,theme.optInt("radius",13)))
-            val uri=item.optString("image")
+            art.background=if(option) null else shape(color("raised"),min(13,theme.optInt("radius",13)))
             if(uri!=lastImage) {
                 lastImage=uri
                 if(uri.isEmpty()) image.setImageURI(null as Uri?)
@@ -134,11 +141,13 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
             progress.progressTintList=ColorStateList.valueOf(color("gold")); progress.progressBackgroundTintList=ColorStateList.valueOf(color("border"))
             title.gravity=if(chip || filter) Gravity.CENTER else Gravity.START; detail.gravity=title.gravity
             labels.layoutParams=if(cover || chip) LinearLayout.LayoutParams(-1,-2) else LinearLayout.LayoutParams(0,-2,1f)
-            end.visibility=if(filter && root.isSelected || item.optBoolean("secondary") || item.optBoolean("press") && (kind==1 || library && !chip || cover && item.has("endIcon"))) VISIBLE else GONE
+            end.visibility=if(filter && root.isSelected || item.optBoolean("secondary") || item.optBoolean("press") && (option || kind==1 || library && !chip || cover && item.has("endIcon"))) VISIBLE else GONE
             end.text=if(filter) "check" else item.optString(if(item.optBoolean("secondary")) "secondaryIcon" else "endIcon",if(item.optBoolean("secondary")) "play-arrow" else "chevron-right")
-            end.setTextColor(color(if(cover || filter && root.isSelected) "onGold" else "gold")); end.contentDescription=item.optString("secondaryLabel",item.optString("title"))
+            end.textSize=if(option) 20f else 24f
+            end.setTextColor(color(if(option) "muted" else if(cover || filter && root.isSelected) "onGold" else "gold")); end.contentDescription=item.optString("secondaryLabel",item.optString("title"))
             end.background=if(cover) shape(color("gold"),24) else null
-            end.layoutParams=if(cover) LayoutParams(dp(48),dp(48),Gravity.BOTTOM or Gravity.END).apply { marginEnd=dp(8); bottomMargin=dp(8) } else LinearLayout.LayoutParams(dp(if(filter) 20 else 48),dp(if(filter) 24 else 48))
+            end.layoutParams=if(cover) LayoutParams(dp(48),dp(48),Gravity.BOTTOM or Gravity.END).apply { marginEnd=dp(8); bottomMargin=dp(8) }
+                else LinearLayout.LayoutParams(dp(if(option) 24 else if(filter) 20 else 48),dp(if(option || filter) 24 else 48))
             endBusy.visibility=if(cover && item.optBoolean("secondaryLoading")) VISIBLE else GONE; endBusy.indeterminateTintList=ColorStateList.valueOf(color("onGold")); if(cover && item.optBoolean("secondaryLoading")) end.text=""
             val textAction=item.optBoolean("secondary") && item.optString("secondaryText").isNotEmpty()
             endLabel.visibility=if(textAction) VISIBLE else GONE
@@ -158,13 +167,13 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
             override fun onMeasure(widthSpec:Int,heightSpec:Int) {
                 for(i in 0 until childCount) if(getChildAt(i).visibility==VISIBLE) getChildAt(i).layoutParams.height=LayoutParams.WRAP_CONTENT
                 super.onMeasure(widthSpec,heightSpec)
-                if(childCount>1 && kind in listOf(2,3,8)) {
+                if(childCount>1 && kind in listOf(2,3,8,OPTION_ROW)) {
                     val height=(0 until childCount).filter { getChildAt(it).visibility==VISIBLE }.maxOfOrNull { getChildAt(it).measuredHeight } ?: 0
                     for(i in 0 until childCount) if(getChildAt(i).visibility==VISIBLE) getChildAt(i).layoutParams.height=height
                     super.onMeasure(widthSpec,heightSpec)
                 }
             }
-        }.apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.TOP; setPadding(0,0,0,dp(10)); tag=this }
+        }.apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.TOP; setPadding(0,0,0,dp(if(kind==OPTION_ROW) 8 else 10)); tag=this }
         val cells=ArrayList<Cell>()
         fun bind(items:List<JSONObject>,columns:Int) {
             if(cells.size!=columns) { root.removeAllViews(); cells.clear(); repeat(columns) { val cell=Cell(kind); cells.add(cell); root.addView(cell.root,LinearLayout.LayoutParams(0,-2,1f).apply { if(it>0) marginStart=dp(12) }) } }
@@ -213,7 +222,7 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
         override fun getCount()=rows.size
         override fun getItem(position:Int)=rows[position]
         override fun getItemId(position:Int)=position.toLong()
-        override fun getViewTypeCount()=11
+        override fun getViewTypeCount()=OPTION_ROW+1
         override fun getItemViewType(position:Int)=rows[position].type
         override fun areAllItemsEnabled()=false
         override fun isEnabled(position:Int)=false
@@ -235,7 +244,7 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
     }
     private fun count(section:JSONObject):Int {
         val available=((width-list.paddingLeft-list.paddingRight)/resources.displayMetrics.density).coerceAtLeast(200f)
-        val minimum=if(section.optString("kind") in listOf("chips","filters")) 96 else 190
+        val minimum=when(section.optString("kind")) { "chips","filters" -> 96; "options" -> 232; else -> 190 }
         return min(section.optInt("columns",if(section.optString("kind")=="chips") 3 else 6),max(1,(available/(minimum*resources.configuration.fontScale.coerceAtLeast(1f))).toInt())).coerceIn(1,6)
     }
     init {
@@ -259,12 +268,12 @@ class NativeBrowseView(context:ThemedReactContext):FrameLayout(context) {
                 "shelf" -> if(items.isNotEmpty()) next.add(Row(section,items,7))
                 "rows","status","plugins" -> items.forEach { next.add(Row(section,listOf(it),when(section.optString("kind")) { "status"->6; "plugins"->10; else->1 })) }
                 else -> {
-                    val type=when(section.optString("kind")) { "covers"->3; "chips"->4; "shortcuts"->8; "filters"->9; else->2 }
+                    val type=when(section.optString("kind")) { "covers"->3; "chips"->4; "shortcuts"->8; "filters"->9; "options"->OPTION_ROW; else->2 }
                     items.chunked(count(section)).forEach { next.add(Row(section,it,type)) }
                 }
             }
         }
-        rows=next; endKey=next.lastOrNull { it.type in 1..5 && it.items.isNotEmpty() }?.items?.lastOrNull()?.optString("actionKey") ?: ""
+        rows=next; endKey=next.lastOrNull { (it.type in 1..5 || it.type==OPTION_ROW) && it.items.isNotEmpty() }?.items?.lastOrNull()?.optString("actionKey") ?: ""
         adapter.notifyDataSetChanged()
     }
     fun configure(value:String) {

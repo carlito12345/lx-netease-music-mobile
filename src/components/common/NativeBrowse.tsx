@@ -12,7 +12,7 @@ export type NativeBrowseItem = {
   onPress?: () => void, onSecondary?: () => void, onLongPress?: () => void,
 }
 export type NativeBrowseSection = {
-  key: string, title?: string, detail?: string, kind?: 'rows' | 'tiles' | 'covers' | 'shelf' | 'chips' | 'filters' | 'shortcuts' | 'wall' | 'status' | 'plugins',
+  key: string, title?: string, detail?: string, kind?: 'rows' | 'options' | 'tiles' | 'covers' | 'shelf' | 'chips' | 'filters' | 'shortcuts' | 'wall' | 'status' | 'plugins',
   items?: NativeBrowseItem[], columns?: number, actionLabel?: string, actionText?: string, actionIcon?: string, onAction?: () => void,
   onSelect?: (index: number) => void, selected?: number, motion?: boolean, loading?: boolean,
   actionDisabled?: boolean,

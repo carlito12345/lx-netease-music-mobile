@@ -3,6 +3,8 @@ package com.lxnetease.music.mobile.ui
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
 import android.provider.Settings
 import android.view.View
 import com.facebook.imagepipeline.filter.IterativeBoxBlurFilter
@@ -17,6 +19,21 @@ import kotlin.math.roundToInt
 /** 内容使用普通表面；导航、弹层和浮动播控按需使用玻璃材质。 */
 object NativeSurface {
     fun usesGlass(material: String) = material == "liquid-glass" || material == "frosted-glass"
+
+    fun optionRow(theme: JSONObject, density: Float, enabled: Boolean = true, selected: Boolean = false): Drawable {
+        val radius = theme.optInt("optionRadius", 20).coerceIn(0, 22) * density
+        val fill = if (selected) theme.optInt("optionPressed", theme.optInt("raised"))
+            else theme.optInt("optionFill", theme.optInt("surface"))
+        val panel = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = radius
+            setStroke(1, theme.optInt("optionBorder", theme.optInt("border")))
+        }
+        if (!enabled) return panel
+        val overlay = (theme.optInt("gold", Color.WHITE) and 0xffffff) or 0x26000000
+        return RippleDrawable(ColorStateList.valueOf(overlay), panel,
+            GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = radius })
+    }
 
     fun drawable(theme:JSONObject,fill:Int,radius:Float,corners:FloatArray?=null,stroke:Int=Color.TRANSPARENT,strokeWidth:Int=0,glass:Boolean=false):Drawable {
         val material=theme.optString("uiMaterial",theme.optString("material"))

@@ -1,6 +1,6 @@
 import { forwardRef, useContext, useImperativeHandle, useMemo, useState } from 'react'
 import { ScrollView } from 'react-native'
-import { AURALIS, PlayerClearance } from '@/theme/auralis'
+import { PlayerClearance } from '@/theme/auralis'
 
 import Basic from './settings/Basic'
 import Player from './settings/Player'
@@ -91,7 +91,7 @@ export function AdvancedSettingsPage({ auralis }: { auralis?: boolean }) {
   return (
     <ScrollView
       style={{ flex: 1, marginBottom: playerClearance }}
-      contentContainerStyle={auralis ? { paddingHorizontal: AURALIS.gutter, paddingTop: 16 } : undefined}
+      contentContainerStyle={{ width: '100%', maxWidth: 1000, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12 }}
       keyboardShouldPersistTaps="handled"
     >
       <Main auralis={auralis} />

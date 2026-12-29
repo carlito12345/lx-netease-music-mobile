@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { NativeEventEmitter, NativeModules, Platform, processColor } from 'react-native'
 import { useAuralis } from '@/theme/auralis'
+import { optionRowColors } from '@/theme/optionRows'
 import { useInterfaceFontFamily } from '@/theme/interfaceFont'
 import { useSettingValue } from '@/store/setting/hook'
 import { toast } from '@/utils/tools'
@@ -25,8 +26,10 @@ export function useNativePalette() {
   const continuousMotion = useSettingValue('ui.continuousMotion')
   const returnPreview = useSettingValue('ui.returnPreview')
   const colors = Object.fromEntries(paletteKeys.map(key => [key, processColor(c[key])])) as Record<typeof paletteKeys[number], ReturnType<typeof processColor>>
+  const options = optionRowColors(c)
   return { ...colors, ...glass, accentEnd: processColor(c.accentEnd ?? c.gold), isDark: c.isDark, interfaceFamily: family ?? 'sans-serif',
-    motion, continuousMotion, returnPreview, material: c.material, radius: c.radius }
+    motion, continuousMotion, returnPreview, material: c.material, radius: c.radius,
+    optionFill: processColor(options.fill), optionPressed: processColor(options.pressed), optionBorder: processColor(options.border), optionRadius: options.radius }
 }
 export type GalleryItem = { label: string, detail?: string, plugin?: string, preview?: boolean, previewUri?: string, selected?: boolean, installed?: boolean, [key: string]: any }
 /** 原生窗口持有预览与手势，选择结果仍调用已有 RN 业务。 */
