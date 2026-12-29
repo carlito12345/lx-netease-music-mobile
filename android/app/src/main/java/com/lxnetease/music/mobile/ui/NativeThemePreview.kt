@@ -30,7 +30,7 @@ class NativeThemePreview(context:Context,value:JSONObject,private val covers:JSO
     init {
         isClickable=false; importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; setBackgroundColor(color("background",Color.BLACK)); addView(photo); addView(page)
         val material=theme.optString("material","classic")
-        val liquid=material=="liquid-glass"
+        val liquid=NativeSurface.usesGlass(material)
         if(liquid) {
             page.setBackgroundColor(Color.TRANSPARENT); photo.alpha=if(theme.optBoolean("isDark",true)) .34f else .15f
             photo.hierarchy.actualImageScaleType=com.facebook.drawee.drawable.ScalingUtils.ScaleType.CENTER_CROP
@@ -46,7 +46,7 @@ class NativeThemePreview(context:Context,value:JSONObject,private val covers:JSO
             card.addView(content,FrameLayout.LayoutParams(-1,-1)); return card
         }
         val underline=material in listOf("record","cinema","metal","glass")
-        val docked=material in listOf("ember","nightwave","cobalt","record","collage","cinema")
+        val docked=material in listOf("ember","nightwave","cobalt","record","collage","cinema","frosted-glass")
         val navigation=LinearLayout(context).apply { setPadding(d(4),d(4),d(4),d(4)); background=NativeSurface.drawable(theme,color("surface",Color.DKGRAY),d(theme.optInt("radius",22)).toFloat(),glass=true) }
         for((i,name) in listOf("发现","歌单","排行榜","原车媒体","我的").withIndex()) {
             val cell=FrameLayout(context).apply { if(i==0 && !underline) background=GradientDrawable().apply { setColor(if(liquid) (color("raised",Color.GRAY) and 0x00ffffff) or 0x66000000 else color("gold",Color.YELLOW)); cornerRadius=d(max(6,theme.optInt("radius",22)-5)).toFloat() } }

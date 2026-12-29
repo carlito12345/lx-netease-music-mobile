@@ -26,6 +26,69 @@ internal class GlassOptics {
     private var previous=""
     private val wash=Paint(Paint.ANTI_ALIAS_FLAG)
     private var washKey=""
+    private val darkFrostSample = ColorMatrixColorFilter(ColorMatrix().apply { setScale(.60f, .60f, .60f, 1f) })
+    private val lightFrostSample = ColorMatrixColorFilter(floatArrayOf(
+        .60f, 0f, 0f, 0f, 102f,
+        0f, .60f, 0f, 0f, 102f,
+        0f, 0f, .60f, 0f, 102f,
+        0f, 0f, 0f, 1f, 0f,
+    ))
+    private val frostRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var frostRimKey = ""
+    private val frostGrain by lazy {
+        val tile = Bitmap.createBitmap(IntArray(23 * 23) { index ->
+            val tone = (index * 47 + index / 23 * 31) % 13
+            if (tone < 6) Color.argb(tone + 2, 255, 250, 224) else Color.argb(tone - 5, 14, 23, 3)
+        }, 23, 23, Bitmap.Config.ARGB_8888)
+        Paint().apply { shader = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
+    }
+
+    fun drawFrosted(
+        canvas: Canvas, bitmap: Bitmap?, bounds: RectF, radius: Float, surface: Int,
+        dark: Boolean, readable: Boolean, density: Float, accent: Int, accentEnd: Int,
+    ) {
+        if (bounds.isEmpty) return
+        val r = min(radius, min(bounds.width(), bounds.height()) * .5f)
+        path.reset()
+        path.addRoundRect(bounds, r, r, Path.Direction.CW)
+        canvas.save()
+        canvas.clipPath(path)
+        paint.alpha = 255
+        val sample = bitmap?.takeUnless { it.isRecycled }
+        if (sample != null) {
+            paint.colorFilter = if (dark) darkFrostSample else lightFrostSample
+            canvas.drawBitmap(sample, null, bounds, paint)
+            paint.colorFilter = null
+        }
+        val opacity = when {
+            sample == null -> 255
+            dark && readable -> 130
+            dark -> 118
+            readable -> 116
+            else -> 105
+        }
+        paint.color = (surface and 0x00ffffff) or (opacity shl 24)
+        canvas.drawRect(bounds, paint)
+        if (sample != null) canvas.drawRect(bounds, frostGrain)
+        val key = "$bounds/$dark/$accent/$accentEnd"
+        if (key != frostRimKey) {
+            frostRimKey = key
+            frostRim.shader = LinearGradient(
+                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                intArrayOf(
+                    if (dark) 0xe5f5ffbc.toInt() else 0xfffffff4.toInt(),
+                    (accent and 0x00ffffff) or 0x8a000000.toInt(),
+                    (accentEnd and 0x00ffffff) or 0xb0000000.toInt(),
+                ),
+                floatArrayOf(0f, .49f, 1f), Shader.TileMode.CLAMP,
+            )
+        }
+        frostRim.strokeWidth = max(1f, density * 1.2f)
+        val rim = RectF(bounds).apply { inset(frostRim.strokeWidth / 2f, frostRim.strokeWidth / 2f) }
+        val rimRadius = max(0f, r - frostRim.strokeWidth / 2f)
+        canvas.drawRoundRect(rim, rimRadius, rimRadius, frostRim)
+        canvas.restore()
+    }
     fun draw(canvas:Canvas, image:Bitmap?, bounds:RectF, radius:Float, dark:Boolean, density:Float, magnify:Float=1f, readable:Boolean=false, softened:Bitmap?=null, live:Boolean=false, accent:Int=Color.TRANSPARENT, accentEnd:Int=accent) {
         if(bounds.width()<=0 || bounds.height()<=0) return
         val r=min(radius,min(bounds.width(),bounds.height())*.5f)
@@ -111,6 +174,8 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
     internal var accent=Color.TRANSPARENT
     internal var accentEnd=Color.TRANSPARENT
     private var backdropColor=0xff151416.toInt()
+    private var surfaceColor=Color.WHITE
+    private var frosted=false
     private var readable=false
     private var live=false
     private var captureId=0
@@ -130,8 +195,11 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
     internal var accessibleSurface=false
     fun appearance(theme:JSONObject,radius:Float) {
         dark=theme.optBoolean("isDark",true); corner=radius
-        val liquid=theme.optString("uiMaterial",theme.optString("material"))=="liquid-glass"
-        accent=if(liquid) theme.optInt("gold",Color.TRANSPARENT) else Color.TRANSPARENT;accentEnd=theme.optInt("accentEnd",accent)
+        val material=theme.optString("uiMaterial",theme.optString("material"))
+        val liquid=material=="liquid-glass"
+        frosted=material=="frosted-glass"
+        surfaceColor=theme.optInt("surface", if(dark) 0xff232f10.toInt() else 0xfffffdea.toInt())
+        accent=if(liquid || frosted) theme.optInt("gold",Color.TRANSPARENT) else Color.TRANSPARENT;accentEnd=theme.optInt("accentEnd",accent)
         backdropColor=theme.optInt("background",if(dark) 0xff151416.toInt() else 0xfff4f1ee.toInt()); readable=theme.optBoolean("readable");live=theme.optBoolean("live")
         accessibleSurface=Settings.Secure.getInt(context.contentResolver,"high_text_contrast_enabled",0)!=0
         refresh()
@@ -193,7 +261,10 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         finally { if(visibility!=null) hidden?.visibility=visibility; capturing=false }
         fun publish(value:Bitmap) {
             if(id!=captureId || !isAttachedToWindow) { value.recycle();return }
-            image=value;softened=null;if(readable) soften(value);invalidate()
+            image=value
+            if(!frosted) softened=null
+            if(readable || frosted) soften(value)
+            invalidate()
         }
         if(gpu==null) publish(bitmap)
         else {
@@ -221,14 +292,20 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         queued=bitmap
         if(blurring) return
         val source=queued ?: return; queued=null; blurring=true
+        val radius=if(frosted) 29 else 16
         blur.execute {
             val copy=source.copy(Bitmap.Config.ARGB_8888,true)
-            IterativeBoxBlurFilter.boxBlurBitmapInPlace(copy,3,min(16,min(copy.width,copy.height)/4).coerceAtLeast(1))
+            IterativeBoxBlurFilter.boxBlurBitmapInPlace(copy,3,min(radius,min(copy.width,copy.height)/4).coerceAtLeast(1))
             post { blurring=false; if(isAttachedToWindow && image===source) { softened=copy; invalidate() }; queued?.takeIf { isAttachedToWindow }?.let { soften(it) } }
         }
     }
     override fun onDraw(canvas:Canvas) {
         if(capturing) return
+        if(frosted) {
+            val area=frame ?: RectF(0f,0f,width.toFloat(),height.toFloat())
+            optics.drawFrosted(canvas,if(accessibleSurface) null else softened,area,corner,surfaceColor,dark,readable,resources.displayMetrics.density,accent,accentEnd)
+            return
+        }
         val bitmap=if(accessibleSurface) null else image
         val scale=if(bitmap!=null) bitmap.width/width.toFloat() else 1f
         canvas.save(); canvas.scale(1/scale,1/scale)
@@ -242,7 +319,7 @@ open class NativeGlassBackdrop(context:Context):View(context),ViewTreeObserver.O
         if(!isShown || android.os.SystemClock.uptimeMillis()<nextCapture || capturing) return
         refresh()
     }
-    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { super.onSizeChanged(w,h,oldw,oldh); image=null; refresh() }
+    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { super.onSizeChanged(w,h,oldw,oldh); image=null; softened=null; refresh() }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); observer=rootView.viewTreeObserver.also { it.addOnScrollChangedListener(this) }; refresh() }
     override fun onWindowVisibilityChanged(visibility:Int) { super.onWindowVisibilityChanged(visibility); if(visibility==VISIBLE) refresh() else removeCallbacks(snapshot) }
     override fun onDetachedFromWindow() { captureId++;removeCallbacks(snapshot); observer?.takeIf { it.isAlive }?.removeOnScrollChangedListener(this); observer=null; image=null; softened=null; queued=null; super.onDetachedFromWindow() }

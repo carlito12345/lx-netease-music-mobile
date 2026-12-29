@@ -5,6 +5,7 @@ import { useIsPlay, usePlayerMusicInfo } from '@/store/player/hook'
 import playerState from '@/store/player/state'
 import settingState from '@/store/setting/state'
 import { useAuralis, THEME_COLLECTIONS } from '@/theme/auralis'
+import { BUNDLED_THEME_COLLECTIONS } from '@/theme/pluginThemes'
 import { applyCollection } from '@/theme/appearance'
 import { INTERFACE_FONT } from '@/theme/interfaceFont'
 import { updateSetting } from '@/core/common'
@@ -118,7 +119,11 @@ export default function NativeImmersiveController() {
       looks: [...LYRIC_STYLES.map(item => ({ label: item.name, style: item.id, effect: 'native', plugin: lyricPlugin(item.id, material), installed: pluginReady(lyricPlugin(item.id, material)) })),
         ...EFFECT_GROUPS.flatMap(group => group.modes.map(([mode, label]) => ({ label, detail: `${group.title} · 原生视效`, effect: `${group.engine}:${mode}`, preview: true, plugin: externalPlugin(group.engine, mode), installed: pluginReady(externalPlugin(group.engine, mode)) })))],
       materials: RIPPLE_MATERIALS.map(item => ({ label: item.name, key: 'ui.immersiveRippleMaterial', value: item.id, plugin: 'lyrics.ripple.' + item.id })),
-      themes: THEME_COLLECTIONS.map(item => ({ label: item.name, key: '$theme', value: item.id, plugin: plugins.catalog.some(entry => entry.id === 'theme.' + item.id) ? 'theme.' + item.id : '' })),
+      themes: THEME_COLLECTIONS.map(item => ({
+        label: item.name, key: '$theme', value: item.id,
+        plugin: !BUNDLED_THEME_COLLECTIONS.some(collection => collection.id === item.id) && plugins.catalog.some(entry => entry.id === 'theme.' + item.id)
+          ? 'theme.' + item.id : '',
+      })),
       settings: [
         ...group('外观与动态效果', [
           ...(recovery.blocked ? [{ label: '重试已暂停的视效', action: 'retryVisual' }] : []), toggle('跟随全局主题', 'ui.immersiveFollowTheme'),

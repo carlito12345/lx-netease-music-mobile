@@ -1,0 +1,17 @@
+{
+  "id": "frosted",
+  "name": "磨砂玻璃",
+  "description": "柚绿与柿橘光晕、柔化透底与细边高光",
+  "material": "frosted-glass",
+  "radius": 24,
+  "dark": {
+    "background": "#101805", "surface": "#232f10", "raised": "#35491c", "border": "#91ab44",
+    "text": "#fffbe8", "muted": "#e5f0c4", "gold": "#e0fc53", "onGold": "#162100",
+    "accentEnd": "#ffbf41", "glow": "#a9e628", "haze": "#ff7028"
+  },
+  "light": {
+    "background": "#fff9df", "surface": "#fffdea", "raised": "#f2ebae", "border": "#78891d",
+    "text": "#182409", "muted": "#2f3c0e", "gold": "#243c06", "onGold": "#fffde8",
+    "accentEnd": "#ad3710", "glow": "#b9db26", "haze": "#f85d16"
+  }
+}

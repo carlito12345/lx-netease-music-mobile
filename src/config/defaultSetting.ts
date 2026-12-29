@@ -195,9 +195,9 @@ const defaultSetting: LX.AppSetting = {
   'sync.webdav.path': '/LX_Music/',
   'sync.webdav.lastSyncTimeLists': 0,
 
-  'theme.id': 'auralis_dark',
-  'theme.lightId': 'auralis_light',
-  'theme.darkId': 'auralis_dark',
+  'theme.id': 'frosted_dark',
+  'theme.lightId': 'frosted_light',
+  'theme.darkId': 'frosted_dark',
   'theme.hideBgDark': false,
   'theme.dynamicBg': false,
   'theme.blur': 18,
@@ -273,9 +273,8 @@ const defaultSetting: LX.AppSetting = {
   'miniPlayer.enableParticles': false,
 }
 
-// 使用新年皮肤
+// 新年桌面歌词配色
 if (new Date().getMonth() < 2) {
-  defaultSetting['theme.id'] = 'happy_new_year'
   defaultSetting['desktopLyric.style.lyricPlayedColor'] = 'rgba(255, 18, 34, 1)'
 }
 

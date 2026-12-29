@@ -167,7 +167,7 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     }
     fun configure(value: JSONObject) {
         look = value
-        val liquid=value.optString("uiMaterial",value.optString("material"))=="liquid-glass"
+        val liquid=com.lxnetease.music.mobile.ui.NativeSurface.usesGlass(value.optString("uiMaterial",value.optString("material")))
         root.setPadding(0, dp(value.optInt("systemTop")), 0, 0); content.setBackgroundColor(tint("background", Color.BLACK))
         val family = value.optString("interfaceFamily", "sans-serif")
         for (view in listOf(title, artist, caption, heading, coverTab, lyricTab, elapsed, duration, returnCurrent)) {
@@ -175,7 +175,7 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             view.setTextColor(tint(if (view===heading || !liquid && view in listOf(artist, caption, elapsed, duration)) "muted" else "text", Color.WHITE))
         }
         for ((name, button) in buttons) { button.setTextColor(tint("text", Color.WHITE)); button.background = null; button.alpha = if (button.isEnabled) 1f else .35f
-            if (name == "播放") { val simple=value.optBoolean("simple") && value.optString("uiMaterial",value.optString("material"))!="liquid-glass";button.background = surface(tint(if (simple) "text" else "gold", Color.YELLOW), 36); button.setTextColor(tint(if (simple) "background" else "onGold", Color.BLACK)); button.textSize = 38f }
+            if (name == "播放") { val simple=value.optBoolean("simple") && !liquid;button.background = surface(tint(if (simple) "text" else "gold", Color.YELLOW), 36); button.setTextColor(tint(if (simple) "background" else "onGold", Color.BLACK)); button.textSize = 38f }
         }
         emptyCover.setTextColor(tint("muted", Color.LTGRAY)); emptyCover.background = surface(tint("raised", Color.DKGRAY), 16)
         pages.background=surface(tint("surface",Color.DKGRAY),999);pages.enabledMotion=value.optBoolean("motion",true)
@@ -282,7 +282,8 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
     private fun togglePage() = selectPage(!showingLyrics)
     private fun loadBackground() {
         val source = look.optString("shader"); val configuredMode=look.optString("backgroundMode", "theme")
-        val mode=if(configuredMode=="theme" && look.optString("uiMaterial",look.optString("material"))=="liquid-glass") "cover" else configuredMode
+        val material=look.optString("uiMaterial",look.optString("material"))
+        val mode=if(configuredMode=="theme" && com.lxnetease.music.mobile.ui.NativeSurface.usesGlass(material)) "cover" else configuredMode
         val key = "$mode/${look.optInt("background")}/$artworkKey/$source/${look.optBoolean("low") }/${look.optJSONObject("visual")}/$oem"
         if (key == backgroundKey) return
         backgroundKey = key; shader?.setAnimating(false); shader = null; visual?.close(); visual = null; backgroundLayer.removeAllViews()
@@ -290,7 +291,8 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             val gl = GLShaderView(react.baseContext); shader = gl; gl.setMaxRenderWidth(720); gl.setMaxFps(look.optInt("fps", 20)); gl.renderer.setShaderSource(source); gl.setArtwork(artworkKey)
             val color = tint("background", Color.BLACK); gl.renderer.setBg(Color.red(color)/255f, Color.green(color)/255f, Color.blue(color)/255f); backgroundLayer.addView(gl, LayoutParams(-1, -1))
         } else if (mode == "cover" && artworkKey.isNotEmpty()) {
-            val image = SimpleDraweeView(context); image.alpha = if(look.optString("uiMaterial",look.optString("material"))=="liquid-glass") .62f else .22f
+            val image = SimpleDraweeView(context)
+            image.alpha = when(material) { "liquid-glass" -> .62f; "frosted-glass" -> .38f; else -> .22f }
             image.hierarchy.actualImageScaleType = com.facebook.drawee.drawable.ScalingUtils.ScaleType.CENTER_CROP
             val request = ImageRequestBuilder.newBuilderWithSource(Uri.parse(artworkKey)).setResizeOptions(ResizeOptions(384,384)).setPostprocessor(IterativeBoxBlurPostProcessor(18)).build()
             image.controller = Fresco.newDraweeControllerBuilder().setImageRequest(request).setControllerListener(object:com.facebook.drawee.controller.BaseControllerListener<com.facebook.imagepipeline.image.ImageInfo>() {
@@ -363,7 +365,9 @@ class NativePlayerView(private val react: ThemedReactContext, private val previe
             val coverSize = min(if (wide) width*.4f else width*.78f, min(available*(if(wide) .82f else .54f), dp(430).toFloat())).toInt().coerceAtLeast(dp(80))
             art.layoutParams = LinearLayout.LayoutParams(if (ring.visibility == VISIBLE) if (wide) (width*.45f).toInt() else width-dp(32) else coverSize, coverSize).apply { gravity = Gravity.CENTER; topMargin = dp(12); bottomMargin = dp(12) }
             reflection.translationY = coverSize + dp(4).toFloat()
-            identityCard.layoutParams = if (wide) LinearLayout.LayoutParams(0, -2, 1f) else LinearLayout.LayoutParams(-1, -2).apply { if(look.optString("uiMaterial",look.optString("material"))=="liquid-glass") { marginStart=dp(20); marginEnd=dp(20) } }
+            identityCard.layoutParams = if (wide) LinearLayout.LayoutParams(0, -2, 1f) else LinearLayout.LayoutParams(-1, -2).apply {
+                if(com.lxnetease.music.mobile.ui.NativeSurface.usesGlass(look.optString("uiMaterial",look.optString("material")))) { marginStart=dp(20); marginEnd=dp(20) }
+            }
             line.layoutParams = LinearLayout.LayoutParams(-1, dp(if (short) 64 else 106))
             caption.visibility = if (short || caption.text.isEmpty()) GONE else VISIBLE
             title.maxLines = if(short) 1 else 2

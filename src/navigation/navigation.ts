@@ -3,7 +3,7 @@ import { nativeSceneAnimations } from '@/utils/motion'
 // import { InteractionManager } from 'react-native'
 
 import {
-  HOME_SCREEN,
+  HOME_SCREEN, WELCOME_SETUP_SCREEN,
   PLAY_DETAIL_SCREEN,
   SONGLIST_DETAIL_SCREEN,
   SIMILAR_SONGS_SCREEN,
@@ -52,7 +52,16 @@ export async function pushHomeScreen() {
     })
   */
 
+  return setAppRoot(HOME_SCREEN)
+}
+
+export async function pushWelcomeSetupScreen(onFinish: () => Promise<void>) {
+  return setAppRoot(WELCOME_SETUP_SCREEN, { onFinish })
+}
+
+function setAppRoot(name: string, passProps?: { onFinish: () => Promise<void> }) {
   const theme = themeState.theme
+  const welcome = name === WELCOME_SETUP_SCREEN
   commonActions.clearComponentIds()
   return Navigation.setRoot({
     root: {
@@ -60,7 +69,8 @@ export async function pushHomeScreen() {
         children: [
           {
             component: {
-              name: HOME_SCREEN,
+              name,
+              passProps,
               options: {
                 topBar: {
                   visible: false,
@@ -68,10 +78,10 @@ export async function pushHomeScreen() {
                   drawBehind: false,
                 },
                 statusBar: {
-                  drawBehind: true,
+                  drawBehind: !welcome,
                   visible: true,
                   style: getStatusBarStyle(theme.isDark),
-                  backgroundColor: 'transparent',
+                  backgroundColor: welcome ? theme['c-content-background'] : 'transparent',
                 },
                 navigationBar: {
                   // visible: false,

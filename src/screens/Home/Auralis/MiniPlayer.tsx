@@ -7,7 +7,7 @@ import { useIsPlay, usePlayerMusicInfo, useProgress, useStatusText } from '@/sto
 import { playNext, playPrev, togglePlay } from '@/core/player/player'
 import { navigations } from '@/navigation'
 import PlayerPlaylist, { type PlayerPlaylistType } from '@/components/player/PlayerPlaylist'
-import { useAuralis } from '@/theme/auralis'
+import { useAuralis, usesGlassSurface } from '@/theme/auralis'
 import { musicType } from '@/theme/musicTypography'
 import { Glyph } from './Primitives'
 import PlayerGlyph from '@/components/common/PlayerGlyph'
@@ -16,9 +16,9 @@ import { useHorizontalMode, useWindowSize } from '@/utils/hooks'
 import { controlOneOs, oneOsFrequency, oneOsIcon, oneOsName, oneOsTitle, useOneOsPlayback, type OneOsCommand } from '@/plugins/oneOsMedia'
 import { toast } from '@/utils/tools'
 
-export default function MiniPlayer({ componentId, bottom = 30, onHeight, placement = 'floating', fullControls = false, onLocateTrack, minimal = false }: {
+export default function MiniPlayer({ componentId, bottom = 30, onHeight, placement = 'floating', fullControls = false, onLocateTrack, minimal = false, useParentGlass = false }: {
   componentId: string, bottom?: number, onHeight?: (height: number) => void, placement?: 'floating' | 'inline' | 'docked',
-  fullControls?: boolean, onLocateTrack?: () => void, minimal?: boolean,
+  fullControls?: boolean, onLocateTrack?: () => void, minimal?: boolean, useParentGlass?: boolean,
 }) {
   const c = useAuralis()
   const { width } = useWindowSize()
@@ -33,6 +33,8 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   const showQueue = !minimal && (fullControls || width >= 620)
   const round = true
   const coverSize = minimal ? 40 : placement === 'docked' ? 44 : width < 450 ? 56 : 72
+  const frosted = c.material === 'frosted-glass'
+  const capsuleRadius = frosted ? c.radius : 999
   const nativeHeight = Math.max(48, coverSize + 2, Math.ceil((minimal ? 27 : 31) * fontScale * 1.4 + (minimal ? 3 : 11)))
   const sideMargin = width < 450 ? 16 : 23
   const openPlayer = () => { if (music.id || playback) navigations.pushPlayDetailScreen(componentId, true) }
@@ -48,10 +50,10 @@ export default function MiniPlayer({ componentId, bottom = 30, onHeight, placeme
   const detail = playback ? [oneOsName[playback.source], oneOsFrequency(playback) || playback.subtitle].filter(Boolean).join(' · ') : music.id ? (status || music.singer || '未知歌手') : '选择歌曲开始播放'
   if (Platform.OS === 'android') return <>
     <View onLayout={event => { onHeight?.(event.nativeEvent.layout.height) }} style={[s.capsule, {
-      minHeight: coverSize + 14, width: Math.min(showQueue ? 460 : 382, width - sideMargin * 2),
-      backgroundColor: c.material === 'liquid-glass' ? 'transparent' : c.surface, borderColor: c.border, borderRadius: 999,
+      minHeight: coverSize + 14, width: Math.min(showQueue || frosted ? 460 : 382, width - sideMargin * 2),
+      backgroundColor: usesGlassSurface(c.material) ? 'transparent' : c.surface, borderColor: c.border, borderRadius: capsuleRadius,
     }, placement === 'floating' && { position: 'absolute', bottom, left: sideMargin }, placement === 'docked' && s.docked, minimal && { minHeight: 64, paddingHorizontal: 7 }]}>
-      <LiquidSurface palette={c} radius={999} />
+      {!useParentGlass && <LiquidSurface palette={c} radius={capsuleRadius} />}
       <NativeHomeChrome mode="mini" title={title || '未播放'} detail={detail} artwork={artwork ?? undefined} icon={playback ? oneOsIcon[playback.source] : 'album'}
         coverSize={coverSize} minimal={minimal} position={position} duration={duration} showProgress={!minimal && (!playback || duration > 0)}
         onPress={openPlayer} onLongPress={onLocateTrack ?? openQueue} style={{ flex: 1, height: nativeHeight }} buttons={[

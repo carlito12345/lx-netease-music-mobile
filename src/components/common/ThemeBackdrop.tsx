@@ -17,6 +17,7 @@ export default function ThemeBackdrop({ palette, material, player = false, artwo
   const cobalt = kind === 'cobalt'
   const collage = kind === 'collage'
   const liquid = kind === 'liquid-glass'
+  const frosted = kind === 'frosted-glass'
   const image = artwork ?? (liquid ? music.pic : undefined)
   const showArtwork = ((warm || cobalt) && player || liquid) && !!image
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]}>
@@ -24,14 +25,14 @@ export default function ThemeBackdrop({ palette, material, player = false, artwo
       style={[StyleSheet.absoluteFill, { opacity: liquid ? active.isDark ? 0.34 : 0.15 : active.isDark ? 0.22 : 0.12 }]} />}
     {glow && haze ? <Svg width="100%" height="100%">
       <Defs>
-        <RadialGradient id="theme-glow" cx={warm || collage ? '94%' : '58%'} cy={cobalt && player ? '86%' : player ? '19%' : '4%'} rx={warm ? '76%' : '79%'} ry={player ? '54%' : '38%'}>
-          <Stop offset="0" stopColor={glow} stopOpacity={player ? 0.50 : 0.33} />
-          <Stop offset="0.44" stopColor={glow} stopOpacity={0.20} />
+        <RadialGradient id="theme-glow" cx={warm || collage || frosted ? '94%' : '58%'} cy={frosted ? '86%' : cobalt && player ? '86%' : player ? '19%' : '4%'} rx={warm ? '76%' : '79%'} ry={player || frosted ? '54%' : '38%'}>
+          <Stop offset="0" stopColor={glow} stopOpacity={frosted ? 0.48 : player ? 0.50 : 0.33} />
+          <Stop offset="0.44" stopColor={glow} stopOpacity={frosted ? 0.28 : 0.20} />
           <Stop offset="1" stopColor={glow} stopOpacity={0} />
         </RadialGradient>
-        <RadialGradient id="theme-haze" cx={warm ? '14%' : '13%'} cy={warm ? '23%' : '73%'} rx={warm ? '82%' : '94%'} ry={warm ? '58%' : '48%'}>
-          <Stop offset="0" stopColor={haze} stopOpacity={player ? 0.46 : 0.30} />
-          <Stop offset="0.50" stopColor={haze} stopOpacity={0.16} />
+        <RadialGradient id="theme-haze" cx={warm ? '14%' : '13%'} cy={warm ? '23%' : frosted ? '68%' : '73%'} rx={warm ? '82%' : '94%'} ry={warm ? '58%' : '48%'}>
+          <Stop offset="0" stopColor={haze} stopOpacity={frosted ? 0.40 : player ? 0.46 : 0.30} />
+          <Stop offset="0.50" stopColor={haze} stopOpacity={frosted ? 0.24 : 0.16} />
           <Stop offset="1" stopColor={haze} stopOpacity={0} />
         </RadialGradient>
         {showArtwork && <LinearGradient id="theme-artwork-fade" x1="0" y1="0" x2="0" y2="1">

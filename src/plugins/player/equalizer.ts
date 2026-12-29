@@ -63,7 +63,7 @@ export const parseEqualizer = (stored: string) => {
 export const applyEqualizer = async (enabled: boolean, gains: number[], extraDb: number, oem = false) => {
   try {
     const settings = settingState.setting
-    const filters = oem || !!installedPlugin(settings['player.equalizerMode'] === 'parametric' ? 'equalizer.parametric' : 'equalizer.graphic') || !!installedPlugin('equalizer.presets')
+    const filters = oem || settings['player.equalizerMode'] !== 'parametric' || !!installedPlugin('equalizer.parametric') || !!installedPlugin('equalizer.presets')
     const spatial = !oem && !!installedPlugin('equalizer.spatial')
     if (!filters) gains = settings['player.equalizerMode'] === 'parametric' ? [] : equalizerFrequencies.map(() => 0)
     if (!filters && !spatial) enabled = false

@@ -18,6 +18,7 @@ import { toast } from '@/utils/tools'
 import { navigations } from '@/navigation'
 import StatusBar from '@/components/common/StatusBar'
 import ThemeBackdrop from '@/components/common/ThemeBackdrop'
+import LiquidSurface from '@/components/common/LiquidSurface'
 import Image from '@/components/common/Image'
 import SceneTransition from '@/components/common/SceneTransition'
 import Main from '../Horizontal/Main'
@@ -194,7 +195,9 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
   const back = () => { setNavActiveId(root.current) }
   const openCovers = () => { void openCoverWorld('mosaic', palette).catch(error => { toast(error instanceof Error ? error.message : '封面视界暂未打开，请重试') }) }
   const tabs = [{ id: 'nav_discover', name: '推荐', icon: 'home' }, { id: 'nav_mine', name: '我的', icon: 'library-music' }] as const
-  const navSurface = (selected: boolean, pressed: boolean) => ({ backgroundColor: selected && !underline ? c.gold : pressed ? c.raised : c.surface, borderColor: selected ? c.gold : c.border, opacity: pressed ? .65 : 1 })
+  const frostedDock = Platform.OS === 'android' && !expanded && c.material === 'frosted-glass'
+  const tabSurface = frostedDock ? c.surface + '60' : c.surface
+  const navSurface = (selected: boolean, pressed: boolean) => ({ backgroundColor: selected && !underline ? c.gold : pressed ? c.raised : tabSurface, borderColor: selected ? c.gold : c.border, opacity: pressed ? .65 : 1 })
   const navInk = (selected: boolean) => selected ? underline ? c.gold : c.onGold : c.muted
   return <PlayerClearance.Provider value={miniClearance}><View style={{ flex: 1, backgroundColor: c.background, paddingTop: (immersive ? 0 : NativeStatusBar.currentHeight ?? 0) + 12 }}>
     <ThemeBackdrop /><StatusBar />
@@ -226,8 +229,9 @@ export default function SimpleHome({ componentId }: { componentId: string }) {
     </View>
     {!keyboard && <View pointerEvents="box-none" onLayout={event => { setDockHeight(Math.ceil(event.nativeEvent.layout.height)) }}
       style={[s.dock, { paddingBottom: immersive ? 24 : 14, paddingLeft: expanded ? 112 : 16 }]}>
+      {frostedDock && <LiquidSurface palette={c} radius={c.radius} />}
       {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="推荐" accessibilityState={{ selected: primary && root.current === 'nav_discover' }} onPress={() => { setNavActiveId('nav_discover') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_discover', pressed)]}><Glyph name="home" color={navInk(root.current === 'nav_discover')} size={25} /></Pressable>}
-      <View style={{ flex: 1, minWidth: 0, maxWidth: 620 }}><MiniPlayer componentId={componentId} placement="docked" minimal /></View>
+      <View style={{ flex: 1, minWidth: 0, maxWidth: 620 }}><MiniPlayer componentId={componentId} placement="docked" minimal useParentGlass={frostedDock} /></View>
       {!expanded && <Pressable accessibilityRole="tab" accessibilityLabel="我的音乐" accessibilityState={{ selected: primary && root.current === 'nav_mine' }} onPress={() => { setNavActiveId('nav_mine') }} style={({ pressed }) => [s.dockTab, navSurface(root.current === 'nav_mine', pressed)]}><Glyph name="library-music" color={navInk(root.current === 'nav_mine')} size={25} /></Pressable>}
     </View>}
     <Sheet visible={scenes} title="听我想听" onClose={() => { setScenes(false) }}>

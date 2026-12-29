@@ -13,6 +13,7 @@ export default function NativeHomeNavigation({ active, tabs, rail, short, width 
 }) {
   const palette = useNativePalette(), c = useAuralis(), request = useRef(`navigation-${++serial}`)
   const { fontScale } = useWindowDimensions()
+  const glassPadding = c.material === 'liquid-glass' ? 24 : c.material === 'frosted-glass' ? 12 : 0
   useEffect(() => {
     const subscription = events?.addListener('lxNativeImmersiveAction', (event: { action: string, value: string }) => {
       if (event.action !== 'homeNavigate') return
@@ -22,5 +23,5 @@ export default function NativeHomeNavigation({ active, tabs, rail, short, width 
     return () => { subscription?.remove() }
   }, [])
   return Navigation ? <Navigation configuration={JSON.stringify({ request: request.current, active, tabs, rail, short, underline: navigationUsesUnderline(c.material), theme: { ...palette, radius: c.radius } })}
-    style={rail ? { width: 104, height: '100%' } : { width: width ?? '100%', height: Math.max(64, Math.ceil(32 * fontScale + 16)) + (c.material === 'liquid-glass' ? 24 : 0), flexShrink: 1, overflow: 'visible' }} /> : null
+    style={rail ? { width: 104, height: '100%' } : { width: width ?? '100%', height: Math.max(64, Math.ceil(32 * fontScale + 16)) + glassPadding, flexShrink: 1, overflow: 'visible' }} /> : null
 }

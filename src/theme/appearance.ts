@@ -5,12 +5,18 @@ import { type ThemeCollection } from './auralis'
 
 export type AppearanceMode = 'light' | 'dark' | 'system'
 
-export function applyCollection(collection: ThemeCollection, appearance: AppearanceMode) {
+export function collectionAppearanceSettings(collection: ThemeCollection, appearance: AppearanceMode) {
   const isDark = appearance === 'system' ? Appearance.getColorScheme() === 'dark' : appearance === 'dark'
-  updateSetting({
+  return {
     'common.isAutoTheme': appearance === 'system',
     'theme.lightId': `${collection.id}_light`,
     'theme.darkId': `${collection.id}_dark`,
-  })
-  setTheme(`${collection.id}_${isDark ? 'dark' : 'light'}`)
+    'theme.id': `${collection.id}_${isDark ? 'dark' : 'light'}`,
+  }
+}
+
+export function applyCollection(collection: ThemeCollection, appearance: AppearanceMode) {
+  const { 'theme.id': id, ...settings } = collectionAppearanceSettings(collection, appearance)
+  updateSetting(settings)
+  setTheme(id)
 }

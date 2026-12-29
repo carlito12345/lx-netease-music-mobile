@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, PermissionsAndroid, Platform, ScrollView, View, Pressable, Text as NativeText, TextInput } from 'react-native'
+import { getLocalAudioPermission } from '@/utils/nativeModules/localAudioPermission'
 import { AURALIS, useAuralis } from '@/theme/auralis'
 import { Action, Choice, Sheet } from '../../Auralis/Primitives'
 import MusicAddModal, { type MusicAddModalType } from '@/components/MusicAddModal'
@@ -109,14 +110,8 @@ export default memo(({ active: embeddedActive }: { active?: boolean }) => {
   const requestPermission = useCallback(async () => {
       // 系统授权目录由文件选择器负责；普通路径按 Android 版本申请读取权限。
       if (Platform.OS === 'android' && paths.some(path => !path.startsWith('content://'))) {
-        const legacyPermission = PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
-        // 当前应用目标版本仍使用旧存储权限，升级目标版本后回退到媒体权限。
-        if (!await PermissionsAndroid.check(legacyPermission)) {
-          const result = await PermissionsAndroid.request(legacyPermission)
-          if (result !== PermissionsAndroid.RESULTS.GRANTED && Number(Platform.Version) >= 33) {
-            await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_MEDIA_AUDIO)
-          }
-        }
+        const permission = getLocalAudioPermission()
+        if (!await PermissionsAndroid.check(permission)) await PermissionsAndroid.request(permission)
       }
       if (Platform.OS === 'android' && Number(Platform.Version) <= 29 && !requestedWritePermission) {
         requestedWritePermission = true

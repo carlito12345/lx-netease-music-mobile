@@ -17,9 +17,11 @@ import {
 import { Provider } from '@/store/Provider'
 import ScreenMotion from '@/components/common/ScreenMotion'
 import { BackgroundColorProvider } from '@/store/backgroundColor'
+import WelcomeSetup from '@/screens/WelcomeSetup'
 
 import {
   HOME_SCREEN,
+  WELCOME_SETUP_SCREEN,
   PLAY_DETAIL_SCREEN,
   SONGLIST_DETAIL_SCREEN,
   COMMENT_SCREEN,
@@ -55,6 +57,7 @@ function WrappedComponent(Component: any) {
 export default () => {
   AppRegistry.registerComponent('LXImmersiveLyricsWindow', () => WrappedComponent(() => <ImmersiveLyricStage componentId="LXImmersiveLyricsWindow" systemWindow outsideWindow />))
   Navigation.registerComponent(HOME_SCREEN, () => WrappedComponent(Home))
+  Navigation.registerComponent(WELCOME_SETUP_SCREEN, () => WrappedComponent(WelcomeSetup))
   Navigation.registerComponent(FONT_LIBRARY_SCREEN, () => WrappedComponent(FontLibrary))
   Navigation.registerComponent(PLAY_DETAIL_SCREEN, () => WrappedComponent(PlayDetail))
   Navigation.registerComponent(SONGLIST_DETAIL_SCREEN, () => WrappedComponent(SonglistDetail))

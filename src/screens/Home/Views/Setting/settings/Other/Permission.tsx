@@ -1,7 +1,7 @@
 /**
  * Permission - 权限管理(设置>其他 分组)
  * 按新底包设计规范: Section 分组 + CheckBoxItem/Button 组件
- * 支持: 悬浮窗/通知/所有文件访问/电池优化
+ * 支持本地音乐、音频分析、悬浮窗、通知、文件访问与电池优化
  */
 import { memo, useState, useCallback, useEffect } from 'react'
 import { AppState, Linking, PermissionsAndroid, View, TouchableOpacity } from 'react-native'
@@ -10,6 +10,8 @@ import { useTheme } from '@/store/theme/hook'
 import { DESIGN } from '@/theme/design'
 import Text from '@/components/common/Text'
 import { useI18n } from '@/lang'
+import { getLocalAudioPermission } from '@/utils/nativeModules/localAudioPermission'
+import { isNotificationsEnabled } from '@/utils/nativeModules/utils'
 
 const { NativeModules } = require('react-native')
 const { PermissionModule } = NativeModules as any
@@ -28,6 +30,13 @@ export default memo(() => {
   const [permStatus, setPermStatus] = useState<Record<string, boolean>>({})
 
   const permissionList: PermissionItem[] = [
+    {
+      key: 'localAudio',
+      label: '本地音乐',
+      description: '读取设备上的音频文件，建立本地曲库',
+      check: () => PermissionsAndroid.check(getLocalAudioPermission()),
+      open: () => Linking.openSettings(),
+    },
     {
       key: 'recordAudio',
       label: '音频分析权限',
@@ -58,7 +67,7 @@ export default memo(() => {
       label: t('setting_other_permission_notification'),
       description: t('setting_other_permission_notification_desc'),
       check: async () => {
-        try { return await PermissionModule.hasNotificationPermission() } catch { return false }
+        try { return await isNotificationsEnabled() } catch { return false }
       },
       open: () => PermissionModule.openNotificationSettings(),
     },

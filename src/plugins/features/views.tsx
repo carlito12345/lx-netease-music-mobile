@@ -15,6 +15,7 @@ import { type VisualSignal, type VisualTouch } from './visualSignal'
 import RecordArtwork from '@/screens/Home/Auralis/RecordArtwork'
 import { Choice, PlayerAction, Sheet } from '@/screens/Home/Auralis/Primitives'
 import OemEqualizer from '@/screens/Home/Auralis/OemEqualizer'
+import GraphicEqualizer from '@/screens/Home/Auralis/GraphicEqualizer'
 import { ensurePlugin, installedPlugin, installPlugin, usePlugins } from './index'
 import { runtimeError, runtimeFailed, runtimeSpec, usePluginView } from './runtime'
 import { lyricPlugin, externalPlugin, visualPlugin, WALL_PLUGIN, EQ_PLUGIN } from './ids'
@@ -117,8 +118,8 @@ function FlatRecommendations({ items, width, maxSize, busy, onPlay }: WallProps)
 }
 export function CircularRecommendationWall(props: WallProps) { return Platform.OS === 'android' && installedPlugin(WALL_PLUGIN) ? <NativeRecommendationWall {...props} /> : <Feature id={WALL_PLUGIN} name="CircularRecommendationWall" props={props} fallback={<FlatRecommendations {...props} />} /> }
 type EqualizerProps = { onClose: () => void, quick?: boolean, original?: boolean }
-function BasicEqualizer({ onClose, original }: EqualizerProps) {
-  const c = useAuralis(), engine = useSettingValue('player.equalizerEngine'), enabled = useSettingValue('player.equalizerEnabled'), mode = useSettingValue('player.equalizerMode')
+function BasicEqualizer({ onClose, original, quick }: EqualizerProps) {
+  const engine = useSettingValue('player.equalizerEngine'), enabled = useSettingValue('player.equalizerEnabled'), mode = useSettingValue('player.equalizerMode')
   const [oemOpen, setOemOpen] = React.useState(!!original)
   const [tool, setTool] = React.useState<string | null>(null), choose = usePluginChoice()
   const gains = useSettingValue('player.equalizerGains'), gainDb = useSettingValue('player.playbackGainDb')
@@ -129,16 +130,17 @@ function BasicEqualizer({ onClose, original }: EqualizerProps) {
       : tool === 'presets' ? <EqualizerPresetLibrary gains={gains} gainDb={gainDb} /> : <AudioDiagnostics enabled={enabled} />}
   </Sheet>
   return <Sheet visible title="EQ 音效" onClose={onClose}>
-    <RuntimeNotice id={mode === 'parametric' ? 'equalizer.parametric' : EQ_PLUGIN} title={mode === 'parametric' ? '参数均衡器' : '图示均衡器'} />
-    {mode === 'parametric' && <Choice label="图示均衡器" detail={installedPlugin(EQ_PLUGIN) ? '切换到已安装的图示均衡器' : '独立下载并打开'} onPress={() => {
-      choose(EQ_PLUGIN, () => { updateSetting({ 'player.equalizerMode': 'graphic' }) })
-    }} />}
+    {mode === 'parametric' ? <>
+      <RuntimeNotice id="equalizer.parametric" title="参数均衡器" />
+      <Choice label="切换图示均衡器" detail="内置十段调音与预设" onPress={() => {
+        updateSetting({ 'player.equalizerMode': 'graphic' })
+      }} />
+      {enabled && <Choice label="关闭 LX 音效" detail="恢复基础播放，保留调音参数" onPress={() => { updateSetting({ 'player.equalizerEnabled': false }) }} />}
+    </> : <GraphicEqualizer quick={quick} />}
     {tools.filter(([id]) => mode !== 'parametric' || id !== 'parametric').map(([id, title]) => <Choice key={id} label={title} detail={installedPlugin('equalizer.' + id) ? '已安装，可独立使用' : '独立下载此功能'} onPress={() => {
       choose('equalizer.' + id, () => { if (id === 'parametric') updateSetting({ 'player.equalizerMode': 'parametric' }); else setTool(id) })
     }} />)}
-    {enabled && <Choice label="关闭 LX 音效" detail="恢复基础播放，保留调音参数" onPress={() => { updateSetting({ 'player.equalizerEnabled': false }) }} />}
     <Choice label="原车音效" detail="由原车多媒体处理" onPress={() => { setOemOpen(true) }} />
-    <Text style={{ color: c.muted, fontSize: 14, lineHeight: 22 }}>插件未就绪时可继续播放，已保存的音效参数仍会保留。</Text>
   </Sheet>
 }
 export function EqualizerSheet(props: EqualizerProps) {

@@ -6,7 +6,7 @@ import { useSetting } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
 import { setTheme } from '@/core/theme'
 import { useAuralis, playerComposition, type ThemeCollection } from '@/theme/auralis'
-import coreCollections from '@/theme/coreCollections.json'
+import { BUNDLED_THEME_COLLECTIONS } from '@/theme/pluginThemes'
 import liquidGlass from '@/theme/liquidGlass.json'
 import themePreviews from '@/theme/themePreviewData.json'
 import { applyCollection, type AppearanceMode } from '@/theme/appearance'
@@ -32,7 +32,12 @@ import { versionCode } from '../../../package.json'
 import { openCoverWorld } from './coverWorld'
 
 type ThemeChoice = { plugin: string, name: string, collection?: ThemeCollection, themeId?: string, isDark?: boolean, palette?: Record<string, string> }
-const themes: ThemeChoice[] = [{ plugin: '', name: coreCollections[0].name, collection: coreCollections[0] }, { plugin: 'theme.liquid', name: liquidGlass.name, collection: liquidGlass }, ...themePreviews as ThemeChoice[]]
+const themes: ThemeChoice[] = [
+  ...BUNDLED_THEME_COLLECTIONS.map(collection => ({ plugin: '', name: collection.name, collection })),
+  { plugin: 'theme.liquid', name: liquidGlass.name, collection: liquidGlass },
+  ...themePreviews as ThemeChoice[],
+]
+const themeChoiceId = (row: ThemeChoice) => row.plugin || 'theme.' + row.collection?.id
 const pages = [
   { id: 'themes', label: '主题', detail: '全局配色与界面风格', icon: 'palette' },
   { id: 'visuals', label: '播放器', detail: '播放器界面的背景、封面和音乐律动', icon: 'auto-awesome' },
@@ -112,8 +117,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   }
   const items = useMemo<GalleryItem[]>(() => {
     switch (page) {
-      case 'themes': return themes.map(row => ({ label: row.name, detail: row.collection?.description ?? '全局配色', id: row.plugin || 'theme.auralis', plugin: row.plugin,
-        installed: !row.plugin || pluginReady(row.plugin), selected: (theme ? theme.plugin || 'theme.auralis' : current.collection ? 'theme.' + current.collection.id : themes.find(item => item.themeId === settings['theme.id'])?.plugin) === (row.plugin || 'theme.auralis'), category: row.collection ? '主题风格' : '基础配色' }))
+      case 'themes': return themes.map(row => ({ label: row.name, detail: row.collection?.description ?? '全局配色', id: themeChoiceId(row), plugin: row.plugin,
+        installed: !row.plugin || pluginReady(row.plugin), selected: themeChoiceId(previewTheme) === themeChoiceId(row), category: row.collection ? '主题风格' : '基础配色' }))
       case 'lyrics': return [
         ...LYRIC_STYLES.map(row => ({ id: 'lyric.' + row.id, label: row.name, style: row.id, effect: 'native', plugin: lyricPlugin(row.id, value['ui.immersiveRippleMaterial']), installed: pluginReady(lyricPlugin(row.id, value['ui.immersiveRippleMaterial'])), selected: effect === 'native' && value['ui.immersiveLyricStyle'] === row.id, detail: row.detail, category: '经典排版' })),
         ...EFFECT_GROUPS.flatMap(group => group.modes.map(([id, label]) => ({ id: externalPlugin(group.engine, id), label, detail: `${group.title} 原版沉浸场景`, effect: `${group.engine}:${id}`, plugin: externalPlugin(group.engine, id), installed: pluginReady(externalPlugin(group.engine, id)), selected: effect === `${group.engine}:${id}`, category: group.title }))),
@@ -124,10 +129,14 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         ...BACKGROUNDS.map(row => ({ id: 'background.' + row.id, label: row.name, detail: row.detail, key: 'player.appearance.background', value: row.id, plugin: ['aurora', 'metal', 'fluid'].includes(row.id) ? 'background.' + row.id : '', installed: !['aurora', 'metal', 'fluid'].includes(row.id) || pluginReady('background.' + row.id), selected: value['player.appearance.background'] === row.id, category: '播放器背景' })),
         ...VISUAL_MODES.map(row => ({ id: 'visual.' + row.id, label: row.name, detail: row.detail, key: 'player.visual.mode', value: row.id, plugin: row.id === 'off' ? '' : 'visual.' + row.id, installed: row.id === 'off' || pluginReady('visual.' + row.id), selected: value['player.visual.mode'] === row.id, category: '音乐律动' })),
       ]
-      case 'functions': return extensionEntries(plugins.catalog, plugins.installed).filter(row => ['equalizer', 'function'].includes(extensionCategory(row))).map(row => ({
+      case 'functions': return [{
+        id: 'equalizer.graphic', label: '图示均衡器', installed: true, equalizer: true, category: 'EQ 音效', detail: '内置十段调音 · 点按打开',
+      }, ...extensionEntries(plugins.catalog, plugins.installed).filter(row =>
+        row.id !== 'equalizer.graphic' && ['equalizer', 'function'].includes(extensionCategory(row)),
+      ).map(row => ({
         id: row.id, label: row.name, plugin: row.id, installed: pluginReady(row.id), category: row.kind === 'equalizer' ? 'EQ 音效' : '播放扩展',
         equalizer: row.kind === 'equalizer', detail: pluginReady(row.id) ? '已安装 · 点按打开' : pluginSize(row.bytes), minHost: row.minHost,
-      }))
+      }))]
     }
   }, [page, plugins.catalog, plugins.installed, theme, current.collection, settings['theme.id'], effect, JSON.stringify(draft)])
   const selected = items.find(row => row.id === selection[page]) ?? (page === 'lyrics' && external ? items.find(row => row.effect === effect) : undefined) ?? items.find(row => row.selected)
@@ -214,7 +223,12 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       await prepare(item)
       if (item.id === 'visual.cover-world' || item.id === 'visual.cover-flow') { closeDecorationCenter(); await openCoverWorld(item.id === 'visual.cover-flow' ? 'flow' : 'mosaic', { ...appearance, ...nativeColors(current) }); return }
       if (item.id === 'visual.lyric-cleanup') { setPage('lyrics'); setDraft(prior => ({ ...prior, 'player.lyrics.cleanup': value['player.lyrics.cleanup'] === 'off' ? 'standard' : value['player.lyrics.cleanup'] })); setApplied(false); return }
-      if (item.equalizer) { if (item.id === 'equalizer.parametric') updateSetting({ 'player.equalizerMode': 'parametric' }); setEqualizer(true) }
+      if (item.equalizer) {
+        if (item.id === 'equalizer.parametric' || item.id === 'equalizer.graphic') {
+          updateSetting({ 'player.equalizerMode': item.id === 'equalizer.graphic' ? 'graphic' : 'parametric' })
+        }
+        setEqualizer(true)
+      }
       else if (item.id === 'visual.lyric-prism') { setPage('lyrics'); setDraft(prior => ({ ...prior, 'playDetail.effect.lyricGradient.enabled': true })) }
       else if (item.id.startsWith('lyrics.')) {
         const keys: Record<string, keyof LX.AppSetting> = { 'lyrics.ink-glow': 'player.lyrics.glow', 'lyrics.ink-gradient': 'playDetail.effect.lyricGradient.enabled', 'lyrics.line-focus': 'player.lyrics.focus', 'lyrics.depth-alternate': 'player.lyrics.alternate' }
@@ -253,7 +267,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       return
     }
     setSelection(prior => ({ ...prior, [page]: item.id })); setApplied(false)
-    if (page === 'themes') { const row = themes.find(row => (row.plugin || 'theme.auralis') === item.id); setThemeChoice(row); await prepare(item); return }
+    if (page === 'themes') { const row = themes.find(row => themeChoiceId(row) === item.id); setThemeChoice(row); await prepare(item); return }
     if (item.font) {
       setDraft(prior => ({ ...prior, 'player.lyrics.font': item.plugin!.replace(/^font\./, ''), 'player.lyrics.artFont': true }))
       return
@@ -271,7 +285,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   }, [navigation.plugin, items])
   return <><NativeGallery visible={navigation.visible && !equalizer} title="扩展中心" presentation="decorations" onClose={closeDecorationCenter} items={items} onSelect={onSelect}
     content={{ page, pages, controls, selectedId: selected?.id ?? '', selected, previewAppearance, player, previewKind,
-      homeTheme: { ...nativeColors(palette as any), material: previewTheme.collection?.material ?? 'classic', radius: previewTheme.collection?.radius ?? 22 },
+      homeTheme: { ...nativeColors(palette as any), isDark: previewTheme.isDark ?? dark, material: previewTheme.collection?.material ?? 'classic', radius: previewTheme.collection?.radius ?? 22 },
       previewCovers: [require('@/resources/auralis/playlists.webp'), require('@/resources/auralis/rankings.webp'), require('@/resources/auralis/newest.webp')].map(image => Image.resolveAssetSource(image).uri),
       previewActions: page === 'themes' ? [{ label: '首页', description: '首页预览', action: 'previewPage', value: 'home', selected: themePreview === 'home' }, { label: '播放器', description: '播放器预览', action: 'previewPage', value: 'player', selected: themePreview === 'player' },
         ...(previewTheme.collection ? [{ label: '深色', action: 'previewMode', value: 'dark', selected: dark }, { label: '浅色', action: 'previewMode', value: 'light', selected: !dark }] : [])] : [],

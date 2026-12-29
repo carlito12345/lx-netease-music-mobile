@@ -16,15 +16,18 @@ import kotlin.math.roundToInt
 
 /** 内容使用普通表面；导航、弹层和浮动播控按需使用玻璃材质。 */
 object NativeSurface {
+    fun usesGlass(material: String) = material == "liquid-glass" || material == "frosted-glass"
+
     fun drawable(theme:JSONObject,fill:Int,radius:Float,corners:FloatArray?=null,stroke:Int=Color.TRANSPARENT,strokeWidth:Int=0,glass:Boolean=false):Drawable {
         val material=theme.optString("uiMaterial",theme.optString("material"))
-        if(glass && material=="liquid-glass" && fill!=Color.TRANSPARENT && fill!=theme.optInt("gold")) {
-            return GlassDrawable(fill,radius,corners,theme.optBoolean("isDark",Color.luminance(fill)<.4),theme.optInt("gold",fill),theme.optInt("accentEnd",theme.optInt("gold",fill)))
+        if(glass && usesGlass(material) && fill!=Color.TRANSPARENT && fill!=theme.optInt("gold")) {
+            val accent = theme.optInt("gold",fill)
+            return GlassDrawable(fill,radius,corners,theme.optBoolean("isDark",Color.luminance(fill)<.4),accent,theme.optInt("accentEnd",accent),material=="frosted-glass")
         }
         if(material=="liquid-glass" && fill==theme.optInt("gold")) return GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(fill,theme.optInt("accentEnd",fill))).apply { if(corners!=null) cornerRadii=corners else cornerRadius=radius }
         return GradientDrawable().apply { setColor(fill); if(corners!=null) cornerRadii=corners else cornerRadius=radius; if(strokeWidth>0) setStroke(strokeWidth,stroke) }
     }
-    private class GlassDrawable(private val tint:Int,private val radius:Float,private val corners:FloatArray?,private val dark:Boolean,private val accent:Int,private val accentEnd:Int):Drawable() {
+    private class GlassDrawable(private val tint:Int,private val radius:Float,private val corners:FloatArray?,private val dark:Boolean,private val accent:Int,private val accentEnd:Int,private val frosted:Boolean):Drawable() {
         private val shape=Path(); private val frame=RectF()
         private val fill=Paint(Paint.ANTI_ALIAS_FLAG)
         private val rim=Paint(Paint.ANTI_ALIAS_FLAG).apply { style=Paint.Style.STROKE; strokeWidth=1.25f }
@@ -40,8 +43,16 @@ object NativeSurface {
             val alpha=if(dark) 42 else 28
             fill.shader=LinearGradient(frame.left,frame.top,frame.right,frame.bottom,
                 if(dark) intArrayOf(blend(tint,Color.WHITE,.13f,alpha),blend(tint,Color.BLACK,.02f,alpha+8)) else intArrayOf(blend(Color.WHITE,accent,.28f,122),blend(Color.WHITE,accentEnd,.22f,92)),null,Shader.TileMode.CLAMP)
-            rim.shader=LinearGradient(frame.left,frame.top,frame.right,frame.bottom,
-                intArrayOf(Color.argb(if(dark) 125 else 240,255,255,255),Color.argb(if(dark) 24 else 70,120,150,185),Color.argb(if(dark) 52 else 160,245,250,255)),floatArrayOf(0f,.55f,1f),Shader.TileMode.CLAMP)
+            val rimColors = if (frosted) intArrayOf(
+                Color.argb(if (dark) 156 else 240, 255, 252, 225),
+                (accent and 0x00ffffff) or 0x58000000,
+                (accentEnd and 0x00ffffff) or 0x85000000.toInt(),
+            ) else intArrayOf(
+                Color.argb(if(dark) 125 else 240,255,255,255),
+                Color.argb(if(dark) 24 else 70,120,150,185),
+                Color.argb(if(dark) 52 else 160,245,250,255),
+            )
+            rim.shader=LinearGradient(frame.left,frame.top,frame.right,frame.bottom,rimColors,floatArrayOf(0f,.55f,1f),Shader.TileMode.CLAMP)
             light.shader=LinearGradient(frame.left,frame.top,frame.left,frame.top+frame.height().coerceAtMost(140f),
                 intArrayOf(Color.argb(if(dark) 18 else 65,255,255,255),Color.TRANSPARENT),null,Shader.TileMode.CLAMP)
             val scale=min(1f,1024f/maxOf(bounds.width(),bounds.height()))

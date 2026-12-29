@@ -97,6 +97,7 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   const [themesOpen, setThemesOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [miniHeight, setMiniHeight] = useState(94)
+  const [glassDockHeight, setGlassDockHeight] = useState(156)
   const [navigationInset, setNavigationInset] = useState(0)
   const [sceneWidth, setSceneWidth] = useState(0)
   const miniBottom = 30 + (immersive ? navigationInset : 0)
@@ -117,8 +118,9 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
   const expanded = shortWide || availableWidth >= 840 && width > height
   const contentWidth = availableWidth - (expanded ? 104 : 0)
   const compact = contentWidth < 700 * Math.max(1, fontScale)
-  const docked = !expanded && ['ember', 'nightwave', 'cobalt', 'record', 'collage', 'cinema'].includes(c.material)
-  const miniClearance = keyboard || docked || shortWide ? 16 : miniHeight + miniBottom + 16
+  const frostedDock = !expanded && c.material === 'frosted-glass'
+  const docked = frostedDock || !expanded && ['ember', 'nightwave', 'cobalt', 'record', 'collage', 'cinema'].includes(c.material)
+  const miniClearance = keyboard || shortWide ? 16 : frostedDock ? glassDockHeight + 16 : docked ? 16 : miniHeight + miniBottom + 16
   const back = () => { setNavActiveId(nav === 'nav_setting' ? commonState.lastNavActiveId : rootTab.current) }
   const openCovers = () => { void openCoverWorld('mosaic', palette).catch(error => { toast(error instanceof Error ? error.message : '封面视界暂未打开，请重试') }) }
 
@@ -216,7 +218,9 @@ export default function AuralisHome({ componentId }: { componentId: string }) {
     </View>}
     </View>
     </View>
-    {!keyboard && !shortWide && (docked ? <View style={[s.dock, { paddingBottom: immersive ? Math.max(navigationInset, 10) : 10 }]}>
+    {!keyboard && !shortWide && (docked ? <View pointerEvents={frostedDock ? 'box-none' : 'auto'}
+      onLayout={frostedDock ? event => { setGlassDockHeight(Math.ceil(event.nativeEvent.layout.height)) } : undefined}
+      style={[s.dock, frostedDock && s.frostedDock, { paddingBottom: immersive ? Math.max(navigationInset, 10) : 10 }]}>
       <MiniPlayer componentId={componentId} placement="docked" />
       {isRoot && <MainNavigation active={nav} />}
     </View> : <MiniPlayer componentId={componentId} bottom={miniBottom} onHeight={setMiniHeight} />)}
@@ -253,4 +257,5 @@ const s = StyleSheet.create({
   tools: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' }, tool: { borderWidth: 0 }, source: { minHeight: 44, alignSelf: 'flex-start', paddingHorizontal: 0, flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 4 },
   secondary: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 18 },
   dock: { width: '100%', alignSelf: 'center', paddingHorizontal: 12, gap: 6 },
+  frostedDock: { position: 'absolute', bottom: 0 },
 })

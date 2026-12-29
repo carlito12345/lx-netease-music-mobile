@@ -1,4 +1,4 @@
-import { getData } from '@/plugins/storage'
+import { getData, saveData } from '@/plugins/storage'
 import { storageDataPrefix, storageDataPrefixOld } from '@/config/constant'
 import { initSetting, showPactModal } from '@/core/common'
 import { startInterfaceFont } from '@/theme/interfaceFont'
@@ -46,6 +46,7 @@ export default async () => {
   // Check persisted settings before initSetting creates defaults or migrates the old format.
   const [currentSetting, legacySetting] = await Promise.all([getData(storageDataPrefix.setting), getData(storageDataPrefixOld.setting)])
   const freshInstall = currentSetting == null && legacySetting == null
+  if (freshInstall) await saveData(storageDataPrefix.welcomeSetupPending, true)
   const setting = await initSetting()
   startInterfaceFont()
   bootLog('Setting inited.')

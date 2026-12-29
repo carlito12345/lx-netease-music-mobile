@@ -7,6 +7,7 @@ export const PlayerClearance = createContext(132)
 
 export { THEME_COLLECTIONS, collectionFor, type ThemeCollection } from './pluginThemes'
 export type Palette = ThemeCollection['dark']
+export const usesGlassSurface = (material: string) => material === 'liquid-glass' || material === 'frosted-glass'
 export const navigationUsesUnderline = (material: string) => ['record', 'cinema', 'metal', 'glass'].includes(material)
 
 export const discoveryFeatureCount = (material: string) => {

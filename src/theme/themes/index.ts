@@ -1,5 +1,6 @@
 import { getUserTheme, saveUserTheme } from '@/utils/data'
 import coreThemes from '@/theme/themes/coreThemes'
+import frostedGlass from '../frostedGlass.json'
 import { collectionFor, installedThemes } from '../pluginThemes'
 import { pluginImage, pluginSnapshot } from '@/plugins/features'
 import settingState from '@/store/setting/state'
@@ -14,7 +15,18 @@ export const BG_IMAGES = new Proxy({} as Record<string, ImageSourcePropType | un
   const owner = pluginSnapshot().installed.find(item => item.kind === 'theme' && Object.values(item.descriptor.assets ?? {}).includes(filename))
   return owner ? pluginImage(owner.id, filename) : undefined
 } })
-const themes = () => [...coreThemes as unknown as LX.Theme[], ...installedThemes()]
+const baseThemes = coreThemes as unknown as LX.Theme[]
+const frostedThemes: LX.Theme[] = baseThemes.filter(theme => theme.id.startsWith('auralis_')).map(theme => ({
+  ...theme,
+  id: theme.isDark ? 'frosted_dark' : 'frosted_light',
+  name: frostedGlass.name + (theme.isDark ? ' · 深色' : ' · 浅色'),
+  config: {
+    ...theme.config,
+    themeColors: { ...theme.config.themeColors, 'c-primary': frostedGlass[theme.isDark ? 'dark' : 'light'].gold },
+    extInfo: { ...theme.config.extInfo },
+  },
+}))
+const themes = () => [...new Map([...baseThemes, ...frostedThemes, ...installedThemes()].map(theme => [theme.id, theme])).values()]
 
 let userThemes: LX.Theme[]
 export const getAllThemes = async () => {
@@ -184,7 +196,7 @@ export const getTheme = async () => {
     userThemes = await getUserTheme()
     theme = userThemes.find((theme) => theme.id == themeId)
     if (!theme) {
-      themeId = shouldUseDarkColors ? 'auralis_dark' : 'auralis_light'
+      themeId = shouldUseDarkColors ? 'frosted_dark' : 'frosted_light'
       theme = themes().find((theme) => theme.id == themeId) as LX.Theme
     }
   }

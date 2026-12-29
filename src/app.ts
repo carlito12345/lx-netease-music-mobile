@@ -8,6 +8,8 @@ initCrashLog()
 crashLog('app.ts loaded')
 import '@/config/globalData'
 import { getFontSize } from '@/utils/data'
+import { getData } from '@/plugins/storage'
+import { storageDataPrefix } from '@/config/constant'
 import { exitApp } from './utils/nativeModules/utils'
 import { windowSizeTools } from './utils/windowSizeTools'
 import { listenLaunchEvent } from './navigation/regLaunchedEvent'
@@ -104,21 +106,26 @@ void Promise.all([getFontSize(), windowSizeTools.init()])
       await handleInit()
       if (!isInited) return
 
-      await navigations
-        .pushHomeScreen()
-        .then(() => {
-          void handlePushedHomeScreen()
+      const showHome = async () => {
+        await navigations.pushHomeScreen()
+        void handlePushedHomeScreen()
+      }
+      try {
+        if (await getData<boolean>(storageDataPrefix.welcomeSetupPending) === true) {
+          await navigations.pushWelcomeSetupScreen(showHome)
+        } else {
+          await showHome()
+        }
+      } catch (err: any) {
+        void tipDialog({
+          title: 'Error',
+          message: err.message,
+          btnText: 'Exit',
+          bgClose: false,
+        }).then(() => {
+          exitApp()
         })
-        .catch((err: any) => {
-          void tipDialog({
-            title: 'Error',
-            message: err.message,
-            btnText: 'Exit',
-            bgClose: false,
-          }).then(() => {
-            exitApp()
-          })
-        })
+      }
     })
   })
   .catch((err) => {

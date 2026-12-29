@@ -3,8 +3,8 @@ import { KeyboardAvoidingView, PanResponder, Platform, ScrollView, StyleSheet, T
 import Animated, { cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import Pressable from '@/components/common/MotionPressable'
 import MotionModal from '@/components/common/MotionModal'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { useAuralis } from '@/theme/auralis'
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
+import { useAuralis, usesGlassSurface } from '@/theme/auralis'
 import { musicType } from '@/theme/musicTypography'
 import PlayerGlyph from '@/components/common/PlayerGlyph'
 import OverlayHeader, { overlayScrim } from '@/components/common/OverlayHeader'
@@ -17,11 +17,18 @@ export const Glyph = ({ name, size = 24, color }: { name: string, size?: number,
   return <PlayerGlyph name={name} size={size} color={color ?? c.text} />
 }
 
-export const GradientFill = ({ from, to }: { from: string, to: string }) => <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+export const GradientFill = ({ from, to, radial }: { from: string, to: string, radial?: boolean }) => <View pointerEvents="none" style={StyleSheet.absoluteFill}>
   <Svg width="100%" height="100%">
-    <Defs><LinearGradient id="accent" x1="0%" x2="100%" y1="15%" y2="85%">
-      <Stop offset="0" stopColor={from} /><Stop offset="1" stopColor={to} />
-    </LinearGradient></Defs>
+    <Defs>{radial
+      ? <RadialGradient id="accent" cx="50%" cy="50%" rx="50%" ry="50%">
+        <Stop offset="0" stopColor={from} />
+        <Stop offset="0.55" stopColor={from} stopOpacity={0.48} />
+        <Stop offset="1" stopColor={to} />
+      </RadialGradient>
+      : <LinearGradient id="accent" x1="0%" x2="100%" y1="15%" y2="85%">
+        <Stop offset="0" stopColor={from} /><Stop offset="1" stopColor={to} />
+      </LinearGradient>}
+    </Defs>
     <Rect width="100%" height="100%" fill="url(#accent)" />
   </Svg>
 </View>
@@ -76,7 +83,7 @@ const SheetSurface = ({ visible, title, onClose, children, wide, listHeight, clo
   return <MotionModal visible={visible} origin={fromBottom ? 'bottom' : 'center'} scrimColor={overlayScrim} onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.scrim, fromBottom && s.bottomScrim]}>
       <Pressable accessibilityLabel="关闭弹窗" accessibilityRole="button" onPress={onClose} style={StyleSheet.absoluteFill} />
-      <Animated.View accessibilityViewIsModal style={[s.sheet, wide && s.wideSheet, listHeight != null && { height: listHeight, maxHeight: '88%', paddingBottom: 12 }, { backgroundColor: Platform.OS === 'android' && c.material === 'liquid-glass' ? 'transparent' : c.surface, borderColor: c.border, borderRadius: 28, overflow: 'hidden' }, fromBottom && s.bottomSheet, dragStyle]}>
+      <Animated.View accessibilityViewIsModal style={[s.sheet, wide && s.wideSheet, listHeight != null && { height: listHeight, maxHeight: '88%', paddingBottom: 12 }, { backgroundColor: Platform.OS === 'android' && usesGlassSurface(c.material) ? 'transparent' : c.surface, borderColor: c.border, borderRadius: 28, overflow: 'hidden' }, fromBottom && s.bottomSheet, dragStyle]}>
         <LiquidSurface palette={c} />
         {fromBottom && <View collapsable={false} {...gesture.panHandlers} style={{ height: 28, alignItems: 'center', justifyContent: 'center' }}>
           <View accessible={false} style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: c.muted, opacity: .35 }} />

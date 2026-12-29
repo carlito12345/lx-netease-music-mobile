@@ -183,22 +183,25 @@ class NativeHomeNavigation(context:ThemedReactContext):FrameLayout(context) {
     fun configure(value:String) { if(value==last) return; last=value; data=JSONObject(value); render() }
     private fun render() {
         val theme=data.getJSONObject("theme"); val rail=data.optBoolean("rail"); val underline=data.optBoolean("underline")
-        liquid=theme.optString("material")=="liquid-glass" && !rail
-        glass.visibility=if(liquid) VISIBLE else GONE
-        glass.appearance(theme,dp(999).toFloat())
-        (bar.layoutParams as LayoutParams).apply { topMargin=if(liquid) dp(12) else 0; bottomMargin=topMargin; bar.layoutParams=this }
+        val material=theme.optString("material")
+        liquid=material=="liquid-glass" && !rail
+        val frosted=material=="frosted-glass" && !rail
+        val translucent=liquid || frosted
+        glass.visibility=if(translucent) VISIBLE else GONE
+        glass.appearance(theme,dp(if(frosted) theme.optInt("radius",24) else 999).toFloat())
+        (bar.layoutParams as LayoutParams).apply { topMargin=dp(if(liquid) 12 else if(frosted) 6 else 0); bottomMargin=topMargin; bar.layoutParams=this }
         val color={ key:String -> theme.getInt(key) }; val radius=dp(theme.optInt("radius",22)).toFloat()
         bar.removeAllViews(); bar.orientation=if(rail) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; bar.setPadding(dp(4),dp(4),dp(4),dp(4))
-        bar.background=if(rail || liquid) null else NativeSurface.drawable(theme,color("surface"),radius)
+        bar.background=if(rail || translucent) null else NativeSurface.drawable(theme,color("surface"),radius)
         val tabs=data.getJSONArray("tabs")
         for(i in 0 until tabs.length()) {
             val tab=tabs.getJSONObject(i); val selected=data.optString("active")==tab.getString("id")
             val item=FrameLayout(context).apply { isSelected=selected; isFocusable=true; contentDescription=tab.getString("title") }
-            val shape=GradientDrawable().apply { setColor(if(selected && liquid) (color("raised") and 0x00ffffff) or 0x66000000 else if(selected && !underline) color("gold") else Color.TRANSPARENT); cornerRadius=if(liquid) dp(999).toFloat() else (radius-dp(5)).coerceAtLeast(dp(6).toFloat()) }
+            val shape=GradientDrawable().apply { setColor(if(selected && translucent) (color("raised") and 0x00ffffff) or 0x66000000 else if(selected && !underline) color("gold") else Color.TRANSPARENT); cornerRadius=if(liquid) dp(999).toFloat() else (radius-dp(5)).coerceAtLeast(dp(6).toFloat()) }
             item.background=RippleDrawable(ColorStateList.valueOf(color("raised")),null,shape)
             val title=TextView(context).apply {
                 text=tab.getString("title"); textSize=if(rail) 15f else 16f; gravity=Gravity.CENTER; maxLines=2; includeFontPadding=false; isSelected=selected
-                setTextColor(if(selected) color(if(underline || liquid) "gold" else "onGold") else color("text"))
+                setTextColor(if(selected) color(if(underline || translucent) "gold" else "onGold") else color("text"))
                 typeface=ReactFontManager.getInstance().getTypeface(theme.optString("interfaceFamily","sans-serif"),Typeface.NORMAL,context.assets)
                 importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
@@ -210,7 +213,7 @@ class NativeHomeNavigation(context:ThemedReactContext):FrameLayout(context) {
             bar.addView(item,if(rail) LinearLayout.LayoutParams(-1,dp(if(data.optBoolean("short")) 48 else 56)) else LinearLayout.LayoutParams(0,-1,tab.getString("title").length+1.8f))
         }
         val selected=(0 until tabs.length()).firstOrNull { tabs.getJSONObject(it).getString("id")==data.optString("active") } ?: 0
-        val fill=if(liquid) (color("gold") and 0x00ffffff) or 0x44000000 else color("gold")
+        val fill=if(translucent) (color("gold") and 0x00ffffff) or 0x44000000 else color("gold")
         bar.enabledMotion=theme.optBoolean("motion",true)
         bar.highlight(if(underline) -1 else selected,fill,if(liquid) (theme.optInt("accentEnd",color("gold")) and 0x00ffffff) or 0x44000000 else fill)
         requestLayout()
