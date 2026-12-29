@@ -40,7 +40,7 @@ export default forwardRef<BubbleSearchType, BubbleSearchProps>(function SearchFi
   </View>
 })
 const s = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
+  container: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   input: { flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 10, fontSize: 17, lineHeight: 24, includeFontPadding: false, textAlignVertical: 'center' },
   button: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 })
