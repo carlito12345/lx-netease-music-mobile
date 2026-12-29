@@ -1,10 +1,15 @@
 LX Music 网易版, car-oriented customization by carlito.
 
-License scope: LICENSE-MIT is the additional license for independently owned
-original contributions by the maintainer. The original Apache-2.0 LICENSE is
-preserved, as are all upstream and third-party notices. MIT does not relicense
-upstream code, third-party material, fonts, media, or bundled dependencies, and
-does not remove their existing license obligations. See THIRD_PARTY_NOTICES.md.
+License scope:
+- LICENSE is the upstream Apache-2.0 license. Upstream and third-party notices
+  and the applicable licenses continue to apply to those materials.
+- LICENSE-MIT applies to original maintainer contributions released under MIT.
+  Existing license grants continue to apply to the copies they cover.
+- LICENSE-NONCOMMERCIAL.md applies to separately identified future original
+  material with the corresponding rightsholder's authorization. Scope is
+  recorded in the relevant file or accompanying license inventory.
+
+See THIRD_PARTY_NOTICES.md for component notices and source references.
 
 Upstream history and source references from the original project README:
 - LX-N Music: https://github.com/souvenp/lx-netease-music-mobile

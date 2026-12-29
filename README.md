@@ -48,11 +48,17 @@ Windows 可使用 `gradlew.bat assembleDebug`。正式发行与签名流程见 [
 - [LX-N Music](https://github.com/souvenp/lx-netease-music-mobile)
 - [ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile)
 
-本项目保留上游 [Apache-2.0 许可](LICENSE) 及适用的第三方许可。carlito 独立拥有权利的原创改动采用 [MIT 许可](LICENSE-MIT)。MIT 不覆盖上游或第三方组件。完整来源声明见 [NOTICE](NOTICE) 和 [第三方来源与许可](THIRD_PARTY_NOTICES.md)。
+仓库按材料分别适用许可。
+
+- **上游及第三方**适用[原 Apache-2.0 许可](LICENSE)和各组件的许可。来源和署名见 [NOTICE](NOTICE) 与[第三方许可清单](THIRD_PARTY_NOTICES.md)。
+- **既有原创改动**继续适用发布时授予的 [MIT 许可](LICENSE-MIT)。[72088 修订版](https://github.com/carlito12345/lx-netease-music-mobile/releases/tag/v1.8.87-72088-r2)沿用其发布时的许可。
+- **后续独立原创材料**在掌握相应权利并明确标注后，适用 [LX Music 非商业许可 1.0](LICENSE-NONCOMMERCIAL.md)。该部分公开源码，允许个人使用、修改、重新打包和免费再分发。商业使用和出售须取得另行授权。分发时须注明本项目来源，重新打包的 APK 须同时在应用内标明来源和打包者。
+
+非商业许可的适用范围由文件头或随附许可清单确定。分发受 GPL 或 AGPL 约束的组合程序时，须遵守其对应源码、再分发和许可兼容性要求。
 
 ## 自愿赞助
 
-如果你喜欢这个项目，欢迎自愿支持开发与维护。赞助不影响软件功能或开源许可赋予的权利。
+欢迎自愿支持开发与维护。所有用户享有相同的免费下载和使用条件。
 
 | 支付宝 | 微信 |
 | :---: | :---: |
