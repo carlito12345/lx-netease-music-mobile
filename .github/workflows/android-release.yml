@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to build, such as v1.8.87-72081
+        description: Existing release tag to build, such as v1.8.87-72088 or v1.8.87-72088-r3
         type: string
         required: true
       draft_id:
@@ -60,7 +60,7 @@ jobs:
           PUBLISH_RELEASE: ${{ inputs.publish }}
           EXISTING_DRAFT_ID: ${{ inputs.draft_id }}
         run: |
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+(-r[1-9][0-9]*)?$ ]]
           commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
           if [[ "$TEST_APK" == true ]]; then
@@ -70,7 +70,7 @@ jobs:
           git checkout --detach "$commit"
           version=$(node -p "require('./package.json').version")
           code=$(node -p "require('./package.json').versionCode")
-          [[ "$RELEASE_TAG" == "v$version-$code" ]]
+          [[ "${RELEASE_TAG%-r*}" == "v$version-$code" ]]
           printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
 
       - name: Load the current signing and APK verification checks

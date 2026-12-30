@@ -33,20 +33,23 @@ const initial = async ({
 }) => {
   if (global.lx.playerStatus.isIniting || global.lx.playerStatus.isInitialized) return
   global.lx.playerStatus.isIniting = true
-  console.log('Cache Size', cacheSize * 1024)
-  await migratePlayerCache()
-  await initializeAudioOutput()
-  await applySavedEqualizer()
-  await TrackPlayer.setupPlayer({
-    maxCacheSize: cacheSize * 1024,
-    maxBuffer: 1000,
-    waitForBuffer: true,
-    handleAudioFocus: isHandleAudioFocus,
-    audioOffload: isEnableAudioOffload,
-    autoUpdateMetadata: false,
-  })
-  global.lx.playerStatus.isInitialized = true
-  global.lx.playerStatus.isIniting = false
+  try {
+    console.log('Cache Size', cacheSize * 1024)
+    await migratePlayerCache()
+    await initializeAudioOutput()
+    await applySavedEqualizer()
+    await TrackPlayer.setupPlayer({
+      maxCacheSize: cacheSize * 1024,
+      maxBuffer: 1000,
+      waitForBuffer: true,
+      handleAudioFocus: isHandleAudioFocus,
+      audioOffload: isEnableAudioOffload,
+      autoUpdateMetadata: false,
+    })
+    global.lx.playerStatus.isInitialized = true
+  } finally {
+    global.lx.playerStatus.isIniting = false
+  }
   await updateOptions()
   await setVolume(volume)
   await setPlaybackRate(playRate)

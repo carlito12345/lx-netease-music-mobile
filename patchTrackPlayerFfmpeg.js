@@ -769,7 +769,103 @@ ${anchor}`)
     public void isCached(`)
       fs.writeFileSync(musicModule, sourcePreload)
     }
-    const exoPlayback = path.join(path.dirname(musicManager), 'player/ExoPlayback.java')
+  let connectionBridge = fs.readFileSync(musicModule, 'utf8').replace(/\r\n/g, '\n')
+  if (!connectionBridge.includes('private void readConnectedPlayer(')) {
+    connectionBridge = replace(connectionBridge, `    /**
+     * Waits for a connection to the service and/or runs the {@link Runnable} in the player thread
+     */
+    private void waitForConnection(Runnable r) {
+        if(binder != null) {
+            binder.post(r);
+            return;
+        } else {
+            initCallbacks.add(r);
+        }
+
+        if(connecting) return;
+
+        ReactApplicationContext context = getReactApplicationContext();
+
+        // Binds the service to get a MediaWrapper instance
+        Intent intent = new Intent(context, MusicService.class);
+        context.startService(intent);
+        intent.setAction(Utils.CONNECT_INTENT);
+        context.bindService(intent, this, 0);
+
+        connecting = true;
+    }`, `    private void waitForConnection(Promise callback, Runnable action) {
+        // The player and ServiceConnection callbacks share the main looper.
+        com.facebook.react.bridge.UiThreadUtil.runOnUiThread(() -> {
+            if (binder != null) {
+                action.run();
+                return;
+            }
+
+            if (!connecting) {
+                ReactApplicationContext context = getReactApplicationContext();
+                Intent intent = new Intent(context, MusicService.class);
+                try {
+                    if (context.startService(intent) == null) {
+                        callback.reject("E_PLAYER_UNAVAILABLE", "Could not start the playback service");
+                        return;
+                    }
+                    intent.setAction(Utils.CONNECT_INTENT);
+                    connecting = context.bindService(intent, this, 0);
+                } catch (IllegalStateException | SecurityException error) {
+                    callback.reject("E_PLAYER_UNAVAILABLE", error);
+                    return;
+                }
+                if (!connecting) {
+                    callback.reject("E_PLAYER_UNAVAILABLE", "Could not bind to the playback service");
+                    return;
+                }
+            }
+
+            initCallbacks.add(() -> {
+                if (binder == null) {
+                    callback.reject("E_PLAYER_UNAVAILABLE", "The playback service disconnected");
+                    return;
+                }
+                action.run();
+            });
+        });
+    }
+
+    private void readConnectedPlayer(Promise callback, int disconnectedValue, Runnable action) {
+        com.facebook.react.bridge.UiThreadUtil.runOnUiThread(() -> {
+            if (binder == null) {
+                callback.resolve(disconnectedValue);
+                return;
+            }
+            action.run();
+        });
+    }`)
+    connectionBridge = replace(connectionBridge, '            binder.post(initCallbacks.remove());',
+      '            initCallbacks.remove().run();')
+    for (const method of ['getPosition', 'getDuration', 'getBufferedPosition']) {
+      const signature = `    public void ${method}(final Promise callback) {\n`
+      connectionBridge = replace(connectionBridge, signature + '        waitForConnection(() -> {',
+        signature + '        readConnectedPlayer(callback, 0, () -> {')
+    }
+    connectionBridge = replace(connectionBridge, `    public void getState(final Promise callback) {
+        if (binder == null) {
+            callback.resolve(PlaybackStateCompat.STATE_NONE);
+        } else {
+            waitForConnection(() -> callback.resolve(binder.getPlayback().getState()));
+        }
+    }`, `    public void getState(final Promise callback) {
+        readConnectedPlayer(callback, PlaybackStateCompat.STATE_NONE,
+                () -> callback.resolve(binder.getPlayback().getState()));
+    }`)
+    const promiseMethod = /(^    public void \w+\([^\n]*\bPromise (\w+)\) \{\n)([\s\S]*?)(?=^    \})/gm
+    connectionBridge = connectionBridge.replace(promiseMethod, (method, signature, promise, body) =>
+      signature + body.replaceAll('waitForConnection(() ->', `waitForConnection(${promise}, () ->`))
+    if (connectionBridge.includes('waitForConnection(() ->')) {
+      throw new Error('LX playback service patch could not locate the promise for a bridge call')
+    }
+    fs.writeFileSync(musicModule, connectionBridge)
+  }
+  const exoPlayback = path.join(path.dirname(musicManager), 'player/ExoPlayback.java')
   let exoSource = fs.readFileSync(exoPlayback, 'utf8').replace(/\r\n/g, '\n')
   // Media3 can echo AUDIO_FOCUS_LOSS when pause is repeated after losing focus.
   // An already-paused engine needs no second playWhenReady update.

@@ -11,7 +11,7 @@ release_id=$2
 publish=$3
 shift 3
 [[ ${GITHUB_REPOSITORY:-} == 'carlito12345/lx-netease-music-mobile' ]]
-[[ "$release_id" =~ ^[0-9]+$ && "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
+[[ "$release_id" =~ ^[0-9]+$ && "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+(-r[1-9][0-9]*)?$ ]]
 release_api="repos/$GITHUB_REPOSITORY/releases/$release_id"
 
 find_asset() {
