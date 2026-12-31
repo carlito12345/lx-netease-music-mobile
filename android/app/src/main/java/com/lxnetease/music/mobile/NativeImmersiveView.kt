@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.view.*
 import android.view.animation.PathInterpolator
 import android.widget.*
+import com.carlito.lx.immersive.render.ImmersiveAtmosphereView
 import com.facebook.drawee.backends.pipeline.Fresco
 import com.facebook.drawee.generic.GenericDraweeHierarchyBuilder
 import com.facebook.drawee.drawable.ScalingUtils
@@ -37,7 +38,7 @@ import kotlin.math.*
 /** 沉浸页的布局、手势、菜单、进度与视效生命周期均在原生窗口运行。 */
 class NativeImmersiveView(private val react: ThemedReactContext, private val screensaver: Boolean, private val preview: Boolean = false) : FrameLayout(react) {
     private val backgroundLayer = FrameLayout(context)
-    private val atmosphere = Atmosphere(context)
+    private val atmosphere = ImmersiveAtmosphereView(context)
     private val lyrics = ImmersiveLyricCanvas(context)
     private val cover = artwork()
     private val identity = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -54,6 +55,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     private val download = label(17f)
     private val returnCurrent = label(15f)
     private var config = JSONObject()
+    private var sceneLook = config.immersiveNativeLook()
     private var track = JSONObject()
     @Volatile private var currentStyle = "depth"
     private var currentEffect = "native"
@@ -204,9 +206,10 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         val serialized = value.toString()
         if (appearanceText == serialized) return
         appearanceText = serialized; config = value
+        sceneLook = value.immersiveNativeLook()
         intensity = value.optDouble("intensity", 1.35).toFloat()
-        currentStyle = value.optString("style", "depth"); currentEffect = value.optString("effect", "native")
-        setBackgroundColor(tint("background", Color.BLACK)); atmosphere.configure(value)
+        currentStyle = sceneLook.style; currentEffect = value.optString("effect", "native")
+        setBackgroundColor(sceneLook.background); atmosphere.configure(sceneLook)
         (if(preview) null else NativeImmersiveSession.activity?.window?.decorView)?.let { decor ->
             val flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             decor.systemUiVisibility = if (value.optBoolean("isDark", true)) decor.systemUiVisibility and flags.inv() else decor.systemUiVisibility or flags
@@ -244,19 +247,15 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     }
 
     private fun updateLyricConfig() {
-        val compact = width / resources.displayMetrics.density < 600
+        val widthDp = (width / resources.displayMetrics.density).toInt()
+        val compact = widthDp < 600
         clock.textSize = if (compact) 30f else 42f
         title.textSize = if (compact) 19f else 22f
-        val size = when (currentStyle) { "rhythm" -> if (compact) 32 else 46; "ripple" -> if (compact) 26 else 34; "depth" -> if (compact) 28 else 38; "focus", "cosmos" -> if (compact) 27 else 36; else -> if (compact) 20 else 28 }
-        val options = JSONObject(config.optJSONObject("lyric")?.toString() ?: "{}")
-        options.put("font", size * config.optDouble("fontRatio", 1.0))
-        options.put("alignment", config.optString("alignment", "auto").let { if (it == "auto") if (currentStyle in listOf("flow", "depth")) "left" else "center" else it })
-        options.put("anchor", when(currentStyle) { "flow" -> .30; "depth" -> .32; "sleeve", "pet" -> .38; else -> .46 })
-        options.put("single", currentStyle in listOf("rhythm", "ripple"))
-        if (currentStyle in listOf("rhythm", "ripple")) options.put("spacing", 1.5)
-        options.put("focusScale", if (resources.configuration.fontScale > 1.2f) 1.06 else 1.13)
+        val options = sceneLook.applyLyricLayout(
+            JSONObject(config.optJSONObject("lyric")?.toString() ?: "{}"), widthDp, resources.configuration.fontScale,
+        )
         options.put("fontRevision", config.optInt("fontRevision"))
-        options.put("fps", config.optInt("fps", 20))
+        options.put("fps", sceneLook.fps)
         options.put("blur", effectsReady && currentStyle == "depth" && config.optBoolean("blur"))
         for (name in listOf("glow", "alternate", "dance")) options.put(name, effectsReady && options.optBoolean(name))
         options.put("reduced", reduced()); options.put("spring", config.optBoolean("spring", true))
@@ -278,7 +277,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     private fun updateMotion() {
         val available = foregroundActive && (preview || !NativeImmersiveSession.decorationForeground)
         val active = (NativeImmersiveSession.playing || preview) && available && effectsReady && !released && dialog == null && gallery == null
-        atmosphere.running = active && !config.optBoolean("low") && config.optBoolean("motion", true) && !reduced()
+        atmosphere.setMotionEnabled(active && sceneLook.motion && !reduced())
         shader?.setAnimating(active && !reduced() && config.optBoolean("motion", true))
         effect?.setActive(active)
         lyrics.setForeground(available && !released && dialog == null && gallery == null && effect == null)
@@ -422,7 +421,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         released = true; effectsReady = false; animate().cancel(); removeCallbacks(hide); removeCallbacks(pulse); removeCallbacks(resetSpectrum)
         snapshots.shutdownNow()
         AudioSpectrumModule.removeNativeSink(spectrum); NativeImmersiveSession.detach(this)
-        gallery?.dismiss(); gallery = null; dialog?.dismiss(); dialog = null; effect?.close(); effect = null; shader?.setAnimating(false); atmosphere.running = false
+        gallery?.dismiss(); gallery = null; dialog?.dismiss(); dialog = null; effect?.close(); effect = null; shader?.setAnimating(false); atmosphere.setMotionEnabled(false)
         lyrics.setForeground(false)
     }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { super.onSizeChanged(w, h, oldw, oldh); updateLyricConfig() }
@@ -488,52 +487,5 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         download.layout((w - download.measuredWidth) / 2, h - bottomInset - d(100), (w + download.measuredWidth) / 2, h - bottomInset - d(48))
         val returnTop = min(lyrics.bottom - d(56), if (controls) bottomTop - d(56) else h - bottomInset - d(80))
         returnCurrent.layout((w - returnCurrent.measuredWidth) / 2, returnTop, (w + returnCurrent.measuredWidth) / 2, returnTop + returnCurrent.measuredHeight)
-    }
-
-    private class Atmosphere(context: android.content.Context) : View(context), android.view.Choreographer.FrameCallback {
-        var running = false
-            set(value) { if (field == value) return; val now = SystemClock.uptimeMillis(); if (value) startedAt = now else elapsed += now - startedAt; field = value; android.view.Choreographer.getInstance().removeFrameCallback(this); if (value && isAttachedToWindow) android.view.Choreographer.getInstance().postFrameCallback(this); invalidate() }
-        private var elapsed = 0L
-        private var startedAt = 0L
-        private var callbacks = 0L
-        private var draws = 0L
-        private var config = JSONObject()
-        private var lastFrame = 0L
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var glow: Shader? = null
-        private var secondary: Shader? = null
-        fun configure(value: JSONObject) { config = value; rebuild(); invalidate() }
-        private fun rebuild() {
-            if (width > 0) {
-                val gold = config.optInt("gold", Color.YELLOW); val raised = config.optInt("raised", Color.DKGRAY)
-                fun gradient(color: Int, alpha: FloatArray, stops: FloatArray, x: Float, y: Float, rx: Float, ry: Float): Shader {
-                    val shader = RadialGradient(0f, 0f, 1f, IntArray(alpha.size) { (color and 0xffffff) or ((alpha[it] * 255).toInt() shl 24) }, stops, Shader.TileMode.CLAMP)
-                    val matrix = Matrix(); matrix.setScale(width * 1.3f * rx, height * 1.22f * ry); matrix.postTranslate(width * (-.15f + 1.3f * x), height * 1.22f * y); shader.setLocalMatrix(matrix); return shader
-                }
-                val focus = config.optString("style") == "focus"
-                glow = gradient(gold, if (config.optBoolean("isDark", true)) floatArrayOf(.32f, .15f, 0f) else floatArrayOf(.40f, .22f, 0f), floatArrayOf(0f, .52f, 1f), .27f, if (focus) .73f else .94f, .57f, .68f)
-                secondary = gradient(raised, floatArrayOf(.9f, .45f, 0f), floatArrayOf(0f, .65f, 1f), .68f, if (focus) .68f else .88f, .65f, .65f)
-            }
-        }
-        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { rebuild() }
-        override fun doFrame(time: Long) { callbacks++; if (running && isAttachedToWindow) { if (time - lastFrame >= 1_000_000_000L / config.optInt("fps", 20).coerceAtLeast(10)) { lastFrame = time; invalidate() }; android.view.Choreographer.getInstance().postFrameCallback(this) } }
-        override fun onAttachedToWindow() { super.onAttachedToWindow(); if (running) android.view.Choreographer.getInstance().postFrameCallback(this) }
-        override fun onDetachedFromWindow() { android.view.Choreographer.getInstance().removeFrameCallback(this); super.onDetachedFromWindow() }
-        override fun onDraw(canvas: Canvas) {
-            draws++
-            val phase = (sin((elapsed + if (running) SystemClock.uptimeMillis() - startedAt else 0L) / 14000.0 * Math.PI) + 1) / 2
-            val density = resources.displayMetrics.density
-            canvas.save(); canvas.translate((-18 + 36 * phase).toFloat() * density, (10 - 20 * phase).toFloat() * density)
-            canvas.scale((1.04 + phase * .04).toFloat(), (1.04 + phase * .04).toFloat(), width / 2f, height / 2f)
-            paint.alpha = 255; paint.shader = secondary; canvas.drawRect(-30f, -30f, width + 30f, height + 30f, paint)
-            paint.shader = glow; canvas.drawRect(-30f, -30f, width + 30f, height + 30f, paint); paint.shader = null; canvas.restore()
-            if (config.optString("style") == "cosmos") for (i in 0 until 64) { paint.color = config.optInt("text", Color.WHITE); paint.alpha = ((.16 + i % 5 * .12) * (.6 + .35 * phase) * 255).toInt(); canvas.drawCircle(((i * 193 + 29) % 1000) / 1000f * width, ((i * 317 + 67) % 1000) / 1000f * height, if (i % 7 == 0) 1.8f else .8f, paint) }
-        }
-        fun motionState(): JSONObject {
-            val now = SystemClock.uptimeMillis(); val time = elapsed + if (running) now - startedAt else 0L
-            return JSONObject().put("running", running).put("attached", isAttachedToWindow).put("width", width).put("height", height)
-                .put("visibility", visibility).put("alpha", alpha).put("elapsedMs", time).put("phase", (sin(time / 14000.0 * Math.PI) + 1) / 2)
-                .put("callbacks", callbacks).put("draws", draws).put("lastFrameNanos", lastFrame).put("observedUptimeMs", now)
-        }
     }
 }

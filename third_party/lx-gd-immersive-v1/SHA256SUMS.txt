@@ -9,3 +9,7 @@ ec31adf0369d266a399ce25b13758276d1df6365abe60e8999c8212992c7c8c9  renderer-sdk-v
 11477db43f149b30a5eeec3b6a151eee3cd535c0566a6e68ed59041aa6e9941b  renderer-sdk-v1/SHA256SUMS.txt
 250c1d2e518d545ea56bf42aa686fe74b8e5d2f272618f84b17b8304092453d9  renderer-sdk-v1/src/main/java/com/carlito/lx/immersive/render/ImmersiveLyricCanvas.kt
 35a8f93c1fae4b266a395e81ebffdb4a59b4d0453ac155a640f76c9e779ab794  renderer-sdk-v1/src/main/java/com/carlito/lx/immersive/render/LyricRenderTheme.kt
+12e27305136f466e3af852ddfeff4e28279f362417dff065f271c1e32a743452  renderer-sdk-v1.1/LICENSE-MANIFEST.md
+06ebbe8bef62388e323d9fe74976814c3b9ae72bec0dc7975190ea5490f9b8a5  renderer-sdk-v1.1/README.md
+29389219fbac92e3713cba1f522a7e7bfdba8c5ccc297df37a9a461ee04e25c9  renderer-sdk-v1.1/SHA256SUMS.txt
+e931991bdf968bb3d069690480731773376f43de7b681a18fc29dc87d92857f4  renderer-sdk-v1.1/src/main/java/com/carlito/lx/immersive/render/ImmersiveSceneLook.kt

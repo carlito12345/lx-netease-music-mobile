@@ -221,6 +221,8 @@ def bundledImmersiveWorkspace = rootProject.file('../third_party/lx-gd-immersive
 def immersiveWorkspace = immersiveWorkspacePath == null ? bundledImmersiveWorkspace : rootProject.file(immersiveWorkspacePath)
 def immersiveAidl = new File(immersiveWorkspace, 'contract-v1/aidl')
 def immersiveRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1/src/main/java')
+def immersiveSceneRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1.1/src/main/java')
+def immersiveSourceDirs = [immersiveAidl, immersiveRenderer, immersiveSceneRenderer]
 def pinnedImmersiveSources = [] as Set
 new File(bundledImmersiveWorkspace, 'SHA256SUMS.txt').eachLine('UTF-8') { line ->
     def (expectedHash, relativePath) = line.split('  ', 2)
@@ -228,11 +230,11 @@ new File(bundledImmersiveWorkspace, 'SHA256SUMS.txt').eachLine('UTF-8') { line -
     if (!input.isFile() || MessageDigest.getInstance('SHA-256').digest(input.bytes).encodeHex().toString() != expectedHash) {
         throw new GradleException("Immersive V1 snapshot mismatch at $relativePath")
     }
-    if (input.toPath().startsWith(immersiveAidl.toPath()) || input.toPath().startsWith(immersiveRenderer.toPath())) {
+    if (immersiveSourceDirs.any { input.toPath().startsWith(it.toPath()) }) {
         pinnedImmersiveSources.add(input)
     }
 }
-def immersiveSources = (fileTree(immersiveAidl).files + fileTree(immersiveRenderer).files) as Set
+def immersiveSources = immersiveSourceDirs.collectMany { fileTree(it).files } as Set
 if (pinnedImmersiveSources.isEmpty() || pinnedImmersiveSources != immersiveSources) {
     throw new GradleException('Immersive V1 source files must match the shared snapshot')
 }
@@ -242,6 +244,7 @@ android {
     }
     sourceSets.main.aidl.srcDir immersiveAidl
     sourceSets.main.java.srcDir immersiveRenderer
+    sourceSets.main.java.srcDir immersiveSceneRenderer
     compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17

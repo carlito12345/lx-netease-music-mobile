@@ -4,6 +4,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Parcel
 import android.os.SystemClock
+import com.lxnetease.music.mobile.ImmersiveWallpaperAppearance
+import com.lxnetease.music.mobile.immersiveWallpaperAppearance
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
@@ -121,6 +123,7 @@ private data class OutputAppearance(
     val translation: Boolean? = null,
     val effect: String = "",
     val effectId: String = "",
+    val wallpaper: ImmersiveWallpaperAppearance? = null,
 ) {
     fun toBundle() = Bundle().apply {
         color?.let { putInt("color", it) }
@@ -252,6 +255,7 @@ internal object ImmersiveOutputState {
             translation = if (config.has("translation")) config.optBoolean("translation") else null,
             effect = config.optString("projectionEffect").takeIf { it in setOf("solid", "per-line", "per-word") }.orEmpty(),
             effectId = config.optString("effect").take(64),
+            wallpaper = config.immersiveWallpaperAppearance(),
         )
         if (before.appearance != appearance) publish(before.copy(appearance = appearance, appearanceRevision = before.appearanceRevision + 1))
     }
@@ -264,6 +268,7 @@ internal object ImmersiveOutputState {
         putBoolean("lyrics", true)
         putBoolean("artwork", false)
         putBoolean("spectrum", latest.spectrum != null)
+        putBoolean("wallpaperAppearance", true)
     }
 
     fun snapshot(generation: Long): Bundle {
@@ -289,6 +294,12 @@ internal object ImmersiveOutputState {
             putFloat("rate", frame.rate)
             putString("effectId", frame.appearance.effectId)
             if (frame.appearanceRevision > 0) putBundle("appearance", frame.appearance.toBundle())
+            frame.appearance.wallpaper?.let { wallpaper ->
+                putBundle("wallpaperAppearance", wallpaper.toBundle())
+                if (wallpaper.fallbacks.isNotEmpty()) {
+                    putStringArray("wallpaperFallbacks", wallpaper.fallbacks.toTypedArray())
+                }
+            }
             frame.spectrum?.let { putFloatArray("spectrum", it.copyOf()) }
         }
     }
