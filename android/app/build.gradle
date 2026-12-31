@@ -9,6 +9,7 @@ import groovy.json.JsonSlurper
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.gradle.api.file.FileSystemOperations
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.zip.GZIPOutputStream
 import javax.crypto.Cipher
@@ -216,15 +217,24 @@ if (youtubeClientFile) {
 
 def immersiveWorkspacePath = providers.gradleProperty('lxImmersiveWorkspaceDir')
     .orElse(providers.environmentVariable('LX_IMMERSIVE_WORKSPACE_DIR')).orNull
-if (immersiveWorkspacePath == null) {
-    throw new GradleException('Set lxImmersiveWorkspaceDir to the shared LX/GD workspace for this candidate')
-}
-def immersiveWorkspace = rootProject.file(immersiveWorkspacePath)
+def bundledImmersiveWorkspace = rootProject.file('../third_party/lx-gd-immersive-v1')
+def immersiveWorkspace = immersiveWorkspacePath == null ? bundledImmersiveWorkspace : rootProject.file(immersiveWorkspacePath)
 def immersiveAidl = new File(immersiveWorkspace, 'contract-v1/aidl')
 def immersiveRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1/src/main/java')
-if (!new File(immersiveAidl, 'com/carlito/lx/immersive/IImmersiveOutput.aidl').isFile() ||
-    !new File(immersiveRenderer, 'com/carlito/lx/immersive/render/ImmersiveLyricCanvas.kt').isFile()) {
-    throw new GradleException('The shared immersive contract and renderer V1 are required')
+def pinnedImmersiveSources = [] as Set
+new File(bundledImmersiveWorkspace, 'SHA256SUMS.txt').eachLine('UTF-8') { line ->
+    def (expectedHash, relativePath) = line.split('  ', 2)
+    def input = new File(immersiveWorkspace, relativePath)
+    if (!input.isFile() || MessageDigest.getInstance('SHA-256').digest(input.bytes).encodeHex().toString() != expectedHash) {
+        throw new GradleException("Immersive V1 snapshot mismatch at $relativePath")
+    }
+    if (input.toPath().startsWith(immersiveAidl.toPath()) || input.toPath().startsWith(immersiveRenderer.toPath())) {
+        pinnedImmersiveSources.add(input)
+    }
+}
+def immersiveSources = (fileTree(immersiveAidl).files + fileTree(immersiveRenderer).files) as Set
+if (pinnedImmersiveSources.isEmpty() || pinnedImmersiveSources != immersiveSources) {
+    throw new GradleException('Immersive V1 source files must match the shared snapshot')
 }
 android {
     buildFeatures {

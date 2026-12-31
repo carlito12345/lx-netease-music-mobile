@@ -6,6 +6,7 @@ This inventory records the provenance actually documented in the existing reposi
 | --- | --- | --- |
 | LX Music Mobile | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | Apache-2.0; the original [LICENSE](LICENSE) is preserved |
 | LX-N Music | [souvenp/lx-netease-music-mobile](https://github.com/souvenp/lx-netease-music-mobile) | Apache-2.0 at the upstream repository. Preserve notices for individual components. |
+| LX/GD immersive renderer 1.0.0 | LX Music Canvas and gradient code from commit `02729564cc444a2eab1468a5d3f96b9cf267e786` | Existing Apache-2.0 terms, MIT grants for covered original contributions, and [renderer attribution](third_party/lx-gd-immersive-v1/renderer-sdk-v1/LICENSE-MANIFEST.md) |
 | ikun-music-mobile | [ikunshare/ikun-music-mobile](https://github.com/ikunshare/ikun-music-mobile) | Upstream named in original README; verify exact component license and notices |
 | Mineradio Android | [carlito12345/Mineradio-Android](https://github.com/carlito12345/Mineradio-Android) | Renderer provenance in original README; dependency notices in corresponding assets |
 | Folia Android | [carlito12345/folia-android](https://github.com/carlito12345/folia-android), [Timingyyds/folia-android pinned source](https://github.com/Timingyyds/folia-android/tree/df760673b5cd35f402f38ca44b8c36c82e330098) | Existing AGPL-3.0 package metadata and [Folia LICENSE](third_party/immersive-folia/LICENSE), vendored source, separate dependency notices |

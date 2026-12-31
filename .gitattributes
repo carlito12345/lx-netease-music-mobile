@@ -2,3 +2,4 @@ android/gradlew text eol=lf
 *.sh text eol=lf
 android/app/src/main/assets/immersive/effects/** -text
 plugins/** -text
+third_party/lx-gd-immersive-v1/** -text
