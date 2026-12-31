@@ -145,7 +145,7 @@ export function LyricStyleOptions({ onSelect, onOpenFonts = () => { onSelect?.()
         {automatic && <ImmersiveDelayControl />}
         {heading('歌词文字', '播放器与沉浸歌词共用')}
         <LyricAppearanceControls onOpenFonts={onOpenFonts} />
-        {heading('沉浸歌词样式', `${LYRIC_STYLES.length} 款 · 每款独立下载，安装后离线可用`)}
+        {heading('沉浸歌词样式', `${LYRIC_STYLES.length} 款经典排版可直接使用，附加效果可下载`)}
         {!!plugins.busy && <Text accessibilityLiveRegion="polite" style={{ color: theme.gold, fontSize: 14, lineHeight: 22 }}>正在下载并安装… {Math.round((plugins.progress?.fraction ?? 0) * 100)}%</Text>}
         <View style={s.gallery}>
           {LYRIC_STYLES.map(item => card({
@@ -153,10 +153,9 @@ export function LyricStyleOptions({ onSelect, onOpenFonts = () => { onSelect?.()
             active: !activeEffect && selected === item.id,
             preview: <Preview style={item.id} follow={follow} material={material} />,
             onPress: () => {
-              choose(lyricPlugin(item.id, material), () => {
-                updateSetting({ 'ui.immersiveLyricStyle': item.id, 'ui.immersiveExternalEffect': 'native', 'ui.immersiveExperience': 'lyrics' })
-                onSelect?.()
-              })
+              updateSetting({ 'ui.immersiveLyricStyle': item.id, 'ui.immersiveExternalEffect': 'native', 'ui.immersiveExperience': 'lyrics' })
+              onSelect?.()
+              void ensurePlugin(lyricPlugin(item.id, material)).catch(() => {})
             },
           }))}
         </View>

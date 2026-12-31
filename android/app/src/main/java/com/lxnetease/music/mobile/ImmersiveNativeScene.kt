@@ -8,6 +8,17 @@ import org.json.JSONObject
 private val wallpaperStyles = setOf("flow", "depth", "rhythm", "ripple", "focus", "cosmos", "sleeve", "pet")
 private val lyricAlignments = setOf("auto", "left", "center", "right")
 
+internal data class ImmersiveEffectLayers(val available: Boolean, val external: Boolean, val shader: String)
+
+internal fun JSONObject.immersiveEffectLayers(): ImmersiveEffectLayers {
+    val effect = optString("effect", "native")
+    val external = effect.startsWith("mineradio:") || effect.startsWith("folia:")
+    val installed = optBoolean("selectedInstalled", true)
+    val available = optBoolean("effectsAllowed", true) && (!external || installed)
+    val shader = if (optString("backgroundMode", "theme") != "theme" || installed) optString("shader") else ""
+    return ImmersiveEffectLayers(available, external, shader)
+}
+
 internal fun JSONObject.immersiveNativeLook(): ImmersiveSceneLook {
     val lyric = optJSONObject("lyric")
     return ImmersiveSceneLook(
@@ -58,12 +69,11 @@ internal data class ImmersiveWallpaperAppearance(
 internal fun JSONObject.immersiveWallpaperAppearance(): ImmersiveWallpaperAppearance? {
     if (optString("style") !in wallpaperStyles) return null
     val native = immersiveNativeLook()
-    val effectsAvailable = optBoolean("selectedInstalled", true) && optBoolean("effectsAllowed", true)
-    val effect = optString("effect", "native")
-    val externalScene = effectsAvailable && (effect.startsWith("mineradio:") || effect.startsWith("folia:"))
-    val shader = effectsAvailable && !externalScene && !optBoolean("low") && optString("shader").isNotEmpty()
+    val layers = immersiveEffectLayers()
+    val externalScene = layers.available && layers.external
+    val shader = layers.available && !externalScene && !optBoolean("low") && layers.shader.isNotEmpty()
     // The receiver can draw the common theme or use its own matching cached cover with that theme.
-    val cover = effectsAvailable && !externalScene && !shader && native.backgroundMode != "theme"
+    val cover = layers.available && !externalScene && !shader && native.backgroundMode != "theme"
     val look = native.copy(
         background = native.background or Color.BLACK,
         backgroundMode = if (cover) "cover" else "theme",

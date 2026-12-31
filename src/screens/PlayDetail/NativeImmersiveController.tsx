@@ -145,7 +145,20 @@ export default function NativeImmersiveController() {
           case 'seekLine': { const target = JSON.parse(String(value)); if (playerState.musicInfo.id === target.id) { global.app_event.setProgress(target.position / 1000); if (!playerState.isPlay) play() }; break }
           case 'fonts': await native.closeForGallery(); openFontLibrary(); break
           case 'decorations': openDecorationCenter((value || 'lyrics') as DecorationPage); break
-          case 'look': { const look = JSON.parse(String(value)); await install(look.plugin); updateSetting({ 'ui.immersiveExternalEffect': look.effect, ...(look.style ? { 'ui.immersiveLyricStyle': look.style } : {}) }); await saveData(storageDataPrefix.setting, settingState.setting); break }
+          case 'look': {
+            const look = JSON.parse(String(value))
+            const classic = look.effect === 'native' && LYRIC_STYLES.some(item => item.id === look.style)
+            if (!classic) await install(look.plugin)
+            updateSetting({ 'ui.immersiveExternalEffect': look.effect, ...(look.style ? { 'ui.immersiveLyricStyle': look.style } : {}) })
+            await saveData(storageDataPrefix.setting, settingState.setting)
+            if (classic) void install(look.plugin).catch(() => {
+              const current = settingState.setting
+              if (current['ui.immersiveExternalEffect'] === 'native' && current['ui.immersiveLyricStyle'] === look.style) {
+                native.message('经典排版已应用。可在扩展中心下载附加效果。')
+              }
+            })
+            break
+          }
           case 'setting': { const item = JSON.parse(String(value)); await install(item.plugin)
             if (item.key === '$theme') { const collection = THEME_COLLECTIONS.find(row => row.id === item.value); if (collection) applyCollection(collection, settingState.setting['common.isAutoTheme'] ? 'system' : theme.isDark ? 'dark' : 'light') }
             else { updateSetting({ [item.key]: item.value }); if (item.key === 'player.isShowLyricTranslation') void toggleTranslation(item.value) }

@@ -351,13 +351,14 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
 
     private fun loadEffects() {
         if (!effectsReady || released || !foregroundActive) return
-        if (!config.optBoolean("selectedInstalled", true) || !config.optBoolean("effectsAllowed", true)) {
+        val layers = config.immersiveEffectLayers()
+        if (!layers.available) {
             effect?.close(); effect = null; shader?.setAnimating(false); shader = null
             backgroundKey = ""; backgroundLayer.removeAllViews(); backgroundLayer.addView(atmosphere, LayoutParams(-1, -1)); lyrics.visibility = VISIBLE
             if (config.optBoolean("effectsBlocked")) message("视效已暂停，歌词和播放控制仍可使用。可在设置中重试。")
             return
         }
-        val key = listOf(currentEffect, currentStyle, config.optString("material"), config.optString("backgroundMode"), config.optString("shader"), track.optString("artwork"),
+        val key = listOf(currentEffect, currentStyle, config.optString("material"), config.optString("backgroundMode"), layers.shader, track.optString("artwork"), config.optString("petArtwork"),
             config.optInt("background"), config.optString("externalPalette"), config.optString("shaderPalette"), config.optDouble("shaderAmplitude"), config.optDouble("scrim"),
             config.optBoolean("low"), config.optBoolean("motion"), config.optInt("fps"), reduced()).toString()
         if (backgroundKey == key) { effect?.configure(JSONObject(config.toString()).put("showLyrics",true)); return }
@@ -367,8 +368,8 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         backgroundLayer.removeAllViews(); backgroundLayer.addView(atmosphere, LayoutParams(-1, -1))
         blurredCover = null
         val backgroundMode = config.optString("backgroundMode", "theme")
-        val code = config.optString("shader")
-        if (currentEffect.startsWith("mineradio:") || currentEffect.startsWith("folia:")) {
+        val code = layers.shader
+        if (layers.external) {
             val scene = NativeSceneView(context); effect = scene
             scene.configure(JSONObject(config.toString()).put("showLyrics", true).put("previewContainer",preview)); scene.updateTrack(track); scene.onBlank = { showControls(true) }
             backgroundLayer.addView(scene, LayoutParams(-1,-1)); lyrics.visibility = GONE; message("")

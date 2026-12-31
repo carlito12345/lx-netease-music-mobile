@@ -331,8 +331,14 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
         mask.visibility=if(ready) View.GONE else View.VISIBLE; mask.text=if(value.optBoolean("pending")) value.optString("hint") else value.optString("error").ifEmpty { "正在准备整体预览" }; mask.setBackgroundColor(color("surface")); mask.setTextColor(color("text"))
         previewCard.background=surface(value.optJSONObject("player")?.optInt("background",color("surface")) ?: color("surface"))
         preview.configure(value)
-        download.visibility=if(!ready || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
-        download.text=if(value.optBoolean("pending")) "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%" else if(value.optBoolean("downloadsAvailable",true)) "重试下载" else "查看插件仓库"
+        val optionalLyricDownload=value.optBoolean("optionalLyricDownload")
+        download.visibility=if(!ready || optionalLyricDownload || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
+        download.text=when {
+            value.optBoolean("pending") -> "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%"
+            !value.optBoolean("downloadsAvailable",true) -> "查看插件仓库"
+            optionalLyricDownload && value.optString("error").isEmpty() -> "下载附加效果"
+            else -> "重试下载"
+        }
         download.isEnabled=!value.optBoolean("pending"); updateApply()
         previewDetails()
         for(view in listOf(download,apply)) { val primary=view===apply; view.setTextColor(color(if(primary) "onGold" else "gold")); view.background=capsule(color(if(primary) "gold" else "raised")); view.alpha=if(view.isEnabled) 1f else .5f }
@@ -385,7 +391,8 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
     }
     private fun updateApply() {
         val edited=textFields.values.any { it.text.toString()!=it.tag }
-        apply.isEnabled=(data.optBoolean("dirty") && !data.optBoolean("applied") || edited) && data.optBoolean("ready",true) && !data.optBoolean("pending")
+        val ready=data.optBoolean("ready",true) && (!data.optBoolean("pending") || data.optBoolean("optionalLyricDownloadPending"))
+        apply.isEnabled=(data.optBoolean("dirty") && !data.optBoolean("applied") || edited) && ready
         apply.text=if(data.optBoolean("applied") && !edited) "已应用" else "应用当前搭配"
         apply.alpha=if(apply.isEnabled) 1f else .5f
     }
