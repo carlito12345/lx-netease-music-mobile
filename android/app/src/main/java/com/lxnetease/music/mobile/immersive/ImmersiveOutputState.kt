@@ -18,6 +18,8 @@ private const val MAX_LINES = 2048
 private const val MAX_WORDS = 128
 private const val MAX_PAGE_ROWS = 16
 private const val MAX_PAGE_BYTES = 48 * 1024
+private const val MAX_SPECTRUM_BANDS = 32
+internal const val OUTPUT_INTERVAL_MS = 67L
 
 internal data class OutputWord(val from: Int, val to: Int, val startMs: Long, val endMs: Long)
 
@@ -136,6 +138,7 @@ internal object ImmersiveOutputState {
     private val generations = AtomicLong((identitySalt and (Long.MAX_VALUE ushr 1)).coerceAtLeast(1L))
     private val observers = CopyOnWriteArraySet<() -> Unit>()
     private var lyricCounter = 0L
+    private var lastSpectrumAt = -OUTPUT_INTERVAL_MS
 
     private data class Frame(
         val sequence: Long = 1L,
@@ -151,6 +154,7 @@ internal object ImmersiveOutputState {
         val rate: Float = 1f,
         val playing: Boolean = false,
         val appearance: OutputAppearance = OutputAppearance(),
+        val spectrum: FloatArray? = null,
     )
 
     @Volatile private var latest = Frame()
@@ -184,6 +188,7 @@ internal object ImmersiveOutputState {
             duration = if (switched) 0 else before.duration,
             anchor = if (switched) SystemClock.elapsedRealtime() else before.anchor,
             playing = !switched && before.playing,
+            spectrum = if (switched) null else before.spectrum,
         ))
     }
 
@@ -203,12 +208,36 @@ internal object ImmersiveOutputState {
         val changed = before.playing != playing || before.duration != duration || before.rate != finiteRate || discontinuity
         if (!changed && (!playing && before.position == position || playing && anchor - before.anchor < 250L)) return
         publish(before.copy(position = position, duration = duration, anchor = anchor, rate = finiteRate,
-            playing = playing, seekRevision = before.seekRevision + if (discontinuity) 1 else 0))
+            playing = playing, seekRevision = before.seekRevision + if (discontinuity) 1 else 0,
+            spectrum = if (playing && !discontinuity) before.spectrum else null))
     }
 
     fun seekTo(positionMs: Double) {
         val before = latest
         updatePlayback(positionMs, before.duration.toDouble(), before.rate.toDouble(), before.playing, seek = true)
+    }
+
+    fun updateSpectrum(bins: FloatArray): Boolean {
+        val before = latest
+        val now = SystemClock.elapsedRealtime()
+        if (!before.playing || now - lastSpectrumAt < OUTPUT_INTERVAL_MS || bins.isEmpty() ||
+            bins.any { !it.isFinite() }) return false
+        val count = bins.size.coerceAtMost(MAX_SPECTRUM_BANDS)
+        val bands = FloatArray(count) { band ->
+            val from = band * bins.size / count
+            val to = (band + 1) * bins.size / count
+            var peak = 0f
+            for (index in from until to) peak = maxOf(peak, bins[index])
+            peak.coerceAtMost(1f)
+        }
+        lastSpectrumAt = now
+        publish(before.copy(spectrum = bands))
+        return true
+    }
+
+    fun clearSpectrum() {
+        val before = latest
+        if (before.spectrum != null) publish(before.copy(spectrum = null))
     }
 
     fun configure(config: JSONObject) {
@@ -234,7 +263,7 @@ internal object ImmersiveOutputState {
     fun capabilities() = Bundle().apply {
         putBoolean("lyrics", true)
         putBoolean("artwork", false)
-        putBoolean("spectrum", false)
+        putBoolean("spectrum", latest.spectrum != null)
     }
 
     fun snapshot(generation: Long): Bundle {
@@ -260,6 +289,7 @@ internal object ImmersiveOutputState {
             putFloat("rate", frame.rate)
             putString("effectId", frame.appearance.effectId)
             if (frame.appearanceRevision > 0) putBundle("appearance", frame.appearance.toBundle())
+            frame.spectrum?.let { putFloatArray("spectrum", it.copyOf()) }
         }
     }
 

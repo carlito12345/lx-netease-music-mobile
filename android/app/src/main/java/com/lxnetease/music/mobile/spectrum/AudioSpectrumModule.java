@@ -34,6 +34,11 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
   public static void addNativeSink(NativeSink sink) { nativeSinks.add(sink); }
   public static void removeNativeSink(NativeSink sink) { nativeSinks.remove(sink); }
 
+  public interface PlayerBandSink { void frame(float[] bins); }
+  private static final java.util.Set<PlayerBandSink> playerBandSinks = new java.util.concurrent.CopyOnWriteArraySet<>();
+  public static void addPlayerBandSink(PlayerBandSink sink) { playerBandSinks.add(sink); }
+  public static void removePlayerBandSink(PlayerBandSink sink) { playerBandSinks.remove(sink); }
+
   public static final String NAME = "AudioSpectrum";
   public static final String EVENT_SPECTRUM = "onSpectrum";
 
@@ -160,7 +165,8 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
             setUsbError(null);
             usbSignal = false;
           } else if (usbSignal || usbError != null || microphoneSignal) return;
-          processVisualizerFft(fft, samplingRate);
+          boolean playerCapture = visualizerSession > 0 && visualizerSession == AudioSession.current();
+          processVisualizerFft(fft, samplingRate, playerCapture);
         }
       }, Math.min(Visualizer.getMaxCaptureRate(), 20000), true, true));
       requireSuccess(visualizer.setEnabled(true));
@@ -248,7 +254,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
             usbSignal = false;
             setUsbError(null);
             waveform = wave;
-            processVisualizerFft(fft, RATE * 1000);
+            processVisualizerFft(fft, RATE * 1000, false);
           });
           // Every other window is enough for the existing 20 Hz consumers.
           record.read(pcm, 0, pcm.length, AudioRecord.READ_BLOCKING);
@@ -338,7 +344,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
             setUsbError(null);
             usbSignal = true;
             for (int i = 0; i < OUTPUT_BINS; i++) waveform[i] = pcm[i * pcm.length / OUTPUT_BINS];
-            processVisualizerFft(fft, rate * 1000);
+            processVisualizerFft(fft, rate * 1000, false);
           });
         }
       } catch (Exception error) {
@@ -442,7 +448,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
   }
 
   /** Visualizer FFT 字节 → 64 bins 归一化频谱 (移植 Mineradio AudioCapture) */
-  private void processVisualizerFft(byte[] data, int samplingRate) {
+  private void processVisualizerFft(byte[] data, int samplingRate, boolean playerCapture) {
     if (SystemClock.elapsedRealtime() - lastFrameAt < 45) return;
     lastFrameAt = SystemClock.elapsedRealtime();
     int numBins = data.length / 2;
@@ -468,7 +474,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
 
     // MIUI 兼容: 全零数据静音
     if (allZero) {
-      sendFrame(new float[OUTPUT_BINS], true, 0);
+      sendFrame(new float[OUTPUT_BINS], true, 0, playerCapture);
       return;
     }
 
@@ -495,7 +501,7 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
     }
 
     float kick = Math.min(1f, 0.86f * bandRms(mag, binHz, 52, 165) + 0.42f * bandRms(mag, binHz, 38, 74));
-    sendFrame(bins, false, kick);
+    sendFrame(bins, false, kick, playerCapture);
   }
 
   private static float bandRms(float[] magnitudes, float binHz, int lowHz, int highHz) {
@@ -507,7 +513,11 @@ public class AudioSpectrumModule extends ReactContextBaseJavaModule implements L
     return Math.min(1f, (float) Math.sqrt(power / Math.max(1, last - first + 1)) / 128f);
   }
 
-  private void sendFrame(float[] bins, boolean silent, float kick) {
+  private void sendFrame(float[] bins, boolean silent, float kick, boolean playerCapture) {
+    // The passive sink shares the player Visualizer's main-thread lifetime.
+    if (playerCapture && Looper.myLooper() == mainHandler.getLooper()) {
+      for (PlayerBandSink sink : playerBandSinks) sink.frame(bins);
+    }
     for (NativeSink sink : nativeSinks) sink.frame(bins, silent, kick, waveform);
     WritableArray arr = Arguments.createArray();
     for (int i = 0; i < OUTPUT_BINS; i++) {
