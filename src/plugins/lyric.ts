@@ -153,12 +153,14 @@ export const useLrcSet = () => {
 }
 
 // Keep parsed lines and their source together when a new track's metadata arrives first.
+export const subscribeLrcDocument = (listener: (document: { lines: Lines, lyricText: string }) => void) => {
+  const update: SetLyricHook = lines => { listener({ lines, lyricText: lrcTools.currentParsedLyricText }) }
+  lrcTools.addSetLyricHook(update)
+  return () => { lrcTools.removeSetLyricHook(update) }
+}
+
 export const useLrcDocument = () => {
   const [document, setDocument] = useState({ lines: lrcTools.currentLines, lyricText: lrcTools.currentParsedLyricText })
-  useEffect(() => {
-    const update: SetLyricHook = lines => { setDocument({ lines, lyricText: lrcTools.currentParsedLyricText }) }
-    lrcTools.addSetLyricHook(update)
-    return () => { lrcTools.removeSetLyricHook(update) }
-  }, [])
+  useEffect(() => subscribeLrcDocument(setDocument), [])
   return document
 }

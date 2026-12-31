@@ -13,10 +13,10 @@ import { play, pause, playNext, playPrev, playList } from '@/core/player/player'
 import { addTempPlayList, removeTempPlayList } from '@/core/player/tempPlayList'
 import { getListMusicSync } from '@/utils/listManage'
 import { installedPlugin, ensurePlugin, pluginReady, loadPluginFont, pluginData, pluginFile, usePlugins, lyricPlugin, externalPlugin } from '@/plugins/features'
-import { getLyricOffset, useLrcSet } from '@/plugins/lyric'
+import { getLyricOffset } from '@/plugins/lyric'
 import { useOneOsPlayback } from '@/plugins/oneOsMedia'
 import { subscribeAudioSpectrum } from '@/components/echo/useAudioSpectrum'
-import { lyricPalette, lyricTokens, parseTimedLyrics, LYRIC_STYLES, RIPPLE_MATERIALS } from './lyricStyles'
+import { lyricPalette, LYRIC_STYLES, RIPPLE_MATERIALS } from './lyricStyles'
 import { lyricFonts, lyricGradientStops, lyricGradientPalettes } from './lyricAppearance'
 import { BACKGROUNDS, appearancePolicy, backgroundScrim } from './playbackAppearance'
 import { EFFECT_GROUPS, resolveExternalEffect } from './immersiveEffects'
@@ -27,7 +27,6 @@ import { openDecorationCenter, type DecorationPage } from './decorationNavigatio
 import { toggleTranslation } from '@/core/lyric'
 import { useVisualRecovery } from './useVisualRecovery'
 import { toast } from '@/utils/tools'
-import { getPosition } from '@/plugins/player'
 import { saveData } from '@/plugins/storage'
 import { storageDataPrefix } from '@/config/constant'
 import { coverCollection, switchCoverMode, type CoverMode } from './coverWorld'
@@ -41,8 +40,7 @@ const unwrap = (entry: LX.Player.PlayMusic) => 'progress' in entry ? entry.metad
 /** 仅传送曲目、配置与播放锚点；沉浸页的界面和每帧绘制不经过 React。 */
 export default function NativeImmersiveController() {
   const settings = useSetting(), theme = useAuralis(), plugins = usePlugins()
-  const music = usePlayerMusicInfo(), playing = useIsPlay(), lines = useLrcSet()
-  const [duration, setDuration] = useState(playerState.progress.maxPlayTime)
+  const music = usePlayerMusicInfo(), playing = useIsPlay()
   const { playback: oem } = useOneOsPlayback()
   const [fontRevision, setFontRevision] = useState(0)
   const [nativeVisible, setNativeVisible] = useState(false)
@@ -63,25 +61,6 @@ export default function NativeImmersiveController() {
     void Promise.all(ids.map(id => loadPluginFont(id))).then(() => { if (active) setFontRevision(value => value + 1) }).catch(() => {})
     return () => { active = false }
   }, [fontId, font && font.directory, settings['ui.font'], installedPlugin(INTERFACE_FONT)?.directory])
-
-  const track = useMemo(() => {
-    const timed = parseTimedLyrics(music.lxlrc)
-    const rows = lines.map((line, index) => {
-      const end = lines[index + 1]?.time ?? Math.max(line.time + 5000, duration * 1000)
-      const words = lyricTokens(line.text, line.time, end, timed)
-      return { text: words.map(word => word.text).join('') || line.text, time: line.time, extra: line.extendedLyrics ?? [], words }
-    })
-    const revision = Array.from(music.id || 'idle').reduce((value, ch) => (Math.imul(value, 31) + ch.charCodeAt(0)) >>> 0, 0)
-    const artworkRef = music.pic ? `https://appassets.androidplatform.net/music-wallpaper-media/artwork/${revision}` : null
-    return JSON.stringify({ id: music.id, title: music.name, artist: music.singer, artwork: music.pic ?? '', revision, lines: rows,
-      external: { trackRevision: revision, title: music.name, artist: music.singer, album: music.album, artworkRef,
-        lyricLines: rows.map((line, index) => {
-          let offset = 0
-          return { t: line.time / 1000, duration: ((rows[index + 1]?.time ?? Math.max(line.time + 5000, duration * 1000)) - line.time) / 1000,
-            text: line.text, translation: settings['player.isShowLyricTranslation'] ? line.extra[0] : undefined,
-            words: line.words.map(word => { const c0 = offset; offset += word.text.length; return { c0, c1: offset, t: word.start / 1000, d: (word.end - word.start) / 1000 } }) }
-        }) } })
-  }, [music.id, music.name, music.singer, music.album, music.pic, music.lxlrc, lines, duration, settings['player.isShowLyricTranslation']])
 
   const configuration = useMemo(() => {
     const color = (key: 'background' | 'text' | 'muted' | 'gold' | 'onGold' | 'surface') => processColor(palette[key])
@@ -107,6 +86,7 @@ export default function NativeImmersiveController() {
       petArtwork: pluginFile('lyrics.pet', 'lyric-puppy.webp') ? 'file://' + pluginFile('lyrics.pet', 'lyric-puppy.webp') : '',
       interfaceFamily: settings['ui.font'] === 'source-han' ? installedPlugin(INTERFACE_FONT)?.descriptor.family ?? 'sans-serif' : 'sans-serif',
       fontRatio: settings['playDetail.vertical.style.lrcFontSize'] / 200, alignment: settings['player.lyrics.alignment'],
+      projectionEffect: settings['player.lyrics.animation'] === 'off' ? 'per-line' : 'per-word',
       translation: settings['player.isShowLyricTranslation'], drag: settings['ui.immersiveLyricDrag'], offset: getLyricOffset(),
       low: policy.low, motion: policy.motion, spring: policy.spring, blur: policy.blur, fps: policy.fps || 20,
       intensity: settings['ui.immersiveRippleIntensity'], fontRevision,
@@ -138,30 +118,8 @@ export default function NativeImmersiveController() {
       ] })
   }, [settings, plugins.installed, theme.collection, theme.isDark, fontRevision, recovery.allowed, recovery.blocked])
 
-  useEffect(() => { if (native) native.updateTrack(track) }, [track])
   useEffect(() => { if (nativeVisible && effectId && !readyEffect) void ensurePlugin(effectId).catch(error => { native.message(error instanceof Error ? error.message : '视效暂未更新，可在插件中心重试') }) }, [nativeVisible, effectId, readyEffect])
   useEffect(() => { if (native) native.configure(configuration) }, [configuration])
-  useEffect(() => {
-    if (!native) return
-    let active = true
-    const sync = (position = playerState.progress.nowPlayTime) => {
-      const length = playerState.progress.maxPlayTime
-      setDuration(length)
-      native.updatePlayback(position * 1000, length * 1000, settingState.setting['player.playbackRate'], playerState.isPlay)
-    }
-    const onProgress = () => { sync() }
-    const onState = () => {
-      const id = playerState.musicInfo.id, running = playerState.isPlay
-      void getPosition().then(position => {
-        if (active && id === playerState.musicInfo.id && running === playerState.isPlay && Number.isFinite(position)) sync(position)
-      }).catch(() => { if (active) sync() })
-    }
-    // 共用播放器的后台进度事件，独立原生页面继续接收跳转与暂停锚点。
-    global.state_event.on('playProgressChanged', onProgress)
-    global.state_event.on('playStateChanged', onState)
-    sync()
-    return () => { active = false; global.state_event.off('playProgressChanged', onProgress); global.state_event.off('playStateChanged', onState) }
-  }, [settings['player.playbackRate']])
   useEffect(() => { if (native && settings['ui.immersivePlayer'] && !oem) native.open() }, [settings['ui.immersivePlayer'], !!oem, configuration])
   useEffect(() => { if (native && nativeVisible && oem) native.close() }, [nativeVisible, !!oem])
   useEffect(() => {

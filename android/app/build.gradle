@@ -214,7 +214,24 @@ if (youtubeClientFile) {
     }
 }
 
+def immersiveWorkspacePath = providers.gradleProperty('lxImmersiveWorkspaceDir')
+    .orElse(providers.environmentVariable('LX_IMMERSIVE_WORKSPACE_DIR')).orNull
+if (immersiveWorkspacePath == null) {
+    throw new GradleException('Set lxImmersiveWorkspaceDir to the shared LX/GD workspace for this candidate')
+}
+def immersiveWorkspace = rootProject.file(immersiveWorkspacePath)
+def immersiveAidl = new File(immersiveWorkspace, 'contract-v1/aidl')
+def immersiveRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1/src/main/java')
+if (!new File(immersiveAidl, 'com/carlito/lx/immersive/IImmersiveOutput.aidl').isFile() ||
+    !new File(immersiveRenderer, 'com/carlito/lx/immersive/render/ImmersiveLyricCanvas.kt').isFile()) {
+    throw new GradleException('The shared immersive contract and renderer V1 are required')
+}
 android {
+    buildFeatures {
+        aidl true
+    }
+    sourceSets.main.aidl.srcDir immersiveAidl
+    sourceSets.main.java.srcDir immersiveRenderer
     compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17

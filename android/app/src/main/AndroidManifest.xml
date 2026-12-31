@@ -67,6 +67,9 @@
           <action android:name="android.media.browse.MediaBrowserService" />
         </intent-filter>
       </service>
+      <service
+        android:name=".immersive.ImmersiveOutputService"
+        android:exported="true" />
       <activity
         android:name=".NativeImmersiveActivity"
         android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|fontScale"

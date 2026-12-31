@@ -93,8 +93,12 @@ function splitToken(token: LyricToken): LyricToken[] {
   })
 }
 
+export function matchTimedLyric(text: string, start: number, timed: TimedLyric[]) {
+  return timed.find(line => Math.abs(line.time - start) < 20 && line.text.replace(/\s/g, '') === text.replace(/\s/g, ''))
+}
+
 export function lyricTokens(text: string, start: number, end: number, timed: TimedLyric[]): LyricToken[] {
-  const match = timed.find(line => Math.abs(line.time - start) < 20 && line.text.replace(/\s/g, '') === text.replace(/\s/g, ''))
+  const match = matchTimedLyric(text, start, timed)
   // Line-only LRC has no word timing. Its continuous wipe represents the line's
   // time span, never a claim that syllable timestamps exist.
   return (match?.tokens ?? [{ text, start, end: Math.max(start + 1, end) }]).flatMap(splitToken)

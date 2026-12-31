@@ -8,6 +8,7 @@ import initPlayHistory from './playHistory'
 import initPreloadNextMusic from './preloadNextMusic'
 import initLyric from './lyric'
 import initMediaVolume from './mediaVolume'
+import initImmersiveSession from './immersive'
 import { initPlaybackIsland } from '@/plugins/miniplayer'
 import { initAmbientLight } from '@/plugins/ambientLight'
 
@@ -19,6 +20,7 @@ export default async (setting: LX.AppSetting) => {
   initPlayerEvent()
   initWatchList()
   initPlayProgress()
+  initImmersiveSession()
   initPlayHistory()
   initPreloadNextMusic()
   initMediaVolume()

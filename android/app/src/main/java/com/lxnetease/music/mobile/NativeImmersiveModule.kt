@@ -10,6 +10,8 @@ import android.view.WindowManager
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.facebook.react.uimanager.ThemedReactContext
+import com.lxnetease.music.mobile.immersive.ImmersiveOutputState
+import com.lxnetease.music.mobile.immersive.OutputTrack
 import org.json.JSONObject
 import java.util.Collections
 import java.util.WeakHashMap
@@ -45,11 +47,21 @@ object NativeImmersiveSession {
         player.collapsePlayer()
         return true
     }
-    fun updateTrack(value: JSONObject) { if (track.optString("id") != value.optString("id")) { position = 0.0; duration = 0.0; updatedAt = SystemClock.uptimeMillis() }; track = value; views.toList().forEach { it.updateTrack(value) }; players.toList().forEach { it.updateTrack(value) }; coverWorld?.updateTrack() }
+    internal fun updateTrack(value: JSONObject, output: OutputTrack) {
+        if (track.optString("id") != value.optString("id")) {
+            position = 0.0; duration = 0.0; updatedAt = SystemClock.uptimeMillis()
+        }
+        track = value
+        ImmersiveOutputState.updateTrack(output)
+        views.toList().forEach { it.updateTrack(value) }
+        players.toList().forEach { it.updateTrack(value) }
+        coverWorld?.updateTrack()
+    }
     fun updateQueue(rows: org.json.JSONArray) { queue = rows; players.toList().forEach { it.updateQueue() }; views.toList().forEach { it.updateQueue(rows) } }
-    fun configure(value: JSONObject) { appearance = value; views.toList().forEach { it.configure(value) }; players.toList().forEach { it.configureLyrics() }; coverWorld?.configureLyrics(); activity?.configureDownloadBoard(value) }
+    fun configure(value: JSONObject) { appearance = value; ImmersiveOutputState.configure(value); views.toList().forEach { it.configure(value) }; players.toList().forEach { it.configureLyrics() }; coverWorld?.configureLyrics(); activity?.configureDownloadBoard(value) }
     fun playback(at: Double, length: Double, speed: Double, running: Boolean) {
         position = at; duration = length; rate = speed; playing = running; updatedAt = SystemClock.uptimeMillis()
+        ImmersiveOutputState.updatePlayback(at, length, speed, running)
         views.toList().forEach { it.updatePlayback() }
         players.toList().forEach { it.updatePlayback() }
         coverWorld?.updatePlayback()
@@ -86,10 +98,17 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
     private var galleryRequest = ""
     init { NativeImmersiveSession.react = context }
     override fun getName() = "NativeImmersiveLyrics"
-    @ReactMethod fun updateTrack(value: String) { val data = JSONObject(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.updateTrack(data) } }
+    @ReactMethod fun updateTrack(value: String) {
+        val data = JSONObject(value)
+        val output = OutputTrack.fromNativeTrack(data)
+        UiThreadUtil.runOnUiThread { NativeImmersiveSession.updateTrack(data, output) }
+    }
     @ReactMethod fun configure(value: String) { val data = JSONObject(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.configure(data) } }
     @ReactMethod fun updatePlayback(position: Double, duration: Double, rate: Double, playing: Boolean) {
         UiThreadUtil.runOnUiThread { NativeImmersiveSession.playback(position, duration, rate, playing) }
+    }
+    @ReactMethod fun reportOutputSeek(position: Double) {
+        UiThreadUtil.runOnUiThread { ImmersiveOutputState.seekTo(position) }
     }
     @ReactMethod fun open() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.open(context) } }
     @ReactMethod fun openScreensaver() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.open(context, true) } }

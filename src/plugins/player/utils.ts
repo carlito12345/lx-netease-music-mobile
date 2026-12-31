@@ -1,4 +1,5 @@
 import TrackPlayer, { Capability, Event, RepeatMode, State } from 'react-native-track-player'
+import { NativeModules } from 'react-native'
 import BackgroundTimer from 'react-native-background-timer'
 import { playMusic as handlePlayMusic } from './playList'
 import type { PlayedAudioSource } from './audioOutput'
@@ -143,7 +144,11 @@ export const setLoop = async (loop: boolean) =>
 
 export const setPause = async () => TrackPlayer.pause()
 // export const skipToNext = () => TrackPlayer.skipToNext()
-export const setCurrentTime = async (time: number) => TrackPlayer.seekTo(time)
+export const setCurrentTime = async (time: number) => {
+  const track = global.lx.playerTrackId
+  await TrackPlayer.seekTo(time)
+  if (track === global.lx.playerTrackId) NativeModules.NativeImmersiveLyrics?.reportOutputSeek?.(time * 1000)
+}
 export const setVolume = async (num: number) => TrackPlayer.setVolume(num)
 export const setPlaybackRate = async (num: number) => TrackPlayer.setRate(num)
 export const updateNowPlayingTitles = async (
