@@ -35,29 +35,49 @@ export type GalleryItem = { label: string, detail?: string, plugin?: string, pre
 /** 原生窗口持有预览与手势，选择结果仍调用已有 RN 业务。 */
 export default function NativeGallery({ visible = true, title, items, onSelect, onClose, includeLyricSettings = false, presentation = 'gallery', content }: { visible?: boolean, title: string, items: GalleryItem[], onSelect: (item: GalleryItem) => void | Promise<void>, onClose: () => void, includeLyricSettings?: boolean, presentation?: 'gallery' | 'settings' | 'choices' | 'queue' | 'decorations', content?: Record<string, any> }) {
   const theme = useNativePalette(), id = useRef(''), callbacks = useRef({ onSelect, onClose })
-  if (!id.current) id.current = `gallery-${++serial}`
   callbacks.current = { onSelect, onClose }
   const payload = JSON.stringify({ title, items, theme, includeLyricSettings, presentation, ...content }), latest = useRef(payload)
   const initialDecorationPayload = useRef<string>()
   latest.current = payload
   useEffect(() => {
     if (!visible || !events || !native?.openGallery) return
+    const request = `gallery-${++serial}`
+    id.current = request
     const select = events.addListener('lxNativeImmersiveAction', (event: { action: string, value: string }) => {
-      if (event.action === 'galleryClosed' && event.value === id.current) callbacks.current.onClose()
+      if (id.current !== request) return
+      if (event.action === 'galleryClosed' && event.value === request) {
+        id.current = ''
+        callbacks.current.onClose()
+      }
       if (event.action === 'gallerySelect') {
         const result = JSON.parse(event.value)
-        if (result.request === id.current) void Promise.resolve().then(() => callbacks.current.onSelect(result.item)).then(() => { native.updateGallery(id.current, latest.current) }).catch(error => { const text = error instanceof Error ? error.message : '操作未完成，请重试'; native.updateGallery(id.current, latest.current); native.message(text); toast(text) })
+        if (result.request !== request) return
+        void Promise.resolve().then(() => {
+          if (id.current === request) return callbacks.current.onSelect(result.item)
+        }).then(() => {
+          if (id.current === request) native.updateGallery(request, latest.current)
+        }).catch(error => {
+          if (id.current !== request) return
+          const text = error instanceof Error ? error.message : '操作未完成，请重试'
+          native.updateGallery(request, latest.current)
+          native.message(text)
+          toast(text)
+        })
       }
     })
     const initialPayload = latest.current
     if (presentation === 'decorations') initialDecorationPayload.current = initialPayload
-    native.openGallery(id.current, initialPayload)
-    return () => { select.remove(); native.dismissGallery(id.current) }
+    native.openGallery(request, initialPayload)
+    return () => {
+      select.remove()
+      if (id.current === request) id.current = ''
+      native.dismissGallery(request)
+    }
   }, [visible])
   useEffect(() => {
     const alreadyOpenedWithPayload = initialDecorationPayload.current === payload
     initialDecorationPayload.current = undefined
-    if (visible && !alreadyOpenedWithPayload) native?.updateGallery?.(id.current, payload)
+    if (visible && id.current && !alreadyOpenedWithPayload) native?.updateGallery?.(id.current, payload)
   }, [visible, payload])
   return null
 }

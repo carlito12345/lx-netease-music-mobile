@@ -78,7 +78,7 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
                     view.stateListener=java.util.function.BiConsumer { state, detail ->
                         if(ticket==generation && !disposed) {
                             failed=state=="fault"
-                            if(state=="ready") android.util.Log.d("LXOriginalEffect","ready $selected plugin=$plugin preview=${configuration.optBoolean("previewContainer")} backend=$detail")
+                            if(state=="ready") android.util.Log.d("LXOriginalEffect","ready $selected plugin=$plugin display=${display?.displayId ?: -1} preview=${configuration.optBoolean("previewContainer")} backend=$detail")
                             notice.text=if(state=="fault") "视效暂未启动，$detail。点按重试" else ""
                             notice.visibility=if(state=="ready") View.GONE else View.VISIBLE
                             if(state=="fault") android.util.Log.w("LXOriginalEffect","$selected: $detail")

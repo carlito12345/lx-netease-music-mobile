@@ -143,7 +143,7 @@ class NativeFeatureGallery(
         root.setBackgroundColor(color("background", 0xff080d13.toInt()))
         val back = icon("返回", "\ue5c4") { back() }
         bar.addView(back, LinearLayout.LayoutParams(dp(48), dp(48))); bar.addView(View(owner), LinearLayout.LayoutParams(0, 1, 1f))
-        bar.addView(action("完成") { dialog.dismiss() }.apply { background = null; setTextColor(color("gold", Color.WHITE)); minimumWidth = dp(64); maxLines = 1 }, LinearLayout.LayoutParams(-2, dp(48)))
+        bar.addView(action("完成") { dismiss() }.apply { background = null; setTextColor(color("gold", Color.WHITE)); minimumWidth = dp(64); maxLines = 1 }, LinearLayout.LayoutParams(-2, dp(48)))
         root.addView(bar); root.addView(title.apply { setPadding(dp(24), dp(8), dp(24), dp(16)); maxLines = 2 })
         search.apply { hint = "搜索名称"; textSize = 17f; isSingleLine = true; setPadding(dp(16), 0, dp(16), 0); setTextColor(color("text", Color.WHITE)); setHintTextColor(color("muted", Color.LTGRAY)); background = surface(); typeface = title.typeface
             addTextChangedListener(object : TextWatcher { override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}; override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { filter() }; override fun afterTextChanged(s: Editable?) {} }) }
@@ -158,7 +158,14 @@ class NativeFeatureGallery(
         val container = FrameLayout(owner); container.addView(root, FrameLayout.LayoutParams(-1, -1))
         container.addView(PluginDownloadBoard(owner).apply { configure(theme) }, FrameLayout.LayoutParams(-1, -1)); dialog.setContentView(container)
         dialog.setOnKeyListener { _, key, event -> if (key == android.view.KeyEvent.KEYCODE_BACK && event.action == android.view.KeyEvent.ACTION_UP && (detail || stack.isNotEmpty())) { back(); true } else false }
-        dialog.setOnDismissListener { closed = true; releasePreview?.invoke(); releasePreview = null; worker.shutdownNow(); onDismiss() }
+    }
+    private val galleryWindow = GalleryWindow(dialog, owner as? Activity) {
+        closed = true
+        try { releasePreview?.invoke() } finally {
+            releasePreview = null
+            worker.shutdownNow()
+            onDismiss()
+        }
     }
     private fun dp(value: Int) = (value * owner.resources.displayMetrics.density).roundToInt()
     private fun animateChoices() = presentation == "choices" && theme.optBoolean("motion", true) &&
@@ -292,13 +299,14 @@ class NativeFeatureGallery(
     fun show(name: String, rows: JSONArray, layout: String = "gallery") {
         heading = name; sourceRows = rows; presentation = layout; items = copyRows(rows); showGrid()
         dialog.window?.setWindowAnimations(0)
-        dialog.show(); dialog.window?.apply {
+        if (!galleryWindow.show()) return
+        dialog.window?.apply {
             setLayout(-1, -1); setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE); statusBarColor = color("background", Color.BLACK); navigationBarColor = statusBarColor
             decorView.systemUiVisibility = if (theme.optBoolean("isDark", true)) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
     }
     fun message(value: String) { status.text = value; status.visibility = if (value.isEmpty()) View.GONE else View.VISIBLE; if (value.isNotEmpty()) update(sourceRows) }
-    fun dismiss() = dialog.dismiss()
+    fun dismiss() = galleryWindow.dismiss()
     private fun filter() {
         val term = search.text.toString().trim(); filtered = items.filter { term.isEmpty() || (it.optString("label") + it.optString("detail") + it.optString("group")).contains(term, true) }
         adapter.notifyDataSetChanged()
@@ -339,7 +347,7 @@ class NativeFeatureGallery(
     }
     private fun back() {
         if (detail) { NativeMotion.expand(body,true,detailFrom) { body.alpha=1f;body.translationX=0f;body.translationY=0f;body.scaleX=1f;body.scaleY=1f;showGrid() }; return }
-        if (stack.isNotEmpty()) { val previous = stack.removeAt(stack.lastIndex); heading = previous.heading; items = previous.items; presentation = previous.presentation; firstVisible = previous.position; search.setText(previous.query); showGrid() } else dialog.dismiss()
+        if (stack.isNotEmpty()) { val previous = stack.removeAt(stack.lastIndex); heading = previous.heading; items = previous.items; presentation = previous.presentation; firstVisible = previous.position; search.setText(previous.query); showGrid() } else dismiss()
     }
     private fun choose(item: JSONObject) {
         val choices = item.optJSONArray("choices")

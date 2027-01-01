@@ -31,6 +31,8 @@ object NativeImmersiveSession {
     var opening = false
     var decorationForeground = false
     internal var onWallpaperSessionEnded: (() -> Unit)? = null
+    internal var onWallpaperAppearanceChanged: ((JSONObject) -> Unit)? = null
+    private var wallpaperVisible = false
     var coverWorld: com.lxnetease.music.mobile.ui.NativeCoverWorld? = null
     fun coverVisibility() { players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
     fun decorationVisibility(value: Boolean) { decorationForeground=value; players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
@@ -41,6 +43,12 @@ object NativeImmersiveSession {
     fun detach(view: NativeImmersiveView) { views.remove(view); visibilityChanged() }
     val immersiveForeground get() = views.any { it.isForegroundActive }
     fun visibilityChanged() { emit("visibility", immersiveForeground); players.toList().forEach { it.refreshVisibility() } }
+    internal fun setWallpaperVisible(visible: Boolean) {
+        if (wallpaperVisible == visible) return
+        wallpaperVisible = visible
+        reportWallpaperVisibility()
+    }
+    internal fun reportWallpaperVisibility() { emit("wallpaperVisibility", wallpaperVisible) }
     fun attachPlayer(view: NativePlayerView) { players.add(view); view.updateTrack(track); view.configureLyrics(); view.updatePlayback() }
     fun detachPlayer(view: NativePlayerView) { players.remove(view) }
     fun collapseForegroundPlayer(): Boolean {
@@ -59,7 +67,15 @@ object NativeImmersiveSession {
         coverWorld?.updateTrack()
     }
     fun updateQueue(rows: org.json.JSONArray) { queue = rows; players.toList().forEach { it.updateQueue() }; views.toList().forEach { it.updateQueue(rows) } }
-    fun configure(value: JSONObject) { appearance = value; ImmersiveOutputState.configure(value); views.toList().forEach { it.configure(value) }; players.toList().forEach { it.configureLyrics() }; coverWorld?.configureLyrics(); activity?.configureDownloadBoard(value) }
+    fun configure(value: JSONObject) {
+        appearance = value
+        ImmersiveOutputState.configure(value)
+        views.toList().forEach { it.configure(value) }
+        players.toList().forEach { it.configureLyrics() }
+        coverWorld?.configureLyrics()
+        activity?.configureDownloadBoard(value)
+        onWallpaperAppearanceChanged?.invoke(value)
+    }
     fun playback(at: Double, length: Double, speed: Double, running: Boolean) {
         position = at; duration = length; rate = speed; playing = running; updatedAt = SystemClock.uptimeMillis()
         ImmersiveOutputState.updatePlayback(at, length, speed, running)
@@ -110,6 +126,7 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
         UiThreadUtil.runOnUiThread { NativeImmersiveSession.updateTrack(data, output) }
     }
     @ReactMethod fun configure(value: String) { val data = JSONObject(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.configure(data) } }
+    @ReactMethod fun syncWallpaperVisibility() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.reportWallpaperVisibility() } }
     @ReactMethod fun updatePlayback(position: Double, duration: Double, rate: Double, playing: Boolean) {
         UiThreadUtil.runOnUiThread { NativeImmersiveSession.playback(position, duration, rate, playing) }
     }
@@ -138,27 +155,43 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
     @ReactMethod fun openGallery(request: String, value: String) {
         val data = JSONObject(value)
         UiThreadUtil.runOnUiThread {
+            if (request == galleryRequest) return@runOnUiThread
             val owner = NativeImmersiveSession.activity?.takeUnless { it.isFinishing || it.isDestroyed }
-                ?: context.currentActivity?.takeUnless { it.isFinishing || it.isDestroyed } ?: return@runOnUiThread
-            gallery?.dismiss(); decorations?.dismiss(); galleryRequest = request
+                ?: context.currentActivity?.takeUnless { it.isFinishing || it.isDestroyed }
+            if (owner == null) {
+                NativeImmersiveSession.emit("galleryClosed", request)
+                return@runOnUiThread
+            }
+            dismissActiveGallery()
+            galleryRequest = request
             if (data.optString("presentation") == "decorations") {
-                decorations = com.lxnetease.music.mobile.ui.NativeDecorationCenter(owner, data.getJSONObject("theme"), { item ->
+                val panel = com.lxnetease.music.mobile.ui.NativeDecorationCenter(owner, data.getJSONObject("theme"), { item ->
                     NativeImmersiveSession.emit("gallerySelect", JSONObject().put("request", request).put("item", item).toString())
-                }, { if(galleryRequest==request) { decorations=null; galleryRequest=""; NativeImmersiveSession.emit("galleryClosed",request) } }).also { it.show(data) }
+                }, { galleryClosed(request) })
+                decorations = panel
+                panel.show(data)
                 return@runOnUiThread
             }
             val rows = galleryItems(data)
             val theme = data.getJSONObject("theme").put("lyric", NativeImmersiveSession.appearance.optJSONObject("lyric")).put("fontRevision", NativeImmersiveSession.appearance.optInt("fontRevision"))
-            gallery = com.lxnetease.music.mobile.ui.NativeFeatureGallery(owner, theme, { item ->
+            val panel = com.lxnetease.music.mobile.ui.NativeFeatureGallery(owner, theme, { item ->
                 NativeImmersiveSession.emit("gallerySelect", JSONObject().put("request", request).put("item", item).toString())
-            }, {
-                if (galleryRequest == request) { gallery = null; galleryRequest = ""; NativeImmersiveSession.emit("galleryClosed", request) }
-            }, { item -> com.lxnetease.music.mobile.visual.NativeSceneView.preview(owner, item, theme) }).also { it.show(data.getString("title"), rows, data.optString("presentation", "gallery")) }
+            }, { galleryClosed(request) }, { item -> com.lxnetease.music.mobile.visual.NativeSceneView.preview(owner, item, theme) })
+            gallery = panel
+            panel.show(data.getString("title"), rows, data.optString("presentation", "gallery"))
         }
+    }
+    private fun dismissActiveGallery() { gallery?.dismiss(); decorations?.dismiss() }
+    private fun galleryClosed(request: String) {
+        if (request != galleryRequest) return
+        gallery = null
+        decorations = null
+        galleryRequest = ""
+        NativeImmersiveSession.emit("galleryClosed", request)
     }
     private fun galleryItems(data: JSONObject): org.json.JSONArray { val rows = data.getJSONArray("items"); if (data.optBoolean("includeLyricSettings")) { rows.put(JSONObject().put("label", "歌词排版与高亮").put("detail", "字体、字号、渐变、翻译与显示设置").put("choices", NativeImmersiveSession.appearance.optJSONArray("settings"))) }; return rows }
     @ReactMethod fun updateGallery(request: String, value: String) { val data = JSONObject(value); UiThreadUtil.runOnUiThread { if (request == galleryRequest) { decorations?.update(data); gallery?.update(galleryItems(data)) } } }
-    @ReactMethod fun dismissGallery(request: String) { UiThreadUtil.runOnUiThread { if (request == galleryRequest) { gallery?.dismiss(); decorations?.dismiss() } } }
+    @ReactMethod fun dismissGallery(request: String) { UiThreadUtil.runOnUiThread { if (request == galleryRequest) dismissActiveGallery() } }
     @ReactMethod fun close() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.activity?.finish() } }
     @ReactMethod fun closeForGallery(promise: Promise) { UiThreadUtil.runOnUiThread {
         val owner = NativeImmersiveSession.activity
@@ -170,10 +203,7 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
     override fun invalidate() {
         UiThreadUtil.runOnUiThread {
             NativeImmersiveSession.coverWorld?.dismiss()
-            gallery?.dismiss()
-            gallery = null
-            decorations?.dismiss()
-            decorations = null
+            dismissActiveGallery()
             if (NativeImmersiveSession.react === context) {
                 NativeImmersiveSession.activity?.finish()
                 NativeImmersiveSession.react = null

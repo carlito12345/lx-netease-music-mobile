@@ -35,6 +35,7 @@ class ImmersiveSurfaceService : Service() {
     private var bound = false
     private var session: Session? = null
     private val onPlaybackSessionEnded: () -> Unit = { close("session-ended") }
+    private val onAppearanceChanged: (JSONObject) -> Unit = ::updateAttachment
 
     private val endpoint = object : IImmersiveSurface.Stub() {
         override fun getCapabilities(): Bundle {
@@ -74,6 +75,7 @@ class ImmersiveSurfaceService : Service() {
     override fun onBind(intent: Intent): IBinder {
         bound = true
         NativeImmersiveSession.onWallpaperSessionEnded = onPlaybackSessionEnded
+        NativeImmersiveSession.onWallpaperAppearanceChanged = onAppearanceChanged
         return endpoint
     }
 
@@ -92,10 +94,14 @@ class ImmersiveSurfaceService : Service() {
         if (NativeImmersiveSession.onWallpaperSessionEnded === onPlaybackSessionEnded) {
             NativeImmersiveSession.onWallpaperSessionEnded = null
         }
+        if (NativeImmersiveSession.onWallpaperAppearanceChanged === onAppearanceChanged) {
+            NativeImmersiveSession.onWallpaperAppearanceChanged = null
+        }
         close(reason, notify = false)
     }
 
     private class Session(val id: Long, val listener: IImmersiveSurfaceListener, val output: Output, val death: IBinder.DeathRecipient) {
+        var announced = false
         fun matches(requestId: Long, callback: IImmersiveSurfaceListener?) = id == requestId && listener.asBinder() == callback?.asBinder()
     }
 
@@ -158,23 +164,14 @@ class ImmersiveSurfaceService : Service() {
                     if (session?.matches(requestId, listener) == true) close("display-stopped")
                 }
             }
-            val current = Session(requestId, listener, output, death)
-            session = current
+            session = Session(requestId, listener, output, death)
             adopted = true
-            val surfacePackage = output.takeSurfacePackage()
-            try {
-                val result = event(requestId, backend, "attached").apply {
-                    val appearance = NativeImmersiveSession.appearance
-                    putString("style", appearance.optString("style").take(24))
-                    putString("effectId", appearance.optString("effect").take(64))
-                    putString("backgroundMode", appearance.optString("backgroundMode").take(24))
-                    if (surfacePackage != null) putParcelable("surfacePackage", surfacePackage)
-                }
-                if (!report(listener, result)) close("client-died", notify = false)
-            } finally {
-                // The authenticated GD process receives its own parcelled reference.
-                surfacePackage?.release()
+            NativeImmersiveSession.setWallpaperVisible(true)
+            val appearance = NativeImmersiveSession.appearance
+            if (requiresVisualCheck(appearance) && !appearance.optBoolean("effectsAllowed", true)) {
+                Log.d("LXImmersiveSurface", "request=$requestId backend=$backend state=awaiting-effects")
             }
+            updateAttachment(appearance)
         } catch (_: RemoteException) {
             // The caller disappeared before the view could be created.
         } catch (error: RuntimeException) {
@@ -186,6 +183,39 @@ class ImmersiveSurfaceService : Service() {
                 if (linked) unlink(binder, death)
                 borrowedSurface?.release()
             }
+        }
+    }
+
+    private fun updateAttachment(appearance: JSONObject) {
+        val current = session ?: return
+        val backend = current.output.backend
+        val problem = unavailableScene(appearance)
+        if (problem != null) {
+            val status = if (current.announced) "closed" else "unavailable"
+            close(problem, notify = false)
+            report(current.listener, event(current.id, backend, status, problem))
+            return
+        }
+        if (current.announced || requiresVisualCheck(appearance) && !appearance.optBoolean("effectsAllowed", true)) return
+
+        // The window already supplies render demand. Announce it once LX enables the selected effects.
+        val surfacePackage = current.output.takeSurfacePackage()
+        try {
+            current.announced = true
+            val result = event(current.id, backend, "attached").apply {
+                putString("style", appearance.optString("style").take(24))
+                putString("effectId", appearance.optString("effect").take(64))
+                putString("backgroundMode", appearance.optString("backgroundMode").take(24))
+                if (surfacePackage != null) putParcelable("surfacePackage", surfacePackage)
+            }
+            if (!report(current.listener, result)) close("client-died", notify = false)
+        } catch (error: RuntimeException) {
+            close("backend-failed", notify = false)
+            logSetupFailure(error)
+            report(current.listener, event(current.id, backend, "unavailable", "backend-failed"))
+        } finally {
+            // The authenticated GD process receives its own parcelled reference.
+            surfacePackage?.release()
         }
     }
 
@@ -283,6 +313,7 @@ class ImmersiveSurfaceService : Service() {
     private fun close(reason: String, notify: Boolean = true) {
         val current = session ?: return
         session = null
+        NativeImmersiveSession.setWallpaperVisible(false)
         unlink(current.listener.asBinder(), current.death)
         try { current.output.release() }
         catch (error: RuntimeException) { logSetupFailure(error) }
@@ -296,15 +327,19 @@ class ImmersiveSurfaceService : Service() {
     private fun validSize(width: Int, height: Int) =
         width in 1..MAX_DIMENSION && height in 1..MAX_DIMENSION && width.toLong() * height <= MAX_PIXELS
 
+    private fun hasPluginBackground(appearance: JSONObject) =
+        appearance.optString("backgroundMode") in listOf("aurora", "metal", "fluid")
+
+    private fun requiresVisualCheck(appearance: JSONObject) =
+        appearance.immersiveEffectLayers().external || hasPluginBackground(appearance)
+
     private fun unavailableScene(appearance: JSONObject): String? {
-        val effect = appearance.optString("effect")
-        val original = effect.startsWith("folia:") || effect.startsWith("mineradio:")
-        val pluginBackground = appearance.optString("backgroundMode") in listOf("aurora", "metal", "fluid")
         val layers = appearance.immersiveEffectLayers()
+        val pluginBackground = hasPluginBackground(appearance)
         return when {
-            original && !appearance.optBoolean("selectedInstalled", true) -> "plugin-missing"
-            (original || pluginBackground) && !layers.available -> "effects-paused"
-            pluginBackground && !original && layers.shader.isEmpty() -> "background-plugin-missing"
+            layers.external && !appearance.optBoolean("selectedInstalled", true) -> "plugin-missing"
+            (layers.external || pluginBackground) && appearance.optBoolean("effectsBlocked") -> "effects-paused"
+            pluginBackground && !layers.external && layers.shader.isEmpty() -> "background-plugin-missing"
             else -> null
         }
     }
@@ -317,8 +352,11 @@ class ImmersiveSurfaceService : Service() {
         if (reason != null) putString("reason", reason)
     }
 
-    private fun report(listener: IImmersiveSurfaceListener, result: Bundle): Boolean =
-        try { listener.onSurfaceEvent(result); true } catch (_: RemoteException) { false }
+    private fun report(listener: IImmersiveSurfaceListener, result: Bundle): Boolean {
+        val backend = result.getString("backend").takeIf { it == SURFACE_PACKAGE || it == OWN_CONTENT_DISPLAY } ?: "unknown"
+        Log.d("LXImmersiveSurface", "request=${result.getLong("requestId")} backend=$backend state=${result.getString("status")} reason=${result.getString("reason").orEmpty()}")
+        return try { listener.onSurfaceEvent(result); true } catch (_: RemoteException) { false }
+    }
 
     private fun logSetupFailure(error: RuntimeException) {
         Log.w("LXImmersiveSurface", "Surface operation failed (" + error.javaClass.simpleName + ")")

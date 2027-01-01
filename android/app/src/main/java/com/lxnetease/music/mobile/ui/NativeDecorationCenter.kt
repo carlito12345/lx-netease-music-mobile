@@ -118,7 +118,7 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
     init {
         val header=LinearLayout(owner).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(dp(20),dp(10),dp(16),dp(8)) }
         header.addView(label(28f,true).apply { text="扩展中心" },LinearLayout.LayoutParams(0,-2,1f))
-        header.addView(button("完成") { dialog.dismiss() }.apply { contentDescription="关闭扩展中心"; background=null },LinearLayout.LayoutParams(-2,dp(48)))
+        header.addView(button("完成") { dismiss() }.apply { contentDescription="关闭扩展中心"; background=null },LinearLayout.LayoutParams(-2,dp(48)))
         root.addView(header); root.addView(body,LinearLayout.LayoutParams(-1,0,1f))
         val optionsHeader=LinearLayout(owner).apply { gravity=Gravity.CENTER_VERTICAL }
         optionsHeader.addView(count,LinearLayout.LayoutParams(0,dp(48),1f)); optionsHeader.addView(tune,LinearLayout.LayoutParams(-2,dp(48)))
@@ -154,8 +154,15 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
                 if(previewPane.layoutParams.height!=height) previewPane.layoutParams=previewPane.layoutParams.apply { this.height=height }
             }
         }
-        dialog.setOnDismissListener { closed=true; preview.close(); files.shutdownNow(); NativeImmersiveSession.decorationVisibility(false); onDismiss() }
         dialog.setOnKeyListener { _,key,event -> if(key==KeyEvent.KEYCODE_BACK && event.action==KeyEvent.ACTION_UP && expanded) { showExpanded(false); true } else false }
+    }
+    private val galleryWindow = GalleryWindow(dialog, owner) {
+        closed = true
+        try { preview.close() } finally {
+            files.shutdownNow()
+            NativeImmersiveSession.decorationVisibility(false)
+            onDismiss()
+        }
     }
     private fun dp(v:Int)=(v*owner.resources.displayMetrics.density).roundToInt()
     private fun color(key:String)=theme.optInt(key,when(key) { "background"->0xff080d13.toInt(); "surface"->0xff141e2b.toInt(); "raised"->0xff213147.toInt(); "muted"->0xffb2bdcc.toInt(); "onGold"->Color.BLACK; "gold"->0xffffcd42.toInt(); else->Color.WHITE })
@@ -397,12 +404,16 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
         apply.alpha=if(apply.isEnabled) 1f else .5f
     }
     fun show(value:JSONObject) {
-        update(value); NativeImmersiveSession.decorationVisibility(true)
-        dialog.window?.setWindowAnimations(0); dialog.show(); dialog.window?.apply { setLayout(-1,-1); setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }; updateWindowTheme()
+        update(value)
+        dialog.window?.setWindowAnimations(0)
+        if (!galleryWindow.show()) return
+        NativeImmersiveSession.decorationVisibility(true)
+        dialog.window?.apply { setLayout(-1,-1); setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        updateWindowTheme()
     }
     private fun updateWindowTheme() { dialog.window?.apply { statusBarColor=color("background"); navigationBarColor=statusBarColor; decorView.systemUiVisibility=if(theme.optBoolean("isDark",true)) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR } }
     fun message(text:String) { hint.text=text; hint.setTextColor(color("text")) }
-    fun dismiss()=dialog.dismiss()
+    fun dismiss()=galleryWindow.dismiss()
 }
 
 /** 使用 Android 的测量与布局，让胶囊随可用宽度和系统字号换行。 */

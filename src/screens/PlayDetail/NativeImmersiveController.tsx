@@ -44,13 +44,15 @@ export default function NativeImmersiveController() {
   const { playback: oem } = useOneOsPlayback()
   const [fontRevision, setFontRevision] = useState(0)
   const [nativeVisible, setNativeVisible] = useState(false)
+  const [wallpaperVisible, setWallpaperVisible] = useState(false)
   const style = settings['ui.immersiveLyricStyle'], material = settings['ui.immersiveRippleMaterial']
   const palette = lyricPalette(theme, style, settings['ui.immersiveFollowTheme'], material)
   const effect = resolveExternalEffect(settings['ui.immersiveExternalEffect'])
   const effectId = effect ? externalPlugin(effect.engine, effect.mode) : ''
   const readyEffect = !effectId || pluginReady(effectId)
   const effectIdentity = effect ? `${effect.engine}:${effect.mode}:native-${installedPlugin(effectId)?.descriptor.native?.api ?? 0}:${installedPlugin(effectId)?.version ?? 0}` : `native:${style}`
-  const recovery = useVisualRecovery('immersive', nativeVisible ? effectIdentity : null, true)
+  const recovery = useVisualRecovery('immersive', nativeVisible || wallpaperVisible ? effectIdentity : null, true)
+  const spectrumVisible = nativeVisible || wallpaperVisible && recovery.allowed
   const policy = appearancePolicy(settings['player.appearance.performance'], settings['player.appearance.motion'], settings['player.appearance.lyricBlur'], settings['player.appearance.lyricSpring'], settings['player.appearance.coverAnimation'], settings['player.appearance.fps'])
   const fontId = settings['player.lyrics.artFont'] && installedPlugin('font.' + settings['player.lyrics.font']) ? 'font.' + settings['player.lyrics.font'] : settings['ui.font'] === 'source-han' ? INTERFACE_FONT : undefined
   const font = fontId && installedPlugin(fontId)
@@ -123,9 +125,9 @@ export default function NativeImmersiveController() {
   useEffect(() => { if (native && settings['ui.immersivePlayer'] && !oem) native.open() }, [settings['ui.immersivePlayer'], !!oem, configuration])
   useEffect(() => { if (native && nativeVisible && oem) native.close() }, [nativeVisible, !!oem])
   useEffect(() => {
-    if (!native || !nativeVisible || !playing || policy.low) return
+    if (!native || !spectrumVisible || !playing || policy.low) return
     return subscribeAudioSpectrum(() => {}, () => {}, true)
-  }, [nativeVisible, playing, policy.low])
+  }, [spectrumVisible, playing, policy.low])
   useEffect(() => {
     if (!emitter) return
     const subscription = emitter.addListener('lxNativeImmersiveAction', (event: { action: string, value?: any }) => {
@@ -134,6 +136,7 @@ export default function NativeImmersiveController() {
         const install = async (id?: string) => { if (id) await ensurePlugin(id) }
         switch (event.action) {
           case 'visibility': setNativeVisible(!!value); break
+          case 'wallpaperVisibility': setWallpaperVisible(!!value); break
           case 'retryVisual': await recovery.retry(); break
           case 'installCurrent': await install(String(value)); native.message(''); break
           case 'exit': updateSetting({ 'ui.immersivePlayer': false }); break
@@ -182,5 +185,6 @@ export default function NativeImmersiveController() {
     })
     return () => { subscription.remove() }
   }, [theme.isDark, recovery.retry])
+  useEffect(() => { native?.syncWallpaperVisibility?.() }, [])
   return <DecorationCenter appearance={JSON.parse(configuration)} />
 }
