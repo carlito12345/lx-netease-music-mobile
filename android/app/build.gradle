@@ -42,7 +42,9 @@ abstract class ProtectCodeAssets extends DefaultTask {
             spec.into(outputAssets)
             // AssetMerger does not honor SourceDirectorySet exclusions reliably.
             // Filter the merged artifact in every variant, including debug.
-            spec.exclude 'immersive/effects/**', 'wallpaper/**', 'slideshow/**', 'fonts/NotoSansCJKtc-Medium.otf', 'fonts/NotoSansCJK-OFL.txt', 'fonts/OFL-*', 'fonts/LXGWWenKaiScreen.ttf', 'fonts/NotoSerifCJKsc-Regular.otf', 'fonts/MaShanZheng-Regular.ttf', 'fonts/LongCang-Regular.ttf'
+            spec.exclude 'immersive/effects/**', 'wallpaper/**', 'slideshow/**', 'fonts/NotoSansCJKtc-Medium.otf', 'fonts/NotoSansCJK-OFL.txt',
+                'fonts/OFL-NotoSerifCJKsc-Regular.txt', 'fonts/OFL-MaShanZheng-Regular.txt', 'fonts/OFL-LongCang-Regular.txt',
+                'fonts/NotoSerifCJKsc-Regular.otf', 'fonts/MaShanZheng-Regular.ttf', 'fonts/LongCang-Regular.ttf'
         }
         if (!encryptCode.get()) return
         def root = outputAssets.get().asFile

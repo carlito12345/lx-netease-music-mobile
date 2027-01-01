@@ -3,6 +3,7 @@ package com.lxnetease.music.mobile.plugins;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.util.AtomicFile;
 import android.util.Base64;
 import com.facebook.react.views.text.ReactFontManager;
@@ -27,6 +28,10 @@ public final class PluginStore {
   private static final long MAX_PACKAGE = 128L * 1024 * 1024, MAX_PLAIN = 160L * 1024 * 1024;
   private static final int MAX_FILE = 64 * 1024 * 1024, MAX_JSON = 2 * 1024 * 1024;
   private static final String CATALOG = BuildConfig.LX_PLUGIN_CATALOG_URL;
+  private static final String WENKAI_ID = "font.wenkai", WENKAI_FILE = "LXGWWenKaiScreen.ttf";
+  private static final String WENKAI_SHA = "abd13364163e3cd84372b333f2fdcee9efb848634668f1c0ce5788dcd059ee61";
+  private static final int WENKAI_BYTES = 26_095_590;
+  private static final String WENKAI_SOURCE = "https://github.com/lxgw/LxgwWenKai-Screen/blob/main/OFL.txt";
   private static final byte[] MAGIC = "LXPACK1\n".getBytes(StandardCharsets.US_ASCII);
   private static PluginStore instance;
   private final Context context;
@@ -231,7 +236,14 @@ public final class PluginStore {
     return originalFontCatalog;
   }
   private JSONObject originalFonts() throws Exception { return originalFontCatalog().getJSONObject("fonts"); }
+  private static JSONObject wenkaiEntry() throws Exception {
+    return new JSONObject().put("id", WENKAI_ID).put("kind", "font").put("sdk", SDK)
+        .put("version", 1).put("minHost", 0).put("name", "霞鹜文楷屏幕版")
+        .put("bytes", WENKAI_BYTES).put("directFont", true).put("localRecovery", true)
+        .put("license", "SIL OFL 1.1").put("sourceUrl", WENKAI_SOURCE);
+  }
   private JSONObject find(String pluginId) throws Exception {
+    if (WENKAI_ID.equals(pluginId)) return wenkaiEntry();
     if (pluginId.startsWith("font.")) {
       JSONObject font = originalFonts().optJSONObject(pluginId);
       if (font != null) return font;
@@ -275,6 +287,7 @@ public final class PluginStore {
       for (Iterator<String> it = registry.keys(); it.hasNext();) {
         String pluginId = it.next(); if (RETIRED.contains(pluginId)) continue;
         JSONObject entry = registry.getJSONObject(pluginId), descriptor = descriptor(pluginId);
+        if (WENKAI_ID.equals(pluginId) && descriptor != null && asset(pluginId, descriptor.getString("file")) == null) continue;
         if (descriptor != null) installed.put(new JSONObject().put("id", pluginId).put("version", entry.getInt("version"))
           .put("kind", entry.getString("kind")).put("directory", asset(pluginId, "plugin.json").getParent())
           .put("rollback", entry.has("previous")).put("bundled", bundledIds.contains(pluginId)).put("descriptor", descriptor));
@@ -292,6 +305,7 @@ public final class PluginStore {
     }
     JSONObject fonts = originalFonts();
     for (Iterator<String> it = fonts.keys(); it.hasNext();) available.put(fonts.getJSONObject(it.next()));
+    boolean hasInstalledWenKai = false;
     // Preserve the ability to select fonts installed by older versions.
     for (int i = 0; i < installed.length(); i++) {
       JSONObject plugin = installed.getJSONObject(i);
@@ -300,12 +314,14 @@ public final class PluginStore {
       JSONObject data = plugin.getJSONObject("descriptor");
       File file = asset(pluginId, data.getString("file"));
       if (file == null) continue;
+      if (WENKAI_ID.equals(pluginId)) hasInstalledWenKai = true;
       available.put(new JSONObject().put("id", pluginId).put("kind", "font").put("sdk", SDK)
           .put("name", data.optString("name", pluginId)).put("version", plugin.getInt("version"))
           .put("bytes", file.length()).put("minHost", 0).put("localOnly", true)
           .put("preview", asset(pluginId, "0-preview.webp") != null)
           .put("license", data.optString("licenseLabel", "原库说明")).put("sourceUrl", data.optString("sourceUrl")));
     }
+    if (!hasInstalledWenKai) available.put(wenkaiEntry());
     return available;
   }
   public synchronized String loadFont(String pluginId) throws Exception {
@@ -468,6 +484,7 @@ public final class PluginStore {
     }
   }
   private String installDownloaded(String pluginId, Progress progress) throws Exception {
+    if (WENKAI_ID.equals(pluginId)) return restoreWenKai(progress);
     id(pluginId); JSONObject entry = find(pluginId); long bytes = entry.getLong("bytes");
     if (entry.getInt("minHost") > BuildConfig.VERSION_CODE) throw invalid("请先更新播放器再安装此插件");
     if (entry.optBoolean("directFont") && pluginId.startsWith("font.ff.")) return installOriginalFont(entry, progress);
@@ -496,6 +513,67 @@ public final class PluginStore {
     target.delete();
     if (parts != null) for (int i = 0; i < parts.length(); i++) new File(downloads, pluginId + "-" + entry.getInt("version") + "-" + i + ".lxpart").delete();
     return result;
+  }
+  private synchronized boolean hasUsableWenKai() throws Exception {
+    JSONObject data = descriptor(WENKAI_ID);
+    if (data == null || !"font".equals(data.optString("kind")) || data.optString("family").isEmpty()) return false;
+    return usableFont(asset(WENKAI_ID, data.getString("file"))) &&
+        (!data.has("boldFile") || usableFont(asset(WENKAI_ID, data.getString("boldFile"))));
+  }
+  private static boolean usableFont(File file) {
+    if (file == null || !file.isFile()) return false;
+    try {
+      return Build.VERSION.SDK_INT >= 26
+          ? new Typeface.Builder(file).build() != null : Typeface.createFromFile(file) != null;
+    } catch (RuntimeException invalidFont) { return false; }
+  }
+  private static void verifyWenKai(File file) throws Exception {
+    if (file.length() != WENKAI_BYTES || !WENKAI_SHA.equals(sha(file))) throw invalid("内置文楷校验失败");
+  }
+  private String restoreWenKai(Progress progress) throws Exception {
+    if (hasUsableWenKai()) {
+      progress.update(WENKAI_ID, "ready", 1);
+      return snapshot();
+    }
+    File temporary = File.createTempFile("lx-wenkai-", ".font", context.getCacheDir());
+    try {
+      // This asset ships in the host APK. Remote and imported fonts keep their existing validators.
+      try (InputStream input = context.getAssets().open("fonts/" + WENKAI_FILE);
+           FileOutputStream output = new FileOutputStream(temporary)) {
+        byte[] buffer = new byte[32768];
+        int total = 0;
+        for (int count; (count = input.read(buffer)) != -1;) {
+          total += count;
+          if (total > WENKAI_BYTES) throw invalid("内置文楷大小不符");
+          output.write(buffer, 0, count);
+        }
+        output.getFD().sync();
+      }
+      verifyWenKai(temporary);
+      if (!usableFont(temporary)) throw invalid("内置文楷无法加载");
+      return activateWenKai(temporary, progress);
+    } finally { temporary.delete(); }
+  }
+  private synchronized String activateWenKai(File source, Progress progress) throws Exception {
+    // An import may have finished while the asset was validated.
+    if (hasUsableWenKai()) {
+      progress.update(WENKAI_ID, "ready", 1);
+      return snapshot();
+    }
+    JSONObject previous = registry.optJSONObject(WENKAI_ID);
+    int version = previous == null ? 1 : Math.max(1, previous.getInt("version"));
+    String revision = version + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+    File staging = new File(root, ".staging");
+    removeTree(staging);
+    if (!staging.mkdirs()) throw invalid("无法准备字体安装目录");
+    try {
+      if (!source.renameTo(new File(staging, WENKAI_FILE))) throw invalid("无法保存字体文件");
+      JSONObject data = new JSONObject().put("sdk", SDK).put("kind", "font").put("file", WENKAI_FILE)
+          .put("family", "LXGWWenKaiScreen").put("name", "霞鹜文楷屏幕版")
+          .put("licenseLabel", "SIL OFL 1.1").put("sourceUrl", WENKAI_SOURCE);
+      write(new AtomicFile(new File(staging, "plugin.json")), data.toString().getBytes(StandardCharsets.UTF_8));
+      return activate(staging, WENKAI_ID, "font", version, previous, revision, progress);
+    } finally { if (staging.exists()) removeTree(staging); }
   }
   private static MessageDigest fontDigest(long bytes) throws NoSuchAlgorithmException {
     MessageDigest digest = MessageDigest.getInstance("SHA-1");
@@ -641,6 +719,7 @@ public final class PluginStore {
     write(registryFile, next.toString().getBytes(StandardCharsets.UTF_8)); registry = next; sequence++; return snapshot();
   }
   private void verifyOriginalFontRevision(String pluginId, File previous) throws Exception {
+    if (WENKAI_ID.equals(pluginId)) { verifyWenKai(new File(previous, WENKAI_FILE)); return; }
     JSONObject entry = originalFonts().optJSONObject(pluginId);
     if (entry == null) throw invalid("历史字体已不可用，请查看字体来源");
     String blob = entry.getString("gitBlob");

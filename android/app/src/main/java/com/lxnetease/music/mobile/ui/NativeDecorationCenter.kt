@@ -352,7 +352,7 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
         download.visibility=if(!ready || optionalLyricDownload || fontHelp || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
         download.text=when {
             value.optBoolean("pending") -> "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%"
-            fontHelp -> "管理歌词字体"
+            fontHelp -> if (value.optBoolean("recoverableFont")) "恢复所选字体" else "管理歌词字体"
             value.optBoolean("retryFontLoad") -> "重试字体加载"
             !value.optBoolean("downloadsAvailable",true) -> "查看插件仓库"
             optionalLyricDownload && value.optString("error").isEmpty() -> "下载附加效果"

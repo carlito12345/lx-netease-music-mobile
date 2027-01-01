@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native'
 
 export type PluginKind = 'font' | 'theme' | 'lyrics' | 'visual' | 'equalizer' | 'source'
-export type CatalogPlugin = { id: string, name: string, kind: PluginKind, version: number, bytes: number, minHost: number, sdk: number, preview?: boolean, license?: string, sourceUrl?: string, requiresAuthorization?: boolean, category?: string, sourcePath?: string, directFont?: boolean, localOnly?: boolean }
+export type CatalogPlugin = { id: string, name: string, kind: PluginKind, version: number, bytes: number, minHost: number, sdk: number, preview?: boolean, license?: string, sourceUrl?: string, requiresAuthorization?: boolean, category?: string, sourcePath?: string, directFont?: boolean, localOnly?: boolean, localRecovery?: boolean }
 export type InstalledPlugin = { id: string, kind: PluginKind, version: number, rollback: boolean, bundled?: boolean, directory: string, descriptor: Record<string, any> }
 export type PluginProgress = { id: string, phase: string, fraction: number }
 type Snapshot = { sdk: number, sequence: number, catalog: CatalogPlugin[], installed: InstalledPlugin[], pending: string[], progressById: Record<string, PluginProgress>, catalogConfigured?: boolean, busy?: string, progress?: PluginProgress, error?: string }

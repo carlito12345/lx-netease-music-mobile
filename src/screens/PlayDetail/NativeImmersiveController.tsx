@@ -116,7 +116,7 @@ export default function NativeImmersiveController() {
           ...(!policy.low ? [toggle('动态背景', 'player.appearance.motion'), toggle('歌词景深', 'player.appearance.lyricBlur'), toggle('歌词弹性', 'player.appearance.lyricSpring'), toggle('封面动画', 'player.appearance.coverAnimation'), ...(policy.motion ? [menu('背景帧率', 'player.appearance.fps', [choice('20 帧／秒', 20), choice('30 帧／秒', 30)])] : [])] : []),
         ]),
         ...group('歌词排版', [range('歌词字号', 'playDetail.vertical.style.lrcFontSize', 140, 340, 10), range('行间距', 'player.lyrics.lineSpacing', 1.1, 2, .1), range('当前句字重', 'player.lyrics.weight', 400, 800, 100), menu('歌词位置', 'player.lyrics.alignment', [choice('跟随歌词样式', 'auto'), choice('居左', 'left'), choice('居中', 'center'), choice('居右', 'right')]), toggle('显示歌词翻译', 'player.isShowLyricTranslation'), toggle('拖动歌词', 'ui.immersiveLyricDrag')]),
-        ...group('字体', [toggle('艺术字体', 'player.lyrics.artFont', 'font.' + settings['player.lyrics.font']), ...(settings['player.lyrics.artFont'] && fonts.length ? [menu('已下载字体', 'player.lyrics.font', fonts.map(item => choice(item.name, item.id)))] : []), { label: '在线艺术字体库', detail: '在线预览，下载后应用', action: 'fonts', icon: 'format-size' }]),
+        ...group('字体', [toggle('艺术字体', 'player.lyrics.artFont', lyricFontPlugin(settings['player.lyrics.font'])), ...(settings['player.lyrics.artFont'] && fonts.length ? [menu('已下载字体', 'player.lyrics.font', fonts.map(item => choice(item.name, item.id)))] : []), { label: '艺术字体库', detail: '选择、恢复或导入字体', action: 'fonts', icon: 'format-size' }]),
         ...group('歌词高亮', [menu('歌词高亮', 'player.lyrics.animation', [choice('标准高亮', 'off'), choice('逐字流光高亮', 'highlight', 'visual.lyric-highlight'), choice('韵律弹性歌词', 'kinetic', 'visual.lyric-kinetic')]), toggle('歌词自发光', 'player.lyrics.glow', 'lyrics.ink-glow'), toggle('渐变高亮', 'playDetail.effect.lyricGradient.enabled', 'lyrics.ink-gradient'), ...(settings['playDetail.effect.lyricGradient.enabled'] ? [{ ...menu('渐变配色', 'playDetail.effect.lyricGradient.preset', lyricGradientPalettes().map(item => ({ ...choice(item.name, item.id, 'visual.lyric-prism'), lyricColors: lyricGradientStops(palette, item.id, true) }))), presentation: 'gallery', previewSetting: true }] : []), toggle('前后行 3D 交替', 'player.lyrics.alternate', 'lyrics.depth-alternate'), toggle('当前行放大聚焦', 'player.lyrics.focus', 'lyrics.line-focus')]),
         ...group('音乐律动', [range('律动强度', 'ui.immersiveRippleIntensity', 0, 2, .05)]),
       ] })
@@ -165,7 +165,14 @@ export default function NativeImmersiveController() {
             })
             break
           }
-          case 'setting': { const item = JSON.parse(String(value)); await install(item.plugin)
+          case 'setting': { const item = JSON.parse(String(value))
+            if (item.key === 'player.lyrics.font' || item.key === 'player.lyrics.artFont') {
+              if (item.key === 'player.lyrics.font' || item.value === true) {
+                const id = lyricFontPlugin(item.key === 'player.lyrics.font' ? item.value : settingState.setting['player.lyrics.font'])
+                await install(id)
+                await loadPluginFont(id)
+              }
+            } else await install(item.plugin)
             if (item.key === '$theme') { const collection = THEME_COLLECTIONS.find(row => row.id === item.value); if (collection) applyCollection(collection, settingState.setting['common.isAutoTheme'] ? 'system' : theme.isDark ? 'dark' : 'light') }
             else { updateSetting({ [item.key]: item.value }); if (item.key === 'player.isShowLyricTranslation') void toggleTranslation(item.value) }
             await saveData(storageDataPrefix.setting, settingState.setting)
