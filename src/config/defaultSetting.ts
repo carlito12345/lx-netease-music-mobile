@@ -100,7 +100,7 @@ const defaultSetting: LX.AppSetting = {
   'player.lyrics.lineSpacing': 1.5,
   'player.lyrics.weight': 700,
   'player.lyrics.alignment': 'auto',
-  'player.lyrics.artFont': true,
+  'player.lyrics.artFont': false,
   'player.lyrics.multiPlatform': true,
   'player.lyrics.cleanup': 'off',
   'player.lyrics.animation': 'off',

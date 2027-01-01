@@ -12,7 +12,7 @@ import { updateSetting } from '@/core/common'
 import { play, pause, playNext, playPrev, playList } from '@/core/player/player'
 import { addTempPlayList, removeTempPlayList } from '@/core/player/tempPlayList'
 import { getListMusicSync } from '@/utils/listManage'
-import { installedPlugin, ensurePlugin, pluginReady, loadPluginFont, pluginData, pluginFile, usePlugins, lyricPlugin, externalPlugin } from '@/plugins/features'
+import { installedPlugin, ensurePlugin, pluginReady, loadPluginFont, pluginData, pluginFile, usePlugins, lyricPlugin, lyricFontPlugin, externalPlugin } from '@/plugins/features'
 import { getLyricOffset } from '@/plugins/lyric'
 import { useOneOsPlayback } from '@/plugins/oneOsMedia'
 import { subscribeAudioSpectrum } from '@/components/echo/useAudioSpectrum'
@@ -55,7 +55,8 @@ export default function NativeImmersiveController() {
   const recovery = useVisualRecovery('immersive', nativeVisible || wallpaperVisible || externalLyricVisible ? effectIdentity : null, true)
   const spectrumVisible = nativeVisible || wallpaperVisible && recovery.allowed
   const policy = appearancePolicy(settings['player.appearance.performance'], settings['player.appearance.motion'], settings['player.appearance.lyricBlur'], settings['player.appearance.lyricSpring'], settings['player.appearance.coverAnimation'], settings['player.appearance.fps'])
-  const fontId = settings['player.lyrics.artFont'] && installedPlugin('font.' + settings['player.lyrics.font']) ? 'font.' + settings['player.lyrics.font'] : settings['ui.font'] === 'source-han' ? INTERFACE_FONT : undefined
+  const artFontId = settings['player.lyrics.artFont'] ? lyricFontPlugin(settings['player.lyrics.font']) : ''
+  const fontId = artFontId && installedPlugin(artFontId) ? artFontId : settings['ui.font'] === 'source-han' ? INTERFACE_FONT : undefined
   const font = fontId && installedPlugin(fontId)
   useEffect(() => {
     if (!native || !fontId || !font) return

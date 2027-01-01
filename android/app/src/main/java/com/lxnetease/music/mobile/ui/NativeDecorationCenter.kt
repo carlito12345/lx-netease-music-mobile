@@ -74,7 +74,16 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
     private val controls=LinearLayout(owner).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(16)) }
     private val controlsScroll=ScrollView(owner).apply { isFillViewport=true }
     private val actions=LinearLayout(owner).apply { gravity=Gravity.CENTER_VERTICAL }
-    private val download=button("重新下载") { send(if(data.optBoolean("downloadsAvailable",true)) "download" else "repository") }
+    private val download=button("重新下载") {
+        send(when {
+            offersFontHelp(data) -> "fontHelp"
+            data.optBoolean("downloadsAvailable", true) -> "download"
+            else -> "repository"
+        })
+    }
+    private fun offersFontHelp(value: JSONObject): Boolean =
+        value.optBoolean("fontHelp") && value.optBoolean("ready", true) &&
+            !value.optBoolean("optionalLyricDownload") && value.optString("error").isEmpty()
     private val apply=button("应用当前搭配",true) { send("apply") }
     private val downloadBoard=PluginDownloadBoard(owner)
     private val previews=HashMap<String,String>()
@@ -339,9 +348,12 @@ class NativeDecorationCenter(private val owner: Activity, initialTheme: JSONObje
         previewCard.background=surface(value.optJSONObject("player")?.optInt("background",color("surface")) ?: color("surface"))
         preview.configure(value)
         val optionalLyricDownload=value.optBoolean("optionalLyricDownload")
-        download.visibility=if(!ready || optionalLyricDownload || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
+        val fontHelp = offersFontHelp(value)
+        download.visibility=if(!ready || optionalLyricDownload || fontHelp || value.optBoolean("pending") || value.optString("error").isNotEmpty()) View.VISIBLE else View.GONE
         download.text=when {
             value.optBoolean("pending") -> "下载中 · "+(value.optDouble("progress")*100).roundToInt()+"%"
+            fontHelp -> "管理歌词字体"
+            value.optBoolean("retryFontLoad") -> "重试字体加载"
             !value.optBoolean("downloadsAvailable",true) -> "查看插件仓库"
             optionalLyricDownload && value.optString("error").isEmpty() -> "下载附加效果"
             else -> "重试下载"

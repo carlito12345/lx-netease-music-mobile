@@ -10,7 +10,7 @@ import { BUNDLED_THEME_COLLECTIONS } from '@/theme/pluginThemes'
 import liquidGlass from '@/theme/liquidGlass.json'
 import themePreviews from '@/theme/themePreviewData.json'
 import { applyCollection, type AppearanceMode } from '@/theme/appearance'
-import { ensurePlugin, installPlugin, installedPlugin, pluginReady, pluginData, pluginFile, loadPluginFont, usePlugins, pluginSize, lyricPlugin, externalPlugin, refreshPlugins, importPlugin, removePlugin, rollbackPlugin } from '@/plugins/features'
+import { ensurePlugin, installPlugin, installedPlugin, pluginReady, pluginData, pluginFile, loadPluginFont, usePlugins, pluginSize, lyricPlugin, lyricFontPlugin, externalPlugin, refreshPlugins, importPlugin, removePlugin, rollbackPlugin } from '@/plugins/features'
 import { selectFile, temporaryDirectoryPath, unlink } from '@/utils/fs'
 import { confirmDialog } from '@/utils/tools'
 import { LYRIC_STYLES, RIPPLE_MATERIALS, lyricPalette } from './lyricStyles'
@@ -72,13 +72,15 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const lyricData = pluginData<{ shaders?: Record<string, string> }>(lyricPlugin(value['ui.immersiveLyricStyle'], value['ui.immersiveRippleMaterial']))
   const ownShader = value['ui.immersiveLyricStyle'] === 'ripple' && lyricData?.shaders?.ripple ? `#define MATERIAL_${value['ui.immersiveRippleMaterial'].toUpperCase()}\n${lyricData.shaders.ripple}` : lyricData?.shaders?.[value['ui.immersiveLyricStyle']] ?? ''
   const policy = appearancePolicy(value['player.appearance.performance'], value['player.appearance.motion'], value['player.appearance.lyricBlur'], value['player.appearance.lyricSpring'], value['player.appearance.coverAnimation'], value['player.appearance.fps'])
-  const requestedFont = value['player.lyrics.artFont'] ? 'font.' + value['player.lyrics.font'] : ''
+  const requestedFont = value['player.lyrics.artFont'] ? lyricFontPlugin(value['player.lyrics.font']) : ''
   const installedFont = requestedFont ? installedPlugin(requestedFont) : undefined
   const activeFontLoad = fontLoad?.directory === installedFont?.directory && fontLoad?.revision === fontRevision ? fontLoad : undefined
   const font = activeFontLoad && !activeFontLoad.error ? installedFont : undefined
   const interfaceFont = settings['ui.font'] === 'source-han' ? installedPlugin(INTERFACE_FONT) : undefined
   const chosenFont = font?.descriptor.family ?? appearance.interfaceFamily ?? 'sans-serif'
-  const fontRequired = page === 'fonts' && !!requestedFont && (!!installedFont || plugins.catalog.some(row => row.id === requestedFont && row.directFont && !row.localOnly))
+  const fontEntry = plugins.catalog.find(row => row.id === requestedFont && row.kind === 'font')
+  const downloadableFont = !!fontEntry?.directFont && !fontEntry.localOnly && fontEntry.minHost <= versionCode
+  const fontRequired = page === 'fonts' && (!!installedFont || downloadableFont)
   const error = actionError || (fontRequired ? activeFontLoad?.error ?? '' : '')
   useEffect(() => {
     if (!installedFont) return
@@ -123,7 +125,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         ...LYRIC_STYLES.map(row => ({ id: 'lyric.' + row.id, label: row.name, style: row.id, effect: 'native', plugin: lyricPlugin(row.id, value['ui.immersiveRippleMaterial']), installed: pluginReady(lyricPlugin(row.id, value['ui.immersiveRippleMaterial'])), selected: effect === 'native' && value['ui.immersiveLyricStyle'] === row.id, detail: row.detail, category: '经典排版' })),
         ...EFFECT_GROUPS.flatMap(group => group.modes.map(([id, label]) => ({ id: externalPlugin(group.engine, id), label, detail: `${group.title} 原版沉浸场景`, effect: `${group.engine}:${id}`, plugin: externalPlugin(group.engine, id), installed: pluginReady(externalPlugin(group.engine, id)), selected: effect === `${group.engine}:${id}`, category: group.title }))),
       ]
-      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, preview: row.preview, selected: value['player.lyrics.artFont'] && row.id === 'font.' + value['player.lyrics.font'], installed: pluginReady(row.id), category: row.directFont ? '在线字库' : '本机字体',
+      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, preview: row.preview, selected: row.id === requestedFont, installed: pluginReady(row.id), category: row.directFont ? '在线字库' : '本机字体',
         detail: `${pluginSize(row.bytes)} · ${row.requiresAuthorization ? '原库标注需授权' : row.license ?? '原库说明'}`, url: row.sourceUrl }))
       case 'visuals': return [
         ...BACKGROUNDS.map(row => ({ id: 'background.' + row.id, label: row.name, detail: row.detail, key: 'player.appearance.background', value: row.id, plugin: ['aurora', 'metal', 'fluid'].includes(row.id) ? 'background.' + row.id : '', installed: !['aurora', 'metal', 'fluid'].includes(row.id) || pluginReady('background.' + row.id), selected: value['player.appearance.background'] === row.id, category: '播放器背景' })),
@@ -138,19 +140,26 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         equalizer: row.kind === 'equalizer', detail: pluginReady(row.id) ? '已安装 · 点按打开' : pluginSize(row.bytes), minHost: row.minHost,
       }))]
     }
-  }, [page, plugins.catalog, plugins.installed, theme, current.collection, settings['theme.id'], effect, JSON.stringify(draft)])
+  }, [page, plugins.catalog, plugins.installed, theme, current.collection, settings['theme.id'], effect, requestedFont, JSON.stringify(draft)])
   const selected = items.find(row => row.id === selection[page]) ?? (page === 'lyrics' && external ? items.find(row => row.effect === effect) : undefined) ?? items.find(row => row.selected)
   const classicLyric = page === 'lyrics' && selected?.effect === 'native' && !!selected.style
   const optionalLyricPlugin = classicLyric && selected?.plugin && !pluginReady(selected.plugin) ? selected.plugin : ''
   const selectedEntry = plugins.catalog.find(row => row.id === selected?.plugin)
-  const downloadsAvailable = page === 'fonts' ? selectedEntry?.directFont === true : catalogConfigured
+  const downloadsAvailable = page === 'fonts' ? downloadableFont || !!installedFont && !!activeFontLoad?.error : catalogConfigured
   const selectedStatus = optionalLyricPlugin ? '经典排版可用 · 附加效果未下载' : selected?.plugin
     ? pluginReady(selected.plugin) ? '已下载'
       : selectedEntry && downloadsAvailable ? `待下载 · ${pluginSize(selectedEntry.bytes)}`
         : catalogConfigured ? '待更新目录' : '在线目录未配置'
     : '内置可用'
   const previewKind = page === 'themes' ? themePreview : page === 'lyrics' || page === 'fonts' ? 'immersive' : 'player'
-  const usingFallbackFont = previewKind !== 'home' && page !== 'functions' && !!requestedFont && !fontRequired && (!installedFont || !!activeFontLoad?.error)
+  const previewUsesLyrics = previewKind !== 'home' && page !== 'functions'
+  const fontNeedsAttention = previewUsesLyrics && !!requestedFont && (!installedFont || !!activeFontLoad?.error)
+  const fontHelp = page !== 'fonts' && fontNeedsAttention
+  const fontHint = !previewUsesLyrics || !requestedFont || font ? ''
+    : activeFontLoad?.error ? '艺术字体加载失败，可在字体页重试'
+      : installedFont ? '正在加载艺术字体'
+        : downloadableFont ? '所选艺术字体尚未下载，可在字体页下载'
+          : '所选艺术字体未安装，可在字体页选择或导入'
   const originalInPreview = previewKind === 'immersive' && !!external
   const previewBackground = previewKind === 'immersive' ? value['ui.immersiveBackground'] : value['player.appearance.background']
   const usesSavedLyricBackground = previewKind === 'immersive' && !draft['ui.immersiveBackground']
@@ -195,6 +204,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const onSelect = async (item: GalleryItem) => {
     setError('')
     if (item.action === 'page') { setPage(item.value); return }
+    if (item.action === 'fontHelp') { setPage('fonts'); return }
     if (item.action === 'previewPage') { setThemePreview(item.value); return }
     if (item.action === 'previewMode') { setMode(item.value); setDark(item.value === 'dark'); setThemeChoice(previewTheme); setApplied(false); return }
     if (item.action === 'refresh') { await refreshPlugins(); return }
@@ -216,6 +226,11 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     if (item.action === 'rollback' && selected?.plugin) { await rollbackPlugin(selected.plugin); setApplied(false); return }
     if (item.action === 'license' && selected?.url) { await Linking.openURL(selected.url); return }
     if (item.action === 'download') {
+      if (page === 'fonts' && installedFont && activeFontLoad?.error) {
+        if (downloadableFont) await installPlugin(requestedFont)
+        setFontRevision(n => n + 1)
+        return
+      }
       const ids = previewIds.filter(id => !pluginReady(id))
       if (!ids.length && selected?.plugin) ids.push(selected.plugin)
       for (const id of ids) await installPlugin(id)
@@ -246,7 +261,9 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       if (next['ui.immersiveFoliaBackground'] === 'url' && !foliaEmbedUrl(next['ui.immersiveFoliaBackgroundUrl'])) throw new Error('请输入完整的 https:// 背景网页地址')
       const ids = new Set<string>()
       previewIds.forEach(id => ids.add(id))
-      if (changes['player.lyrics.font'] && next['player.lyrics.artFont']) ids.add('font.' + next['player.lyrics.font'])
+      const changedFont = changes['player.lyrics.font'] !== undefined || changes['player.lyrics.artFont'] === true
+      const nextFont = changedFont && next['player.lyrics.artFont'] ? lyricFontPlugin(next['player.lyrics.font']) : ''
+      if (nextFont) ids.add(nextFont)
       if (changes['ui.immersiveExternalEffect'] && external) ids.add(externalPlugin(external[0], external[1]))
       if (changes['ui.immersiveRippleMaterial'] && next['ui.immersiveExternalEffect'] === 'native' && next['ui.immersiveLyricStyle'] === 'ripple') {
         ids.add(lyricPlugin('ripple', next['ui.immersiveRippleMaterial']))
@@ -257,6 +274,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       if (changes['player.lyrics.cleanup'] && changes['player.lyrics.cleanup'] !== 'off') ids.add('visual.lyric-cleanup')
       for (const [key, id] of [['player.lyrics.glow', 'lyrics.ink-glow'], ['playDetail.effect.lyricGradient.enabled', 'lyrics.ink-gradient'], ['player.lyrics.focus', 'lyrics.line-focus'], ['player.lyrics.alternate', 'lyrics.depth-alternate']] as const) if (draft[key]) ids.add(id)
       for (const id of ids) await ensurePlugin(id)
+      if (nextFont) await loadPluginFont(nextFont)
       if (theme?.plugin) await ensurePlugin(theme.plugin)
       if (theme?.collection) applyCollection(theme.collection, mode)
       else if (theme?.themeId) { updateSetting({ 'common.isAutoTheme': false }); setTheme(theme.themeId) }
@@ -302,9 +320,10 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       selectedStatus,
       dirty, applied, error, pending, progress: progress?.fraction ?? 0,
       ready: previewIds.every(pluginReady) && (!fontRequired || !!font) && (classicLyric || page === 'themes' || page === 'fonts' || !selected?.plugin || pluginReady(selected.plugin)),
-      optionalLyricDownload: !!optionalLyricPlugin, optionalLyricDownloadPending,
+      optionalLyricDownload: !!optionalLyricPlugin, optionalLyricDownloadPending, fontHelp,
+      retryFontLoad: page === 'fonts' && !!installedFont && !!activeFontLoad?.error,
       canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
       canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,
-      hint: pending ? `${optionalLyricDownloadPending ? '正在下载附加效果' : '正在准备预览'} · ${Math.round((progress?.fraction ?? 0) * 100)}%` : error || (usingFallbackFont ? '当前字体不可用，预览使用界面字体' : '点击应用保存当前搭配'), fontRevision }} />
+      hint: pending ? `${optionalLyricDownloadPending ? '正在下载附加效果' : '正在准备预览'} · ${Math.round((progress?.fraction ?? 0) * 100)}%` : error || fontHint || '点击应用保存当前搭配', fontRevision }} />
     {equalizer && <EqualizerSheet onClose={() => { setEqualizer(false) }} />}</>
 }

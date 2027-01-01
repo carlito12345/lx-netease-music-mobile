@@ -89,4 +89,4 @@ export const rollbackPlugin = (id: string) => operation(id, module => module.rol
 export const loadPluginFont = (id: string) => native?.loadFont(id) ?? Promise.reject(new Error('字体插件不可用'))
 export const fontPreview = (id: string) => native?.fontPreview(id) ?? Promise.reject(new Error('请更新播放器后预览字体'))
 export const pluginSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.ceil(bytes / 1024))} KB`
-export { lyricPlugin, externalPlugin, visualPlugin, backgroundPlugin, WALL_PLUGIN, EQ_PLUGIN, LYRIC_FUNCTIONS } from './ids'
+export { lyricPlugin, externalPlugin, visualPlugin, backgroundPlugin, lyricFontPlugin, WALL_PLUGIN, EQ_PLUGIN, LYRIC_FUNCTIONS } from './ids'

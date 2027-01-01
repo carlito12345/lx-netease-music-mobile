@@ -10,7 +10,7 @@ import StatusBar from '@/components/common/StatusBar'
 import { useAuralis } from '@/theme/auralis'
 import { useSettingValue } from '@/store/setting/hook'
 import { updateSetting } from '@/core/common'
-import { fontPreview, ensurePlugin, usePlugins, pluginSize, type CatalogPlugin } from '@/plugins/features'
+import { fontPreview, ensurePlugin, loadPluginFont, lyricFontPlugin, usePlugins, pluginSize, type CatalogPlugin } from '@/plugins/features'
 import { toast } from '@/utils/tools'
 import { openDecorationCenter } from './decorationNavigation'
 import DownloadBoard from '@/plugins/features/DownloadBoard'
@@ -65,7 +65,7 @@ export default function FontLibrary({ componentId }: { componentId: string }) {
   const searchable = useMemo(() => fonts.map(font => ({ font, text: `${font.name} ${font.category ?? ''} ${font.sourcePath ?? ''}`.toLowerCase() })), [fonts])
   const filtered = useMemo(() => { const key = query.trim().toLowerCase(); return key ? searchable.filter(item => item.text.includes(key)).map(item => item.font) : fonts }, [fonts, searchable, query])
   if (Platform.OS === 'android') return <NativeGallery title={`艺术字体 · ${fonts.length} 个文件`} onClose={onClose}
-    items={[...fonts.map(font => ({ label: font.name, plugin: font.id, preview: font.preview, selected: artFont && font.id === 'font.' + selectedFont, installed: plugins.installed.some(item => item.id === font.id),
+    items={[...fonts.map(font => ({ label: font.name, plugin: font.id, preview: font.preview, selected: artFont && font.id === lyricFontPlugin(selectedFont), installed: plugins.installed.some(item => item.id === font.id),
       detail: `${font.category ?? ''} · ${pluginSize(font.bytes)} · ${font.requiresAuthorization ? '原库标注需授权' : font.license ?? '原库说明'}`, size: pluginSize(font.bytes), action: 'apply',
       secondary: font.sourceUrl ? [{ label: '字体来源与许可', action: 'license' }] : [], url: font.sourceUrl })), { label: '字体库原仓库', action: 'repository' }]}
     onSelect={async item => {
@@ -73,6 +73,8 @@ export default function FontLibrary({ componentId }: { componentId: string }) {
       if (item.action === 'license' && item.url) { await Linking.openURL(item.url); return }
       const request = ++fontRequest
       await ensurePlugin(item.plugin!)
+      if (request !== fontRequest) return
+      await loadPluginFont(item.plugin!)
       if (request !== fontRequest) return
       updateSetting({ 'player.lyrics.font': item.plugin!.replace(/^font\./, ''), 'player.lyrics.artFont': true }); onClose()
     }} />

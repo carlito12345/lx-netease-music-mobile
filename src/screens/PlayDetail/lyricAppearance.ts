@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
-import { installedPlugin, loadPluginFont, pluginFile, pluginSnapshot, pluginData, useInstalledPlugins } from '@/plugins/features'
+import { installedPlugin, loadPluginFont, lyricFontPlugin, pluginFile, pluginSnapshot, pluginData, useInstalledPlugins } from '@/plugins/features'
 import { type SkTypefaceFontProvider } from '@shopify/react-native-skia'
 import { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSettingValue } from '@/store/setting/hook'
@@ -73,11 +73,12 @@ export function useLyricAppearance(palette: { background: string, text: string, 
   const savedArt = useSettingValue('player.lyrics.artFont')
   const savedFont = useSettingValue('player.lyrics.font')
   const interfaceSelected = useSettingValue('ui.font') === 'source-han', interfaceFace = installedPlugin(INTERFACE_FONT)
-  const font = lyricFonts().find(font => font.id === savedFont) ?? LYRIC_FONTS[0]
-  const art = savedArt && !!installedPlugin('font.' + font.id)
-  const activeId = art ? 'font.' + font.id : interfaceSelected && interfaceFace ? INTERFACE_FONT : undefined
-  const family = art ? font.family : activeId ? String(interfaceFace!.descriptor.family) : 'sans-serif'
-  const path = activeId ? pluginFile(activeId, art ? font.file : String(interfaceFace!.descriptor.file)) : undefined
+  const artFace = savedArt ? installedPlugin(lyricFontPlugin(savedFont)) : undefined
+  const art = !!artFace
+  const face = artFace ?? (interfaceSelected ? interfaceFace : undefined)
+  const activeId = face?.id
+  const family = face ? String(face.descriptor.family) : 'sans-serif'
+  const path = face ? pluginFile(face.id, String(face.descriptor.file)) : undefined
   const savedGlow = useSettingValue('player.lyrics.glow')
   const enhanced = !!installedPlugin('lyrics.ink-glow')
   const savedFocus = useSettingValue('player.lyrics.focus'), focus = !!installedPlugin('lyrics.line-focus') && savedFocus
