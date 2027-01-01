@@ -50,6 +50,7 @@ final class ImmersiveEffectsView extends WebView {
     private boolean active;
     private boolean reduced;
     private boolean ready;
+    private int hudLyricRows;
     private String rendererBackend;
     private boolean rendererGone;
     private boolean recovering;
@@ -120,7 +121,7 @@ final class ImmersiveEffectsView extends WebView {
         }
     }
 
-    private String entry() { return ORIGIN + "/effects/" + scene + "/index.html?plugin=" + Uri.encode(pluginId == null ? "" : pluginId) + "&v=" + pluginVersion; }
+    private String entry() { return ORIGIN + "/effects/" + scene + "/index.html?plugin=" + Uri.encode(pluginId == null ? "" : pluginId) + "&v=" + pluginVersion + (hudLyricRows == 0 ? "" : "&outputPurpose=hudLyrics"); }
 
     void setScene(String value) {
         if (value == null || value.equals(scene) || !"folia".equals(value) && !"mineradio".equals(value)) return;
@@ -152,6 +153,19 @@ final class ImmersiveEffectsView extends WebView {
         if (scene != null) { closePort(); removeCallbacks(readyTimeout); postDelayed(readyTimeout, 30000); loadUrl(entry()); }
     }
 
+    void setHudLyricRows(int rows) {
+        if (rows != 0 && rows != 1 && rows != 3) throw new IllegalArgumentException("Invalid HUD lyric rows");
+        if (rows == hudLyricRows) return;
+        boolean purposeChanged = (hudLyricRows == 0) != (rows == 0);
+        hudLyricRows = rows;
+        if (purposeChanged && scene != null) {
+            closePort();
+            removeCallbacks(readyTimeout);
+            postDelayed(readyTimeout, 30000);
+            loadUrl(entry());
+        } else sendLayout();
+    }
+
     void setArtwork(String value) { artwork = value; }
     void setFontPlugin(String value) { fontPlugin = value != null && value.matches("font\\.[a-zA-Z0-9._-]+") ? value : null; }
     void setExternalBackground(boolean value) { externalBackground = value; }
@@ -181,6 +195,7 @@ final class ImmersiveEffectsView extends WebView {
         int w = Math.max(1, Math.round(getWidth() / density)), h = Math.max(1, Math.round(getHeight() / density));
         int x = Math.min(44, w / 12), y = Math.min(72, h / 8);
         send("control", "layout", "{\"widthCssPx\":" + w + ",\"heightCssPx\":" + h
+                + (hudLyricRows == 0 ? "" : ",\"outputPurpose\":\"hudLyrics\",\"rows\":" + hudLyricRows)
                 + ",\"lyricSafeRect\":{\"x\":" + x + ",\"y\":" + y + ",\"width\":" + (w - 2 * x) + ",\"height\":" + (h - 2 * y) + "}}");
     }
 
@@ -212,12 +227,16 @@ final class ImmersiveEffectsView extends WebView {
                         sendLifecycle();
                         if (snapshot != null) send("control", "snapshot", snapshot);
                     } else if ("painted".equals(type) && ready) {
+                        if (hudLyricRows != 0 && !"hudLyrics".equals(data.optString("outputPurpose"))) return;
                         removeCallbacks(readyTimeout);
                         NativeLoggerModule.write("ImmersiveEffects", "info", pluginId + " v" + pluginVersion + " " + data);
                         if (data.has("mode")) Log.d("ImmersiveEffects", scene + " painted " + data.optString("mode")
                                 + " quality=" + data.optString("quality") + " compatibility=" + data.optBoolean("compatibility"));
                         if (data.has("viewport")) Log.d("ImmersiveEffects", scene + " viewport " + data.optString("viewport") + " buffer " + data.optString("buffer"));
                         report("ready", data.optBoolean("compatibility") ? "compatibility" : rendererBackend);
+                    } else if ("hudLyricsUnavailable".equals(type) && hudLyricRows != 0) {
+                        removeCallbacks(readyTimeout);
+                        report("fault", "Selected plugin has no transparent lyric layer");
                     } else if ("stats".equals(type)) {
                         NativeLoggerModule.write("ImmersiveEffects", "info", pluginId + " v" + pluginVersion + " " + data);
                     } else if ("recovering".equals(type) && ready) {

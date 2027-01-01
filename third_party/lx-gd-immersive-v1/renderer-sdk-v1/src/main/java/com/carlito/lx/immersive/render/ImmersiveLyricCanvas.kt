@@ -71,7 +71,17 @@ open class ImmersiveLyricCanvas(
     private val sp get() = resources.displayMetrics.scaledDensity
     private val font get() = config.optDouble("font", 28.0).toFloat() * sp
     private val moving get() = foregroundActive && !config.optBoolean("reduced") && config.optBoolean("spring", true)
-    private val single get() = config.optBoolean("single")
+    private var projectionRows = 0
+    private val single get() = projectionRows == 1 || projectionRows == 0 && config.optBoolean("single")
+
+    fun setProjectionRows(rows: Int) {
+        require(rows == 0 || rows == 1 || rows == 3)
+        if (projectionRows == rows) return
+        projectionRows = rows
+        scrollOffset = 0f
+        shapes.evictAll(); blur.evictAll(); wordShaders.evictAll(); shadowImage = null
+        invalidate()
+    }
 
     init {
         isClickable = true
@@ -158,6 +168,9 @@ open class ImmersiveLyricCanvas(
                 else -> Layout.Alignment.ALIGN_NORMAL
             })
             .setIncludePad(false).setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            .apply {
+                if (projectionRows != 0) setMaxLines(1).setEllipsize(android.text.TextUtils.TruncateAt.END)
+            }
             .setLineSpacing(max(0f, size * config.optDouble("spacing", 1.5).toFloat() - (paint.descent() - paint.ascent())), 1f).build()
     }
     private fun shape(index: Int): Shape {
@@ -166,7 +179,7 @@ open class ImmersiveLyricCanvas(
         val line = lines[index]
         val area = (width * .86f).toInt()
         val main = layout(line.text, font, index == active, area)
-        val extra = if (config.optBoolean("translation", true)) line.extra.map { layout(it, font * .66f, false, area) } else emptyList()
+        val extra = if (projectionRows == 0 && config.optBoolean("translation", true)) line.extra.map { layout(it, font * .66f, false, area) } else emptyList()
         return Shape(main, extra, main.height + extra.sumOf { it.height + (3 * dp).toInt() } + 28 * dp).also { shapes.put(key, it) }
     }
     private fun indexAt(time: Double): Int {
@@ -180,6 +193,7 @@ open class ImmersiveLyricCanvas(
         hitRows.clear()
         if (width == 0 || height == 0) return
         if (lines.isEmpty()) {
+            if (projectionRows != 0) return
             val text = config.optString("empty", "此刻，静静听")
             val layout = layout(text, font, false, (width * .86f).toInt())
             canvas.save(); canvas.translate(width * .07f, (height - layout.height) / 2f); layout.draw(canvas); canvas.restore()
@@ -200,6 +214,10 @@ open class ImmersiveLyricCanvas(
         val t = if (moving) ((SystemClock.uptimeMillis() - scrollStart) / 260f).coerceIn(0f, 1f) else 1f
         val eased = 1f - (1f - t).pow(4)
         followOffset = scrollOffset * (1f - eased)
+        if (projectionRows != 0) {
+            drawProjectedRows(canvas, now, eased)
+            return
+        }
         val anchor = if (browseLine >= 0) browseLine else active
         val center = if (single) (height - shape(anchor).height) / 2f else height * config.optDouble("anchor", .32).toFloat() - font
         val top = center + if (browseLine >= 0) browseOffset else if (single) 0f else followOffset
@@ -210,6 +228,24 @@ open class ImmersiveLyricCanvas(
             y = top + shape(anchor).height; i = anchor + 1
             while (i < lines.size && y < height) { drawRow(canvas, i, y, now, eased); y += shape(i).height; i++ }
         }
+    }
+
+    private fun drawProjectedRows(canvas: Canvas, now: Double, eased: Float) {
+        val first = if (projectionRows == 3) max(0, active - 1) else active
+        val last = if (projectionRows == 3) min(lines.lastIndex, active + 1) else active
+        val center = shape(active).height
+        val previous = if (first < active) shape(first).height else 0f
+        val next = if (last > active) shape(last).height else 0f
+        val total = previous + center + next
+        val scale = min(1f, height / total.coerceAtLeast(1f))
+        val space = (height / scale - total).coerceAtLeast(0f)
+        val top = (space / 2f + if (single) 0f else followOffset).coerceIn(0f, space)
+        val checkpoint = canvas.save()
+        canvas.scale(scale, scale, width / 2f, 0f)
+        if (first < active) drawRow(canvas, first, top, now, eased)
+        drawRow(canvas, active, top + previous, now, eased)
+        if (last > active) drawRow(canvas, last, top + previous + center, now, eased)
+        canvas.restoreToCount(checkpoint)
     }
 
     private fun drawRow(canvas: Canvas, index: Int, top: Float, now: Double, eased: Float) {

@@ -15,6 +15,10 @@ import android.os.Looper
 import android.os.RemoteException
 import android.util.Log
 import android.view.Surface
+import android.view.Display
+import com.carlito.lx.immersive.hud.HudLyricPresentation
+import com.lxnetease.music.mobile.NativeHudLyricRenderView
+import com.lxnetease.music.mobile.hudLyricEngine
 import android.view.SurfaceControlViewHost
 import android.view.WindowManager
 import com.carlito.lx.immersive.surface.IImmersiveSurface
@@ -30,18 +34,26 @@ private const val OWN_CONTENT_DISPLAY = "own-content-display"
 private const val MAX_DIMENSION = 4096
 private const val MAX_PIXELS = 8_388_608L
 
-class ImmersiveSurfaceService : Service() {
+class ImmersiveSurfaceService : Service(), DisplayManager.DisplayListener {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var bound = false
-    private var session: Session? = null
-    private val onPlaybackSessionEnded: () -> Unit = { close("session-ended") }
-    private val onAppearanceChanged: (JSONObject) -> Unit = ::updateAttachment
+    private val sessions = SurfaceOutputSessions<IBinder, Session>(maxPerPurpose = 2)
+    private val onPlaybackSessionEnded: () -> Unit = { closeAll("session-ended") }
+    private val onAppearanceChanged: (JSONObject) -> Unit = { appearance ->
+        sessions.snapshot().filter { it.purpose == SurfacePurpose.FULL_SCENE }.forEach { updateAttachment(it, appearance) }
+    }
 
     private val endpoint = object : IImmersiveSurface.Stub() {
         override fun getCapabilities(): Bundle {
             ImmersiveOutputCaller.enforce(this@ImmersiveSurfaceService)
             return Bundle().apply {
                 putInt("version", SURFACE_PROTOCOL)
+                if (Build.VERSION.SDK_INT >= 30) {
+                    putInt("outputApiVersion", 1)
+                    putStringArray("purposes", arrayOf("fullScene", "lyricsOnly"))
+                    putInt("maxPerPurpose", 2)
+                    putIntArray("lyricRows", intArrayOf(1, 3))
+                }
                 putInt("maxDimension", MAX_DIMENSION)
                 putLong("maxPixels", MAX_PIXELS)
                 putStringArray("backends", if (Build.VERSION.SDK_INT >= 30) arrayOf(SURFACE_PACKAGE, OWN_CONTENT_DISPLAY) else emptyArray())
@@ -50,26 +62,54 @@ class ImmersiveSurfaceService : Service() {
 
         override fun openSurface(requestId: Long, target: Bundle?, listener: IImmersiveSurfaceListener?) {
             ImmersiveOutputCaller.enforce(this@ImmersiveSurfaceService)
-            if (listener != null) mainHandler.post { open(requestId, target, listener) }
+            if (listener != null) mainHandler.post {
+                if (target?.getString("purpose", "fullScene") == "lyricsOnly") openLyrics(requestId, target, listener)
+                else open(requestId, target, listener)
+            }
         }
 
         override fun resizeSurface(requestId: Long, width: Int, height: Int, listener: IImmersiveSurfaceListener?) {
             ImmersiveOutputCaller.enforce(this@ImmersiveSurfaceService)
             mainHandler.post {
-                val current = session?.takeIf { it.matches(requestId, listener) } ?: return@post
-                if (!validSize(width, height)) {
+                val current = find(requestId, listener) ?: return@post
+                if (!validSize(width, height, current.purpose)) {
                     report(current.listener, event(requestId, current.output.backend, "invalid", "invalid-size"))
                     return@post
                 }
                 try { current.output.resize(width, height) }
-                catch (error: RuntimeException) { close("resize-failed"); logSetupFailure(error) }
+                catch (error: RuntimeException) { close(current, "resize-failed"); logSetupFailure(error) }
             }
         }
 
         override fun closeSurface(requestId: Long, listener: IImmersiveSurfaceListener?) {
             ImmersiveOutputCaller.enforce(this@ImmersiveSurfaceService)
-            mainHandler.post { if (session?.matches(requestId, listener) == true) close("client-closed", notify = false) }
+            mainHandler.post { find(requestId, listener)?.let { close(it, "client-closed", notify = false) } }
         }
+
+        override fun updateOutput(requestId: Long, options: Bundle?, listener: IImmersiveSurfaceListener?) {
+            ImmersiveOutputCaller.enforce(this@ImmersiveSurfaceService)
+            val state = options?.readLyricPresentation()?.takeIf { it.isValid() } ?: return
+            mainHandler.post {
+                (find(requestId, listener)?.output as? LyricsOutput)?.view?.updatePresentation(state)
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        getSystemService(DisplayManager::class.java)?.registerDisplayListener(this, mainHandler)
+    }
+
+    override fun onDisplayAdded(displayId: Int) = Unit
+
+    override fun onDisplayChanged(displayId: Int) {
+        if (getSystemService(DisplayManager::class.java)?.getDisplay(displayId)?.state == Display.STATE_OFF) {
+            onDisplayRemoved(displayId)
+        }
+    }
+
+    override fun onDisplayRemoved(displayId: Int) {
+        sessions.snapshot().filter { it.displayId == displayId }.forEach { close(it, "display-unavailable") }
     }
 
     override fun onBind(intent: Intent): IBinder {
@@ -85,6 +125,7 @@ class ImmersiveSurfaceService : Service() {
     }
 
     override fun onDestroy() {
+        getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(this)
         stop("service-stopped")
         super.onDestroy()
     }
@@ -97,13 +138,18 @@ class ImmersiveSurfaceService : Service() {
         if (NativeImmersiveSession.onWallpaperAppearanceChanged === onAppearanceChanged) {
             NativeImmersiveSession.onWallpaperAppearanceChanged = null
         }
-        close(reason, notify = false)
+        closeAll(reason, notify = false)
     }
 
-    private class Session(val id: Long, val listener: IImmersiveSurfaceListener, val output: Output, val death: IBinder.DeathRecipient) {
+    private class Session(
+        val id: Long, val listener: IImmersiveSurfaceListener, val output: Output, val death: IBinder.DeathRecipient,
+        val purpose: SurfacePurpose, val displayId: Int? = null,
+    ) {
         var announced = false
-        fun matches(requestId: Long, callback: IImmersiveSurfaceListener?) = id == requestId && listener.asBinder() == callback?.asBinder()
     }
+
+    private fun find(id: Long, listener: IImmersiveSurfaceListener?): Session? =
+        listener?.asBinder()?.let { sessions.find(it, id) }
 
     @Suppress("DEPRECATION")
     private fun open(requestId: Long, target: Bundle?, listener: IImmersiveSurfaceListener) {
@@ -111,16 +157,18 @@ class ImmersiveSurfaceService : Service() {
         var borrowedSurface: Surface? = null
         val binder = listener.asBinder()
         val death = IBinder.DeathRecipient {
-            mainHandler.post { if (session?.matches(requestId, listener) == true) close("client-died", notify = false) }
+            mainHandler.post { find(requestId, listener)?.let { close(it, "client-died", notify = false) } }
         }
         var linked = false
-        var adopted = false
+        var adopted: Session? = null
         try {
             backend = target?.getString("backend").orEmpty()
             if (backend == OWN_CONTENT_DISPLAY) borrowedSurface = target?.getParcelable("targetSurface")
             val width = target?.getInt("width") ?: 0
             val height = target?.getInt("height") ?: 0
-            if (requestId <= 0L || !validSize(width, height) || backend !in listOf(SURFACE_PACKAGE, OWN_CONTENT_DISPLAY)) {
+            if (requestId <= 0L || !validSize(width, height, SurfacePurpose.FULL_SCENE) ||
+                target?.getString("purpose", "fullScene") != "fullScene" ||
+                backend !in listOf(SURFACE_PACKAGE, OWN_CONTENT_DISPLAY)) {
                 report(listener, event(requestId, backend, "invalid", "invalid-target"))
                 return
             }
@@ -128,7 +176,11 @@ class ImmersiveSurfaceService : Service() {
                 report(listener, event(requestId, backend, "unavailable", "service-unavailable"))
                 return
             }
-            if (session?.matches(requestId, listener) == true) return
+            if (sessions.latest(binder)?.id?.let { requestId <= it } == true) return
+            if (!sessions.canOpen(binder, SurfacePurpose.FULL_SCENE)) {
+                report(listener, event(requestId, backend, "unavailable", "too-many-hosts"))
+                return
+            }
             if (NativeImmersiveSession.react?.hasActiveReactInstance() != true || NativeImmersiveSession.appearance.length() == 0) {
                 report(listener, event(requestId, backend, "unavailable", "session-not-ready"))
                 return
@@ -156,43 +208,43 @@ class ImmersiveSurfaceService : Service() {
             }
             binder.linkToDeath(death, 0)
             linked = true
-            close("replaced")
+            sessions.latest(binder)?.let { close(it, "replaced") }
             val output = if (backend == SURFACE_PACKAGE) {
                 hostedOutput(requireNotNull(display), requireNotNull(token), width, height)
             } else {
                 displayOutput(displayManager, requireNotNull(borrowedSurface), width, height, density) {
-                    if (session?.matches(requestId, listener) == true) close("display-stopped")
+                    find(requestId, listener)?.let { close(it, "display-stopped") }
                 }
             }
-            session = Session(requestId, listener, output, death)
-            adopted = true
+            val current = Session(requestId, listener, output, death, SurfacePurpose.FULL_SCENE, display?.displayId)
+            sessions.add(binder, requestId, current.purpose, current)
+            adopted = current
             NativeImmersiveSession.setWallpaperVisible(true)
             val appearance = NativeImmersiveSession.appearance
             if (requiresVisualCheck(appearance) && !appearance.optBoolean("effectsAllowed", true)) {
                 Log.d("LXImmersiveSurface", "request=$requestId backend=$backend state=awaiting-effects")
             }
-            updateAttachment(appearance)
+            updateAttachment(current, appearance)
         } catch (_: RemoteException) {
             // The caller disappeared before the view could be created.
         } catch (error: RuntimeException) {
-            if (adopted) close("backend-failed", notify = false)
+            adopted?.let { close(it, "backend-failed", notify = false) }
             logSetupFailure(error)
             report(listener, event(requestId, backend, "unavailable", "backend-failed"))
         } finally {
-            if (!adopted) {
+            if (adopted == null) {
                 if (linked) unlink(binder, death)
                 borrowedSurface?.release()
             }
         }
     }
 
-    private fun updateAttachment(appearance: JSONObject) {
-        val current = session ?: return
+    private fun updateAttachment(current: Session, appearance: JSONObject) {
         val backend = current.output.backend
         val problem = unavailableScene(appearance)
         if (problem != null) {
             val status = if (current.announced) "closed" else "unavailable"
-            close(problem, notify = false)
+            close(current, problem, notify = false)
             report(current.listener, event(current.id, backend, status, problem))
             return
         }
@@ -208,9 +260,9 @@ class ImmersiveSurfaceService : Service() {
                 putString("backgroundMode", appearance.optString("backgroundMode").take(24))
                 if (surfacePackage != null) putParcelable("surfacePackage", surfacePackage)
             }
-            if (!report(current.listener, result)) close("client-died", notify = false)
+            if (!report(current.listener, result)) close(current, "client-died", notify = false)
         } catch (error: RuntimeException) {
-            close("backend-failed", notify = false)
+            close(current, "backend-failed", notify = false)
             logSetupFailure(error)
             report(current.listener, event(current.id, backend, "unavailable", "backend-failed"))
         } finally {
@@ -269,6 +321,102 @@ class ImmersiveSurfaceService : Service() {
         descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
     }
 
+    private fun Bundle.readLyricPresentation() = HudLyricPresentation(
+        getInt("rows"), getFloat("opacity", 1f), getFloat("scale", 1f),
+        getLong("startedAtMs", -1L), getInt("departingRows", 1),
+    )
+
+    @TargetApi(30)
+    private fun openLyrics(id: Long, target: Bundle, listener: IImmersiveSurfaceListener) {
+        val binder = listener.asBinder()
+        val width = target.getInt("width")
+        val height = target.getInt("height")
+        val token = target.getBinder("hostToken")
+        val display = getSystemService(DisplayManager::class.java)?.getDisplay(target.getInt("displayId", -1))
+        val presentation = target.readLyricPresentation()
+        val purpose = SurfacePurpose.LYRICS_ONLY
+        if (sessions.latest(binder)?.id?.let { id <= it } == true) return
+        val reason = when {
+            id <= 0 || token == null || target.getString("backend") != SURFACE_PACKAGE ||
+                !validSize(width, height, purpose) || !presentation.isValid() -> "invalid-target"
+            !bound || Build.VERSION.SDK_INT < 30 -> "service-unavailable"
+            display == null || display.state == Display.STATE_OFF -> "display-unavailable"
+            !sessions.canOpen(binder, purpose) -> "too-many-hosts"
+            hudLyricEngine(this, NativeImmersiveSession.appearance) == null -> "selected-engine-unavailable"
+            else -> null
+        }
+        if (reason != null) {
+            report(listener, event(id, SURFACE_PACKAGE, "unavailable", reason))
+            return
+        }
+        val ownerDisplay = checkNotNull(display)
+        val death = IBinder.DeathRecipient {
+            mainHandler.post { find(id, listener)?.let { close(it, "client-died", notify = false) } }
+        }
+        try { binder.linkToDeath(death, 0) } catch (_: RemoteException) { return }
+        var host: SurfaceControlViewHost? = null
+        var adopted: Session? = null
+        try {
+            sessions.latest(binder)?.let { close(it, "replaced") }
+            val displayContext = createDisplayContext(ownerDisplay)
+            val view = NativeHudLyricRenderView(displayContext)
+            view.updatePresentation(presentation)
+            val owner = SurfaceControlViewHost(displayContext, ownerDisplay, checkNotNull(token))
+            host = owner
+            val current = Session(id, listener, LyricsOutput(owner, view), death, purpose, ownerDisplay.displayId)
+            view.onRendererAvailability = { available ->
+                if (!available) mainHandler.post {
+                    if (find(id, listener) === current) close(current, "selected-engine-unavailable")
+                }
+            }
+            view.onPresented = {
+                // Always send this after the package event, even if the renderer signals during attachment.
+                mainHandler.post {
+                    if (find(id, listener) === current && !current.announced) {
+                        current.announced = true
+                        if (!report(listener, event(id, SURFACE_PACKAGE, "presenting"))) {
+                            close(current, "client-died", notify = false)
+                        }
+                    }
+                }
+            }
+            owner.setView(view, width, height)
+            sessions.add(binder, id, purpose, current)
+            adopted = current
+            NativeImmersiveSession.setExternalLyricVisible(true)
+            val child = checkNotNull(owner.surfacePackage)
+            try {
+                if (!report(listener, event(id, SURFACE_PACKAGE, "attached").apply {
+                    putParcelable("surfacePackage", child)
+                })) close(current, "client-died", notify = false)
+            } finally {
+                child.release()
+            }
+        } catch (error: RuntimeException) {
+            val current = adopted
+            if (current != null) close(current, "backend-failed", notify = false)
+            else {
+                unlink(binder, death)
+                host?.release()
+            }
+            logSetupFailure(error)
+            report(listener, event(id, SURFACE_PACKAGE, "unavailable", "backend-failed"))
+        }
+    }
+
+    @TargetApi(30)
+    private class LyricsOutput(
+        private val host: SurfaceControlViewHost, val view: NativeHudLyricRenderView,
+    ) : Output {
+        override val backend = SURFACE_PACKAGE
+        override fun resize(width: Int, height: Int) = host.relayout(width, height)
+        override fun release() {
+            view.onPresented = null
+            view.onRendererAvailability = null
+            host.release()
+        }
+    }
+
     private interface Output {
         val backend: String
         fun takeSurfacePackage(): SurfaceControlViewHost.SurfacePackage? = null
@@ -310,11 +458,20 @@ class ImmersiveSurfaceService : Service() {
         }
     }
 
-    private fun close(reason: String, notify: Boolean = true) {
-        val current = session ?: return
-        session = null
-        NativeImmersiveSession.setWallpaperVisible(false)
-        unlink(current.listener.asBinder(), current.death)
+    private fun closeAll(reason: String, notify: Boolean = true) {
+        sessions.snapshot().forEach { close(it, reason, notify) }
+    }
+
+    private fun close(current: Session, reason: String, notify: Boolean = true) {
+        val binder = current.listener.asBinder()
+        if (sessions.remove(binder, current.id) == null) return
+        if (current.purpose == SurfacePurpose.FULL_SCENE && !sessions.has(SurfacePurpose.FULL_SCENE)) {
+            NativeImmersiveSession.setWallpaperVisible(false)
+        }
+        if (current.purpose == SurfacePurpose.LYRICS_ONLY && !sessions.has(SurfacePurpose.LYRICS_ONLY)) {
+            NativeImmersiveSession.setExternalLyricVisible(false)
+        }
+        unlink(binder, current.death)
         try { current.output.release() }
         catch (error: RuntimeException) { logSetupFailure(error) }
         if (notify) report(current.listener, event(current.id, current.output.backend, "closed", reason))
@@ -324,8 +481,10 @@ class ImmersiveSurfaceService : Service() {
         try { binder.unlinkToDeath(death, 0) } catch (_: NoSuchElementException) { }
     }
 
-    private fun validSize(width: Int, height: Int) =
-        width in 1..MAX_DIMENSION && height in 1..MAX_DIMENSION && width.toLong() * height <= MAX_PIXELS
+    private fun validSize(width: Int, height: Int, purpose: SurfacePurpose): Boolean {
+        val limit = if (purpose == SurfacePurpose.LYRICS_ONLY) 2048 else MAX_DIMENSION
+        return width in 1..limit && height in 1..limit && width.toLong() * height <= MAX_PIXELS
+    }
 
     private fun hasPluginBackground(appearance: JSONObject) =
         appearance.optString("backgroundMode") in listOf("aurora", "metal", "fluid")

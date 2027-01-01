@@ -18,8 +18,10 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
   const translation = document.getElementById('translation');
   const zero = new Array(24).fill(0);
   let port, renderer, snapshot, lifecycle = { renderMode: 'ambient', reducedMotion: true };
-  let hostLayout, viewWidth = 0, viewHeight = 0;
+  let hostLayout, viewWidth = 0, viewHeight = 0, hudRows = 0;
   let lastFrame = 0, receivedAt = 0, spectrumAt = 0, levels = zero, raf = 0;
+  const wantsHudLyrics = new URLSearchParams(location.search).get('outputPurpose') === 'hudLyrics';
+  if (wantsHudLyrics) document.documentElement.setAttribute('data-hud-lyrics', '');
   let fontKey, artworkRef, paletteKey, lyricsKey, lyricsRevision = 0, currentIndex = -2, failed = false, painted = false;
   const notify = (message) => port?.postMessage(JSON.stringify({ schemaVersion: 1, ...message }));
   const fault = (code) => {
@@ -79,7 +81,7 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
   }
 
   function workshopReady() {
-    if (snapshot.effect !== 'sonic_workshop') return true;
+    if (hudRows || snapshot.effect !== 'sonic_workshop') return true;
     const frame = document.querySelector('#sonic-workshop-layer iframe');
     const doc = frame?.contentDocument;
     if (!doc?.head || !doc.querySelector('canvas')) return false;
@@ -99,12 +101,13 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
   function tick(now) {
     if (failed) return;
     raf = requestAnimationFrame(tick);
-    if (!snapshot || viewWidth <= 1 || viewHeight <= 1) return;
-    const advancing = lifecycle.renderMode === 'active' && !lifecycle.reducedMotion && snapshot.playbackState === 'playing';
+    if (!snapshot || (wantsHudLyrics && !hudRows) || viewWidth <= 1 || viewHeight <= 1) return;
+    const clockRunning = lifecycle.renderMode === 'active' && snapshot.playbackState === 'playing';
+    const advancing = clockRunning && !lifecycle.reducedMotion;
     const orbiting = !lifecycle.reducedMotion && (renderer.pointerDrag.active || renderer.particleSpin.vx || renderer.particleSpin.vy);
     if (now - lastFrame < (advancing || orbiting ? 1000 / 30 : 500)) return;
     lastFrame = now;
-    const elapsed = advancing ? Math.min(2000, now - receivedAt) * (snapshot.playbackRate || 1) : 0;
+    const elapsed = (hudRows ? clockRunning : advancing) ? Math.min(2000, now - receivedAt) * (snapshot.playbackRate || 1) : 0;
     const positionMs = snapshot.positionMs + elapsed;
     const lyricPositionMs = snapshot.lyricPositionMs + elapsed;
     playing = advancing;
@@ -118,8 +121,9 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
       currentIndex = index;
       const translated = line?.translation || '';
       translation.textContent = translated;
-      translation.hidden = !translated;
-      renderer.setLyrics(line?.text || snapshot.title, snapshot.screensaver ? '' : next?.text || '', {
+      translation.hidden = Boolean(hudRows) || !translated;
+      renderer.setLyrics(line?.text || (hudRows ? '' : snapshot.title), hudRows === 1 || !hudRows && snapshot.screensaver ? '' : next?.text || '', {
+        previous: hudRows === 3 ? lines[index - 1]?.text || '' : '',
         now, reducedMotion: lifecycle.reducedMotion, singleLine: snapshot.screensaver, currentLyricStartMs: (line?.t || 0) * 1000,
         nextLyricStartMs: next ? next.t * 1000 : null, durationMs: snapshot.durationMs, lyricLines: lines, lyricsRevision,
       });
@@ -131,9 +135,9 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
         line ? clampRange((seconds - line.t) / Math.max(0.1, line.duration), 0, 1) : 0,
         advancing ? 'playing' : 'paused', true, { positionMs, lyricPositionMs, durationMs: snapshot.durationMs, reducedMotion: lifecycle.reducedMotion });
       document.documentElement.dataset.effectMode = snapshot.effect;
-      if (!painted && canvas.clientWidth > 1 && canvas.clientHeight > 1 && workshopReady()) {
+      if (!painted && (!wantsHudLyrics || (hudRows && line)) && canvas.clientWidth > 1 && canvas.clientHeight > 1 && workshopReady()) {
         painted = true;
-        notify({ type: 'painted', viewport: `${canvas.clientWidth}x${canvas.clientHeight}`, buffer: `${canvas.width}x${canvas.height}` });
+        notify({ type: 'painted', outputPurpose: hudRows ? 'hudLyrics' : 'fullScene', viewport: `${canvas.clientWidth}x${canvas.clientHeight}`, buffer: `${canvas.width}x${canvas.height}` });
       }
     } catch (error) {
       console.error(error);
@@ -174,9 +178,9 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
         paletteKey = colors;
         renderer.setPalette(value.palette);
         stageLyrics.palette = { primary: value.palette[0], secondary: value.palette[2], highlight: value.palette[0] };
-        document.body.style.background = value.palette[1];
+        document.body.style.background = hudRows ? 'transparent' : value.palette[1];
       }
-      if (value.artworkRef !== artworkRef) {
+      if (!wantsHudLyrics && value.artworkRef !== artworkRef) {
         artworkRef = value.artworkRef;
         if (!artworkRef) renderer.setArtwork(null);
         else {
@@ -189,12 +193,20 @@ function normalizeHexColor(value, fallback) { return /^#[\da-f]{6}$/i.test(value
       }
       lastFrame = 0;
     } else if (packet.type === 'layout') {
+      const rows = value.outputPurpose === 'hudLyrics' && (value.rows === 1 || value.rows === 3) ? value.rows : 0;
+      if (rows !== hudRows) {
+        hudRows = rows;
+        renderer.setLyricProjectionRows(rows);
+        currentIndex = -2;
+        document.documentElement.toggleAttribute('data-hud-lyrics', Boolean(rows));
+        document.body.style.background = rows ? 'transparent' : snapshot?.palette[1] || '';
+      }
       hostLayout = value;
       resize();
     } else if (packet.type === 'lifecycle') {
       lifecycle = value;
       lastFrame = 0;
-    } else if (packet.type === 'pointer' && !lifecycle.reducedMotion && Number.isFinite(value.x) && Number.isFinite(value.y)) {
+    } else if (packet.type === 'pointer' && !hudRows && !lifecycle.reducedMotion && Number.isFinite(value.x) && Number.isFinite(value.y)) {
       const event = { pointerId: 1, button: 0, clientX: value.x * viewWidth, clientY: value.y * viewHeight, preventDefault() {} };
       if (value.phase === 'start') renderer.handlePointerDown(event);
       else if (value.phase === 'move') renderer.handlePointerMove(event);

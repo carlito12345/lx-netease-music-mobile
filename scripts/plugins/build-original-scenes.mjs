@@ -30,6 +30,12 @@ const plugins = catalog.plugins.map(prior => {
   delete descriptor.runtime
   descriptor.native = { api: 1, renderer: 'original-web-v1', engine, mode, entry: 'index.html' }
   const files = { ...renderers[engine] }
+  if (files['hud-lyrics-v1.json']) {
+    const capability = JSON.parse(files['hud-lyrics-v1.json'])
+    if (capability.version === 1 && capability.engine === engine && capability.modes.includes(mode)) {
+      descriptor.native.hudLyricsVersion = 1
+    }
+  }
   if (old.files.has('0-preview.webp')) files['0-preview.webp'] = old.files.get('0-preview.webp')
   const version = prior.version + 1
   const item = writePackage(output, { id: prior.id, name: prior.name, kind: 'visual', version, minHost: 72072, descriptor, files }, keys)

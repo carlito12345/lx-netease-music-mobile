@@ -256,17 +256,8 @@ class NativeImmersiveView(
         val compact = widthDp < 600
         clock.textSize = if (compact) 30f else 42f
         title.textSize = if (compact) 19f else 22f
-        val options = sceneLook.applyLyricLayout(
-            JSONObject(config.optJSONObject("lyric")?.toString() ?: "{}"), widthDp, resources.configuration.fontScale,
-        )
-        options.put("fontRevision", config.optInt("fontRevision"))
-        options.put("fps", sceneLook.fps)
-        options.put("blur", effectsReady && currentStyle == "depth" && config.optBoolean("blur"))
-        for (name in listOf("glow", "alternate", "dance")) options.put(name, effectsReady && options.optBoolean(name))
-        options.put("reduced", reduced()); options.put("spring", config.optBoolean("spring", true))
-        options.put("drag", config.optBoolean("drag", true)); options.put("translation", config.optBoolean("translation", true))
-        options.put("empty", if (track.optString("title").isEmpty()) "选择一首歌" else "这首歌暂无歌词")
-        lyrics.configure(options)
+        lyrics.configure(nativeImmersiveLyricOptions(config, sceneLook, widthDp, resources.configuration.fontScale,
+            effectsReady, reduced(), if (track.optString("title").isEmpty()) "选择一首歌" else "这首歌暂无歌词"))
     }
 
     fun updatePlayback() {

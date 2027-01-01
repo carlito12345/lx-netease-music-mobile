@@ -1,4 +1,6 @@
 html,body{margin:0;width:var(--lx-stage-width,100vw);height:var(--lx-stage-height,100vh);overflow:hidden;background:#080d13}
+html[data-hud-lyrics],html[data-hud-lyrics] body{background:transparent}
+html[data-hud-lyrics] #sonic-workshop-layer{display:none}
 #stage{position:absolute;top:0;left:0;width:var(--lx-stage-width,100vw);height:var(--lx-stage-height,100vh);z-index:2}
 #sonic-workshop-layer{position:absolute;top:0;left:0;width:var(--lx-stage-width,100vw);height:var(--lx-stage-height,100vh);z-index:1;pointer-events:none}
 #sonic-workshop-layer iframe{display:block;width:var(--lx-stage-width,100vw);height:var(--lx-stage-height,100vh);border:0}

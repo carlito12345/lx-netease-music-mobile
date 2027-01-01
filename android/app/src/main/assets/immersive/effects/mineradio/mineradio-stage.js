@@ -666,6 +666,8 @@ function buildEdgeAndDepth(srcCanvas) {
     if (group.parent) group.parent.remove(group);
   }
 
+  const LYRIC_PROJECTION_LAYER = 3;
+
   class MineradioStage {
     constructor(canvas, callbacks) {
       if (!THREE) throw new Error("Three.js unavailable");
@@ -718,6 +720,8 @@ function buildEdgeAndDepth(srcCanvas) {
       this.lyricShownProgress = 0;
       this.lyricGroup = null;
       this.outgoingLyricGroups = [];
+      this.lyricProjectionRows = 0;
+      this.previousLyricText = "";
       this.reducedMotion = true;
       this.userRadius = CAMERA_BASELINES[0].radius;
       this.gestureRotation = { x: 0, y: 0 };
@@ -1232,7 +1236,7 @@ function buildEdgeAndDepth(srcCanvas) {
     setEffect(effect) {
       const next = Object.prototype.hasOwnProperty.call(EFFECT_TO_PRESET, effect) ? effect : "emily_cover";
       const preset = EFFECT_TO_PRESET[next];
-      const plugin = optionalVisualPlugin();
+      const plugin = this.lyricProjectionRows ? null : optionalVisualPlugin();
       if (next === this.currentEffect && preset === this.currentPreset) return;
       const previousPreset = this.currentPreset;
       const previousEffect = this.currentEffect;
@@ -1570,7 +1574,22 @@ function buildEdgeAndDepth(srcCanvas) {
       });
     }
 
-    buildLyricGroup(current, next, now, reducedMotion) {
+    setLyricProjectionRows(rows) {
+      if (rows !== 0 && rows !== 1 && rows !== 3) throw new RangeError("Invalid lyric projection row count");
+      if (rows === this.lyricProjectionRows) return;
+      const hadProjection = this.lyricProjectionRows !== 0;
+      this.lyricProjectionRows = rows;
+      disposeLyricGroup(this.lyricGroup);
+      this.outgoingLyricGroups.forEach(entry => disposeLyricGroup(entry.group));
+      this.outgoingLyricGroups = [];
+      this.lyricGroup = null;
+      this.previousLyricText = "";
+      this.lyricsReady = false;
+      this.lyricsLineKey = "";
+      if (hadProjection && !rows) this.renderer.setClearAlpha(1);
+    }
+
+    buildLyricGroup(current, next, now, reducedMotion, previous = "") {
       const group = new THREE.Group();
       group.renderOrder = 42;
       group.userData.startedAt = now;
@@ -1580,7 +1599,8 @@ function buildEdgeAndDepth(srcCanvas) {
       group.userData.worldHeight = 1.2;
       const rows = [
         { text: current, active: true, alpha: 1, delta: 0 },
-        { text: next, active: false, alpha: LYRIC_CONTEXT_OPACITY * 0.92, delta: 1 }
+        { text: next, active: false, alpha: LYRIC_CONTEXT_OPACITY * 0.92, delta: 1 },
+        { text: previous, active: false, alpha: LYRIC_CONTEXT_OPACITY * 0.78, delta: -1 }
       ].filter((row) => Boolean(row.text));
       let currentWorldHeight = 1.14;
       rows.forEach((row) => {
@@ -1591,7 +1611,7 @@ function buildEdgeAndDepth(srcCanvas) {
         group.userData.lineStep = lineStep;
         const material = this.makeLyricMaterial(mask, row.active);
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(LYRIC_WORLD_WIDTH, worldHeight, 1, 1), material);
-        mesh.position.set(0, -row.delta * lineStep, 0.055 - Math.pow(row.delta, 1.06) * 0.145);
+        mesh.position.set(0, -row.delta * lineStep, 0.055 - Math.pow(Math.abs(row.delta), 1.06) * 0.145);
         mesh.scale.setScalar(row.active ? 1 : 0.974);
         mesh.renderOrder = row.active ? 43.4 : 43.0;
         const readabilityTexture = makeLyricReadabilityTexture(mask, row.text, this.renderer);
@@ -1610,10 +1630,14 @@ function buildEdgeAndDepth(srcCanvas) {
         mesh.userData.readability = readability;
         mesh.userData.readabilityMaterial = readabilityMaterial;
         group.userData.rows.push(mesh);
+        if (this.lyricProjectionRows) {
+          mesh.layers.enable(LYRIC_PROJECTION_LAYER);
+          readability.layers.enable(LYRIC_PROJECTION_LAYER);
+        }
         group.add(readability);
         group.add(mesh);
       });
-      group.userData.worldHeight = currentWorldHeight + (rows.length > 1 ? group.userData.lineStep : 0);
+      group.userData.worldHeight = currentWorldHeight + Math.max(0, rows.length - 1) * group.userData.lineStep;
       group.position.set(0, reducedMotion ? 0 : -group.userData.lineStep, reducedMotion ? 0 : -0.045);
       group.scale.setScalar(reducedMotion ? 1.015 : 0.96);
       this.lyricAnchor.add(group);
@@ -1622,7 +1646,8 @@ function buildEdgeAndDepth(srcCanvas) {
 
     setLyrics(current, next, options) {
       const primary = String(current || "");
-      const context = String(next || "");
+      const context = this.lyricProjectionRows === 1 ? "" : String(next || "");
+      const previous = this.lyricProjectionRows === 3 ? String(options?.previous || "") : "";
       const now = options && Number.isFinite(options.now) ? options.now : performance.now();
       const reducedMotion = Boolean(options && options.reducedMotion);
       const currentStartMs = options && Number.isFinite(options.currentLyricStartMs)
@@ -1657,10 +1682,10 @@ function buildEdgeAndDepth(srcCanvas) {
         }
         this.lyricsLineKey = lineKey;
       }
-      if (primary === this.lyricText && context === this.nextLyricText && this.lyricsReady) return true;
+      if (primary === this.lyricText && context === this.nextLyricText && previous === this.previousLyricText && this.lyricsReady) return true;
       if (!this.lyricsAvailable) return false;
       try {
-        if (reducedMotion || options?.singleLine) {
+        if (this.lyricProjectionRows || reducedMotion || options?.singleLine) {
           disposeLyricGroup(this.lyricGroup);
           this.outgoingLyricGroups.forEach((entry) => disposeLyricGroup(entry.group));
           this.outgoingLyricGroups = [];
@@ -1669,9 +1694,10 @@ function buildEdgeAndDepth(srcCanvas) {
         }
         this.lyricText = primary;
         this.nextLyricText = context;
+        this.previousLyricText = previous;
         this.lyricTargetProgress = 0;
         this.lyricShownProgress = 0;
-        this.lyricGroup = primary ? this.buildLyricGroup(primary, context, now, reducedMotion) : null;
+        this.lyricGroup = primary ? this.buildLyricGroup(primary, context, now, reducedMotion, previous) : null;
         this.lyricsReady = true;
         this.layoutLyrics();
         return true;
@@ -2017,6 +2043,20 @@ function buildEdgeAndDepth(srcCanvas) {
       }
       this.updateLyricPalette(now);
       const audio = this.updateAudio(levels, dt, motionScale, reactiveMix);
+      if (this.lyricProjectionRows) {
+        this.setLyricProgress(lyricProgress);
+        this.updateLyrics(dt, now, reducedMotion, audio.energy, audio.beat);
+        this.layoutLyrics();
+        this.renderer.setClearAlpha(0);
+        const cameraMask = this.camera.layers.mask;
+        this.camera.layers.set(LYRIC_PROJECTION_LAYER);
+        try {
+          this.renderer.render(this.scene, this.camera);
+        } finally {
+          this.camera.layers.mask = cameraMask;
+        }
+        return;
+      }
       const plugin = optionalVisualPlugin();
       const pluginActive = Boolean(plugin && plugin.supportsPreset(this.currentPreset, this.currentEffect));
       const pluginRequested = this.currentEffect === "tempera" || this.currentPreset === 6 || this.currentPreset === 7 || this.currentPreset === 8;

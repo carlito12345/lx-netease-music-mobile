@@ -15,6 +15,7 @@ import {probeRenderer} from './graphics.mjs';
 import './style.css';
 
 const origin='https://appassets.androidplatform.net';
+const wantsHudLyrics = new URLSearchParams(location.search).get('outputPurpose') === 'hudLyrics';
 let port:MessagePort|null=null,stopped=false,painted=false,lastControl=-1,lastSpectrum=-1,lastSpectrumAt=0;
 let model:any={trackRevision:-1,playbackState:'idle',title:'',artist:'',lines:[],folia:config(),positionMs:0,lyricPositionMs:0};
 let layout:any=null,lifecycle:any={renderMode:'ambient',reducedMotion:true,lowPower:true};
@@ -78,7 +79,9 @@ function receive(raw:string){
   const sx=cssWidth/width,sy=cssHeight/height,area=message.payload.lyricSafeRect;
   document.documentElement.style.setProperty('--gd-width',cssWidth+'px');
   document.documentElement.style.setProperty('--gd-height',cssHeight+'px');
-  layout={...message.payload,lyricSafeRect:area&&{x:area.x*sx,y:area.y*sy,width:area.width*sx,height:area.height*sy}};changed();
+  const rows=message.payload.rows;
+  const hudLyricsRows=message.payload.outputPurpose==='hudLyrics'&&(rows===1||rows===3)?rows:undefined;
+  layout={...message.payload,hudLyricsRows,lyricSafeRect:area&&{x:area.x*sx,y:area.y*sy,width:area.width*sx,height:area.height*sy}};changed();
  }
  else if(message.type==='recover')fault(undefined,'first_frame_timeout');
  else if(message.type==='lifecycle'){
@@ -131,9 +134,27 @@ function Stage(){
    lyricCurrentTime.set((Number.isFinite(model.lyricPositionMs)?model.lyricPositionMs:0)/1000+elapsed/1000);
    if(now-lastSpectrumAt>1000||!advancing)resetAudio();
    const next=activeLine(model.lines,lyricCurrentTime.get());if(index.current!==next){index.current=next;changed();}
-   if(!painted&&!faults&&model.trackRevision>=0&&layout&&drawnMode===actualMode()){
+   const readyToExpose = !wantsHudLyrics || (!painted && layout?.hudLyricsRows && index.current >= 0 &&
+    (Number(document.querySelector<HTMLElement>(".gd-hud-machi")?.dataset.machiHudFrame) === index.current ||
+     Number(document.querySelector<HTMLElement>("[data-cadenza-hud-frame]")?.dataset.cadenzaHudFrame) === index.current ||
+      Number(document.querySelector<HTMLElement>("[data-fume-hud-frame]")?.dataset.fumeHudFrame) === index.current ||
+      Number(document.querySelector<HTMLElement>("[data-diorama-hud-frame]")?.dataset.dioramaHudFrame) === index.current ||
+      Number(document.querySelector<HTMLElement>("[data-hanabi-hud-frame]")?.dataset.hanabiHudFrame) === index.current ||
+      document.querySelector("[data-lumiere-hud-frame]") !== null ||
+      Number(document.querySelector<HTMLElement>("[data-nebbia-hud-frame]")?.dataset.nebbiaHudFrame) === index.current ||
+      document.querySelector<HTMLElement>("[data-hud-pixi-frame]")?.dataset.hudPixiFrame === actualMode()+":"+index.current ||
+    Array.from(document.querySelectorAll<HTMLElement>(
+      '.gd-hud-primary [data-hud-lyric=current]>div,.gd-hud-still [data-hud-lyric=current],.gd-hud-tilt [data-hud-tilt-segment]>span,.gd-hud-partita [data-hud-lyric=current] .relative.block,.gd-hud-claddagh [data-hud-lyric=current]>span,.gd-hud-cappella [data-hud-lyric=current] [data-hud-cappella-text],.gd-hud-monet [data-hud-lyric=current],.gd-hud-pendolo [data-hud-lyric=current]'
+    )).some(word => {
+        if (word.getBoundingClientRect().width <= 1 || !word.textContent?.trim()) return false;
+        for (let layer: HTMLElement | null = word; layer && layer !== document.body; layer = layer.parentElement) {
+            if (Number(getComputedStyle(layer).opacity) <= .05) return false;
+        }
+        return true;
+    })));
+   if(!painted&&!faults&&model.trackRevision>=0&&layout&&drawnMode===actualMode()&&readyToExpose){
     painted=true;changed();
-    send({type:'painted',mode:drawnMode,quality:quality(),viewport:[innerWidth,innerHeight],pixelRatio:devicePixelRatio,
+    send({type:'painted',outputPurpose:layout.hudLyricsRows?'hudLyrics':'fullScene',mode:drawnMode,quality:quality(),viewport:[innerWidth,innerHeight],pixelRatio:devicePixelRatio,
      canvases:canvasSizes()});
    }
   };animation=requestAnimationFrame(tick);return()=>cancelAnimationFrame(animation);
@@ -160,10 +181,15 @@ function Stage(){
   useEffect(()=>{document.documentElement.dataset.foliaActualMode=mode;document.documentElement.dataset.foliaBackend=rendererKind;},[mode,rendererKind]);
   const contentStyle:React.CSSProperties={position:'absolute',top:area?.y??safe.top,left:area?.x??safe.left,
    right:area?undefined:safe.right,bottom:area?undefined:safe.bottom,width:area?.width,height:area?.height};
+  const hudLyricsRows:1|3|undefined=layout?.hudLyricsRows;
+  const stageSupported=!wantsHudLyrics||(!!hudLyricsRows&&(mode==='classic'||mode==='still'||mode==='tilt'||mode==='partita'||mode==='claddagh'||mode==='cappella'||mode==='monet'||mode==='pendolo'||mode==='machi'||mode==='cadenza'||mode==='fume'||mode==='diorama'||mode==='hanabi'||mode==='lumiere'||mode==='nebbia'||mode==='sonnet'||mode==='tempera'));
+  useEffect(()=>{
+   if(hudLyricsRows&&!stageSupported)send({type:'hudLyricsUnavailable',mode});
+  },[hudLyricsRows,mode,stageSupported]);
   const showLyrics=model.folia.showLyrics&&!!area&&model.lines.length>0;
   return <div className="gd-stage">
    {model.folia.fontUrl&&<style>{`@font-face{font-family:LXPreviewFont;src:url('${model.folia.fontUrl}');font-display:swap;}`}</style>}
-   {model.trackRevision>=0&&layout&&<Boundary key={mode}><VisualizerRenderer mode={mode} currentTime={lyricCurrentTime}
+   {model.trackRevision>=0&&layout&&stageSupported&&<Boundary key={mode}><VisualizerRenderer mode={mode} hudLyricsRows={hudLyricsRows} currentTime={lyricCurrentTime}
    currentLineIndex={activeLine(model.lines,lyricCurrentTime.get())} lines={model.lines} theme={theme} subtitleTheme={theme}
    audioPower={audioPower} audioBands={audioBands} duration={(model.durationMs||0)/1000} seed={model.trackRevision}
    songTitle={model.title} songArtist={model.artist} songAlbum={model.album} coverUrl={model.cover}
@@ -175,7 +201,7 @@ function Stage(){
       url:{items:backgroundUrl?[{id:'lx',url:backgroundUrl,note:'LX Music'}]:[],selectedId:'lx'}}}
    showHarmonySubtitle={false} showSubtitleTranslation={true} isPlayerChromeHidden={true} isPreviewMode={false}
      animateStyleSwitch={false} gdOnFirstFrame={reportFirstFrame} visualizerTunings={visualizerTunings}/></Boundary>}
-   {model.trackRevision>=0&&!model.lines.length&&model.folia.showLyrics&&!!area&&<div className="gd-empty" style={contentStyle}><strong>{model.title||'等待播放音乐'}</strong><span>{model.artist||'当前没有可用歌词'}</span></div>}
+   {!hudLyricsRows&&model.trackRevision>=0&&!model.lines.length&&model.folia.showLyrics&&!!area&&<div className="gd-empty" style={contentStyle}><strong>{model.title||'等待播放音乐'}</strong><span>{model.artist||'当前没有可用歌词'}</span></div>}
  </div>;
 }
 window.addEventListener('message',event=>{

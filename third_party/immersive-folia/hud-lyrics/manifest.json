@@ -1,0 +1,186 @@
+[
+  {
+    "file": "src/components/visualizer/cadenza/VisualizerCadenza.tsx",
+    "sha256": "d75189fd5625644500abfde5ce9429da33ec69236cd66a6125d922bf942ed949"
+  },
+  {
+    "file": "src/components/visualizer/cappella/CappellaMessageRow.tsx",
+    "sha256": "301d8d152cb4eb3ef52cf576c887425e4e964ca61bd72c1cd4abaeeb71f877f1"
+  },
+  {
+    "file": "src/components/visualizer/cappella/VisualizerCappella.tsx",
+    "sha256": "e108e98776da256c4ffff1c3fe709c0e87aa689afbe246350f961e55994d1cd5"
+  },
+  {
+    "file": "src/components/visualizer/claddagh/CladdaghRingLine.tsx",
+    "sha256": "9fdf79789d3d62aa7deb4627f4ceb089969963ccce2bdfa6c68e672401b59dd0"
+  },
+  {
+    "file": "src/components/visualizer/claddagh/VisualizerCladdagh.tsx",
+    "sha256": "e82b328030a2d319fbf731f4015d77b3559806cc9c6436528603e0056f3b13e4"
+  },
+  {
+    "file": "src/components/visualizer/classic/Visualizer.tsx",
+    "sha256": "59fe888c49e7b17f1925fe02e88eb6873188183b1b95d5d981af957b4af68eae"
+  },
+  {
+    "file": "src/components/visualizer/definition.ts",
+    "sha256": "dcddeed1cc8f7794c12d2dd0493066886670f7e04bf1365fa25da44a26342cec"
+  },
+  {
+    "file": "src/components/visualizer/diorama/DioramaScene.tsx",
+    "sha256": "e1c49cd856771b97b9818c7bef05787181bd12361ef7c926aae0dc0736095461"
+  },
+  {
+    "file": "src/components/visualizer/diorama/VisualizerDiorama.tsx",
+    "sha256": "2033eb63325667acc53cce4a66c67b51a0a78c498e2a2f990762bfe34085ee74"
+  },
+  {
+    "file": "src/components/visualizer/fume/fumeArticleLayout.ts",
+    "sha256": "224cfc7383bde520debdb99fb7e4df3696b869ff03dc1c3d659cc548354b255e"
+  },
+  {
+    "file": "src/components/visualizer/fume/FumeHudLyrics.tsx",
+    "sha256": "2dbcbe2d071cf07cbb2ad5080dd26e0e18765a9a1496657c3ecc85f6974f2972"
+  },
+  {
+    "file": "src/components/visualizer/fume/VisualizerFume.tsx",
+    "sha256": "d25da5b63e2749d96ae0a1c1b1098a7068cdf7a2b3a3c151a44674802e8bff02"
+  },
+  {
+    "file": "src/components/visualizer/GlowWord.tsx",
+    "sha256": "c0d9c28ef498f47a9f81e3d39065f307c7a832935937689499dbabc897e38d26"
+  },
+  {
+    "file": "src/components/visualizer/machi/engine/lyricScreen.ts",
+    "sha256": "d57074c90c35650f861218bc5f7872922856a4a9bca417daca39cad64a8c9444"
+  },
+  {
+    "file": "src/components/visualizer/machi/MachiHudLyrics.tsx",
+    "sha256": "7821f00bbfd7dc454a277d79417613d377966bee8a33da8dacb4688515fea4ce"
+  },
+  {
+    "file": "src/components/visualizer/machi/VisualizerMachi.tsx",
+    "sha256": "1832826c0982b8788c8ad98e4e51e139377ae7d75dafaef3602fac061c5ffec4"
+  },
+  {
+    "file": "src/components/visualizer/monet/MonetLyricsRail.tsx",
+    "sha256": "948332a7d31604ce88d821bc40707428ba206a676c772e5c064f72a9fa78a70b"
+  },
+  {
+    "file": "src/components/visualizer/monet/MonetRailLine.tsx",
+    "sha256": "e068fa5365c54a57ebd8cee2ae3d51c774c06627545b0c2e70f0eb29460d7736"
+  },
+  {
+    "file": "src/components/visualizer/monet/VisualizerMonet.tsx",
+    "sha256": "73f2f10915d9e4707476e56f2a66029916111cdf59dbb21ffda51aba7f3f0c01"
+  },
+  {
+    "file": "src/components/visualizer/partita/PartitaChunk.tsx",
+    "sha256": "524aba46305e057de3fa551f2b3939a23c0decdfe7391b264346c21189c6ea37"
+  },
+  {
+    "file": "src/components/visualizer/partita/VisualizerPartita.tsx",
+    "sha256": "33c9d269c30597b66903ef483e23bcf4649594cdd427595f4190be3732afac7a"
+  },
+  {
+    "file": "src/components/visualizer/pendolo/VisualizerPendolo.tsx",
+    "sha256": "185789f8297ed46737ded2f751346367d6211504714aa4008173432301ea0f01"
+  },
+  {
+    "file": "src/components/visualizer/still/VisualizerStill.tsx",
+    "sha256": "c9f65ba7fde5b3f4b33998a4f50df6ce1b2b2cdd4138822970d2b8e9f431f635"
+  },
+  {
+    "file": "src/components/visualizer/tilt/VisualizerTilt.tsx",
+    "sha256": "64b71c91b8c2ac6c6d604892d0a0a9f0423de60e48ca03fa6aa0c89a2db1c976"
+  },
+  {
+    "file": "src/components/visualizer/VisualizerRenderer.tsx",
+    "sha256": "75958ef613a4eef42a2468c618c6abcf9abec70b0e4ba3a544b5124a4bc0fe41"
+  },
+  {
+    "file": "src/components/visualizer/VisualizerShell.tsx",
+    "sha256": "e58a6d035dc694c24929b3bedcb2622f2867bafb346acb991d66752eeb9c25c3"
+  },
+  {
+    "file": "src/components/visualizer/hanabi/VisualizerHanabi.tsx",
+    "sha256": "b0acef7893d4778067e013ae6cbb95ebf01e8260aeadb239d68ca39c7841efb7"
+  },
+  {
+    "file": "src/components/visualizer/hanabi/HanabiHudLyrics.tsx",
+    "sha256": "f457f4c5e67ea5abf75fc640e1373708c86043d98a8e7962fa1768238a5f0593"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/VisualizerLumiere.tsx",
+    "sha256": "f164d0a3166b8dde1995474277c97fa879a6db7e2b4016c0fba9e3da46a528c2"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/createLumierePixiRuntime.ts",
+    "sha256": "b208698e5c4e2013dddcdda3df602a3dc436810b6f5883db023541b09a8fcd06"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/lumiereSceneEntry.ts",
+    "sha256": "72758c60607dd3fd34ba760fa4a9d28f4a685b035dd6f586b7f479a342767f37"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/lumiereUnit.ts",
+    "sha256": "6b7c73bf194495e57e939a6140cc8e1c0ee80d9f105b3b4ae7c14fa40dcebb21"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/scene.ts",
+    "sha256": "242e87c0c07d8abdd52a0ca2e0b4661a7f9588a4ab2d735b29fc25bb266805cd"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/text/lyricWindow.ts",
+    "sha256": "94b2b98decf9b1db4fc0bc1bf44a4f1e1ff8c66d77d3380874161001a4f883c3"
+  },
+  {
+    "file": "src/components/visualizer/lumiere/text/windowGeometry.ts",
+    "sha256": "d6b6f1a330b76fdf759c4a036346fa6b13b92f9ca29c9366a4a95cf9d8f746c9"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/types.ts",
+    "sha256": "b75accf9ac2052dc422c6c04a8c04d0d00737ef0ec37b7c39a481e305171e82b"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/VisualizerNebbia.tsx",
+    "sha256": "19f3c08294530a47d9c7eda05bce5921cee84a9cd2a2c1bba293b9df309788ee"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/nebbiaShaders.ts",
+    "sha256": "b34a7b3d62c544169324d4c178c8fff633448660f9076cf7d3f8b3d1f03ee580"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/nebbiaGl.ts",
+    "sha256": "2b79c124a35ef95860fd5a7849a0956d88f7b7aba2a14ddcac4b5592e04946a1"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/nebbiaMask.ts",
+    "sha256": "79c183c5c1a86371f843f172f4726d2094cb4f8c9cfa5028ab6cc2a527e1e751"
+  },
+  {
+    "file": "src/components/visualizer/nebbia/createNebbiaRuntime.ts",
+    "sha256": "d1e7b7604a539a93d6233bbaea4c250a0a8d234b105014b43ce4d50a6edb42e9"
+  },
+  {
+    "file": "src/components/visualizer/HudPixiLyrics.tsx",
+    "sha256": "d25e51b28e92bb425c4c855d70078beab971d14e6846b6b560bde8f0c0b26f55"
+  },
+  {
+    "file": "src/components/visualizer/sonnet/VisualizerSonnet.tsx",
+    "sha256": "10645598f932511615b5705e6788fa7c5bad6f5212bb09c9bbde53ab9a21bafe"
+  },
+  {
+    "file": "src/components/visualizer/sonnet/SonnetHudLyrics.tsx",
+    "sha256": "459d81f37e030764f1afae6cd5cbaffc7dab01c37be1e0a50804ad9637f2cbc4"
+  },
+  {
+    "file": "src/components/visualizer/tempera/VisualizerTempera.tsx",
+    "sha256": "737dab13b683f26958d7e57efc57de5875002346b43d724206171f893cffd04f"
+  },
+  {
+    "file": "src/components/visualizer/tempera/TemperaHudLyrics.tsx",
+    "sha256": "d81fca79e5086539d954ba8afbb0ba03a509d5aacf940aefaa03aedfdd243feb"
+  }
+]

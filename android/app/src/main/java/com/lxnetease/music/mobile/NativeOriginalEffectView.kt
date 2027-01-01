@@ -26,6 +26,7 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
     private var engine = ""
     private var mode = ""
     private var requested = false
+    private var hudLyricRows = 0
     private var disposed = false
     private var failed = false
     private var generation = 0
@@ -34,6 +35,7 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
     private var spectrumAt = 0L
     private val notice = TextView(context).apply { gravity = android.view.Gravity.CENTER; textSize = 16f; setPadding(24,24,24,24); setTextColor(Color.WHITE) }
     var onBlank: (() -> Unit)? = null
+    internal var onHudAvailability: ((Boolean) -> Unit)? = null
     private val pulse = object : Runnable { override fun run() { if (active()) { updatePlayback(); removeCallbacks(this); postDelayed(this,500) } } }
     private val sink = AudioSpectrumModule.NativeSink { bins, silent, _, _ ->
         val now = SystemClock.uptimeMillis()
@@ -48,29 +50,43 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
     }
     companion object { private val files=Executors.newSingleThreadExecutor { task -> Thread(task,"lx-original-effects").apply { isDaemon=true } } }
     init { addView(notice,LayoutParams(-1,-1)); clipChildren=true; notice.setOnClickListener { if(renderer!=null) { plugin=""; configure(configuration) } } }
+    internal fun setHudLyrics(rows: Int) {
+        require(rows == 1 || rows == 3)
+        if (hudLyricRows == rows) return
+        hudLyricRows = rows
+        renderer?.setHudLyricRows(rows)
+        notice.visibility = View.GONE
+    }
+
     private fun active()=requested && isAttachedToWindow && isShown && windowVisibility==View.VISIBLE && !disposed
     fun configure(value: JSONObject) {
         configuration=value
         val selected=value.optString("effect")
         val next=value.optString("effectPlugin")
         engine=selected.substringBefore(':'); mode=selected.substringAfter(':')
-        notice.setTextColor(value.optInt("text",Color.WHITE)); setBackgroundColor(value.optInt("background",Color.BLACK))
+        notice.setTextColor(value.optInt("text",Color.WHITE)); setBackgroundColor(if (hudLyricRows == 0) value.optInt("background",Color.BLACK) else Color.TRANSPARENT)
         notice.typeface=ReactFontManager.getInstance().getTypeface(value.optString("interfaceFamily","sans-serif"),0,context.assets)
         val nextVersion=PluginStore.get(context).installedVersion(next)
         if(next!=plugin || nextVersion!=pluginVersion) {
             plugin=next; pluginVersion=nextVersion; failed=false; val ticket=++generation
             renderer?.setActive(false); renderer?.let { removeView(it); it.dispose() }; renderer=null
-            notice.text="正在载入原版视效…"; notice.visibility=View.VISIBLE
+            notice.text="正在载入原版视效…"; notice.visibility=if (hudLyricRows == 0) View.VISIBLE else View.GONE
             files.execute {
                 val profile=try { PluginStore.get(context).descriptor(next)?.optJSONObject("native") } catch(_:Exception) { null }
                 post {
                     if(disposed || ticket!=generation) return@post
-                    if(profile?.optString("renderer")!="original-web-v1") { notice.text="请下载当前版本的原版视效插件"; return@post }
+                    if(profile?.optString("renderer")!="original-web-v1" ||
+                        hudLyricRows != 0 && profile.optInt("hudLyricsVersion") != 1) {
+                        if (hudLyricRows != 0) onHudAvailability?.invoke(false)
+                        else notice.text="请下载当前版本的原版视效插件"
+                        return@post
+                    }
                     val react=NativeImmersiveSession.react ?: return@post
                     val view=ImmersiveEffectsView(ThemedReactContext(react,context))
+                    if (hudLyricRows != 0) view.setHudLyricRows(hudLyricRows)
                     renderer=view; addView(view,0,LayoutParams(-1,-1))
                     var x=0f; var y=0f
-                    view.setOnTouchListener { _,event ->
+                    if (hudLyricRows == 0) view.setOnTouchListener { _,event ->
                         if(event.actionMasked==MotionEvent.ACTION_DOWN) { x=event.x; y=event.y }
                         if(event.actionMasked==MotionEvent.ACTION_UP && hypot(event.x-x,event.y-y)<8*resources.displayMetrics.density) onBlank?.invoke()
                         false
@@ -80,7 +96,8 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
                             failed=state=="fault"
                             if(state=="ready") android.util.Log.d("LXOriginalEffect","ready $selected plugin=$plugin display=${display?.displayId ?: -1} preview=${configuration.optBoolean("previewContainer")} backend=$detail")
                             notice.text=if(state=="fault") "视效暂未启动，$detail。点按重试" else ""
-                            notice.visibility=if(state=="ready") View.GONE else View.VISIBLE
+                            notice.visibility=if(state=="ready" || hudLyricRows != 0) View.GONE else View.VISIBLE
+                            if (hudLyricRows != 0 && (state == "ready" || state == "fault")) onHudAvailability?.invoke(state == "ready")
                             if(state=="fault") android.util.Log.w("LXOriginalEffect","$selected: $detail")
                             refresh()
                         }
@@ -117,7 +134,7 @@ class NativeOriginalEffectView(context: Context) : FrameLayout(context), AutoClo
             .put("durationMs",NativeImmersiveSession.duration).put("effect",mode).put("folia",folia)
             .put("artworkRef",if(art.isEmpty()) JSONObject.NULL else "https://appassets.androidplatform.net/music-wallpaper-media/artwork/${revision()}")
             .put("palette",appearance.optJSONArray("externalPalette") ?: JSONArray().put(css(appearance.optInt("gold",Color.CYAN))).put(css(appearance.optInt("background",Color.BLACK))).put(css(appearance.optInt("muted",Color.LTGRAY))).put(css(appearance.optInt("text",Color.WHITE))))
-        view.setArtwork(art); view.setFontPlugin(font); view.setExternalBackground(folia.optString("background")=="url"); view.setSnapshot(external.toString())
+        view.setArtwork(art); view.setFontPlugin(font); view.setExternalBackground(hudLyricRows == 0 && folia.optString("background")=="url"); view.setSnapshot(external.toString())
     }
     private fun css(value:Int)=String.format("#%06x",value and 0xffffff)
     fun setActive(value:Boolean) { requested=value; refresh() }

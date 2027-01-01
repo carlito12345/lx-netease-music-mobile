@@ -33,6 +33,31 @@ object NativeImmersiveSession {
     internal var onWallpaperSessionEnded: (() -> Unit)? = null
     internal var onWallpaperAppearanceChanged: ((JSONObject) -> Unit)? = null
     private var wallpaperVisible = false
+    private var externalLyricVisible = false
+    private val hudLyricObservers = linkedSetOf<() -> Unit>()
+
+    internal fun attachHudLyrics(observe: () -> Unit) {
+        hudLyricObservers += observe
+        try {
+            observe()
+        } catch (failure: RuntimeException) {
+            hudLyricObservers -= observe
+            throw failure
+        }
+    }
+
+    internal fun detachHudLyrics(observe: () -> Unit) {
+        hudLyricObservers -= observe
+    }
+
+    private fun publishHudLyrics() {
+        if (hudLyricObservers.isEmpty()) return
+        hudLyricObservers.toList().forEach { listener ->
+            try { listener() } catch (failure: RuntimeException) {
+                android.util.Log.w("LXHudLyrics", "Lyrics view update failed", failure)
+            }
+        }
+    }
     var coverWorld: com.lxnetease.music.mobile.ui.NativeCoverWorld? = null
     fun coverVisibility() { players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
     fun decorationVisibility(value: Boolean) { decorationForeground=value; players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
@@ -48,6 +73,13 @@ object NativeImmersiveSession {
         wallpaperVisible = visible
         reportWallpaperVisibility()
     }
+    internal fun setExternalLyricVisible(visible: Boolean) {
+        if (externalLyricVisible == visible) return
+        externalLyricVisible = visible
+        reportExternalLyricVisibility()
+    }
+
+    internal fun reportExternalLyricVisibility() { emit("externalLyricVisibility", externalLyricVisible) }
     internal fun reportWallpaperVisibility() { emit("wallpaperVisibility", wallpaperVisible) }
     fun attachPlayer(view: NativePlayerView) { players.add(view); view.updateTrack(track); view.configureLyrics(); view.updatePlayback() }
     fun detachPlayer(view: NativePlayerView) { players.remove(view) }
@@ -65,6 +97,7 @@ object NativeImmersiveSession {
         views.toList().forEach { it.updateTrack(value) }
         players.toList().forEach { it.updateTrack(value) }
         coverWorld?.updateTrack()
+        publishHudLyrics()
     }
     fun updateQueue(rows: org.json.JSONArray) { queue = rows; players.toList().forEach { it.updateQueue() }; views.toList().forEach { it.updateQueue(rows) } }
     fun configure(value: JSONObject) {
@@ -75,6 +108,7 @@ object NativeImmersiveSession {
         coverWorld?.configureLyrics()
         activity?.configureDownloadBoard(value)
         onWallpaperAppearanceChanged?.invoke(value)
+        publishHudLyrics()
     }
     fun playback(at: Double, length: Double, speed: Double, running: Boolean) {
         position = at; duration = length; rate = speed; playing = running; updatedAt = SystemClock.uptimeMillis()
@@ -82,6 +116,7 @@ object NativeImmersiveSession {
         views.toList().forEach { it.updatePlayback() }
         players.toList().forEach { it.updatePlayback() }
         coverWorld?.updatePlayback()
+        publishHudLyrics()
     }
     fun showQueue(rows: org.json.JSONArray) { views.toList().filter { it.isForegroundActive }.forEach { it.showQueue(rows) }; players.toList().filter { it.isForegroundActive }.forEach { it.showQueue(rows) } }
     fun message(text: String) { views.toList().filterNot { it.wallpaper }.forEach { it.message(text) }; players.toList().forEach { it.message(text) }; coverWorld?.message(text) }
@@ -126,7 +161,10 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
         UiThreadUtil.runOnUiThread { NativeImmersiveSession.updateTrack(data, output) }
     }
     @ReactMethod fun configure(value: String) { val data = JSONObject(value); UiThreadUtil.runOnUiThread { NativeImmersiveSession.configure(data) } }
-    @ReactMethod fun syncWallpaperVisibility() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.reportWallpaperVisibility() } }
+    @ReactMethod fun syncWallpaperVisibility() { UiThreadUtil.runOnUiThread {
+        NativeImmersiveSession.reportWallpaperVisibility()
+        NativeImmersiveSession.reportExternalLyricVisibility()
+    } }
     @ReactMethod fun updatePlayback(position: Double, duration: Double, rate: Double, playing: Boolean) {
         UiThreadUtil.runOnUiThread { NativeImmersiveSession.playback(position, duration, rate, playing) }
     }

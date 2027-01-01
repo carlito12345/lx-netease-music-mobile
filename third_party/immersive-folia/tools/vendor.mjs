@@ -179,6 +179,22 @@ for(const name of fs.readdirSync(target,{recursive:true})){
  if(rel.startsWith('../')||!file.startsWith(target+path.sep))throw new Error('Vendor cleanup escaped target');
  if(fs.statSync(file).isFile()&&!files[rel])fs.unlinkSync(file);
 }
+const hudRoot = path.join(root, 'hud-lyrics');
+const overlay = JSON.parse(fs.readFileSync(path.join(hudRoot, 'manifest.json'), 'utf8'));
+for (const {file, sha256} of overlay) {
+    if (!file.startsWith('src/components/visualizer/') || !/^[-a-zA-Z0-9_/]+\.tsx?$/.test(file)) {
+        throw new Error('Unexpected Folia HUD source path: ' + file);
+    }
+    const bytes = fs.readFileSync(path.join(hudRoot, file));
+    if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+        throw new Error('Folia HUD source checksum mismatch: ' + file);
+    }
+    const output = path.join(target, file);
+    fs.mkdirSync(path.dirname(output), {recursive: true});
+    fs.writeFileSync(output, bytes);
+    files[file] = {...files[file], sha256, bytes: bytes.length};
+    changes.push({path: file, reason: 'Transparent lyric output using the pinned Folia renderer'});
+}
 fs.copyFileSync(path.join(source,'LICENSE'),path.join(root,'LICENSE'));
 const provenance={repository:'https://github.com/Timingyyds/folia-android',commit:'df760673b5cd35f402f38ca44b8c36c82e330098',
  license:'AGPL-3.0',files,changes,external:[...external].sort(),missing,edges};
