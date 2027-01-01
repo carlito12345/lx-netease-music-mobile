@@ -17,6 +17,7 @@ import android.util.Log
 import android.view.Surface
 import android.view.Display
 import com.carlito.lx.immersive.hud.HudLyricPresentation
+import com.carlito.lx.immersive.hud.HudLyricTiming
 import com.lxnetease.music.mobile.NativeHudLyricRenderView
 import com.lxnetease.music.mobile.hudLyricEngine
 import android.view.SurfaceControlViewHost
@@ -324,6 +325,7 @@ class ImmersiveSurfaceService : Service(), DisplayManager.DisplayListener {
     private fun Bundle.readLyricPresentation() = HudLyricPresentation(
         getInt("rows"), getFloat("opacity", 1f), getFloat("scale", 1f),
         getLong("startedAtMs", -1L), getInt("departingRows", 1),
+        if (getBoolean("readableMotion")) HudLyricTiming.READABLE else HudLyricTiming.LEGACY,
     )
 
     @TargetApi(30)
@@ -388,6 +390,7 @@ class ImmersiveSurfaceService : Service(), DisplayManager.DisplayListener {
             try {
                 if (!report(listener, event(id, SURFACE_PACKAGE, "attached").apply {
                     putParcelable("surfacePackage", child)
+                    putBoolean("readableMotion", true)
                 })) close(current, "client-died", notify = false)
             } finally {
                 child.release()
