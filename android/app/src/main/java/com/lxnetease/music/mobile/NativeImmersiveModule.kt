@@ -30,6 +30,7 @@ object NativeImmersiveSession {
     var activity: NativeImmersiveActivity? = null
     var opening = false
     var decorationForeground = false
+    internal var onWallpaperSessionEnded: (() -> Unit)? = null
     var coverWorld: com.lxnetease.music.mobile.ui.NativeCoverWorld? = null
     fun coverVisibility() { players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
     fun decorationVisibility(value: Boolean) { decorationForeground=value; players.toList().forEach { it.refreshVisibility() }; views.toList().forEach { it.updatePlayback() } }
@@ -67,7 +68,7 @@ object NativeImmersiveSession {
         coverWorld?.updatePlayback()
     }
     fun showQueue(rows: org.json.JSONArray) { views.toList().filter { it.isForegroundActive }.forEach { it.showQueue(rows) }; players.toList().filter { it.isForegroundActive }.forEach { it.showQueue(rows) } }
-    fun message(text: String) { views.toList().forEach { it.message(text) }; players.toList().forEach { it.message(text) }; coverWorld?.message(text) }
+    fun message(text: String) { views.toList().filterNot { it.wallpaper }.forEach { it.message(text) }; players.toList().forEach { it.message(text) }; coverWorld?.message(text) }
     fun emit(action: String, value: Any? = null) {
         val context = react ?: return
         if (!context.hasActiveReactInstance()) return
@@ -83,6 +84,11 @@ object NativeImmersiveSession {
         val react = react ?: return null
         if (appearance.length() == 0) return null
         return NativeImmersiveView(ThemedReactContext(react, if (context is Activity) context else ComfortDisplay.wrap(context)), screensaver)
+    }
+    internal fun createWallpaper(context: Context): NativeImmersiveView? {
+        val react = react?.takeIf { it.hasActiveReactInstance() } ?: return null
+        if (appearance.length() == 0) return null
+        return NativeImmersiveView(ThemedReactContext(react, ComfortDisplay.wrap(context)), screensaver = true, wallpaper = true)
     }
     @JvmStatic @JvmOverloads fun open(context: Context, screensaver: Boolean = false) {
         if (activity != null || opening || appearance.length() == 0) return
@@ -161,7 +167,21 @@ class NativeImmersiveModule(private val context: ReactApplicationContext) : Reac
     } }
     @ReactMethod fun addListener(name: String) {}
     @ReactMethod fun removeListeners(count: Double) {}
-    override fun invalidate() { UiThreadUtil.runOnUiThread { NativeImmersiveSession.coverWorld?.dismiss();gallery?.dismiss(); gallery = null; decorations?.dismiss(); decorations=null; if (NativeImmersiveSession.react === context) { NativeImmersiveSession.activity?.finish(); NativeImmersiveSession.react = null } }; super.invalidate() }
+    override fun invalidate() {
+        UiThreadUtil.runOnUiThread {
+            NativeImmersiveSession.coverWorld?.dismiss()
+            gallery?.dismiss()
+            gallery = null
+            decorations?.dismiss()
+            decorations = null
+            if (NativeImmersiveSession.react === context) {
+                NativeImmersiveSession.activity?.finish()
+                NativeImmersiveSession.react = null
+                NativeImmersiveSession.onWallpaperSessionEnded?.invoke()
+            }
+        }
+        super.invalidate()
+    }
 }
 
 class NativeImmersiveActivity : Activity() {

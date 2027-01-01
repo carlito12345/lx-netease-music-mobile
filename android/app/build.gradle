@@ -220,9 +220,10 @@ def immersiveWorkspacePath = providers.gradleProperty('lxImmersiveWorkspaceDir')
 def bundledImmersiveWorkspace = rootProject.file('../third_party/lx-gd-immersive-v1')
 def immersiveWorkspace = immersiveWorkspacePath == null ? bundledImmersiveWorkspace : rootProject.file(immersiveWorkspacePath)
 def immersiveAidl = new File(immersiveWorkspace, 'contract-v1/aidl')
+def immersiveSurfaceAidl = new File(immersiveWorkspace, 'contract-surface-v1/aidl')
 def immersiveRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1/src/main/java')
 def immersiveSceneRenderer = new File(immersiveWorkspace, 'renderer-sdk-v1.1/src/main/java')
-def immersiveSourceDirs = [immersiveAidl, immersiveRenderer, immersiveSceneRenderer]
+def immersiveSourceDirs = [immersiveAidl, immersiveSurfaceAidl, immersiveRenderer, immersiveSceneRenderer]
 def pinnedImmersiveSources = [] as Set
 new File(bundledImmersiveWorkspace, 'SHA256SUMS.txt').eachLine('UTF-8') { line ->
     def (expectedHash, relativePath) = line.split('  ', 2)
@@ -243,6 +244,7 @@ android {
         aidl true
     }
     sourceSets.main.aidl.srcDir immersiveAidl
+    sourceSets.main.aidl.srcDir immersiveSurfaceAidl
     sourceSets.main.java.srcDir immersiveRenderer
     sourceSets.main.java.srcDir immersiveSceneRenderer
     compileOptions {

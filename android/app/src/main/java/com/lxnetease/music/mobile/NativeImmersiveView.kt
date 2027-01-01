@@ -36,7 +36,12 @@ import java.util.concurrent.Executors
 import kotlin.math.*
 
 /** 沉浸页的布局、手势、菜单、进度与视效生命周期均在原生窗口运行。 */
-class NativeImmersiveView(private val react: ThemedReactContext, private val screensaver: Boolean, private val preview: Boolean = false) : FrameLayout(react) {
+class NativeImmersiveView(
+    private val react: ThemedReactContext,
+    private val screensaver: Boolean,
+    private val preview: Boolean = false,
+    internal val wallpaper: Boolean = false,
+) : FrameLayout(react) {
     private val backgroundLayer = FrameLayout(context)
     private val atmosphere = ImmersiveAtmosphereView(context)
     private val lyrics = ImmersiveLyricCanvas(context)
@@ -93,7 +98,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     private val resetSpectrum = Runnable { shader?.renderer?.setVolume(0f) }
     private val glyphs by lazy { Typeface.createFromAsset(context.assets, "fonts/MaterialIcons.ttf") }
     var onExit: (() -> Unit)? = null
-    val isForegroundActive get() = foregroundActive && isAttachedToWindow && !released && NativeImmersiveSession.coverWorld==null
+    val isForegroundActive get() = !wallpaper && foregroundActive && isAttachedToWindow && !released && NativeImmersiveSession.coverWorld==null
     private val hide = Runnable { if (!dragging && dialog == null && gallery == null) showControls(false) }
     private val pulse = object : Runnable {
         override fun run() {
@@ -107,7 +112,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         }
     }
     private val spectrum = AudioSpectrumModule.NativeSink { bins, silent, kick, waveform ->
-        if (!foregroundActive || !effectsReady || !NativeImmersiveSession.playing || currentEffect != "native" || gallery != null || dialog != null || NativeImmersiveSession.decorationForeground && !preview) return@NativeSink
+        if (!foregroundActive || !effectsReady || !NativeImmersiveSession.playing || currentEffect != "native" || gallery != null || dialog != null || NativeImmersiveSession.decorationForeground && !preview && !wallpaper) return@NativeSink
         val now = SystemClock.uptimeMillis()
         if (now - lastSpectrum < 45) return@NativeSink
         if (now - lastSpectrum > 1200) { lowFast = 0f; lowSlow = 0f; previousLow = 0f; kickPulse = 0f; volumePulse = 0f; peak = .06f }
@@ -210,7 +215,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         intensity = value.optDouble("intensity", 1.35).toFloat()
         currentStyle = sceneLook.style; currentEffect = value.optString("effect", "native")
         setBackgroundColor(sceneLook.background); atmosphere.configure(sceneLook)
-        (if(preview) null else NativeImmersiveSession.activity?.window?.decorView)?.let { decor ->
+        (if(preview || wallpaper) null else NativeImmersiveSession.activity?.window?.decorView)?.let { decor ->
             val flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             decor.systemUiVisibility = if (value.optBoolean("isDark", true)) decor.systemUiVisibility and flags.inv() else decor.systemUiVisibility or flags
         }
@@ -222,7 +227,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         seek.progressTintList = ColorStateList.valueOf(tint("gold", Color.YELLOW)); seek.thumbTintList = seek.progressTintList
         seek.progressBackgroundTintList = ColorStateList.valueOf(tint("muted", Color.LTGRAY))
         top.background = surface(); bottom.background = surface()
-        download.setTextColor(tint("gold", Color.YELLOW)); download.background = surface(); download.visibility = if (config.optBoolean("selectedInstalled", true)) GONE else VISIBLE
+        download.setTextColor(tint("gold", Color.YELLOW)); download.background = surface(); download.visibility = if (wallpaper || config.optBoolean("selectedInstalled", true)) GONE else VISIBLE
         top.removeAllViews()
         top.addView(button("返回播放器", "\ue5c4") { onExit?.invoke() }, LinearLayout.LayoutParams(d(48), d(48)))
         val spacer = View(context); top.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
@@ -275,7 +280,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     }
 
     private fun updateMotion() {
-        val available = foregroundActive && (preview || !NativeImmersiveSession.decorationForeground)
+        val available = foregroundActive && (preview || wallpaper || !NativeImmersiveSession.decorationForeground)
         val active = (NativeImmersiveSession.playing || preview) && available && effectsReady && !released && dialog == null && gallery == null
         atmosphere.setMotionEnabled(active && sceneLook.motion && !reduced())
         shader?.setAnimating(active && !reduced() && config.optBoolean("motion", true))
@@ -404,7 +409,7 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
     fun setForeground(value: Boolean) {
         if (value) updateLyricConfig()
         foregroundActive = value; lyrics.setForeground(value)
-        if (!preview) NativeImmersiveSession.visibilityChanged()
+        if (!preview && !wallpaper) NativeImmersiveSession.visibilityChanged()
         removeCallbacks(pulse); if (value && isAttachedToWindow) post(pulse)
         updatePlayback()
         if (value && effectsReady) loadEffects()
@@ -416,7 +421,10 @@ class NativeImmersiveView(private val react: ThemedReactContext, private val scr
         post(pulse)
     }
     override fun onDetachedFromWindow() { dispose(); super.onDetachedFromWindow() }
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean = if (preview) true else super.dispatchTouchEvent(event)
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (wallpaper) return false
+        return preview || super.dispatchTouchEvent(event)
+    }
     fun dispose() {
         if (released) return
         released = true; effectsReady = false; animate().cancel(); removeCallbacks(hide); removeCallbacks(pulse); removeCallbacks(resetSpectrum)

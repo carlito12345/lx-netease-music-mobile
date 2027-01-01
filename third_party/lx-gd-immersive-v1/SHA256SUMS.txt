@@ -13,3 +13,6 @@ ec31adf0369d266a399ce25b13758276d1df6365abe60e8999c8212992c7c8c9  renderer-sdk-v
 06ebbe8bef62388e323d9fe74976814c3b9ae72bec0dc7975190ea5490f9b8a5  renderer-sdk-v1.1/README.md
 29389219fbac92e3713cba1f522a7e7bfdba8c5ccc297df37a9a461ee04e25c9  renderer-sdk-v1.1/SHA256SUMS.txt
 e931991bdf968bb3d069690480731773376f43de7b681a18fc29dc87d92857f4  renderer-sdk-v1.1/src/main/java/com/carlito/lx/immersive/render/ImmersiveSceneLook.kt
+06ddafa59da8274c435a6c36c28b64629bd27ddc9273d6c82bf10b12e055562b  contract-surface-v1/aidl/com/carlito/lx/immersive/surface/IImmersiveSurface.aidl
+cd86aad346b38f78172daeef57523eaf2e5ff8ce6c4ea2dd3ab25a9494676dda  contract-surface-v1/aidl/com/carlito/lx/immersive/surface/IImmersiveSurfaceListener.aidl
+1f92e7e7d1a7e813e7fea7f0bc0dbf8c17793a358a4ff198bdda235692263702  contract-surface-v1/README.md
