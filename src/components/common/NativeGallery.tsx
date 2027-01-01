@@ -38,6 +38,7 @@ export default function NativeGallery({ visible = true, title, items, onSelect, 
   if (!id.current) id.current = `gallery-${++serial}`
   callbacks.current = { onSelect, onClose }
   const payload = JSON.stringify({ title, items, theme, includeLyricSettings, presentation, ...content }), latest = useRef(payload)
+  const initialDecorationPayload = useRef<string>()
   latest.current = payload
   useEffect(() => {
     if (!visible || !events || !native?.openGallery) return
@@ -48,9 +49,15 @@ export default function NativeGallery({ visible = true, title, items, onSelect, 
         if (result.request === id.current) void Promise.resolve().then(() => callbacks.current.onSelect(result.item)).then(() => { native.updateGallery(id.current, latest.current) }).catch(error => { const text = error instanceof Error ? error.message : '操作未完成，请重试'; native.updateGallery(id.current, latest.current); native.message(text); toast(text) })
       }
     })
-    native.openGallery(id.current, latest.current)
+    const initialPayload = latest.current
+    if (presentation === 'decorations') initialDecorationPayload.current = initialPayload
+    native.openGallery(id.current, initialPayload)
     return () => { select.remove(); native.dismissGallery(id.current) }
   }, [visible])
-  useEffect(() => { if (visible) native?.updateGallery?.(id.current, payload) }, [visible, payload])
+  useEffect(() => {
+    const alreadyOpenedWithPayload = initialDecorationPayload.current === payload
+    initialDecorationPayload.current = undefined
+    if (visible && !alreadyOpenedWithPayload) native?.updateGallery?.(id.current, payload)
+  }, [visible, payload])
   return null
 }

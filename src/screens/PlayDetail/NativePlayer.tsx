@@ -27,6 +27,7 @@ import useInterfaceMotion from '@/components/common/useInterfaceMotion'
 import { openOverlaySettings } from '@/plugins/miniplayer'
 import { getRemoteTrackLabel, SOURCE_NAMES } from '../Home/Auralis/sources'
 import { openCoverWorld } from './coverWorld'
+import { LYRIC_STYLES } from './lyricStyles'
 
 const Player = requireNativeComponent<ViewProps & { configuration: string, details: string, active: boolean, expandFromMiniPlayer: boolean }>('LXNativePlayer')
 const native = NativeModules.NativeImmersiveLyrics
@@ -83,7 +84,19 @@ export default function NativePlayer({ componentId, onEnterImmersive, fromMiniPl
           action('音效均衡器', 'eq', '十段调音、声音预设与原车音效'),
           ...(!oem && track ? [action('歌曲操作', 'more', '下载、分享、专辑与歌手'), ...(track.source === 'local' ? [] : [action('歌曲评论', 'comments')])] : []),
         ]),
-        ...group('外观', [action('扩展中心', 'decorations', '主题、沉浸歌词、字体、视效与 EQ，统一管理'), ...(!oem ? [action('封面视界', 'coverWorld', '歌单、专辑、歌手与在播队列'), select('歌词位置', 'playDetail.style.align', [{ label: '居左', value: 'left' }, { label: '居中', value: 'center' }, { label: '居右', value: 'right' }]), select('歌词净化', 'player.lyrics.cleanup', [{ label: '关闭', value: 'off' }, { label: '标准', value: 'standard', plugin: 'visual.lyric-cleanup' }, { label: '深度', value: 'deep', plugin: 'visual.lyric-cleanup' }])] : [])]),
+        ...group('外观', [
+          ...(!oem ? [{
+            ...select('沉浸歌词样式', 'ui.immersiveLyricStyle', LYRIC_STYLES.map(({ id, name, detail }) => ({ label: name, value: id, detail }))),
+            value: settings['ui.immersiveExternalEffect'] === 'native' ? settings['ui.immersiveLyricStyle'] : undefined,
+            detail: '点选后立即应用经典排版',
+          }] : []),
+          action('扩展中心', 'decorations', '主题、沉浸歌词、字体、视效与 EQ，统一管理'),
+          ...(!oem ? [
+            action('封面视界', 'coverWorld', '歌单、专辑、歌手与在播队列'),
+            select('歌词位置', 'playDetail.style.align', [{ label: '居左', value: 'left' }, { label: '居中', value: 'center' }, { label: '居右', value: 'right' }]),
+            select('歌词净化', 'player.lyrics.cleanup', [{ label: '关闭', value: 'off' }, { label: '标准', value: 'standard', plugin: 'visual.lyric-cleanup' }, { label: '深度', value: 'deep', plugin: 'visual.lyric-cleanup' }]),
+          ] : []),
+        ]),
         ...group('性能与动态效果', [
           select('性能', 'player.appearance.performance', [{ label: '标准', value: 'standard' }, { label: '低内存', value: 'low-memory' }, { label: '自定义', value: 'custom' }]),
           ...(!appearance.low ? [toggle('动态背景', 'player.appearance.motion'), toggle('封面动画', 'player.appearance.coverAnimation'), ...(appearance.motion ? [select('背景帧率', 'player.appearance.fps', [{ label: '20 帧／秒', value: 20 }, { label: '30 帧／秒', value: 30 }])] : [])] : []),
@@ -132,8 +145,18 @@ export default function NativePlayer({ componentId, onEnterImmersive, fromMiniPl
             case 'interaction': break
           }
         }
-        if (name === 'option') { const item = JSON.parse(String(value)); if (item.action) await run(item.action); else if (item.key) { if (item.plugin) await ensurePlugin(item.plugin); updateSetting({ [item.key]: item.value }) } }
-        else await run(name)
+        if (name !== 'option') { await run(name); return }
+        const item = JSON.parse(String(value))
+        if (item.action) { await run(item.action); return }
+        if (item.key === 'ui.immersiveLyricStyle') {
+          const style = LYRIC_STYLES.find(choice => choice.id === item.value)
+          if (style) updateSetting({ 'ui.immersiveLyricStyle': style.id, 'ui.immersiveExternalEffect': 'native', 'ui.immersiveExperience': 'lyrics' })
+          return
+        }
+        if (item.key) {
+          if (item.plugin) await ensurePlugin(item.plugin)
+          updateSetting({ [item.key]: item.value })
+        }
       })().catch(error => { const text = error instanceof Error ? error.message : '操作未完成，请重试'; native.message(text); toast(text) })
     })
     return () => { subscription.remove() }

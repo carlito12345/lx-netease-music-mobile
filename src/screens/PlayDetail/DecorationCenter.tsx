@@ -248,7 +248,9 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       previewIds.forEach(id => ids.add(id))
       if (changes['player.lyrics.font'] && next['player.lyrics.artFont']) ids.add('font.' + next['player.lyrics.font'])
       if (changes['ui.immersiveExternalEffect'] && external) ids.add(externalPlugin(external[0], external[1]))
-      if (changes['ui.immersiveRippleMaterial']) ids.add(lyricPlugin(next['ui.immersiveLyricStyle'], next['ui.immersiveRippleMaterial']))
+      if (changes['ui.immersiveRippleMaterial'] && next['ui.immersiveExternalEffect'] === 'native' && next['ui.immersiveLyricStyle'] === 'ripple') {
+        ids.add(lyricPlugin('ripple', next['ui.immersiveRippleMaterial']))
+      }
       if (changes['player.visual.mode'] && next['player.visual.mode'] !== 'off') ids.add('visual.' + next['player.visual.mode'])
       if (changes['player.appearance.background'] && ['aurora', 'metal', 'fluid'].includes(next['player.appearance.background'])) ids.add('background.' + next['player.appearance.background'])
       if (changes['ui.immersiveBackground'] && ['aurora', 'metal', 'fluid'].includes(next['ui.immersiveBackground'])) ids.add('background.' + next['ui.immersiveBackground'])
