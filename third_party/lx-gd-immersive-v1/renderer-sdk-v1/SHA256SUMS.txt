@@ -1,4 +1,4 @@
-250c1d2e518d545ea56bf42aa686fe74b8e5d2f272618f84b17b8304092453d9  src/main/java/com/carlito/lx/immersive/render/ImmersiveLyricCanvas.kt
+81cb122338c9dbce676b15e1288fdef132a05036a9c8c5b3b6fb9ba53b542f4a  src/main/java/com/carlito/lx/immersive/render/ImmersiveLyricCanvas.kt
 35a8f93c1fae4b266a395e81ebffdb4a59b4d0453ac155a640f76c9e779ab794  src/main/java/com/carlito/lx/immersive/render/LyricRenderTheme.kt
 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
 2430590b337ae363bc75a9c3d23ee378e44b7ec1989b53163ea079696e78ea30  LICENSE-MIT
