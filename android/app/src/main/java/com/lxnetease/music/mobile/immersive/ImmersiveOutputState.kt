@@ -140,6 +140,7 @@ internal object ImmersiveOutputState {
     private val identitySalt = SecureRandom().nextLong()
     private val generations = AtomicLong((identitySalt and (Long.MAX_VALUE ushr 1)).coerceAtLeast(1L))
     private val observers = CopyOnWriteArraySet<() -> Unit>()
+    private val hudObservers = CopyOnWriteArraySet<() -> Unit>()
     private var lyricCounter = 0L
     private var lastSpectrumAt = -OUTPUT_INTERVAL_MS
 
@@ -148,6 +149,8 @@ internal object ImmersiveOutputState {
         val trackRevision: Long = 0L,
         val seekRevision: Long = 0L,
         val appearanceRevision: Long = 0L,
+        val hudSequence: Long = 1L,
+        val hudAppearanceRevision: Long = 0L,
         val lyricsRevision: Long = 0L,
         val track: OutputTrack = OutputTrack.empty,
         val opaqueId: String = "",
@@ -157,6 +160,7 @@ internal object ImmersiveOutputState {
         val rate: Float = 1f,
         val playing: Boolean = false,
         val appearance: OutputAppearance = OutputAppearance(),
+        val hudStyle: HudLyricStyle? = null,
         val spectrum: FloatArray? = null,
     )
 
@@ -166,10 +170,14 @@ internal object ImmersiveOutputState {
 
     fun addObserver(observer: () -> Unit) { observers.add(observer) }
     fun removeObserver(observer: () -> Unit) { observers.remove(observer) }
+    fun addHudObserver(observer: () -> Unit) { hudObservers.add(observer) }
+    fun removeHudObserver(observer: () -> Unit) { hudObservers.remove(observer) }
 
-    private fun publish(value: Frame) {
-        latest = value.copy(sequence = latest.sequence + 1)
+    private fun publish(value: Frame, notifyHud: Boolean = true) {
+        val before = latest
+        latest = value.copy(sequence = before.sequence + 1, hudSequence = before.hudSequence + if (notifyHud) 1 else 0)
         observers.forEach { it() }
+        if (notifyHud) hudObservers.forEach { it() }
     }
 
     fun updateTrack(track: OutputTrack) {
@@ -192,7 +200,7 @@ internal object ImmersiveOutputState {
             anchor = if (switched) SystemClock.elapsedRealtime() else before.anchor,
             playing = !switched && before.playing,
             spectrum = if (switched) null else before.spectrum,
-        ))
+        ), notifyHud = switched || lyricsChanged)
     }
 
     private fun opaqueTrackId(sourceId: String): String = if (sourceId.isEmpty()) "" else
@@ -234,13 +242,13 @@ internal object ImmersiveOutputState {
             peak.coerceAtMost(1f)
         }
         lastSpectrumAt = now
-        publish(before.copy(spectrum = bands))
+        publish(before.copy(spectrum = bands), notifyHud = false)
         return true
     }
 
     fun clearSpectrum() {
         val before = latest
-        if (before.spectrum != null) publish(before.copy(spectrum = null))
+        if (before.spectrum != null) publish(before.copy(spectrum = null), notifyHud = false)
     }
 
     fun configure(config: JSONObject) {
@@ -257,41 +265,56 @@ internal object ImmersiveOutputState {
             effectId = config.optString("effect").take(64),
             wallpaper = config.immersiveWallpaperAppearance(),
         )
-        if (before.appearance != appearance) publish(before.copy(appearance = appearance, appearanceRevision = before.appearanceRevision + 1))
+        val hudStyle = config.hudLyricStyle()
+        val changed = before.appearance != appearance
+        val hudChanged = before.hudStyle != hudStyle
+        if (changed || hudChanged) {
+            publish(before.copy(
+                appearance = appearance,
+                appearanceRevision = before.appearanceRevision + if (changed) 1 else 0,
+                hudStyle = hudStyle,
+                hudAppearanceRevision = before.hudAppearanceRevision + if (hudChanged) 1 else 0,
+            ), notifyHud = hudChanged)
+        }
     }
 
     private fun parseColor(value: String?): Int? = try {
         value?.takeIf { it.isNotEmpty() }?.let { Color.parseColor(it) }
     } catch (_: IllegalArgumentException) { null }
 
-    fun capabilities() = Bundle().apply {
+    fun capabilities(hud: Boolean = false) = Bundle().apply {
         putBoolean("lyrics", true)
         putBoolean("artwork", false)
-        putBoolean("spectrum", latest.spectrum != null)
-        putBoolean("wallpaperAppearance", true)
+        putBoolean("spectrum", !hud && latest.spectrum != null)
+        putBoolean("wallpaperAppearance", !hud)
+        if (hud) putBoolean("hudLyricsStyle", true)
     }
 
-    fun snapshot(generation: Long): Bundle {
+    fun snapshot(generation: Long, hud: Boolean = false): Bundle {
         val frame = latest
         return Bundle().apply {
             putInt("protocolVersion", VERSION)
             putLong("sessionGeneration", generation)
-            putLong("sequence", frame.sequence)
+            putLong("sequence", if (hud) frame.hudSequence else frame.sequence)
             putLong("trackRevision", frame.trackRevision)
             putLong("seekRevision", frame.seekRevision)
-            putLong("appearanceRevision", frame.appearanceRevision)
+            putLong("appearanceRevision", if (hud) frame.hudAppearanceRevision else frame.appearanceRevision)
             putLong("lyricsRevision", frame.lyricsRevision)
-            putLong("artworkRevision", 0)
             putString("trackId", frame.opaqueId)
-            putString("title", frame.track.title)
-            putString("artist", frame.track.artist)
-            putString("album", frame.track.album)
             putBoolean("mediaAvailable", frame.track.sourceId.isNotEmpty())
             putBoolean("playing", frame.playing)
             putLong("positionMs", frame.position)
             putLong("durationMs", frame.duration)
             putLong("anchorElapsedRealtimeMs", frame.anchor)
             putFloat("rate", frame.rate)
+            if (hud) {
+                frame.hudStyle?.let { putBundle("hudLyricsStyle", it.toBundle()) }
+                return@apply
+            }
+            putLong("artworkRevision", 0)
+            putString("title", frame.track.title)
+            putString("artist", frame.track.artist)
+            putString("album", frame.track.album)
             putString("effectId", frame.appearance.effectId)
             if (frame.appearanceRevision > 0) putBundle("appearance", frame.appearance.toBundle())
             frame.appearance.wallpaper?.let { wallpaper ->
