@@ -12,6 +12,7 @@ import {audioBands,audioPower,currentTime,lyricCurrentTime} from '../upstream/sr
 import {useMotionSettingsStore,MOTION_SURFACE_IDS} from '../upstream/src/stores/useMotionSettingsStore';
 import {activeLine,budget,config,lyricLines,renderTuning,spectrum} from './protocol.mjs';
 import {probeRenderer} from './graphics.mjs';
+import {foliaHudViewport} from './hud-viewport.mjs';
 import './style.css';
 
 const origin='https://appassets.androidplatform.net';
@@ -81,7 +82,7 @@ function receive(raw:string){
   document.documentElement.style.setProperty('--gd-height',cssHeight+'px');
   const rows=message.payload.rows;
   const hudLyricsRows=message.payload.outputPurpose==='hudLyrics'&&(rows===1||rows===3)?rows:undefined;
-  layout={...message.payload,hudLyricsRows,lyricSafeRect:area&&{x:area.x*sx,y:area.y*sy,width:area.width*sx,height:area.height*sy}};changed();
+  layout={...message.payload,hudLyricsRows,viewportWidth:cssWidth,viewportHeight:cssHeight,lyricSafeRect:area&&{x:area.x*sx,y:area.y*sy,width:area.width*sx,height:area.height*sy}};changed();
  }
  else if(message.type==='recover')fault(undefined,'first_frame_timeout');
  else if(message.type==='lifecycle'){
@@ -96,7 +97,8 @@ function receive(raw:string){
 }
 class Boundary extends Component<any,{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}
   componentDidCatch(error:any){fault(error);}
- render(){return this.state.failed?<div className="gd-empty"><strong>视效暂不可用</strong><span>请切换样式或降低画质</span></div>:this.props.children;}}
+ render(){if(!this.state.failed)return this.props.children;
+  return wantsHudLyrics?null:<div className="gd-empty"><strong>视效暂不可用</strong><span>请切换样式或降低画质</span></div>;}}
 function Stage(){
  const[,redraw]=useState(0),index=useRef(-2);
  const fontUrl=model.folia.fontUrl,weight=model.folia.fontWeight;
@@ -187,7 +189,9 @@ function Stage(){
    if(hudLyricsRows&&!stageSupported)send({type:'hudLyricsUnavailable',mode});
   },[hudLyricsRows,mode,stageSupported]);
   const showLyrics=model.folia.showLyrics&&!!area&&model.lines.length>0;
-  return <div className="gd-stage">
+  const hudViewport=wantsHudLyrics?foliaHudViewport(area,layout?.viewportWidth,layout?.viewportHeight):null;
+  if(wantsHudLyrics&&(!hudViewport||!showLyrics))return null;
+  return <div className="gd-stage" style={hudViewport??undefined}>
    {model.folia.fontUrl&&<style>{`@font-face{font-family:LXPreviewFont;src:url('${model.folia.fontUrl}');font-display:swap;}`}</style>}
    {model.trackRevision>=0&&layout&&stageSupported&&<Boundary key={mode}><VisualizerRenderer mode={mode} hudLyricsRows={hudLyricsRows} currentTime={lyricCurrentTime}
    currentLineIndex={activeLine(model.lines,lyricCurrentTime.get())} lines={model.lines} theme={theme} subtitleTheme={theme}
