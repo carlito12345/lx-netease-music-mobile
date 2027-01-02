@@ -150,12 +150,14 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const classicLyric = page === 'lyrics' && selected?.effect === 'native' && !!selected.style
   const optionalLyricPlugin = classicLyric && selected?.plugin && !pluginReady(selected.plugin) ? selected.plugin : ''
   const selectedEntry = plugins.catalog.find(row => row.id === selected?.plugin)
+  const selectedInstalled = selected?.plugin ? installedPlugin(selected.plugin) : undefined
   const downloadsAvailable = page === 'fonts' ? downloadableFont || !!installedFont && !!activeFontLoad?.error : catalogConfigured
-  const selectedStatus = optionalLyricPlugin ? '经典排版可用 · 附加效果未下载' : selected?.plugin
-    ? pluginReady(selected.plugin) ? '已下载'
+  const availability = optionalLyricPlugin ? '经典排版可用 · 附加效果未下载' : selected?.plugin
+    ? pluginReady(selected.plugin) ? null
       : selectedEntry && downloadsAvailable ? `待下载 · ${pluginSize(selectedEntry.bytes)}`
         : catalogConfigured ? '待更新目录' : '在线目录未配置'
     : '内置可用'
+  const selectedStatus = [availability, selectedInstalled && `已安装 v${selectedInstalled.version}`].filter(Boolean).join(' · ')
   const previewKind = page === 'themes' ? themePreview : page === 'lyrics' || page === 'fonts' ? 'immersive' : 'player'
   const previewUsesLyrics = previewKind !== 'home' && page !== 'functions'
   const fontNeedsAttention = previewUsesLyrics && !!requestedFont && (!installedFont || !!activeFontLoad?.error)
@@ -329,8 +331,8 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       ready: previewIds.every(pluginReady) && (!fontRequired || !!font) && (classicLyric || page === 'themes' || page === 'fonts' || !selected?.plugin || pluginReady(selected.plugin)),
       optionalLyricDownload: !!optionalLyricPlugin, optionalLyricDownloadPending, fontHelp, recoverableFont: downloadableFont || canRetryWenKai,
       retryFontLoad: page === 'fonts' && !!installedFont && !!activeFontLoad?.error,
-      canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
-      canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,
+      canRemove: !!selectedInstalled && !selectedInstalled.bundled,
+      canRollback: selectedInstalled?.rollback === true,
       hint: pending ? `${optionalLyricDownloadPending ? '正在下载附加效果' : '正在准备预览'} · ${Math.round((progress?.fraction ?? 0) * 100)}%` : error || fontHint || '点击应用保存当前搭配', fontRevision }} />
     {equalizer && <EqualizerSheet onClose={() => { setEqualizer(false) }} />}</>
 }
