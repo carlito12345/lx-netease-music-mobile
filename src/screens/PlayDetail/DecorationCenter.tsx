@@ -10,6 +10,7 @@ import { BUNDLED_THEME_COLLECTIONS } from '@/theme/pluginThemes'
 import liquidGlass from '@/theme/liquidGlass.json'
 import themePreviews from '@/theme/themePreviewData.json'
 import { applyCollection, type AppearanceMode } from '@/theme/appearance'
+import { useMissingLyricFontRecovery } from '@/plugins/features/fontRecovery'
 import { ensurePlugin, installPlugin, installedPlugin, pluginReady, pluginData, pluginFile, loadPluginFont, usePlugins, pluginSize, lyricPlugin, lyricFontPlugin, externalPlugin, refreshPlugins, importPlugin, removePlugin, rollbackPlugin } from '@/plugins/features'
 import { selectFile, temporaryDirectoryPath, unlink } from '@/utils/fs'
 import { confirmDialog } from '@/utils/tools'
@@ -61,7 +62,6 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const [theme, setThemeChoice] = useState<ThemeChoice>(), [dark, setDark] = useState(current.isDark)
   const [mode, setMode] = useState<AppearanceMode>(settings['common.isAutoTheme'] ? 'system' : current.isDark ? 'dark' : 'light'), [selection, setSelection] = useState<Record<string, string>>({})
   const [actionError, setError] = useState(''), [fontRevision, setFontRevision] = useState(0), [applied, setApplied] = useState(false)
-  const [fontRestoreError, setFontRestoreError] = useState('')
   const [fontLoad, setFontLoad] = useState<{ directory: string, revision: number, error?: string }>()
   const [themePreview, setThemePreview] = useState<'home' | 'player'>('home')
   const [equalizer, setEqualizer] = useState(false)
@@ -80,21 +80,13 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const interfaceFont = settings['ui.font'] === 'source-han' ? installedPlugin(INTERFACE_FONT) : undefined
   const chosenFont = font?.descriptor.family ?? appearance.interfaceFamily ?? 'sans-serif'
   const fontEntry = plugins.catalog.find(row => row.id === requestedFont && row.kind === 'font')
-  const recoverableFont = fontEntry?.localRecovery === true || (requestedFont === 'font.wenkai' && !!activeFontLoad?.error)
   const downloadableFont = !!fontEntry?.directFont && !fontEntry.localOnly && fontEntry.minHost <= versionCode
+  const canRetryWenKai = requestedFont === 'font.wenkai' && !!activeFontLoad?.error
   const fontRequired = page === 'fonts' && (!!installedFont || downloadableFont)
   const error = actionError || (fontRequired ? activeFontLoad?.error ?? '' : '')
-  const restoreSavedFont = (page === 'lyrics' || page === 'fonts') && fontEntry?.localRecovery === true && !installedFont &&
+  const restoreSavedFont = (page === 'lyrics' || page === 'fonts') && downloadableFont && !installedFont &&
     settings['player.lyrics.artFont'] && requestedFont === lyricFontPlugin(settings['player.lyrics.font'])
-  useEffect(() => {
-    if (!restoreSavedFont) return
-    let active = true
-    setFontRestoreError('')
-    void ensurePlugin(requestedFont).catch(cause => {
-      if (active) setFontRestoreError(cause instanceof Error ? cause.message : '内置字体恢复失败')
-    })
-    return () => { active = false }
-  }, [restoreSavedFont, requestedFont])
+  useMissingLyricFontRecovery(restoreSavedFont ? requestedFont : '')
   useEffect(() => {
     if (!installedFont) return
     const { id, directory } = installedFont
@@ -138,7 +130,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
         ...LYRIC_STYLES.map(row => ({ id: 'lyric.' + row.id, label: row.name, style: row.id, effect: 'native', plugin: lyricPlugin(row.id, value['ui.immersiveRippleMaterial']), installed: pluginReady(lyricPlugin(row.id, value['ui.immersiveRippleMaterial'])), selected: effect === 'native' && value['ui.immersiveLyricStyle'] === row.id, detail: row.detail, category: '经典排版' })),
         ...EFFECT_GROUPS.flatMap(group => group.modes.map(([id, label]) => ({ id: externalPlugin(group.engine, id), label, detail: `${group.title} 原版沉浸场景`, effect: `${group.engine}:${id}`, plugin: externalPlugin(group.engine, id), installed: pluginReady(externalPlugin(group.engine, id)), selected: effect === `${group.engine}:${id}`, category: group.title }))),
       ]
-      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, preview: row.preview, selected: row.id === requestedFont, installed: pluginReady(row.id), category: row.localRecovery ? '离线恢复' : row.directFont ? '在线字库' : '本机字体',
+      case 'fonts': return plugins.catalog.filter(row => row.kind === 'font').map(row => ({ id: row.id, label: row.name, plugin: row.id, font: true, preview: row.preview, selected: row.id === requestedFont, installed: pluginReady(row.id), category: row.directFont ? '在线字库' : '本机字体',
         detail: `${pluginSize(row.bytes)} · ${row.requiresAuthorization ? '原库标注需授权' : row.license ?? '原库说明'}`, url: row.sourceUrl }))
       case 'visuals': return [
         ...BACKGROUNDS.map(row => ({ id: 'background.' + row.id, label: row.name, detail: row.detail, key: 'player.appearance.background', value: row.id, plugin: ['aurora', 'metal', 'fluid'].includes(row.id) ? 'background.' + row.id : '', installed: !['aurora', 'metal', 'fluid'].includes(row.id) || pluginReady('background.' + row.id), selected: value['player.appearance.background'] === row.id, category: '播放器背景' })),
@@ -161,8 +153,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const downloadsAvailable = page === 'fonts' ? downloadableFont || !!installedFont && !!activeFontLoad?.error : catalogConfigured
   const selectedStatus = optionalLyricPlugin ? '经典排版可用 · 附加效果未下载' : selected?.plugin
     ? pluginReady(selected.plugin) ? '已下载'
-      : selectedEntry?.localRecovery ? '可离线恢复'
-        : selectedEntry && downloadsAvailable ? `待下载 · ${pluginSize(selectedEntry.bytes)}`
+      : selectedEntry && downloadsAvailable ? `待下载 · ${pluginSize(selectedEntry.bytes)}`
         : catalogConfigured ? '待更新目录' : '在线目录未配置'
     : '内置可用'
   const previewKind = page === 'themes' ? themePreview : page === 'lyrics' || page === 'fonts' ? 'immersive' : 'player'
@@ -170,10 +161,10 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
   const fontNeedsAttention = previewUsesLyrics && !!requestedFont && (!installedFont || !!activeFontLoad?.error)
   const fontHelp = page !== 'fonts' && fontNeedsAttention
   const fontHint = !previewUsesLyrics || !requestedFont || font ? ''
-    : recoverableFont ? fontRestoreError ? '所选文楷恢复失败，可在字体页重试' : '所选文楷可离线恢复'
-      : activeFontLoad?.error ? '艺术字体加载失败，可在字体页重试'
+    : activeFontLoad?.error ? '艺术字体加载失败，可在字体页重试'
       : installedFont ? '正在加载艺术字体'
-        : downloadableFont ? '所选艺术字体尚未下载，可在字体页下载'
+        : downloadableFont ? plugins.pending.includes(requestedFont) ? '正在恢复所选字体'
+          : '所选艺术字体可联网恢复，可在字体页重试'
           : '所选艺术字体未安装，可在字体页选择或导入'
   const originalInPreview = previewKind === 'immersive' && !!external
   const previewBackground = previewKind === 'immersive' ? value['ui.immersiveBackground'] : value['player.appearance.background']
@@ -242,7 +233,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
     if (item.action === 'license' && selected?.url) { await Linking.openURL(selected.url); return }
     if (item.action === 'download') {
       if (page === 'fonts' && installedFont && activeFontLoad?.error) {
-        if (downloadableFont || recoverableFont) await installPlugin(requestedFont)
+        if (downloadableFont || canRetryWenKai) await installPlugin(requestedFont)
         setFontRevision(n => n + 1)
         return
       }
@@ -336,7 +327,7 @@ function DecorationPanel({ appearance, navigation }: { appearance: Record<string
       selectedStatus,
       dirty, applied, error, pending, progress: progress?.fraction ?? 0,
       ready: previewIds.every(pluginReady) && (!fontRequired || !!font) && (classicLyric || page === 'themes' || page === 'fonts' || !selected?.plugin || pluginReady(selected.plugin)),
-      optionalLyricDownload: !!optionalLyricPlugin, optionalLyricDownloadPending, fontHelp, recoverableFont,
+      optionalLyricDownload: !!optionalLyricPlugin, optionalLyricDownloadPending, fontHelp, recoverableFont: downloadableFont || canRetryWenKai,
       retryFontLoad: page === 'fonts' && !!installedFont && !!activeFontLoad?.error,
       canRemove: !!selected?.plugin && !!installedPlugin(selected.plugin) && !installedPlugin(selected.plugin)?.bundled,
       canRollback: !!selected?.plugin && !!installedPlugin(selected.plugin)?.rollback,

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useMissingLyricFontRecovery } from '@/plugins/features/fontRecovery'
 import { Platform, useWindowDimensions } from 'react-native'
 import { installedPlugin, loadPluginFont, lyricFontPlugin, pluginFile, pluginSnapshot, pluginData, useInstalledPlugins } from '@/plugins/features'
 import { type SkTypefaceFontProvider } from '@shopify/react-native-skia'
@@ -73,7 +74,9 @@ export function useLyricAppearance(palette: { background: string, text: string, 
   const savedArt = useSettingValue('player.lyrics.artFont')
   const savedFont = useSettingValue('player.lyrics.font')
   const interfaceSelected = useSettingValue('ui.font') === 'source-han', interfaceFace = installedPlugin(INTERFACE_FONT)
-  const artFace = savedArt ? installedPlugin(lyricFontPlugin(savedFont)) : undefined
+  const artId = savedArt ? lyricFontPlugin(savedFont) : ''
+  useMissingLyricFontRecovery(artId)
+  const artFace = artId ? installedPlugin(artId) : undefined
   const art = !!artFace
   const face = artFace ?? (interfaceSelected ? interfaceFace : undefined)
   const activeId = face?.id

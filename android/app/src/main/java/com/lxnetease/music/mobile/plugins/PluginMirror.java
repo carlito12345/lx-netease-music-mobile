@@ -110,6 +110,10 @@ final class PluginMirror {
   }
 
   static HttpURLConnection open(String source, int connectTimeout, int readTimeout, String range) throws IOException {
+    return open(source, connectTimeout, readTimeout, range, null);
+  }
+
+  static HttpURLConnection open(String source, int connectTimeout, int readTimeout, String range, String accept) throws IOException {
     URL target = new URL(source);
     for (int redirect = 0; redirect < 6; redirect++) {
       if (!"https".equals(target.getProtocol()) || target.getUserInfo() != null) throw new IOException("插件下载地址必须为 HTTPS");
@@ -119,6 +123,7 @@ final class PluginMirror {
       connection.setInstanceFollowRedirects(false);
       connection.setRequestProperty("User-Agent", "LX-Music-Plugin/1");
       connection.setRequestProperty("Accept-Encoding", "identity");
+      if (accept != null) connection.setRequestProperty("Accept", accept);
       if (range != null) connection.setRequestProperty("Range", range);
       boolean redirected = false;
       try {

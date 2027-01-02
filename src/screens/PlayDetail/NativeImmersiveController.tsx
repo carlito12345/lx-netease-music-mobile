@@ -7,6 +7,7 @@ import settingState from '@/store/setting/state'
 import { useAuralis, THEME_COLLECTIONS } from '@/theme/auralis'
 import { BUNDLED_THEME_COLLECTIONS } from '@/theme/pluginThemes'
 import { applyCollection } from '@/theme/appearance'
+import { useMissingLyricFontRecovery } from '@/plugins/features/fontRecovery'
 import { INTERFACE_FONT } from '@/theme/interfaceFont'
 import { updateSetting } from '@/core/common'
 import { play, pause, playNext, playPrev, playList } from '@/core/player/player'
@@ -56,6 +57,7 @@ export default function NativeImmersiveController() {
   const spectrumVisible = nativeVisible || wallpaperVisible && recovery.allowed
   const policy = appearancePolicy(settings['player.appearance.performance'], settings['player.appearance.motion'], settings['player.appearance.lyricBlur'], settings['player.appearance.lyricSpring'], settings['player.appearance.coverAnimation'], settings['player.appearance.fps'])
   const artFontId = settings['player.lyrics.artFont'] ? lyricFontPlugin(settings['player.lyrics.font']) : ''
+  useMissingLyricFontRecovery(nativeVisible || wallpaperVisible || externalLyricVisible ? artFontId : '')
   const fontId = artFontId && installedPlugin(artFontId) ? artFontId : settings['ui.font'] === 'source-han' ? INTERFACE_FONT : undefined
   const font = fontId && installedPlugin(fontId)
   useEffect(() => {

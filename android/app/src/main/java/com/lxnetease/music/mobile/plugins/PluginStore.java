@@ -31,7 +31,8 @@ public final class PluginStore {
   private static final String WENKAI_ID = "font.wenkai", WENKAI_FILE = "LXGWWenKaiScreen.ttf";
   private static final String WENKAI_SHA = "abd13364163e3cd84372b333f2fdcee9efb848634668f1c0ce5788dcd059ee61";
   private static final int WENKAI_BYTES = 26_095_590;
-  private static final String WENKAI_SOURCE = "https://github.com/lxgw/LxgwWenKai-Screen/blob/main/OFL.txt";
+  private static final String WENKAI_SOURCE = "https://github.com/lxgw/LxgwWenKai-Screen/blob/34f2c5602eb51d7455a0032c56ea9b0029edab53/OFL.txt";
+  private static final String WENKAI_DOWNLOAD = "https://api.github.com/repos/lxgw/LxgwWenKai-Screen/releases/assets/653463234";
   private static final byte[] MAGIC = "LXPACK1\n".getBytes(StandardCharsets.US_ASCII);
   private static PluginStore instance;
   private final Context context;
@@ -239,7 +240,7 @@ public final class PluginStore {
   private static JSONObject wenkaiEntry() throws Exception {
     return new JSONObject().put("id", WENKAI_ID).put("kind", "font").put("sdk", SDK)
         .put("version", 1).put("minHost", 0).put("name", "霞鹜文楷屏幕版")
-        .put("bytes", WENKAI_BYTES).put("directFont", true).put("localRecovery", true)
+        .put("bytes", WENKAI_BYTES).put("directFont", true)
         .put("license", "SIL OFL 1.1").put("sourceUrl", WENKAI_SOURCE);
   }
   private JSONObject find(String pluginId) throws Exception {
@@ -417,7 +418,8 @@ public final class PluginStore {
     File temporary = new File(destination.getPath() + ".part");
     HttpURLConnection connection = null;
     try {
-      connection = PluginMirror.open(url, 15000, 20000, null);
+      connection = PluginMirror.open(url, 15000, 20000, null,
+          WENKAI_ID.equals(pluginId) ? "application/octet-stream" : null);
       int status = connection.getResponseCode();
       if (status != 200) throw invalid("插件下载失败（" + status + "），可重试或导入本地插件");
       long count = 0, last = 0;
@@ -537,20 +539,9 @@ public final class PluginStore {
     }
     File temporary = File.createTempFile("lx-wenkai-", ".font", context.getCacheDir());
     try {
-      // This asset ships in the host APK. Remote and imported fonts keep their existing validators.
-      try (InputStream input = context.getAssets().open("fonts/" + WENKAI_FILE);
-           FileOutputStream output = new FileOutputStream(temporary)) {
-        byte[] buffer = new byte[32768];
-        int total = 0;
-        for (int count; (count = input.read(buffer)) != -1;) {
-          total += count;
-          if (total > WENKAI_BYTES) throw invalid("内置文楷大小不符");
-          output.write(buffer, 0, count);
-        }
-        output.getFD().sync();
-      }
-      verifyWenKai(temporary);
-      if (!usableFont(temporary)) throw invalid("内置文楷无法加载");
+      // Pin the release asset by ID and verify its exact published bytes before activation.
+      download(WENKAI_DOWNLOAD, temporary, WENKAI_BYTES, WENKAI_SHA, WENKAI_ID, progress);
+      if (!usableFont(temporary)) throw invalid("下载的文楷无法加载");
       return activateWenKai(temporary, progress);
     } finally { temporary.delete(); }
   }
